@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/firebase/auth/use-user';
 import { useFirestore } from '@/firebase/provider';
-import { doc, updateDoc, arrayUnion, arrayRemove, onSnapshot } from 'firebase/firestore';
+import { doc, updateDoc, arrayUnion, arrayRemove, onSnapshot, collection, query, orderBy, getDocs } from 'firebase/firestore';
 import { CommentSheet } from '@/components/zap/comment-sheet';
 
 export type Video = {
@@ -36,7 +36,7 @@ export type Video = {
   description: string;
 };
 
-const INITIAL_VIDEOS: Video[] = [
+const BACKUP_VIDEOS: Video[] = [
   {
     id: 'vid-1',
     creatorId: 'user-yannick-uid',
@@ -69,22 +69,6 @@ const INITIAL_VIDEOS: Video[] = [
     audioName: 'Tech Talk — Innovation Hub',
     description: 'Comment nous allons changer la mobility des étudiants à Abidjan. #tech #startup',
   },
-  {
-    id: 'vid-3',
-    creatorId: 'user-marc-uid',
-    title: 'Danse Urbaine réinventée sur le parvis',
-    creator: 'marc_dance',
-    fullName: 'Marc-Aurèle Yao',
-    institution: 'Académie des Arts',
-    likes: 45100,
-    comments: 0,
-    bookmarks: 8400,
-    shares: 1500,
-    videoUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-    poster: 'https://picsum.photos/seed/zap3/600/1000',
-    audioName: 'Coupé Décalé Remix 2024',
-    description: 'La fusion parfaite entre tradition et mouvements modernes. #dance #culture',
-  },
 ];
 
 function formatCount(value: number) {
@@ -102,7 +86,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
   const { user } = useUser();
   const firestore = useFirestore();
 
-  const [videos, setVideos] = useState<Video[]>(INITIAL_VIDEOS);
+  const [videos, setVideos] = useState<Video[]>(BACKUP_VIDEOS);
   const [likedVideos, setLikedVideos] = useState<string[]>([]);
   const [bookmarkedVideos, setBookmarkedVideos] = useState<string[]>([]);
   const [followedCreators, setFollowedCreators] = useState<string[]>([]);
@@ -120,11 +104,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
   const [commentsStore, setCommentsStore] = useState<Record<string, any[]>>({
     'vid-1': [
       { id: 'c1', user: 'fatim_creative', text: 'Incroyable les effets de lumière ! 🔥', time: 'Il y a 2h', likes: 24, isLiked: false },
-      { id: 'c2', user: 'gilles_art', text: 'Quel logiciel pour le tracking ? Beau travail !', time: 'Il y a 1h', likes: 12, isLiked: false }
     ],
-    'vid-2': [
-      { id: 'c3', user: 'yannick_vfx', text: 'Très bon pitch, clair, ambitieux et inspirant.', time: 'Il y a 30 min', likes: 7, isLiked: false }
-    ]
   });
 
   const feedRef = useRef<HTMLDivElement>(null);
@@ -132,6 +112,46 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
   
   const pointerStartRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 });
   const doubleTapStateRef = useRef<{ lastTap: number; lastTapVideo: string }>({ lastTap: 0, lastTapVideo: '' });
+
+  // Charger les vidéos réelles depuis Firestore
+  useEffect(() => {
+    if (!firestore) return;
+
+    const fetchLiveVideos = async () => {
+      try {
+        const videoSnap = await getDocs(query(collection(firestore, 'videos'), orderBy('createdAt', 'desc')));
+        const loaded: Video[] = [];
+        videoSnap.forEach((doc) => {
+          const data = doc.data();
+          loaded.push({
+            id: doc.id,
+            creatorId: data.creatorId || 'anonymous',
+            title: data.title || 'Sans titre',
+            creator: data.creator || 'anonymous',
+            fullName: data.fullName || 'Élève',
+            institution: data.institution || 'École',
+            likes: data.likes || 0,
+            comments: data.comments || 0,
+            bookmarks: data.bookmarks || 0,
+            shares: data.shares || 0,
+            videoUrl: data.videoUrl,
+            poster: data.poster || 'https://picsum.photos/seed/zap/600/1000',
+            audioName: data.audioName || 'Original Audio',
+            description: data.description || '',
+          });
+        });
+
+        if (loaded.length > 0) {
+          setVideos(loaded);
+          setActiveVideo(loaded[0].id);
+        }
+      } catch (e) {
+        console.error("Erreur lors de la récupération des vidéos réelles :", e);
+      }
+    };
+
+    fetchLiveVideos();
+  }, [firestore]);
 
   useEffect(() => {
     if (!user?.uid || !firestore) return;
