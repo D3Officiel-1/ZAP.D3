@@ -15,6 +15,7 @@ export function ZapNavigation() {
     '/zap/profile/vue',
     '/zap/profile/qrcode',
     '/zap/scanner',
+    '/zap/studio',
   ];
 
   if (hideOn.some(path => pathname.startsWith(path))) {
