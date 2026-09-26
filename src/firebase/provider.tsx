@@ -1,21 +1,23 @@
-
 'use client';
 
 import React, { createContext, useContext } from 'react';
 import type { FirebaseApp } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
+import type { FirebaseStorage } from 'firebase/storage';
 
 interface FirebaseContextValue {
   app: FirebaseApp | null;
   firestore: Firestore | null;
   auth: Auth | null;
+  storage: FirebaseStorage | null;
 }
 
 const FirebaseContext = createContext<FirebaseContextValue>({
   app: null,
   firestore: null,
   auth: null,
+  storage: null,
 });
 
 export function FirebaseProvider({
@@ -26,6 +28,7 @@ export function FirebaseProvider({
   app: FirebaseApp;
   firestore: Firestore;
   auth: Auth;
+  storage: FirebaseStorage;
 }) {
   return <FirebaseContext.Provider value={props}>{children}</FirebaseContext.Provider>;
 }
@@ -54,4 +57,12 @@ export const useAuth = () => {
     throw new Error('useAuth must be used within a FirebaseProvider');
   }
   return context.auth;
+};
+
+export const useStorage = () => {
+  const context = useContext(FirebaseContext);
+  if (!context || !context.storage) {
+    throw new Error('useStorage must be used within a FirebaseProvider');
+  }
+  return context.storage;
 };

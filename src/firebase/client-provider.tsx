@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect } from 'react';
@@ -7,7 +6,7 @@ import { doc, onSnapshot, updateDoc, serverTimestamp } from 'firebase/firestore'
 import { useUser } from '@/firebase/auth/use-user';
 import { useFirestore } from '@/firebase/provider';
 import { useToast } from '@/hooks/use-toast';
-import { app, firestore, auth } from '@/firebase/config';
+import { app, firestore, auth, storage } from '@/firebase/config';
 import { FirebaseProvider } from '@/firebase/provider';
 
 function SessionProvider({ children }: { children: React.ReactNode }) {
@@ -65,7 +64,7 @@ function SessionProvider({ children }: { children: React.ReactNode }) {
                     });
                     
                     // Use router.replace to avoid adding to history
-                    router.replace('/login');
+                    router.replace('/auth/login');
                 }
             }
         });
@@ -105,10 +104,10 @@ function SessionProvider({ children }: { children: React.ReactNode }) {
 
 
 export function FirebaseClientProvider({ children }: { children: React.ReactNode }) {
-  // The FirebaseApp, Firestore and Auth instances are initialized once
+  // The FirebaseApp, Firestore, Auth and Storage instances are initialized once
   // and passed to the provider.
   return (
-    <FirebaseProvider app={app} firestore={firestore} auth={auth}>
+    <FirebaseProvider app={app} firestore={firestore} auth={auth} storage={storage}>
       <SessionProvider>
         {children}
       </SessionProvider>
