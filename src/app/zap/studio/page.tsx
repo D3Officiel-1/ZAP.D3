@@ -2,10 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useFirestore, useStorage } from '@/firebase/provider';
+import { useFirestore } from '@/firebase/provider';
 import { useUser } from '@/firebase/auth/use-user';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 
@@ -18,7 +17,6 @@ type StudioState = 'CAMERA' | 'PREVIEW' | 'DETAILS' | 'UPLOADING';
 export default function StudioPage() {
   const router = useRouter();
   const firestore = useFirestore();
-  const storage = useStorage();
   const { user } = useUser();
   const { toast } = useToast();
 
@@ -57,17 +55,37 @@ export default function StudioPage() {
   };
 
   const handlePublish = async (data: { title: string; description: string; allowComments: boolean }) => {
-    if (!videoBlob || !user || !firestore || !storage) return;
+    if (!videoBlob || !user || !firestore) {
+        toast({ variant: 'destructive', title: 'Erreur', description: 'Données manquantes pour la publication.' });
+        return;
+    }
 
     setIsPublishing(true);
     setState('UPLOADING');
 
     try {
-      // 1. Upload to Firebase Storage
-      const fileName = `${user.uid}_${Date.now()}.webm`;
-      const storageRef = ref(storage, `videos/${user.uid}/${fileName}`);
-      await uploadBytes(storageRef, videoBlob);
-      const downloadUrl = await getDownloadURL(storageRef);
+      // 1. Upload to Cloudinary (Unsigned upload using the preset)
+      const formData = new FormData();
+      formData.append('file', videoBlob);
+      formData.append('upload_preset', process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'ZAP');
+      formData.append('cloud_name', process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'predict');
+
+      const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'predict'}/video/upload`;
+      
+      const response = await fetch(cloudinaryUrl, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error?.message || 'Erreur lors du téléversement Cloudinary');
+      }
+
+      const cloudinaryData = await response.json();
+      const downloadUrl = cloudinaryData.secure_url;
+      // Cloudinary génère automatiquement une miniature pour les vidéos
+      const posterUrl = cloudinaryData.secure_url.replace(/\.[^/.]+$/, ".jpg");
 
       // 2. Save Metadata to Firestore
       await addDoc(collection(firestore, 'videos'), {
@@ -78,7 +96,7 @@ export default function StudioPage() {
         title: data.title,
         description: data.description,
         videoUrl: downloadUrl,
-        poster: 'https://picsum.photos/seed/zapposter/600/1000',
+        poster: posterUrl,
         audioName: 'Original Audio — ZAP Studio',
         likes: 0,
         comments: 0,
@@ -87,13 +105,19 @@ export default function StudioPage() {
         allowComments: data.allowComments,
         status: 'published',
         createdAt: serverTimestamp(),
+        cloudinaryId: cloudinaryData.public_id,
+        duration: cloudinaryData.duration || 0,
       });
 
-      toast({ title: 'Vidéo publiée ! 🔥', description: 'Votre création est en ligne.' });
+      toast({ title: 'Vidéo publiée ! 🔥', description: 'Votre création est en ligne via Cloudinary.' });
       router.push('/zap');
-    } catch (error) {
-      console.error(error);
-      toast({ variant: 'destructive', title: 'Erreur', description: 'Impossible de publier la vidéo.' });
+    } catch (error: any) {
+      console.error("Publication error:", error);
+      toast({ 
+        variant: 'destructive', 
+        title: 'Erreur de publication', 
+        description: error.message || 'Impossible de publier la vidéo.' 
+      });
       setState('DETAILS');
     } finally {
       setIsPublishing(false);
@@ -103,9 +127,14 @@ export default function StudioPage() {
   if (state === 'UPLOADING') {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white p-8">
-        <Loader2 className="w-12 h-12 animate-spin text-primary mb-6" />
-        <h2 className="text-xl font-black uppercase tracking-widest">Téléversement...</h2>
-        <p className="text-neutral-400 text-sm mt-2 text-center">Ne fermez pas l'application pendant que nous préparons votre vidéo.</p>
+        <div className="relative w-24 h-24 mb-8">
+            <Loader2 className="w-24 h-24 animate-spin text-primary opacity-20" />
+            <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-12 h-12 bg-primary rounded-full animate-pulse" />
+            </div>
+        </div>
+        <h2 className="text-xl font-black uppercase tracking-[0.2em] animate-pulse text-center">Optimisation Cloudinary...</h2>
+        <p className="text-neutral-500 text-[10px] font-bold uppercase tracking-widest mt-4 text-center max-w-[240px]">Traitement haute définition en cours. Ne fermez pas ZAP.</p>
       </div>
     );
   }
