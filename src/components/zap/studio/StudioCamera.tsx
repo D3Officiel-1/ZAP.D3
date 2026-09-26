@@ -19,7 +19,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [flash, setFlash] = useState(false);
   const [recordedChunks, setRecordedChunks] = useState<Blob[]>([]);
-  const [timer, setTimer] = useState(0);
   const [recordingDuration, setRecordingDuration] = useState(0);
   
   const MAX_DURATION = 60; // 60 seconds
@@ -88,9 +87,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0) setRecordedChunks(prev => [...prev, e.data]);
     };
-    recorder.onstop = () => {
-      // Handled in a separate validation step or directly
-    };
     recorder.start();
     mediaRecorderRef.current = recorder;
     setIsRecording(true);
@@ -115,19 +111,19 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   return (
     <div className="fixed inset-0 bg-black z-50 flex flex-col overflow-hidden h-[100dvh]">
       {/* ProgressBar Top */}
-      <div className="absolute top-4 inset-x-4 h-1.5 bg-white/20 rounded-full z-20 overflow-hidden">
+      <div className="absolute top-4 inset-x-4 h-1.5 bg-white/20 rounded-full z-30 overflow-hidden">
         <div 
           className="h-full bg-primary transition-all duration-300"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
 
-      <header className="relative z-20 flex items-center justify-between p-4 pt-8">
-        <button onClick={onCancel} className="p-2 bg-black/20 backdrop-blur-md rounded-full text-white">
+      <header className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between p-4 pt-8 bg-gradient-to-b from-black/60 to-transparent pointer-events-none">
+        <button onClick={onCancel} className="p-2 bg-black/20 backdrop-blur-md rounded-full text-white pointer-events-auto">
           <X className="w-6 h-6" />
         </button>
         
-        <div className="flex flex-col items-center gap-6 absolute right-4 top-20">
+        <div className="flex flex-col items-center gap-6 absolute right-4 top-20 pointer-events-auto">
           <button onClick={() => setFacingMode(prev => prev === 'user' ? 'environment' : 'user')} className="flex flex-col items-center gap-1">
             <div className="w-10 h-10 bg-black/20 backdrop-blur-md rounded-full flex items-center justify-center">
               <RefreshCcw className="w-5 h-5 text-white" />
@@ -144,7 +140,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         </div>
       </header>
 
-      <div className="flex-1 relative bg-neutral-900">
+      <div className="absolute inset-0 z-10 bg-neutral-900">
         <video 
           ref={videoRef} 
           autoPlay 
@@ -154,7 +150,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         />
       </div>
 
-      <footer className="relative z-20 p-8 flex items-center justify-around pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] bg-gradient-to-t from-black/80 to-transparent">
+      <footer className="absolute bottom-0 left-0 right-0 z-30 p-8 flex items-center justify-around pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] bg-gradient-to-t from-black/80 to-transparent">
         <button 
           onClick={onGalleryClick}
           className="flex flex-col items-center gap-2"
@@ -168,12 +164,12 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         <button 
           onClick={toggleRecording}
           className={cn(
-            "w-20 h-20 rounded-full border-4 flex items-center justify-center transition-all active:scale-90",
+            "w-20 h-20 rounded-full border-4 flex items-center justify-center transition-all active:scale-90 shadow-2xl",
             isRecording ? "border-white/50" : "border-white"
           )}
         >
           <div className={cn(
-            "bg-primary transition-all duration-300",
+            "bg-primary transition-all duration-300 shadow-[0_0_20px_rgba(255,39,0,0.5)]",
             isRecording ? "w-8 h-8 rounded-sm" : "w-16 h-16 rounded-full"
           )} />
         </button>
@@ -189,7 +185,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           ) : (
             <div className="w-12 h-12 opacity-0" />
           )}
-          <span className="text-[11px] font-bold text-white uppercase">
+          <span className="text-[11px] font-bold text-white uppercase min-h-[1rem]">
             {recordedChunks.length > 0 && !isRecording ? "Valider" : ""}
           </span>
         </div>
