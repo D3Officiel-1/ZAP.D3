@@ -681,7 +681,7 @@ export default function FeedPage() {
           </button>
         </div>
 
-        <div className="pointer-events-auto p-1 bg-black/30 md:bg-black/40 backdrop-blur-3xl border border-white/10 rounded-full shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] flex items-center">
+        <div className="pointer-events-auto p-1.5 py-1.5 bg-black/40 backdrop-blur-3xl border border-white/10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex items-center gap-1">
           {(['following', 'for-you'] as const).map((mode) => {
             const active = feedMode === mode;
 
@@ -691,7 +691,7 @@ export default function FeedPage() {
                 type="button"
                 onClick={() => setFeedMode(mode)}
                 className={cn(
-                  'relative px-4 py-1.5 md:px-6 md:py-2 text-[9px] md:text-[10px] font-[1000] uppercase tracking-[0.25em] outline-none transition-all rounded-full overflow-hidden whitespace-nowrap',
+                  'relative px-4 py-2 md:px-6 md:py-2 text-[9px] md:text-[10px] font-[1000] uppercase tracking-[0.25em] outline-none transition-all rounded-full overflow-hidden whitespace-nowrap',
                   active ? 'text-white' : 'text-white/25 hover:text-white/50',
                 )}
               >

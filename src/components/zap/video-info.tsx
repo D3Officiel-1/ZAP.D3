@@ -61,13 +61,15 @@ export function VideoInfo({ video, isFollowed, isCurrentUser, onFollow }: VideoI
           </div>
         </div>
 
-        <div className="space-y-2.5 overflow-hidden">
-          <div className="relative">
-            <p className="line-clamp-3 text-[13px] font-medium leading-[1.45] text-white/80 drop-shadow-sm break-words md:line-clamp-none">
-              {video.description || "Aucune description fournie pour ce talent ZAP!."}
-            </p>
+        {video.description && (
+          <div className="space-y-2.5 overflow-hidden">
+            <div className="relative">
+              <p className="line-clamp-3 text-[13px] font-medium leading-[1.45] text-white/80 drop-shadow-sm break-words md:line-clamp-none">
+                {video.description}
+              </p>
+            </div>
           </div>
-        </div>
+        )}
       </motion.div>
     </div>
   );
