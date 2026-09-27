@@ -18,7 +18,8 @@ export function VideoInfo({ video, isFollowed, isCurrentUser, onFollow }: VideoI
 
   const handleProfileClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    router.push(`/zap/profile?user=${video.creator}`);
+    // Navigation vers la nouvelle route dynamique /zap/[username]
+    router.push(`/zap/${video.creator}`);
   };
 
   return (
@@ -99,12 +100,12 @@ export function VideoInfo({ video, isFollowed, isCurrentUser, onFollow }: VideoI
               "relative group max-w-full",
               "before:absolute before:-left-3 before:top-0 before:bottom-0 before:w-1 before:bg-primary before:rounded-full before:opacity-0 md:before:hidden"
             )}
-            onClick={(e) => e.stopPropagation()} // Évite de mettre en pause en cliquant sur la description
+            onClick={(e) => e.stopPropagation()} 
           >
             <div className={cn(
               "rounded-2xl transition-all duration-500",
-              "bg-black/20 backdrop-blur-md border border-white/5 p-3 shadow-2xl", // Mobile: Bulle de verre
-              "md:bg-transparent md:backdrop-blur-none md:border-none md:p-0 md:shadow-none" // Desktop: Texte pur
+              "bg-black/20 backdrop-blur-md border border-white/5 p-3 shadow-2xl", 
+              "md:bg-transparent md:backdrop-blur-none md:border-none md:p-0 md:shadow-none" 
             )}>
               <p className="text-[13px] md:text-[15px] font-medium leading-[1.6] text-white/90 drop-shadow-md break-words line-clamp-3 md:line-clamp-none">
                 {video.description}
