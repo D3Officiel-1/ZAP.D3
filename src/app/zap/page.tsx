@@ -39,6 +39,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { CommentSheet } from '@/components/zap/comment-sheet';
+import { VideoInfo } from '@/components/zap/video-info';
 
 export type Video = {
   id: string;
@@ -447,58 +448,12 @@ const VideoCard = memo(function VideoCard({
         </button>
       </div>
 
-      <div className="absolute bottom-24 left-4 right-20 z-20 md:bottom-0 md:left-auto md:right-[calc(100%+24px)] md:w-[320px] md:pb-8">
-        <motion.div 
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="max-w-full space-y-4 md:text-right"
-        >
-          <div className="flex items-center gap-3 md:flex-row-reverse">
-            <div className="relative shrink-0">
-              <img
-                src={`https://picsum.photos/seed/${video.creator}/80/80`}
-                alt=""
-                loading="lazy"
-                className="h-11 w-11 rounded-2xl border-2 border-white/30 object-cover shadow-2xl transition-transform active:scale-90"
-              />
-              <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-primary rounded-full border-2 border-black flex items-center justify-center">
-                <Check className="h-2 w-2 text-white stroke-[4]" />
-              </div>
-            </div>
-
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex items-center gap-2 md:justify-end">
-                <span className="truncate text-base font-[1000] text-white drop-shadow-xl tracking-tight">
-                  {video.fullName}
-                </span>
-
-                {!isCurrentUser && (
-                  <button
-                    type="button"
-                    onClick={handleFollowClick}
-                    className={cn(
-                      'shrink-0 rounded-xl px-3.5 py-1 text-[9px] font-black uppercase tracking-wider transition-all active:scale-95 shadow-md',
-                      isFollowed
-                        ? 'bg-white/10 text-white/80 backdrop-blur-md border border-white/10'
-                        : 'bg-primary text-white hover:bg-primary/90',
-                    )}
-                  >
-                    {isFollowed ? 'Suivi' : 'Suivre'}
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2.5 overflow-hidden">
-            <div className="relative">
-              <p className="line-clamp-3 text-[13px] font-medium leading-[1.45] text-white/80 drop-shadow-sm break-words md:line-clamp-none">
-                {video.description || "Aucune description fournie pour ce talent ZAP!."}
-              </p>
-            </div>
-          </div>
-        </motion.div>
-      </div>
+      <VideoInfo 
+        video={video} 
+        isFollowed={isFollowed} 
+        isCurrentUser={isCurrentUser} 
+        onFollow={handleFollowClick} 
+      />
 
       {/* REINVENTED PROGRESS BAR: LASER LINE */}
       <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-40 h-[1.5px] bg-white/10">
