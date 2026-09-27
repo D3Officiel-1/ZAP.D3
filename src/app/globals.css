@@ -66,6 +66,7 @@
 
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
+
     --ring: 9 100% 50%;
   }
 
@@ -82,35 +83,44 @@
 
   html {
     width: 100%;
-    height: 100%;
+    min-height: 100%;
+
     margin: 0;
     padding: 0;
 
-    overflow: hidden;
+    /*
+     * IMPORTANT :
+     * On ne bloque PAS le scroll global.
+     */
+    overflow-x: hidden;
 
     background: #000;
 
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
 
-    overscroll-behavior: none;
+    overscroll-behavior-x: none;
   }
 
   body {
     width: 100%;
-    height: 100%;
     min-height: 100%;
 
     margin: 0;
     padding: 0;
 
-    overflow: hidden;
+    /*
+     * Le body doit pouvoir contenir
+     * des pages scrollables.
+     */
+    overflow-x: hidden;
+    overflow-y: auto;
 
     background: #F9F9FC;
 
     @apply antialiased font-sans;
 
-    overscroll-behavior: none;
+    overscroll-behavior-x: none;
 
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -146,32 +156,43 @@
    ========================================================= */
 
 @layer utilities {
+
   /*
-   * Conteneur principal de l'application.
-   * Utiliser 100dvh plutôt que 100vh.
+   * Application plein écran.
+   *
+   * À utiliser pour :
+   * - TikTok feed
+   * - caméra
+   * - lecteur vidéo
+   * - écrans immersifs
    */
   .zap-app {
+    position: relative;
+
     width: 100%;
     height: 100dvh;
     min-height: 100dvh;
 
     overflow: hidden;
-
-    position: relative;
   }
 
   /*
-   * Flux vidéo vertical type TikTok.
+   * Feed vertical TikTok.
+   *
+   * C'est CE conteneur qui doit scroller.
    */
   .zap-feed {
+    position: relative;
+
     width: 100%;
     height: 100dvh;
     min-height: 100dvh;
 
-    overflow-y: auto;
     overflow-x: hidden;
+    overflow-y: auto;
 
     scroll-snap-type: y mandatory;
+
     overscroll-behavior-y: contain;
 
     -webkit-overflow-scrolling: touch;
@@ -184,14 +205,16 @@
   }
 
   /*
-   * Chaque vidéo occupe exactement un écran.
+   * Une vidéo = un écran.
    */
   .zap-video {
+    position: relative;
+
     width: 100%;
     height: 100dvh;
     min-height: 100dvh;
 
-    position: relative;
+    flex-shrink: 0;
 
     scroll-snap-align: start;
     scroll-snap-stop: always;
@@ -215,15 +238,14 @@
   }
 
   /*
-   * Alternative pour une vidéo qui doit être entièrement visible.
+   * Vidéo entièrement visible.
    */
   .zap-video-contain video {
     object-fit: contain;
   }
 
   /*
-   * Overlay permettant de placer les boutons
-   * au-dessus de la vidéo.
+   * Overlay au-dessus de la vidéo.
    */
   .zap-overlay {
     position: absolute;
@@ -240,11 +262,6 @@
   /* =======================================================
      SAFE AREAS
      ======================================================= */
-
-  /*
-   * Ne PAS appliquer les safe areas au body.
-   * On les applique uniquement aux éléments concernés.
-   */
 
   .safe-top {
     padding-top: env(safe-area-inset-top, 0px);
@@ -272,9 +289,10 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  /*
-   * Navigation inférieure type TikTok.
-   */
+  /* =======================================================
+     NAVIGATION
+     ======================================================= */
+
   .zap-bottom-nav {
     position: fixed;
 
@@ -287,9 +305,6 @@
     z-index: 50;
   }
 
-  /*
-   * Header supérieur.
-   */
   .zap-top-bar {
     position: fixed;
 
@@ -319,8 +334,7 @@
   }
 
   /*
-   * Empêche les sélections accidentelles
-   * dans l'interface mobile.
+   * Interface non sélectionnable.
    */
   .zap-ui {
     user-select: none;
@@ -353,6 +367,7 @@
 
   .glass-dark {
     background: rgba(0, 0, 0, 0.35);
+
     backdrop-filter: blur(30px);
     -webkit-backdrop-filter: blur(30px);
 
@@ -386,22 +401,26 @@
    ========================================================= */
 
 @media (max-width: 768px) {
-  html,
-  body {
-    overscroll-behavior: none;
+  html {
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior-x: none;
   }
 
-  /*
-   * Désactive le comportement de sélection
-   * sur l'interface mobile.
-   */
   body {
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior-x: none;
+
     user-select: none;
     -webkit-user-select: none;
   }
 
   input,
-  textarea {
+  textarea,
+  select {
     user-select: text;
     -webkit-user-select: text;
   }
@@ -416,8 +435,10 @@
   *::before,
   *::after {
     scroll-behavior: auto !important;
+
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+
     transition-duration: 0.01ms !important;
   }
 }
