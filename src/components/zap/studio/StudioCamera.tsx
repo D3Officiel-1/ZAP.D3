@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { X, Zap, ZapOff, RefreshCcw, Check, ImageIcon, Timer as TimerIcon, Music, Layers } from 'lucide-react';
+import { X, Zap, ZapOff, RefreshCcw, Check, ImageIcon, Timer as TimerIcon, Music, Layers, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -21,6 +21,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   const [recordedChunks, setRecordedChunks] = useState<Blob[]>([]);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   
   const MAX_DURATION = 60;
 
@@ -139,7 +140,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           />
         </div>
 
-        {/* Header */}
+        {/* Header with Cancel and Toggle Controls */}
         <header className="flex items-center justify-between p-6 pt-10 pointer-events-auto">
           <button 
             onClick={onCancel} 
@@ -147,19 +148,37 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           >
             <X className="w-5 h-5" />
           </button>
+
+          <div className="flex flex-col items-end gap-3">
+            <button 
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className={cn(
+                "p-2.5 backdrop-blur-xl rounded-full text-white active:scale-90 transition-all border border-white/10",
+                isMenuOpen ? "bg-primary border-primary" : "bg-black/30"
+              )}
+            >
+              {isMenuOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+            </button>
+
+            <AnimatePresence>
+              {isMenuOpen && (
+                <motion.div 
+                  initial={{ opacity: 0, y: -20, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -20, scale: 0.95 }}
+                  className="bg-black/30 backdrop-blur-2xl rounded-3xl border border-white/10 p-2 flex flex-col gap-4 shadow-2xl"
+                >
+                  <ControlButton icon={<RefreshCcw className="w-5 h-5" />} label="Flip" onClick={() => setFacingMode(prev => prev === 'user' ? 'environment' : 'user')} />
+                  <ControlButton icon={flash ? <Zap className="w-5 h-5" /> : <ZapOff className="w-5 h-5" />} label="Flash" onClick={() => setFlash(!flash)} active={flash} />
+                  <ControlButton icon={<TimerIcon className="w-5 h-5" />} label="Timer" onClick={startCountdown} />
+                  <ControlButton icon={<Layers className="w-5 h-5" />} label="Styles" />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </header>
 
         <div className="flex-1" />
-
-        {/* Right Sidebar Controls */}
-        <aside className="absolute right-4 top-24 z-40 flex flex-col items-center pointer-events-auto">
-          <div className="bg-black/30 backdrop-blur-2xl rounded-3xl border border-white/10 p-2 flex flex-col gap-5 shadow-2xl">
-            <ControlButton icon={<RefreshCcw className="w-5 h-5" />} label="Flip" onClick={() => setFacingMode(prev => prev === 'user' ? 'environment' : 'user')} />
-            <ControlButton icon={flash ? <Zap className="w-5 h-5" /> : <ZapOff className="w-5 h-5" />} label="Flash" onClick={() => setFlash(!flash)} active={flash} />
-            <ControlButton icon={<TimerIcon className="w-5 h-5" />} label="Timer" onClick={startCountdown} />
-            <ControlButton icon={<Layers className="w-5 h-5" />} label="Styles" />
-          </div>
-        </aside>
 
         {/* Countdown Overlay */}
         <AnimatePresence>
