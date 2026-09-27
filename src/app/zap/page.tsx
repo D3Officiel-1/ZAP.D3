@@ -28,6 +28,7 @@ import {
   collection,
   doc,
   getDocs,
+  increment,
   onSnapshot,
   orderBy,
   query,
@@ -554,8 +555,14 @@ export default function FeedPage() {
       );
 
       void persistUserArray('likedVideos', id, active);
+      
+      if (firestore) {
+        updateDoc(doc(firestore, 'videos', id), {
+          likes: increment(active ? 1 : -1)
+        }).catch(console.error);
+      }
     },
-    [likedVideos, persistUserArray],
+    [likedVideos, persistUserArray, firestore],
   );
 
   const handleToggleBookmark = useCallback(
@@ -583,8 +590,14 @@ export default function FeedPage() {
       );
 
       void persistUserArray('bookmarkedVideos', id, active);
+
+      if (firestore) {
+        updateDoc(doc(firestore, 'videos', id), {
+          bookmarks: increment(active ? 1 : -1)
+        }).catch(console.error);
+      }
     },
-    [bookmarkedVideos, persistUserArray],
+    [bookmarkedVideos, persistUserArray, firestore],
   );
 
   const handleToggleFollow = useCallback(
@@ -657,8 +670,14 @@ export default function FeedPage() {
             : item,
         ),
       );
+
+      if (firestore) {
+        updateDoc(doc(firestore, 'videos', video.id), {
+          comments: increment(1)
+        }).catch(console.error);
+      }
     },
-    [selectedVideo, user?.displayName, user?.email],
+    [selectedVideo, user?.displayName, user?.email, firestore],
   );
 
   const handlePausedChange = useCallback(

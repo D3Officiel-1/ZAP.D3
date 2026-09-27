@@ -4,6 +4,7 @@ import React, { memo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Heart, MessageCircle, Bookmark, MoreVertical, Music } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
 import type { Video } from '@/app/zap/page';
 
 interface VideoInteractionsProps {
@@ -43,17 +44,27 @@ const InteractionButton = memo(function InteractionButton({
 }) {
   return (
     <div className="flex flex-col items-center">
-      <button
+      <motion.button
+        whileTap={{ scale: 0.8 }}
         type="button"
         aria-label={ariaLabel}
         onClick={onClick}
         className={cn(
-          'flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white shadow-xl backdrop-blur-md transition-transform duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80',
-          active && (activeColor || 'text-primary border-primary/20 bg-primary/10'),
+          'flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white shadow-xl backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80',
+          active && (activeColor || 'text-primary border-primary/40 bg-primary/20'),
         )}
       >
-        {icon}
-      </button>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={active ? 'active' : 'inactive'}
+            initial={{ scale: 0.7, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 15 }}
+          >
+            {icon}
+          </motion.div>
+        </AnimatePresence>
+      </motion.button>
       {label !== "" && (
         <span className="mt-0.5 select-none text-[11px] font-black uppercase tracking-tighter text-white drop-shadow-lg">
           {label}
@@ -80,10 +91,10 @@ export function VideoInteractions({
         ariaLabel={isLiked ? 'Retirer le j’aime' : 'Aimer la vidéo'}
         onClick={() => onLike(video.id)}
         active={isLiked}
-        activeColor="text-primary"
+        activeColor="text-primary border-primary/40 bg-primary/20 shadow-[0_0_15px_rgba(255,39,0,0.3)]"
         icon={
           <Heart
-            className={cn('h-6 w-6', isLiked && 'fill-primary stroke-primary')}
+            className={cn('h-6 w-6 transition-all', isLiked && 'fill-primary stroke-primary scale-110')}
           />
         }
         label={formatCount(video.likes)}
@@ -100,12 +111,12 @@ export function VideoInteractions({
         ariaLabel={isBookmarked ? 'Retirer des favoris' : 'Ajouter aux favoris'}
         onClick={() => onBookmark(video.id)}
         active={isBookmarked}
-        activeColor="text-yellow-400"
+        activeColor="text-yellow-400 border-yellow-400/40 bg-yellow-400/20 shadow-[0_0_15px_rgba(250,204,21,0.3)]"
         icon={
           <Bookmark
             className={cn(
-              'h-6 w-6',
-              isBookmarked && 'fill-yellow-400 stroke-yellow-400',
+              'h-6 w-6 transition-all',
+              isBookmarked && 'fill-yellow-400 stroke-yellow-400 scale-110',
             )}
           />
         }
@@ -119,22 +130,23 @@ export function VideoInteractions({
         label=""
       />
 
-      <button
+      <motion.button
+        whileTap={{ scale: 0.9 }}
         type="button"
         aria-label={`Voir le son ${video.audioName}`}
         onClick={() => router.push(`/zap/disque/${video.id}`)}
-        className="mt-0.5 flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-neutral-900 shadow-xl"
+        className="mt-0.5 relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-neutral-900 shadow-xl"
       >
         <img
           src={`https://picsum.photos/seed/${video.creator}/48/48`}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover animate-spin-slow"
           alt=""
           loading="lazy"
         />
         <span className="absolute flex h-4 w-4 items-center justify-center rounded-full border border-white/20 bg-primary shadow-sm">
           <Music className="h-2 w-2 text-white" />
         </span>
-      </button>
+      </motion.button>
     </div>
   );
 }
