@@ -65,6 +65,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           facingMode: { ideal: facingMode },
           width: { ideal: 1080 },
           height: { ideal: 1920 },
+          aspectRatio: { ideal: 9 / 16 },
         },
         audio: true,
       });
@@ -97,7 +98,9 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         } catch (e) {}
       }
     } catch (error) {
-      console.error("Camera access error:", error);
+      if (requestId === cameraRequestRef.current) {
+        console.error("Camera access error:", error);
+      }
     }
   };
 
@@ -109,7 +112,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
     };
   }, [facingMode]);
 
-  // Appliquer le zoom au capteur
   const applyHardwareZoom = useCallback(async (value: number) => {
     if (!streamRef.current || !zoomCaps) return;
     
@@ -126,7 +128,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
     }
   }, [zoomCaps]);
 
-  // Gestion du Pinch-to-Zoom
   const handleTouchMove = (e: React.TouchEvent) => {
     if (e.touches.length !== 2 || !zoomCaps) return;
 
@@ -137,7 +138,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
     if (prevTouchDistRef.current !== null) {
       const delta = (dist - prevTouchDistRef.current) / 100;
-      const sensitivity = 2; // Ajuster la sensibilité
+      const sensitivity = 2;
       applyHardwareZoom(zoom + delta * sensitivity);
     }
     prevTouchDistRef.current = dist;
@@ -241,12 +242,12 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
   return (
     <div 
-      className="fixed inset-0 bg-black z-50 overflow-hidden h-[100dvh] w-full touch-none"
+      className="fixed inset-0 bg-black z-50 overflow-hidden h-[100dvh] w-full touch-none flex items-center justify-center"
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Caméra plein écran avec verrouillage de position */}
-      <div className="absolute inset-0 z-0 bg-black flex items-center justify-center overflow-hidden">
+      {/* Conteneur 9:16 Verrouillé */}
+      <div className="relative h-full aspect-[9/16] max-w-full overflow-hidden bg-black flex items-center justify-center">
         <video 
           ref={videoRef} 
           autoPlay 
@@ -254,14 +255,15 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           playsInline 
           disablePictureInPicture
           className={cn(
-            "min-w-full min-h-full object-cover pointer-events-none transition-transform duration-300",
+            "absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-300",
             facingMode === 'user' && "scale-x-[-1]"
           )} 
         />
       </div>
 
-      <div className="relative z-10 h-full w-full flex flex-col pointer-events-none">
-        {/* Progress Bar stylée avec lueur */}
+      {/* Overlays UI (Couvrant tout l'écran) */}
+      <div className="absolute inset-0 z-10 h-full w-full flex flex-col pointer-events-none">
+        {/* Progress Bar */}
         <div className="absolute top-4 inset-x-4 h-1 bg-white/10 rounded-full z-50 overflow-hidden backdrop-blur-md">
           <motion.div 
             className="h-full bg-primary shadow-[0_0_15px_rgba(255,39,0,0.8)]"
@@ -275,7 +277,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           <motion.button 
             whileTap={{ scale: 0.9 }}
             onClick={onCancel} 
-            className="p-2.5 backdrop-blur-2xl rounded-full text-white border border-white/10 bg-black/40 shadow-xl"
+            className="p-2.5 backdrop-blur-2xl rounded-full text-white border border-white/10 bg-black/40 shadow-xl active:bg-black/60"
           >
             <X className="w-6 h-6" />
           </motion.button>
@@ -286,7 +288,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
               whileTap={{ scale: 0.9 }}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className={cn(
-                "w-12 h-12 flex items-center justify-center backdrop-blur-3xl rounded-2xl text-white transition-all border border-white/10 shadow-2xl",
+                "w-12 h-12 flex items-center justify-center backdrop-blur-3xl rounded-2xl text-white transition-all border border-white/10 shadow-2xl active:scale-95",
                 isMenuOpen ? "bg-primary border-primary" : "bg-black/40"
               )}
             >
@@ -318,7 +320,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           </div>
         </header>
 
-        {/* Pro Zoom Slider - Vertical sur la droite */}
+        {/* Zoom Slider */}
         {zoomCaps && (
           <div className="absolute right-6 top-1/2 -translate-y-1/2 h-48 flex flex-col items-center gap-4 pointer-events-auto z-40 bg-black/30 backdrop-blur-xl p-3 rounded-full border border-white/10 shadow-2xl">
             <Maximize2 className="w-4 h-4 text-white/50" />
@@ -329,7 +331,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
                 max={zoomCaps.max}
                 step={zoomCaps.step}
                 value={[zoom]}
-                onValueChange={(vals) => applyHardwareZoom(values[0])}
+                onValueChange={(vals) => applyHardwareZoom(vals[0])}
                 className="h-full"
               />
             </div>
@@ -341,7 +343,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
         <div className="flex-1" />
 
-        {/* Countdown Overlay */}
+        {/* Countdown */}
         <AnimatePresence>
           {countdown !== null && (
             <motion.div 
@@ -363,13 +365,13 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
             onClick={onGalleryClick} 
             className="flex flex-col items-center gap-2"
           >
-            <div className="w-14 h-14 bg-white/10 backdrop-blur-3xl rounded-full flex items-center justify-center border border-white/20 shadow-2xl overflow-hidden">
+            <div className="w-14 h-14 bg-white/10 backdrop-blur-3xl rounded-full flex items-center justify-center border border-white/20 shadow-2xl overflow-hidden active:bg-white/20">
               <ImageIcon className="w-6 h-6 text-white" />
             </div>
             <span className="text-[10px] font-black uppercase text-white/50 tracking-widest">Galerie</span>
           </motion.button>
 
-          {/* Bouton Enregistrement - Design Professionnel */}
+          {/* Capture Button */}
           <motion.button 
             whileTap={{ scale: 0.95 }}
             onClick={() => isRecording ? stopRecording() : startRecording()}
@@ -416,7 +418,7 @@ function ControlButton({ icon, label, onClick, active }: { icon: React.ReactNode
       className="flex flex-col items-center gap-1.5 w-12"
     >
       <div className={cn(
-        "w-11 h-11 rounded-2xl flex items-center justify-center transition-all border shadow-xl",
+        "w-11 h-11 rounded-2xl flex items-center justify-center transition-all border shadow-xl active:scale-90",
         active 
           ? "bg-primary border-primary text-white" 
           : "bg-black/40 border-white/10 text-white/90"
