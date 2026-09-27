@@ -9,7 +9,8 @@ import {
   Play,
   Music,
   MoreVertical,
-  Check
+  Check,
+  Share2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -78,10 +79,7 @@ function formatCount(value: number) {
   return value.toString();
 }
 
-export default function FeedPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
-  const resolvedParams = React.use(props.params);
-  const resolvedSearchParams = React.use(props.searchParams);
-
+export default function FeedPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useUser();
@@ -194,7 +192,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
 
-        if (visible && visible.intersectionRatio >= 0.7) {
+        if (visible && visible.intersectionRatio >= 0.6) {
           const id = visible.target.getAttribute('data-video-id');
           if (id && id !== activeVideo) {
             setActiveVideo(id);
@@ -204,7 +202,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
       },
       {
         root: container,
-        threshold: [0.5, 0.7, 0.9],
+        threshold: [0.3, 0.6, 0.9],
       }
     );
 
@@ -234,9 +232,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
     const diffX = Math.abs(e.clientX - start.x);
     const diffY = Math.abs(e.clientY - start.y);
 
-    if (diffX > 12 || diffY > 12) {
-      return; 
-    }
+    if (diffX > 12 || diffY > 12) return; 
 
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -273,7 +269,6 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
 
   const handleToggleFollow = (creatorId: string) => {
     if (!user?.uid || !firestore) return;
-
     const userRef = doc(firestore, 'users', user.uid);
     const isFollowing = followedCreators.includes(creatorId);
 
@@ -283,7 +278,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
 
     updateDoc(userRef, {
       following: isFollowing ? arrayRemove(creatorId) : arrayUnion(creatorId)
-    }).catch((e) => {
+    }).catch(() => {
       setFollowedCreators(prev => 
         isFollowing ? [...prev, creatorId] : prev.filter(id => id !== creatorId)
       );
@@ -333,48 +328,11 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
       likes: 0,
       isLiked: false
     };
-
     setCommentsStore((prev) => ({
       ...prev,
       [selectedVideo.id]: [...(prev[selectedVideo.id] || []), newComment]
     }));
-
     setVideos((prev) => prev.map((v) => v.id === selectedVideo.id ? { ...v, comments: v.comments + 1 } : v));
-  };
-
-  const handleEditComment = (commentId: string | number, newText: string) => {
-    if (!selectedVideo) return;
-    setCommentsStore((prev) => ({
-      ...prev,
-      [selectedVideo.id]: (prev[selectedVideo.id] || []).map(c => c.id === commentId ? { ...c, text: newText } : c)
-    }));
-  };
-
-  const handleDeleteComment = (commentId: string | number) => {
-    if (!selectedVideo) return;
-    setCommentsStore((prev) => ({
-      ...prev,
-      [selectedVideo.id]: (prev[selectedVideo.id] || []).filter(c => c.id !== commentId)
-    }));
-    setVideos((prev) => prev.map((v) => v.id === selectedVideo.id ? { ...v, comments: Math.max(0, v.comments - 1) } : v));
-  };
-
-  const handleToggleLikeComment = (commentId: string | number) => {
-    if (!selectedVideo) return;
-    setCommentsStore((prev) => ({
-      ...prev,
-      [selectedVideo.id]: (prev[selectedVideo.id] || []).map(c => {
-        if (c.id === commentId) {
-          const isLikedNow = !c.isLiked;
-          return {
-            ...c,
-            isLiked: isLikedNow,
-            likes: isLikedNow ? (c.likes || 0) + 1 : Math.max(0, (c.likes || 0) - 1)
-          };
-        }
-        return c;
-      })
-    }));
   };
 
   const filteredVideos = feedMode === 'following' 
@@ -384,36 +342,40 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
   const currentSelectedVideoComments = selectedVideo ? (commentsStore[selectedVideo.id] || []) : [];
 
   return (
-    <>
-      <div className="fixed inset-0 overflow-hidden bg-black text-white select-none">
-        {/* HEADER IMMERSIF */}
-        <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center pt-[calc(env(safe-area-inset-top,0px)+1rem)]">
-          <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/10 bg-black/40 p-1.5 shadow-2xl backdrop-blur-xl">
-            <button 
-              onClick={() => setFeedMode('following')}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-[11px] font-bold tracking-wide transition outline-none",
-                feedMode === 'following' ? "bg-white/10 text-white shadow-inner" : "text-white/60 hover:text-white"
-              )}
-            >
-              Abonnements
-            </button>
-            <button 
-              onClick={() => setFeedMode('for-you')}
-              className={cn(
-                "rounded-full px-5 py-1.5 text-[11px] font-black tracking-wide transition outline-none",
-                feedMode === 'for-you' ? "bg-white/10 text-white shadow-inner" : "text-white/60 hover:text-white"
-              )}
-            >
-              Pour toi
-            </button>
-          </div>
-        </header>
+    <div className="flex flex-col h-screen md:h-full bg-black md:bg-transparent overflow-hidden">
+      {/* HEADER FIXE */}
+      <header className="fixed inset-x-0 top-0 z-50 flex justify-center pt-[calc(env(safe-area-inset-top,0px)+1rem)] md:pt-6 pointer-events-none md:ml-20 lg:ml-64">
+        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/10 md:border-neutral-200 bg-black/40 md:bg-white/80 p-1.5 shadow-2xl backdrop-blur-xl">
+          <button 
+            onClick={() => setFeedMode('following')}
+            className={cn(
+              "rounded-full px-4 py-1.5 text-[11px] font-bold tracking-wide transition outline-none",
+              feedMode === 'following' 
+                ? "bg-white/10 md:bg-neutral-900 text-white shadow-inner" 
+                : "text-white/60 md:text-neutral-500 hover:text-white md:hover:text-neutral-900"
+            )}
+          >
+            Abonnements
+          </button>
+          <button 
+            onClick={() => setFeedMode('for-you')}
+            className={cn(
+              "rounded-full px-5 py-1.5 text-[11px] font-black tracking-wide transition outline-none",
+              feedMode === 'for-you' 
+                ? "bg-white/10 md:bg-neutral-900 text-white shadow-inner" 
+                : "text-white/60 md:text-neutral-500 hover:text-white md:hover:text-neutral-900"
+            )}
+          >
+            Pour toi
+          </button>
+        </div>
+      </header>
 
-        <main
-          ref={feedRef}
-          className="zap-feed bg-black"
-        >
+      <main
+        ref={feedRef}
+        className="zap-feed bg-black md:bg-transparent flex-1"
+      >
+        <div className="md:max-w-[480px] lg:max-w-[800px] mx-auto md:py-10">
           {filteredVideos.length > 0 ? filteredVideos.map((video, index) => {
             const isLiked = likedVideos.includes(video.id);
             const isBookmarked = bookmarkedVideos.includes(video.id);
@@ -429,7 +391,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
               <section
                 key={video.id}
                 data-video-id={video.id}
-                className="zap-video"
+                className="zap-video md:mb-8 md:rounded-[2.5rem] md:shadow-2xl md:border md:border-neutral-200/20 md:h-[calc(100vh-80px)] lg:h-[calc(100vh-120px)] overflow-hidden"
               >
                 <div 
                   className="absolute inset-0 bg-black cursor-pointer"
@@ -447,16 +409,11 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
                     className="w-full h-full object-cover pointer-events-none"
                     onLoadedMetadata={(e) => {
                       const d = e.currentTarget.duration;
-                      if (Number.isFinite(d)) {
-                        setDurationState(prev => ({ ...prev, [video.id]: d }));
-                      }
+                      if (Number.isFinite(d)) setDurationState(prev => ({ ...prev, [video.id]: d }));
                     }}
                     onTimeUpdate={(e) => {
                       const timeVal = e.currentTarget.currentTime;
-                      setProgressState(prev => {
-                        if (prev[video.id] === timeVal) return prev;
-                        return { ...prev, [video.id]: timeVal };
-                      });
+                      setProgressState(prev => prev[video.id] === timeVal ? prev : { ...prev, [video.id]: timeVal });
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent via-50% to-black/90 pointer-events-none" />
@@ -478,18 +435,8 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
                         style={{ left: activeHeartAnimation.x - 48, top: activeHeartAnimation.y - 48 }}
                       >
                         <motion.div
-                          initial={{ scale: 0.3, opacity: 0 }}
-                          animate={{ scale: 1.5, opacity: [0, 0.3, 0] }}
-                          transition={{ duration: 0.5 }}
-                          className="absolute h-20 w-20 rounded-full bg-white/10 blur-xl"
-                        />
-                        <motion.div
                           initial={{ scale: 0.1, rotate: -15, opacity: 0 }}
-                          animate={{
-                            scale: [0.1, 1.3, 0.95, 1.05, 1],
-                            rotate: [-15, 10, -5, 2, 0],
-                            opacity: [0, 1, 1, 1, 0],
-                          }}
+                          animate={{ scale: [0.1, 1.3, 0.95, 1.05, 1], rotate: [-15, 10, -5, 2, 0], opacity: [0, 1, 1, 1, 0] }}
                           transition={{ duration: 0.7, ease: 'easeOut' }}
                         >
                           <Heart className="h-20 w-20 fill-white text-white drop-shadow-2xl" strokeWidth={1.5} />
@@ -498,137 +445,105 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
                     )}
                   </AnimatePresence>
 
-                  {/* INTERACTIONS DROITE - AJUSTÉES AVEC SAFE AREA BOTTOM */}
-                  <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+110px)] right-3 z-30 flex flex-col items-center gap-4">
-                    <div className="flex flex-col items-center">
-                      <button
-                        onClick={() => handleToggleLike(video.id)}
-                        className={cn(
-                          "flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white shadow-lg backdrop-blur-md active:scale-90 transition-all outline-none duration-150 select-none",
-                          isLiked && "text-primary border-primary/40 bg-primary/10"
-                        )}
-                      >
-                        <Heart className={cn("h-5 w-5", isLiked && "fill-primary stroke-primary")} />
-                      </button>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow-md select-none">{formatCount(video.likes)}</span>
-                    </div>
+                  {/* ACTIONS DROITE */}
+                  <div className="absolute bottom-28 right-3 z-30 flex flex-col items-center gap-4 md:bottom-20 md:right-6 lg:right-10">
+                    <InteractionButton 
+                      onClick={() => handleToggleLike(video.id)}
+                      active={isLiked}
+                      icon={<Heart className={cn("h-6 w-6", isLiked && "fill-primary stroke-primary")} />}
+                      label={formatCount(video.likes)}
+                      activeColor="text-primary"
+                    />
 
-                    <div className="flex flex-col items-center">
-                      <button
-                        onClick={() => openCommentsSheet(video)}
-                        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white shadow-lg backdrop-blur-md active:scale-90 transition-all outline-none duration-150 select-none"
-                      >
-                        <MessageCircle className="h-5 w-5" />
-                      </button>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow-md select-none">{formatCount(video.comments)}</span>
-                    </div>
+                    <InteractionButton 
+                      onClick={() => openCommentsSheet(video)}
+                      icon={<MessageCircle className="h-6 w-6" />}
+                      label={formatCount(video.comments)}
+                    />
 
-                    <div className="flex flex-col items-center">
-                      <button
-                        onClick={() => handleToggleBookmark(video.id)}
-                        className={cn(
-                          "flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white shadow-lg backdrop-blur-md active:scale-90 transition-all outline-none duration-150 select-none",
-                          isBookmarked && "text-yellow-400 border-yellow-400/40 bg-yellow-400/10"
-                        )}
-                      >
-                        <Bookmark className={cn("h-5 w-5", isBookmarked && "fill-yellow-400 stroke-yellow-400")} />
-                      </button>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow-md select-none">{formatCount(video.bookmarks)}</span>
-                    </div>
+                    <InteractionButton 
+                      onClick={() => handleToggleBookmark(video.id)}
+                      active={isBookmarked}
+                      icon={<Bookmark className={cn("h-6 w-6", isBookmarked && "fill-yellow-400 stroke-yellow-400")} />}
+                      label={formatCount(video.bookmarks)}
+                      activeColor="text-yellow-400"
+                    />
 
-                    <div className="flex flex-col items-center">
-                      <button
-                        onClick={() => openMenuSheet(video)}
-                        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white shadow-lg backdrop-blur-md active:scale-90 transition-all outline-none duration-150 select-none"
-                      >
-                        <MoreVertical className="h-5 w-5" />
-                      </button>
-                    </div>
+                    <InteractionButton 
+                      onClick={() => handleNativeShare(video)}
+                      icon={<Share2 className="h-5 w-5" />}
+                      label={formatCount(video.shares)}
+                    />
 
-                    <div className="flex flex-col items-center pt-1">
+                    <div className="flex flex-col items-center pt-2">
                       <button
                         onClick={() => router.push(`/zap/disque/${video.id}`)}
-                        className="relative flex h-10 w-10 items-center justify-center rounded-full border-2 border-white/30 bg-neutral-900 shadow-xl overflow-hidden active:scale-90 transition-all outline-none duration-150 select-none animate-spin"
-                        style={{ animationDuration: '3s' }}
+                        className="relative flex h-11 w-11 items-center justify-center rounded-full border-2 border-white/30 bg-neutral-900 shadow-xl overflow-hidden animate-spin"
+                        style={{ animationDuration: '4s' }}
                       >
-                        <div className="absolute w-4 h-4 rounded-full bg-primary flex items-center justify-center z-10 shadow-sm">
-                          <Music className="h-2 w-2 text-white animate-pulse" />
+                        <img src={`https://picsum.photos/seed/${video.creator}/48/48`} className="w-full h-full object-cover mix-blend-luminosity" alt="Disc" />
+                        <div className="absolute w-4 h-4 rounded-full bg-primary flex items-center justify-center z-10 shadow-sm border border-white/20">
+                          <Music className="h-2 w-2 text-white" />
                         </div>
-                        <img 
-                          src={`https://picsum.photos/seed/${video.creator}/40/40`} 
-                          className="w-full h-full object-cover opacity-60 mix-blend-luminosity pointer-events-none" 
-                          alt="Disc"
-                        />
                       </button>
                     </div>
                   </div>
 
-                  {/* DESCRIPTION GAUCHE - AJUSTÉE AVEC SAFE AREA BOTTOM */}
-                  <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+105px)] left-4 right-16 z-20 text-left pointer-events-none">
-                    <div className="space-y-1.5 pointer-events-auto max-w-[85%]">
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full border border-white/30 overflow-hidden shrink-0 shadow-md">
-                          <img 
-                            src={`https://picsum.photos/seed/${video.creator}/48/48`} 
-                            alt={video.fullName} 
-                            className="w-full h-full object-cover" 
-                          />
+                  {/* INFOS GAUCHE */}
+                  <div className="absolute bottom-28 left-4 right-16 z-20 text-left pointer-events-none md:bottom-20 md:left-8">
+                    <div className="space-y-3 pointer-events-auto max-w-[85%]">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full border-2 border-white/40 overflow-hidden shrink-0 shadow-xl">
+                          <img src={`https://picsum.photos/seed/${video.creator}/64/64`} alt={video.fullName} className="w-full h-full object-cover" />
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-black text-white drop-shadow-md">{video.fullName}</span>
-                          {user?.uid !== video.creatorId && (
-                            <button
-                              onClick={() => handleToggleFollow(video.creatorId)}
-                              className={cn(
-                                "text-[10px] font-black px-2.5 py-1 rounded-full transition-transform shrink-0 uppercase tracking-tight active:scale-95 outline-none select-none",
-                                isFollowed ? "bg-white/20 text-white/90" : "bg-primary text-white"
-                              )}
-                            >
-                              {isFollowed ? 'Suivi' : 'Suivre'}
-                            </button>
-                          )}
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-sm font-black text-white drop-shadow-md">{video.fullName}</span>
+                            {user?.uid !== video.creatorId && (
+                              <button
+                                onClick={() => handleToggleFollow(video.creatorId)}
+                                className={cn(
+                                  "text-[10px] font-black px-3 py-1 rounded-full transition-transform shrink-0 uppercase tracking-tight active:scale-95",
+                                  isFollowed ? "bg-white/20 text-white" : "bg-primary text-white shadow-lg"
+                                )}
+                              >
+                                {isFollowed ? 'Suivi' : 'Suivre'}
+                              </button>
+                            )}
+                          </div>
+                          <span className="text-[10px] font-bold text-white/60 tracking-wider uppercase">{video.institution}</span>
                         </div>
                       </div>
 
-                      <div className="space-y-0.5 text-white">
-                        <h3 className="text-xs font-black drop-shadow-sm leading-tight truncate">
-                          {video.title}
-                        </h3>
-                        <p className="text-[11px] font-medium text-white/90 drop-shadow-sm leading-snug line-clamp-2">{video.description}</p>
-                        
-                        <div className="flex items-center gap-1.5 text-[10px] text-white/80 font-semibold pt-0.5">
-                          <Music className="w-3 h-3 text-white/70 animate-pulse shrink-0" />
-                          <span className="truncate max-w-[180px] drop-shadow-sm font-mono tracking-tight">{video.audioName}</span>
+                      <div className="space-y-1 text-white">
+                        <h3 className="text-sm font-black drop-shadow-sm leading-tight">{video.title}</h3>
+                        <p className="text-xs font-medium text-white/90 drop-shadow-sm leading-snug line-clamp-2 md:line-clamp-none">{video.description}</p>
+                        <div className="flex items-center gap-2 text-[11px] text-white/80 font-black pt-1">
+                          <Music className="w-3.5 h-3.5 text-primary animate-pulse shrink-0" />
+                          <span className="truncate max-w-[200px] font-mono tracking-tight">{video.audioName}</span>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* BARRE DE PROGRESSION - COLLÉE AU BAS ABSOLU */}
-                  <div className="absolute bottom-0 left-0 right-0 z-40 h-[3px] bg-white/10">
-                    <div 
-                      className="h-full bg-primary transition-[width] duration-100 origin-left" 
-                      style={{ width: `${currentProgressPercent}%` }} 
-                    />
+                  {/* PROGRESS BAR */}
+                  <div className="absolute bottom-0 left-0 right-0 z-40 h-[4px] bg-white/10">
+                    <div className="h-full bg-primary shadow-[0_0_10px_#ff2700] transition-[width] duration-150" style={{ width: `${currentProgressPercent}%` }} />
                   </div>
                 </div>
               </section>
             );
           }) : (
-            <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-4">
-              <Music className="w-16 h-16 text-neutral-800 opacity-20" />
-              <p className="text-neutral-400 font-bold text-sm">Aucune vidéo dans vos abonnements.</p>
-              <Button 
-                variant="outline" 
-                className="rounded-full text-xs" 
-                onClick={() => setFeedMode('for-you')}
-              >
-                Découvrir des créateurs
-              </Button>
+            <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-4 py-32">
+              <div className="w-20 h-20 bg-neutral-100 rounded-[2.5rem] flex items-center justify-center text-neutral-300">
+                <Music className="w-10 h-10" />
+              </div>
+              <p className="text-neutral-400 font-bold text-sm">Aucune vidéo disponible pour le moment.</p>
+              <Button variant="outline" className="rounded-full text-xs font-black uppercase tracking-widest" onClick={() => setFeedMode('for-you')}>Découvrir</Button>
             </div>
           )}
-        </main>
-      </div>
+        </div>
+      </main>
 
       <AnimatePresence>
         {activeSheet === 'comments' && selectedVideo && (
@@ -637,54 +552,26 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
             comments={currentSelectedVideoComments}
             onClose={closeGlobalSheet}
             onAddComment={handleAddComment}
-            onEditComment={handleEditComment}
-            onDeleteComment={handleDeleteComment}
-            onToggleLikeComment={handleToggleLikeComment}
           />
         )}
-
-        {activeSheet === 'menu' && selectedVideo && (
-          <>
-            <motion.div
-              className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-[2px]"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeGlobalSheet}
-            />
-
-            <motion.div
-              className="fixed inset-x-0 bottom-0 z-[100] max-h-[75dvh] overflow-hidden rounded-t-[2.5rem] border-t border-white/10 bg-[#121214]/95 shadow-2xl backdrop-blur-3xl text-white flex flex-col"
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 340 }}
-            >
-              <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-white/20 shrink-0 cursor-pointer" onClick={closeGlobalSheet} />
-
-              <div className="p-5 space-y-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] text-left">
-                <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-2 mb-2">Options du projet</p>
-                
-                <button 
-                  onClick={() => { handleToggleBookmark(selectedVideo.id); closeGlobalSheet(); }}
-                  className="w-full p-4 bg-white/5 hover:bg-white/10 text-sm font-bold rounded-2xl flex items-center gap-3 transition-colors outline-none active:scale-[0.99]"
-                >
-                  <Bookmark className={cn("w-4 h-4", bookmarkedVideos.includes(selectedVideo.id) ? "text-yellow-400" : "text-white")} />
-                  {bookmarkedVideos.includes(selectedVideo.id) ? "Retirer des favoris" : "Enregistrer dans mes favoris"}
-                </button>
-
-                <button 
-                  onClick={() => { handleNativeShare(selectedVideo); closeGlobalSheet(); }}
-                  className="w-full p-4 bg-white/5 hover:bg-white/10 text-sm font-bold rounded-2xl flex items-center gap-3 transition-colors outline-none active:scale-[0.99]"
-                >
-                  <Music className="w-4 h-4 text-primary" />
-                  Partager le projet créatif
-                </button>
-              </div>
-            </motion.div>
-          </>
-        )}
       </AnimatePresence>
-    </>
+    </div>
+  );
+}
+
+function InteractionButton({ onClick, icon, label, active, activeColor }: { onClick: () => void, icon: React.ReactNode, label: string, active?: boolean, activeColor?: string }) {
+  return (
+    <div className="flex flex-col items-center">
+      <button
+        onClick={onClick}
+        className={cn(
+          "flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white shadow-xl backdrop-blur-md active:scale-90 transition-all outline-none",
+          active && (activeColor || "text-primary border-primary/20 bg-primary/10")
+        )}
+      >
+        {icon}
+      </button>
+      <span className="mt-1.5 text-[11px] font-black text-white drop-shadow-lg select-none uppercase tracking-tighter">{label}</span>
+    </div>
   );
 }
