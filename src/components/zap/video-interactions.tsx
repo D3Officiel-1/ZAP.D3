@@ -138,9 +138,9 @@ export function VideoInteractions({
         className="mt-0.5 relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-neutral-900 shadow-xl"
       >
         <img
-          src={`https://picsum.photos/seed/${video.creator}/48/48`}
+          src={video.poster || `https://picsum.photos/seed/${video.id}/100/100`}
           className="h-full w-full object-cover animate-spin-slow"
-          alt=""
+          alt="Thumbnail"
           loading="lazy"
         />
         <span className="absolute flex h-4 w-4 items-center justify-center rounded-full border border-white/20 bg-primary shadow-sm">

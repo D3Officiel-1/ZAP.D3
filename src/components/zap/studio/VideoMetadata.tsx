@@ -55,10 +55,17 @@ export function VideoMetadata({ videoPreview, onPublish, onBack, isPublishing }:
             </div>
           </div>
           
-          <div className="relative w-28 aspect-[9/16] rounded-2xl overflow-hidden bg-neutral-900 shrink-0 border-4 border-white shadow-2xl rotate-2 transition-transform active:rotate-0">
-            <video src={videoPreview} className="w-full h-full object-cover opacity-60" muted playsInline />
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-              <span className="text-[8px] font-black text-white uppercase tracking-widest text-center px-2 drop-shadow-md">Couverture</span>
+          <div className="relative w-28 aspect-[9/16] rounded-2xl overflow-hidden bg-black shrink-0 border-4 border-white shadow-2xl rotate-2 transition-transform active:rotate-0">
+            <video 
+              src={videoPreview} 
+              className="w-full h-full object-cover" 
+              autoPlay 
+              loop 
+              muted 
+              playsInline 
+            />
+            <div className="absolute inset-0 flex items-center justify-center bg-black/10 pointer-events-none">
+              <span className="text-[8px] font-black text-white uppercase tracking-widest text-center px-2 drop-shadow-md">Aperçu direct</span>
             </div>
           </div>
         </div>
