@@ -496,18 +496,6 @@ const VideoCard = memo(function VideoCard({
                 {video.description || "Aucune description fournie pour ce talent ZAP!."}
               </p>
             </div>
-
-            <div className="flex flex-col gap-2 pt-1 md:items-end">
-              <div className={cn(
-                "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl max-w-full overflow-hidden",
-                "md:flex-row-reverse md:bg-primary/5 md:border-primary/20"
-              )}>
-                <Music className="h-3.5 w-3.5 shrink-0 text-primary animate-pulse" />
-                <span className="truncate font-mono text-[10px] font-black text-white/90 uppercase tracking-tighter">
-                  {video.audioName}
-                </span>
-              </div>
-            </div>
           </div>
         </motion.div>
       </div>
