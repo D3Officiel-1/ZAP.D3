@@ -139,11 +139,11 @@ export default function RegisterPage() {
         </button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-6 pt-[calc(env(safe-area-inset-top,0px)+4rem)] pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] z-10 overflow-y-auto no-scrollbar">
+      <main className="flex-1 flex justify-center p-6 pt-[calc(env(safe-area-inset-top,0px)+5rem)] md:items-center md:pt-0 z-10 overflow-y-auto no-scrollbar">
         <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-md space-y-8 bg-white/50 backdrop-blur-sm p-8 rounded-[3rem] border border-neutral-100 shadow-xl md:bg-white md:p-10"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md space-y-8 md:bg-white/50 md:backdrop-blur-sm p-2 md:p-10 md:rounded-[3rem] md:border md:border-neutral-100 md:shadow-xl"
         >
           <div className="flex justify-center gap-2">
             {[1, 2].map((s) => (
