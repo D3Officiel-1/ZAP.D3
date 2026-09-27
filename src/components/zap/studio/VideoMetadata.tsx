@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ArrowLeft, AtSign, Hash, Globe, ChevronRight, MessageCircle, Lock, Sparkles, Send } from 'lucide-react';
+import { ArrowLeft, AtSign, Hash, Globe, ChevronRight, MessageCircle, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { motion } from 'framer-motion';
 
 interface VideoMetadataProps {
   videoPreview: string;
@@ -19,8 +18,8 @@ export function VideoMetadata({ videoPreview, onPublish, onBack, isPublishing }:
   const [allowComments, setAllowComments] = useState(true);
 
   return (
-    <div className="fixed inset-0 bg-[#F9F9FC] z-50 flex flex-col h-[100dvh] text-neutral-900 overflow-y-auto">
-      <header className="sticky top-0 bg-white/80 backdrop-blur-xl border-b border-neutral-100 px-6 h-16 flex items-center justify-between z-20">
+    <div className="fixed inset-0 bg-[#F9F9FC] z-50 flex flex-col h-[100dvh] text-neutral-900 overflow-y-auto w-full">
+      <header className="sticky top-0 bg-white/80 backdrop-blur-xl border-b border-neutral-100 px-6 h-16 flex items-center justify-between z-20 w-full">
         <button onClick={onBack} className="p-2 -ml-2 text-neutral-600 active:scale-90 transition-transform">
           <ArrowLeft className="w-6 h-6" />
         </button>
@@ -36,7 +35,7 @@ export function VideoMetadata({ videoPreview, onPublish, onBack, isPublishing }:
                 placeholder="Dis-en plus sur ta création... #zap #ecole"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="border-none bg-white p-4 rounded-3xl resize-none h-40 text-base font-bold placeholder:text-neutral-300 focus-visible:ring-4 focus-visible:ring-primary/5 shadow-sm"
+                className="border-none bg-white p-4 rounded-3xl resize-none h-44 text-base font-bold placeholder:text-neutral-300 focus-visible:ring-4 focus-visible:ring-primary/5 shadow-sm"
               />
               <div className="absolute bottom-4 left-4 flex gap-2">
                 <TagButton icon={<Hash className="w-3.5 h-3.5" />} label="Hashtag" />
@@ -45,7 +44,7 @@ export function VideoMetadata({ videoPreview, onPublish, onBack, isPublishing }:
             </div>
           </div>
           
-          <div className="relative w-28 aspect-[3/4] rounded-[2rem] overflow-hidden bg-neutral-900 shrink-0 border-4 border-white shadow-2xl rotate-2">
+          <div className="relative w-28 aspect-[9/16] rounded-2xl overflow-hidden bg-neutral-900 shrink-0 border-4 border-white shadow-2xl rotate-2">
             <video src={videoPreview} className="w-full h-full object-cover opacity-60" />
             <div className="absolute inset-0 flex items-center justify-center bg-black/20">
               <span className="text-[8px] font-black text-white uppercase tracking-widest text-center px-2">Couverture</span>
@@ -62,17 +61,12 @@ export function VideoMetadata({ videoPreview, onPublish, onBack, isPublishing }:
               title="Commentaires" 
               right={<Switch checked={allowComments} onCheckedChange={setAllowComments} />}
             />
-            <OptionRow 
-              icon={<Sparkles className="w-5 h-5 text-amber-500" />} 
-              title="Autoriser le Remix" 
-              right={<Switch defaultChecked />}
-            />
           </div>
         </div>
       </main>
 
-      <footer className="p-6 border-t border-neutral-100 bg-white/80 backdrop-blur-xl space-y-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
-        <div className="flex gap-4">
+      <footer className="p-6 border-t border-neutral-100 bg-white/80 backdrop-blur-xl space-y-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] w-full">
+        <div className="flex gap-4 max-w-lg mx-auto w-full">
           <Button variant="outline" className="flex-1 h-16 rounded-3xl border-neutral-200 font-[1000] text-[10px] uppercase tracking-widest text-neutral-400">
             Brouillons
           </Button>

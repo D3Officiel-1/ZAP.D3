@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { X, Zap, ZapOff, RefreshCcw, Check, ImageIcon, Timer as TimerIcon, Music, Layers, Wand2 } from 'lucide-react';
+import { X, Zap, ZapOff, RefreshCcw, Check, ImageIcon, Timer as TimerIcon, Music, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -49,7 +49,12 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
     try {
       if (stream) stream.getTracks().forEach(track => track.stop());
       const newStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } },
+        video: { 
+          facingMode, 
+          width: { ideal: 1920 }, 
+          height: { ideal: 1080 },
+          aspectRatio: 9/16
+        },
         audio: true
       });
       setStream(newStream);
@@ -106,39 +111,9 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   const progressPercent = (recordingDuration / MAX_DURATION) * 100;
 
   return (
-    <div className="fixed inset-0 bg-black z-50 flex flex-col overflow-hidden h-[100dvh]">
-      {/* Top Progress Bar */}
-      <div className="absolute top-4 inset-x-4 h-1 bg-white/20 rounded-full z-50 overflow-hidden backdrop-blur-md">
-        <motion.div 
-          className="h-full bg-primary"
-          initial={{ width: 0 }}
-          animate={{ width: `${progressPercent}%` }}
-          transition={{ duration: 0.1 }}
-        />
-      </div>
-
-      {/* Header Buttons */}
-      <header className="absolute top-0 left-0 right-0 z-40 flex items-center justify-between p-6 pt-10 pointer-events-none">
-        <button 
-          onClick={onCancel} 
-          className="p-2.5 bg-black/30 backdrop-blur-xl rounded-full text-white pointer-events-auto active:scale-90 transition-all border border-white/10"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </header>
-
-      {/* Right Sidebar Controls - Radical Reinvention */}
-      <aside className="absolute right-4 top-24 z-40 flex flex-col items-center pointer-events-auto">
-        <div className="bg-black/30 backdrop-blur-2xl rounded-3xl border border-white/10 p-2 flex flex-col gap-5 shadow-2xl">
-          <ControlButton icon={<RefreshCcw className="w-5 h-5" />} label="Flip" onClick={() => setFacingMode(prev => prev === 'user' ? 'environment' : 'user')} />
-          <ControlButton icon={flash ? <Zap className="w-5 h-5" /> : <ZapOff className="w-5 h-5" />} label="Flash" onClick={() => setFlash(!flash)} active={flash} />
-          <ControlButton icon={<TimerIcon className="w-5 h-5" />} label="Timer" onClick={startCountdown} />
-          <ControlButton icon={<Layers className="w-5 h-5" />} label="Styles" />
-        </div>
-      </aside>
-
-      {/* Camera Preview */}
-      <div className="absolute inset-0 z-10">
+    <div className="fixed inset-0 bg-black z-50 overflow-hidden h-[100dvh] w-full">
+      {/* Camera Feed Background */}
+      <div className="absolute inset-0 z-0 bg-black">
         <video 
           ref={videoRef} 
           autoPlay 
@@ -151,82 +126,114 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         />
       </div>
 
-      {/* Countdown Overlay */}
-      <AnimatePresence>
-        {countdown !== null && (
+      {/* Interface Layer */}
+      <div className="relative z-10 h-full w-full flex flex-col pointer-events-none">
+        
+        {/* Top Progress Bar */}
+        <div className="absolute top-4 inset-x-4 h-1 bg-white/20 rounded-full z-50 overflow-hidden backdrop-blur-md">
           <motion.div 
-            initial={{ opacity: 0, scale: 0.5 }} 
-            animate={{ opacity: 1, scale: 1 }} 
-            exit={{ opacity: 0, scale: 2 }} 
-            className="absolute inset-0 z-[60] flex items-center justify-center bg-black/20 backdrop-blur-sm"
-          >
-            <span className="text-9xl font-black text-white drop-shadow-[0_0_40px_rgba(0,0,0,0.5)] italic">{countdown}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Footer Controls */}
-      <footer className="absolute bottom-0 left-0 right-0 z-40 px-8 pb-[calc(env(safe-area-inset-bottom,20px)+2rem)] flex items-center justify-between pointer-events-auto">
-        {/* Gallery */}
-        <button 
-          onClick={onGalleryClick} 
-          className="flex flex-col items-center gap-1 group"
-        >
-          <div className="w-12 h-12 bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/20 group-active:scale-90 transition-all overflow-hidden">
-            <ImageIcon className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-[10px] font-black uppercase text-white/60 tracking-wider">Galerie</span>
-        </button>
-
-        {/* Record Button */}
-        <button 
-          onClick={() => isRecording ? stopRecording() : startRecording()}
-          className="relative flex items-center justify-center"
-        >
-          {/* Inner Light Ring */}
-          <motion.div 
-            animate={{ 
-              scale: isRecording ? [1, 1.2, 1] : 1,
-              opacity: isRecording ? [0.5, 0.8, 0.5] : 0.3
-            }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            className="absolute inset-[-10px] rounded-full bg-primary/30 blur-md"
+            className="h-full bg-primary"
+            initial={{ width: 0 }}
+            animate={{ width: `${progressPercent}%` }}
+            transition={{ duration: 0.1 }}
           />
-          
-          <div className={cn(
-            "w-20 h-20 rounded-full border-4 flex items-center justify-center transition-all duration-300",
-            isRecording ? "border-primary/50" : "border-white"
-          )}>
-            <div className={cn(
-              "bg-primary transition-all duration-300",
-              isRecording ? "w-8 h-8 rounded-lg" : "w-16 h-16 rounded-full"
-            )} />
-          </div>
-
-          {isRecording && (
-            <div className="absolute -top-14 bg-primary text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg">
-              {Math.floor(recordingDuration)}s
-            </div>
-          )}
-        </button>
-
-        {/* Validation Button */}
-        <div className="w-12 flex justify-center">
-          <AnimatePresence>
-            {recordedChunks.length > 0 && !isRecording && (
-              <motion.button 
-                initial={{ scale: 0, rotate: -20 }} 
-                animate={{ scale: 1, rotate: 0 }} 
-                exit={{ scale: 0 }}
-                onClick={handleFinish}
-                className="w-14 h-14 bg-emerald-500 rounded-full flex items-center justify-center shadow-xl shadow-emerald-500/20 active:scale-90 transition-all"
-              >
-                <Check className="w-7 h-7 text-white stroke-[4]" />
-              </motion.button>
-            )}
-          </AnimatePresence>
         </div>
-      </footer>
+
+        {/* Header */}
+        <header className="flex items-center justify-between p-6 pt-10 pointer-events-auto">
+          <button 
+            onClick={onCancel} 
+            className="p-2.5 bg-black/30 backdrop-blur-xl rounded-full text-white active:scale-90 transition-all border border-white/10"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </header>
+
+        <div className="flex-1" />
+
+        {/* Right Sidebar Controls */}
+        <aside className="absolute right-4 top-24 z-40 flex flex-col items-center pointer-events-auto">
+          <div className="bg-black/30 backdrop-blur-2xl rounded-3xl border border-white/10 p-2 flex flex-col gap-5 shadow-2xl">
+            <ControlButton icon={<RefreshCcw className="w-5 h-5" />} label="Flip" onClick={() => setFacingMode(prev => prev === 'user' ? 'environment' : 'user')} />
+            <ControlButton icon={flash ? <Zap className="w-5 h-5" /> : <ZapOff className="w-5 h-5" />} label="Flash" onClick={() => setFlash(!flash)} active={flash} />
+            <ControlButton icon={<TimerIcon className="w-5 h-5" />} label="Timer" onClick={startCountdown} />
+            <ControlButton icon={<Layers className="w-5 h-5" />} label="Styles" />
+          </div>
+        </aside>
+
+        {/* Countdown Overlay */}
+        <AnimatePresence>
+          {countdown !== null && (
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.5 }} 
+              animate={{ opacity: 1, scale: 1 }} 
+              exit={{ opacity: 0, scale: 2 }} 
+              className="absolute inset-0 z-[60] flex items-center justify-center bg-black/20 backdrop-blur-sm pointer-events-none"
+            >
+              <span className="text-9xl font-black text-white drop-shadow-[0_0_40px_rgba(0,0,0,0.5)] italic">{countdown}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Footer Controls */}
+        <footer className="px-8 pb-[calc(env(safe-area-inset-bottom,20px)+2rem)] flex items-center justify-between pointer-events-auto shrink-0">
+          <button 
+            onClick={onGalleryClick} 
+            className="flex flex-col items-center gap-1 group w-12"
+          >
+            <div className="w-12 h-12 bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/20 group-active:scale-90 transition-all overflow-hidden">
+              <ImageIcon className="w-5 h-5 text-white" />
+            </div>
+            <span className="text-[10px] font-black uppercase text-white/60 tracking-wider">Galerie</span>
+          </button>
+
+          <button 
+            onClick={() => isRecording ? stopRecording() : startRecording()}
+            className="relative flex items-center justify-center"
+          >
+            <motion.div 
+              animate={{ 
+                scale: isRecording ? [1, 1.2, 1] : 1,
+                opacity: isRecording ? [0.5, 0.8, 0.5] : 0.3
+              }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+              className="absolute inset-[-10px] rounded-full bg-primary/30 blur-md"
+            />
+            
+            <div className={cn(
+              "w-20 h-20 rounded-full border-4 flex items-center justify-center transition-all duration-300",
+              isRecording ? "border-primary/50" : "border-white"
+            )}>
+              <div className={cn(
+                "bg-primary transition-all duration-300",
+                isRecording ? "w-8 h-8 rounded-lg" : "w-16 h-16 rounded-full"
+              )} />
+            </div>
+
+            {isRecording && (
+              <div className="absolute -top-14 bg-primary text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg">
+                {Math.floor(recordingDuration)}s
+              </div>
+            )}
+          </button>
+
+          <div className="w-12 flex justify-center">
+            <AnimatePresence>
+              {recordedChunks.length > 0 && !isRecording && (
+                <motion.button 
+                  initial={{ scale: 0, rotate: -20 }} 
+                  animate={{ scale: 1, rotate: 0 }} 
+                  exit={{ scale: 0 }}
+                  onClick={handleFinish}
+                  className="w-14 h-14 bg-emerald-500 rounded-full flex items-center justify-center shadow-xl shadow-emerald-500/20 active:scale-90 transition-all"
+                >
+                  <Check className="w-7 h-7 text-white stroke-[4]" />
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
