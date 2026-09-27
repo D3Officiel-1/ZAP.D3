@@ -338,8 +338,6 @@ const VideoCard = memo(function VideoCard({
     onFollow(video.creatorId);
   }, [onFollow, video.creatorId]);
 
-  const currentSeconds = duration * progress;
-
   return (
     <section
       data-video-id={video.id}
@@ -549,17 +547,6 @@ const VideoCard = memo(function VideoCard({
                   {video.audioName}
                 </span>
               </div>
-
-              {isActive && duration > 0 && (
-                <div className="flex items-center gap-2 tabular-nums">
-                  <div className="h-1 w-12 rounded-full bg-white/10 overflow-hidden md:hidden">
-                     <div className="h-full bg-primary" style={{ width: `${progress * 100}%` }} />
-                  </div>
-                  <span className="text-[9px] font-black tracking-widest text-white/40 uppercase">
-                    {formatTime(currentSeconds)} <span className="opacity-30">/</span> {formatTime(duration)}
-                  </span>
-                </div>
-              )}
             </div>
           </div>
         </motion.div>
