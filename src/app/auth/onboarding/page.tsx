@@ -173,8 +173,8 @@ export default function OnboardingPage() {
         />
       </div>
 
-      <main className="flex-1 flex items-center justify-center p-6 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] z-10 overflow-y-auto no-scrollbar">
-        <div className="w-full max-w-md space-y-8 bg-white/50 backdrop-blur-sm p-8 rounded-[3rem] border border-neutral-100 shadow-xl md:bg-white">
+      <main className="flex-1 flex justify-center p-6 pt-[calc(env(safe-area-inset-top,0px)+3rem)] md:items-center md:pt-0 z-10 overflow-y-auto no-scrollbar">
+        <div className="w-full max-w-md space-y-8 p-2 md:bg-white/50 md:backdrop-blur-sm md:p-10 md:rounded-[3rem] md:border md:border-neutral-100 md:shadow-xl">
           <div className="flex justify-center gap-2">
             {[1, 2, 3, 4, 5].map((s) => (
               <div 
