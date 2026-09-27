@@ -93,6 +93,7 @@ export default function UserProfilePage() {
           commune={profile.commune}
           company={profile.company}
           link={profile.links?.[0]?.url}
+          avatarUrl={profile.avatar || profile.photoURL}
         />
 
         {!isMyProfile && (

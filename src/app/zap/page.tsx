@@ -51,6 +51,7 @@ export type Video = {
   poster: string;
   audioName: string;
   description: string;
+  creatorAvatar?: string;
 };
 
 type Comment = {
@@ -425,6 +426,7 @@ export default function FeedPage() {
               data.poster || `https://picsum.photos/seed/${item.id}/600/1000`,
             audioName: data.audioName || 'Original Audio',
             description: data.description || '',
+            creatorAvatar: data.creatorAvatar || null,
           };
         });
 
@@ -590,7 +592,7 @@ export default function FeedPage() {
 
       if (firestore) {
         updateDoc(doc(firestore, 'videos', id), {
-          bookmarks: increment(active ? 1 : -1)
+          bookmarks: increment(1)
         }).catch(console.error);
       }
     },

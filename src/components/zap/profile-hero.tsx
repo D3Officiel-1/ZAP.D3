@@ -12,6 +12,7 @@ interface ProfileHeroProps {
   commune: string;
   company: string;
   isPublic: boolean;
+  avatarUrl?: string;
 }
 
 export function ProfileHero({
@@ -23,6 +24,7 @@ export function ProfileHero({
   commune,
   company,
   isPublic,
+  avatarUrl,
 }: ProfileHeroProps) {
   return (
     <div className="flex items-start justify-between gap-6 pt-4 pb-6">
@@ -77,8 +79,16 @@ export function ProfileHero({
 
       <div className="shrink-0 flex items-center justify-end pt-1">
         <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full p-1.5 bg-gradient-to-tr from-primary via-purple-600 to-orange-500 shadow-2xl transition-all duration-300 hover:scale-105">
-          <div className="w-full h-full rounded-full border-4 border-white overflow-hidden bg-neutral-100 flex flex-col items-center justify-center text-neutral-400 shadow-inner">
-            <User className="w-16 h-16 md:w-20 md:h-20 text-neutral-300 stroke-[1.5]" />
+          <div className="w-full h-full rounded-full border-4 border-white overflow-hidden bg-neutral-100 flex items-center justify-center shadow-inner relative">
+            {avatarUrl ? (
+              <img 
+                src={avatarUrl} 
+                alt={displayName} 
+                className="w-full h-full object-cover" 
+              />
+            ) : (
+              <User className="w-16 h-16 md:w-20 md:h-20 text-neutral-300 stroke-[1.5]" />
+            )}
           </div>
         </div>
       </div>

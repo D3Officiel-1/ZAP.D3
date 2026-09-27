@@ -249,6 +249,8 @@ export default function StudioPage() {
             user.name ||
             'Élève ZAP',
 
+          creatorAvatar: user.avatar || user.photoURL || null,
+
           institution:
             user.company ||
             'Établissement ZAP',

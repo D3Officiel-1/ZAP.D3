@@ -24,26 +24,12 @@ import placeholderData from '@/lib/placeholder-images.json';
 import { ProfileHeader } from '@/components/zap/profile-header';
 import { ProfileHero } from '@/components/zap/profile-hero';
 import { ProfileVideoGrid } from '@/components/zap/profile-video-grid';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { XAxis, CartesianGrid, Area, AreaChart } from 'recharts';
-
-const GROWTH_DATA = [
-  { day: 'Lun', views: 400, followers: 12 },
-  { day: 'Mar', views: 300, followers: 8 },
-  { day: 'Mer', views: 900, followers: 25 },
-  { day: 'Jeu', views: 700, followers: 18 },
-  { day: 'Ven', views: 1200, followers: 32 },
-  { day: 'Sam', views: 1500, followers: 45 },
-  { day: 'Dim', views: 1100, followers: 38 },
-];
 
 export default function TikTokProfilePage(props: { params: Promise<any>; searchParams: Promise<any> }) {
   const router = useRouter();
   const fs = useFirestore();
   const { toast } = useToast();
   
-  // Next.js 15: params and searchParams are Promises
-  const resolvedParams = React.use(props.params);
   const resolvedSearchParams = React.use(props.searchParams);
   const scannedUsername = resolvedSearchParams?.user;
 
@@ -120,6 +106,7 @@ export default function TikTokProfilePage(props: { params: Promise<any>; searchP
           bio={profile.bio}
           commune={profile.commune}
           company={profile.company}
+          avatarUrl={profile.avatar || profile.photoURL}
         />
 
         {isScannedProfile && (

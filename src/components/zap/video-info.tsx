@@ -18,9 +18,10 @@ export function VideoInfo({ video, isFollowed, isCurrentUser, onFollow }: VideoI
 
   const handleProfileClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    // Navigation vers la nouvelle route dynamique /zap/[username]
     router.push(`/zap/${video.creator}`);
   };
+
+  const avatarSrc = video.creatorAvatar || `https://picsum.photos/seed/${video.creator}/100/100`;
 
   return (
     <div className={cn(
@@ -47,7 +48,7 @@ export function VideoInfo({ video, isFollowed, isCurrentUser, onFollow }: VideoI
             />
             <div className="relative">
               <img
-                src={`https://picsum.photos/seed/${video.creator}/100/100`}
+                src={avatarSrc}
                 alt={video.fullName}
                 className="h-12 w-12 md:h-16 md:w-16 rounded-[1.25rem] border-2 border-white/20 object-cover shadow-2xl transition-all duration-500 group-hover:rotate-3 group-hover:scale-110 group-hover:border-primary/50"
               />
