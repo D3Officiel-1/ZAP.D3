@@ -345,11 +345,11 @@ const VideoCard = memo(function VideoCard({
       data-video-id={video.id}
       className={cn(
         'relative h-[100svh] w-full shrink-0 overflow-hidden bg-black',
-        'md:my-6 md:h-[calc(100svh-48px)] md:max-w-[500px] md:rounded-[2rem] md:border md:border-white/10 md:shadow-[0_0_80px_rgba(0,0,0,0.55)]',
+        'md:my-6 md:h-[calc(100svh-48px)] md:max-w-[500px] md:rounded-[2rem] md:border md:border-white/10 md:shadow-[0_0_80px_rgba(0,0,0,0.55)] md:overflow-visible',
       )}
     >
       <div
-        className="absolute inset-0 cursor-pointer touch-pan-y bg-black"
+        className="absolute inset-0 cursor-pointer touch-pan-y bg-black md:rounded-[2rem] md:overflow-hidden"
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
       >
@@ -409,7 +409,7 @@ const VideoCard = memo(function VideoCard({
         </AnimatePresence>
       </div>
 
-      <div className="absolute bottom-24 right-3 z-30 flex flex-col items-center gap-3 md:bottom-20 md:right-4">
+      <div className="absolute bottom-24 right-3 z-30 flex flex-col items-center gap-3 md:bottom-0 md:left-[calc(100%+16px)] md:right-auto md:pb-6">
         <InteractionButton
           ariaLabel={isLiked ? 'Retirer le j’aime' : 'Aimer la vidéo'}
           onClick={() => onLike(video.id)}
