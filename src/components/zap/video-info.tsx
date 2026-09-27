@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Check, Sparkles } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import type { Video } from '@/app/zap/page';
@@ -26,7 +26,7 @@ export function VideoInfo({ video, isFollowed, isCurrentUser, onFollow }: VideoI
         className="flex flex-col gap-4 md:items-end md:text-right"
       >
         {/* Avatar et Nom Section */}
-        <div className="flex items-center gap-3 md:flex-row-reverse">
+        <div className="flex items-center gap-2 md:flex-row-reverse">
           <div className="relative shrink-0">
             {/* Anneau de pulsation créative */}
             <motion.div 
@@ -95,11 +95,6 @@ export function VideoInfo({ video, isFollowed, isCurrentUser, onFollow }: VideoI
               <p className="text-[13px] md:text-[15px] font-medium leading-[1.6] text-white/90 drop-shadow-md break-words line-clamp-3 md:line-clamp-none">
                 {video.description}
               </p>
-              
-              <div className="flex items-center gap-2 mt-2 md:justify-end">
-                 <Sparkles className="w-3 h-3 text-primary animate-pulse" />
-                 <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white/40">ZAP! Creative Talent</span>
-              </div>
             </div>
           </motion.div>
         )}
