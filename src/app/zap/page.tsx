@@ -1,16 +1,25 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  Bookmark,
+  Check,
   Heart,
   MessageCircle,
-  Bookmark,
-  Play,
   Music,
+  Play,
+  Share2,
   MoreVertical,
-  Check,
-  Share2
+  Search,
+  Bell,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -18,7 +27,17 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/firebase/auth/use-user';
 import { useFirestore } from '@/firebase/provider';
-import { doc, updateDoc, arrayUnion, arrayRemove, onSnapshot, collection, query, orderBy, getDocs } from 'firebase/firestore';
+import {
+  arrayRemove,
+  arrayUnion,
+  collection,
+  doc,
+  getDocs,
+  onSnapshot,
+  orderBy,
+  query,
+  updateDoc,
+} from 'firebase/firestore';
 import { CommentSheet } from '@/components/zap/comment-sheet';
 
 export type Video = {
@@ -38,6 +57,17 @@ export type Video = {
   description: string;
 };
 
+type Comment = {
+  id: string;
+  user: string;
+  text: string;
+  time: string;
+  likes: number;
+  isLiked: boolean;
+};
+
+type FeedMode = 'for-you' | 'following';
+
 const BACKUP_VIDEOS: Video[] = [
   {
     id: 'vid-1',
@@ -50,10 +80,12 @@ const BACKUP_VIDEOS: Video[] = [
     comments: 2,
     bookmarks: 2100,
     shares: 432,
-    videoUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+    videoUrl:
+      'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
     poster: 'https://picsum.photos/seed/zap1/600/1000',
     audioName: 'Original Audio — Yannick VFX',
-    description: 'Premier test de rendu 3D sur le campus de l\'école. #vfx #coding #zapstudio',
+    description:
+      "Premier test de rendu 3D sur le campus de l'école. #vfx #coding #zapstudio",
   },
   {
     id: 'vid-2',
@@ -66,18 +98,465 @@ const BACKUP_VIDEOS: Video[] = [
     comments: 1,
     bookmarks: 1200,
     shares: 128,
-    videoUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+    videoUrl:
+      'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
     poster: 'https://picsum.photos/seed/zap2/600/1000',
     audioName: 'Tech Talk — Innovation Hub',
-    description: 'Comment nous allons changer la mobility des étudiants à Abidjan. #tech #startup',
+    description:
+      'Comment nous allons changer la mobilité des étudiants à Abidjan. #tech #startup',
   },
 ];
 
 function formatCount(value: number) {
-  if (value >= 1000000) return `${(value / 1000000).toFixed(1).replace('.0', '')} M`;
-  if (value >= 1000) return `${(value / 1000).toFixed(1).replace('.0', '')} K`;
+  if (value >= 1_000_000) {
+    return `${(value / 1_000_000).toFixed(1).replace('.0', '')} M`;
+  }
+  if (value >= 1_000) {
+    return `${(value / 1_000).toFixed(1).replace('.0', '')} K`;
+  }
   return value.toString();
 }
+
+function formatTime(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const minutes = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60)
+    .toString()
+    .padStart(2, '0');
+  return `${minutes}:${secs}`;
+}
+
+function safePoster(video: Video) {
+  return video.poster || `https://picsum.photos/seed/${video.id}/600/1000`;
+}
+
+type InteractionButtonProps = {
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+  active?: boolean;
+  activeColor?: string;
+  ariaLabel: string;
+};
+
+const InteractionButton = memo(function InteractionButton({
+  onClick,
+  icon,
+  label,
+  active,
+  activeColor,
+  ariaLabel,
+}: InteractionButtonProps) {
+  return (
+    <div className="flex flex-col items-center">
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        onClick={onClick}
+        className={cn(
+          'flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white shadow-xl backdrop-blur-md transition-transform duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80',
+          active && (activeColor || 'text-primary border-primary/20 bg-primary/10'),
+        )}
+      >
+        {icon}
+      </button>
+      <span className="mt-1.5 select-none text-[11px] font-black uppercase tracking-tighter text-white drop-shadow-lg">
+        {label}
+      </span>
+    </div>
+  );
+});
+
+type VideoCardProps = {
+  video: Video;
+  isActive: boolean;
+  isNearActive: boolean;
+  isLiked: boolean;
+  isBookmarked: boolean;
+  isFollowed: boolean;
+  isCurrentUser: boolean;
+  onLike: (id: string) => void;
+  onBookmark: (id: string) => void;
+  onFollow: (creatorId: string) => void;
+  onComments: (video: Video) => void;
+  onShare: (video: Video) => void;
+  onMenu: (video: Video) => void;
+  onPausedChange: (id: string, paused: boolean) => void;
+};
+
+const VideoCard = memo(function VideoCard({
+  video,
+  isActive,
+  isNearActive,
+  isLiked,
+  isBookmarked,
+  isFollowed,
+  isCurrentUser,
+  onLike,
+  onBookmark,
+  onFollow,
+  onComments,
+  onShare,
+  onMenu,
+  onPausedChange,
+}: VideoCardProps) {
+  const router = useRouter();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTapRef = useRef(0);
+  const pointerDownRef = useRef({ x: 0, y: 0, time: 0 });
+
+  const [paused, setPaused] = useState(false);
+  const [heart, setHeart] = useState<{ x: number; y: number } | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+
+  const setPausedState = useCallback(
+    (value: boolean) => {
+      setPaused(value);
+      onPausedChange(video.id, value);
+    },
+    [onPausedChange, video.id],
+  );
+
+  useEffect(() => {
+    const element = videoRef.current;
+    if (!element) return;
+
+    if (!isActive) {
+      element.pause();
+      element.currentTime = 0;
+      setProgress(0);
+      setPaused(false);
+      return;
+    }
+
+    if (paused) {
+      element.pause();
+      return;
+    }
+
+    const playPromise = element.play();
+    playPromise?.catch(() => {
+      setPausedState(true);
+    });
+  }, [isActive, paused, setPausedState]);
+
+  useEffect(() => {
+    return () => {
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    };
+  }, []);
+
+  const handlePointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      pointerDownRef.current = {
+        x: event.clientX,
+        y: event.clientY,
+        time: performance.now(),
+      };
+    },
+    [],
+  );
+
+  const handlePointerUp = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      const start = pointerDownRef.current;
+      const moved =
+        Math.abs(event.clientX - start.x) > 12 ||
+        Math.abs(event.clientY - start.y) > 12;
+
+      if (moved || performance.now() - start.time > 350) return;
+
+      const now = performance.now();
+      const isDoubleTap =
+        now - lastTapRef.current < 280 && isActive;
+
+      if (tapTimerRef.current) {
+        clearTimeout(tapTimerRef.current);
+        tapTimerRef.current = null;
+      }
+
+      if (isDoubleTap) {
+        lastTapRef.current = 0;
+
+        if (!isLiked) onLike(video.id);
+
+        const rect = event.currentTarget.getBoundingClientRect();
+        setHeart({
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        });
+
+        window.setTimeout(() => setHeart(null), 700);
+        return;
+      }
+
+      lastTapRef.current = now;
+      tapTimerRef.current = window.setTimeout(() => {
+        lastTapRef.current = 0;
+        setPausedState(!paused);
+      }, 285);
+    },
+    [isActive, isLiked, onLike, paused, setPausedState, video.id],
+  );
+
+  const handleLoadedMetadata = useCallback(
+    (event: React.SyntheticEvent<HTMLVideoElement>) => {
+      const value = event.currentTarget.duration;
+      if (Number.isFinite(value)) setDuration(value);
+    },
+    [],
+  );
+
+  const handleTimeUpdate = useCallback(
+    (event: React.SyntheticEvent<HTMLVideoElement>) => {
+      if (!isActive) return;
+
+      const current = event.currentTarget.currentTime;
+      const total = event.currentTarget.duration;
+
+      if (Number.isFinite(total) && total > 0) {
+        const nextProgress = current / total;
+
+        // Limite les rerenders à ~4 fois/seconde.
+        setProgress((previous) =>
+          Math.abs(previous - nextProgress) >= 0.01
+            ? nextProgress
+            : previous,
+        );
+      }
+    },
+    [isActive],
+  );
+
+  const handleEnded = useCallback(() => {
+    setPausedState(false);
+  }, [setPausedState]);
+
+  const handleFollowClick = useCallback(() => {
+    onFollow(video.creatorId);
+  }, [onFollow, video.creatorId]);
+
+  const currentSeconds = duration * progress;
+
+  return (
+    <section
+      data-video-id={video.id}
+      className={cn(
+        'relative h-[100svh] w-full shrink-0 overflow-hidden bg-black',
+        'md:my-6 md:h-[calc(100svh-48px)] md:max-w-[500px] md:rounded-[2rem] md:border md:border-white/10 md:shadow-[0_0_80px_rgba(0,0,0,0.55)]',
+      )}
+    >
+      <div
+        className="absolute inset-0 cursor-pointer touch-pan-y bg-black"
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+      >
+        <video
+          ref={videoRef}
+          src={video.videoUrl}
+          poster={safePoster(video)}
+          muted
+          playsInline
+          loop
+          preload={isActive ? 'auto' : isNearActive ? 'metadata' : 'none'}
+          className="h-full w-full object-cover"
+          onLoadedMetadata={handleLoadedMetadata}
+          onTimeUpdate={handleTimeUpdate}
+          onEnded={handleEnded}
+        />
+
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent via-45% to-black/90" />
+      </div>
+
+      <div className="pointer-events-none absolute inset-0">
+        <AnimatePresence>
+          {paused && isActive && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.85 }}
+              className="absolute left-1/2 top-1/2 z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-2xl backdrop-blur-md"
+            >
+              <Play className="ml-0.5 h-5 w-5 fill-current" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {heart && (
+            <motion.div
+              initial={{ scale: 0.15, opacity: 0, rotate: -15 }}
+              animate={{
+                scale: [0.15, 1.25, 1, 1.05, 1],
+                opacity: [0, 1, 1, 1, 0],
+                rotate: [-15, 10, -4, 2, 0],
+              }}
+              transition={{ duration: 0.65, ease: 'easeOut' }}
+              className="absolute z-40"
+              style={{
+                left: heart.x - 48,
+                top: heart.y - 48,
+              }}
+            >
+              <Heart
+                className="h-24 w-24 fill-white text-white drop-shadow-[0_8px_25px_rgba(0,0,0,0.45)]"
+                strokeWidth={1.5}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div className="absolute bottom-24 right-3 z-30 flex flex-col items-center gap-3 md:bottom-20 md:right-4">
+        <InteractionButton
+          ariaLabel={isLiked ? 'Retirer le j’aime' : 'Aimer la vidéo'}
+          onClick={() => onLike(video.id)}
+          active={isLiked}
+          activeColor="text-primary"
+          icon={
+            <Heart
+              className={cn('h-6 w-6', isLiked && 'fill-primary stroke-primary')}
+            />
+          }
+          label={formatCount(video.likes)}
+        />
+
+        <InteractionButton
+          ariaLabel="Ouvrir les commentaires"
+          onClick={() => onComments(video)}
+          icon={<MessageCircle className="h-6 w-6" />}
+          label={formatCount(video.comments)}
+        />
+
+        <InteractionButton
+          ariaLabel={isBookmarked ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+          onClick={() => onBookmark(video.id)}
+          active={isBookmarked}
+          activeColor="text-yellow-400"
+          icon={
+            <Bookmark
+              className={cn(
+                'h-6 w-6',
+                isBookmarked && 'fill-yellow-400 stroke-yellow-400',
+              )}
+            />
+          }
+          label={formatCount(video.bookmarks)}
+        />
+
+        <InteractionButton
+          ariaLabel="Partager la vidéo"
+          onClick={() => onShare(video)}
+          icon={<Share2 className="h-5 w-5" />}
+          label={formatCount(video.shares)}
+        />
+
+        <InteractionButton
+          ariaLabel="Plus d’options"
+          onClick={() => onMenu(video)}
+          icon={<MoreVertical className="h-5 w-5" />}
+          label=""
+        />
+
+        <button
+          type="button"
+          aria-label={`Voir le son ${video.audioName}`}
+          onClick={() => router.push(`/zap/disque/${video.id}`)}
+          className="mt-1 flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-neutral-900 shadow-xl"
+        >
+          <img
+            src={`https://picsum.photos/seed/${video.creator}/48/48`}
+            className="h-full w-full object-cover"
+            alt=""
+            loading="lazy"
+          />
+          <span className="absolute flex h-4 w-4 items-center justify-center rounded-full border border-white/20 bg-primary shadow-sm">
+            <Music className="h-2 w-2 text-white" />
+          </span>
+        </button>
+      </div>
+
+      <div className="absolute bottom-24 left-4 right-20 z-20 md:bottom-20 md:left-6">
+        <div className="max-w-[90%] space-y-3">
+          <div className="flex items-center gap-3">
+            <img
+              src={`https://picsum.photos/seed/${video.creator}/64/64`}
+              alt=""
+              loading="lazy"
+              className="h-10 w-10 shrink-0 rounded-full border-2 border-white/40 object-cover shadow-xl"
+            />
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="truncate text-sm font-black text-white drop-shadow-md">
+                  {video.fullName}
+                </span>
+
+                {!isCurrentUser && (
+                  <button
+                    type="button"
+                    onClick={handleFollowClick}
+                    className={cn(
+                      'shrink-0 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-tight transition-transform active:scale-95',
+                      isFollowed
+                        ? 'bg-white/20 text-white'
+                        : 'bg-primary text-white shadow-lg',
+                    )}
+                  >
+                    {isFollowed ? (
+                      <span className="flex items-center gap-1">
+                        <Check className="h-3 w-3" />
+                        Suivi
+                      </span>
+                    ) : (
+                      'Suivre'
+                    )}
+                  </button>
+                )}
+              </div>
+
+              <span className="block truncate text-[10px] font-bold uppercase tracking-wider text-white/60">
+                {video.institution}
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-1 text-white">
+            <h3 className="text-sm font-black leading-tight drop-shadow-sm">
+              {video.title}
+            </h3>
+
+            <p className="line-clamp-2 text-xs font-medium leading-snug text-white/90 drop-shadow-sm">
+              {video.description}
+            </p>
+
+            <div className="flex min-w-0 items-center gap-2 pt-1 text-[11px] font-black text-white/80">
+              <Music className="h-3.5 w-3.5 shrink-0 text-primary" />
+              <span className="truncate font-mono tracking-tight">
+                {video.audioName}
+              </span>
+            </div>
+
+            {isActive && duration > 0 && (
+              <span className="block pt-0.5 text-[9px] font-semibold tabular-nums text-white/45">
+                {formatTime(currentSeconds)} / {formatTime(duration)}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-40 h-[3px] bg-white/10">
+        <div
+          className="h-full origin-left bg-primary transition-[transform] duration-100"
+          style={{ transform: `scaleX(${progress})` }}
+        />
+      </div>
+    </section>
+  );
+});
 
 export default function FeedPage() {
   const router = useRouter();
@@ -89,490 +568,506 @@ export default function FeedPage() {
   const [likedVideos, setLikedVideos] = useState<string[]>([]);
   const [bookmarkedVideos, setBookmarkedVideos] = useState<string[]>([]);
   const [followedCreators, setFollowedCreators] = useState<string[]>([]);
-  
-  const [activeVideo, setActiveVideo] = useState('vid-1');
-  const [paused, setPaused] = useState(false);
-  const [feedMode, setFeedMode] = useState<'for-you' | 'following'>('for-you');
-
-  const [activeHeartAnimation, setActiveHeartAnimation] = useState<{ videoId: string; x: number; y: number } | null>(null);
-  const [activeSheet, setActiveSheet] = useState<'comments' | 'menu' | null>(null);
+  const [activeVideo, setActiveVideo] = useState(BACKUP_VIDEOS[0]?.id ?? '');
+  const [feedMode, setFeedMode] = useState<FeedMode>('for-you');
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
-  const [progressState, setProgressState] = useState<Record<string, number>>({});
-  const [durationState, setDurationState] = useState<Record<string, number>>({});
+  const [activeSheet, setActiveSheet] = useState<'comments' | 'menu' | null>(
+    null,
+  );
 
-  const [commentsStore, setCommentsStore] = useState<Record<string, any[]>>({
+  const feedRef = useRef<HTMLDivElement | null>(null);
+
+  const [commentsStore, setCommentsStore] = useState<Record<string, Comment[]>>({
     'vid-1': [
-      { id: 'c1', user: 'fatim_creative', text: 'Incroyable les effets de lumière ! 🔥', time: 'Il y a 2h', likes: 24, isLiked: false },
+      {
+        id: 'c1',
+        user: 'fatim_creative',
+        text: 'Incroyable les effets de lumière ! 🔥',
+        time: 'Il y a 2h',
+        likes: 24,
+        isLiked: false,
+      },
     ],
   });
-
-  const feedRef = useRef<HTMLDivElement>(null);
-  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
-  
-  const pointerStartRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 });
-  const doubleTapStateRef = useRef<{ lastTap: number; lastTapVideo: string }>({ lastTap: 0, lastTapVideo: '' });
 
   useEffect(() => {
     if (!firestore) return;
 
-    const fetchLiveVideos = async () => {
+    let cancelled = false;
+
+    const loadVideos = async () => {
       try {
-        const videoSnap = await getDocs(query(collection(firestore, 'videos'), orderBy('createdAt', 'desc')));
-        const loaded: Video[] = [];
-        videoSnap.forEach((doc) => {
-          const data = doc.data();
-          loaded.push({
-            id: doc.id,
+        const snapshot = await getDocs(
+          query(collection(firestore, 'videos'), orderBy('createdAt', 'desc')),
+        );
+
+        if (cancelled) return;
+
+        const loaded: Video[] = snapshot.docs.map((item) => {
+          const data = item.data();
+
+          return {
+            id: item.id,
             creatorId: data.creatorId || 'anonymous',
             title: data.title || 'Sans titre',
             creator: data.creator || 'anonymous',
             fullName: data.fullName || data.name || 'Élève',
             institution: data.institution || 'École',
-            likes: data.likes || 0,
-            comments: data.comments || 0,
-            bookmarks: data.bookmarks || 0,
-            shares: data.shares || 0,
-            videoUrl: data.videoUrl,
-            poster: data.poster || 'https://picsum.photos/seed/zap/600/1000',
+            likes: Number(data.likes) || 0,
+            comments: Number(data.comments) || 0,
+            bookmarks: Number(data.bookmarks) || 0,
+            shares: Number(data.shares) || 0,
+            videoUrl: data.videoUrl || '',
+            poster:
+              data.poster || `https://picsum.photos/seed/${item.id}/600/1000`,
             audioName: data.audioName || 'Original Audio',
             description: data.description || '',
-          });
+          };
         });
 
         if (loaded.length > 0) {
           setVideos(loaded);
           setActiveVideo(loaded[0].id);
         }
-      } catch (e) {
-        console.error("Erreur lors de la récupération des vidéos réelles :", e);
+      } catch (error) {
+        console.error('Erreur de chargement du feed:', error);
       }
     };
 
-    fetchLiveVideos();
+    void loadVideos();
+
+    return () => {
+      cancelled = true;
+    };
   }, [firestore]);
 
   useEffect(() => {
     if (!user?.uid || !firestore) return;
 
     const userRef = doc(firestore, 'users', user.uid);
-    const unsubscribe = onSnapshot(userRef, (snapshot) => {
-      if (snapshot.exists()) {
-        const data = snapshot.data();
-        setFollowedCreators(data.following || []);
-      }
-    });
 
-    return () => unsubscribe();
-  }, [user?.uid, firestore]);
+    return onSnapshot(userRef, (snapshot) => {
+      if (!snapshot.exists()) return;
+
+      const data = snapshot.data();
+
+      setFollowedCreators(
+        Array.isArray(data.following) ? data.following : [],
+      );
+
+      setLikedVideos(Array.isArray(data.likedVideos) ? data.likedVideos : []);
+      setBookmarkedVideos(
+        Array.isArray(data.bookmarkedVideos) ? data.bookmarkedVideos : [],
+      );
+    });
+  }, [firestore, user?.uid]);
+
+  const filteredVideos = useMemo(() => {
+    if (feedMode === 'following') {
+      return videos.filter((video) => followedCreators.includes(video.creatorId));
+    }
+
+    return videos;
+  }, [feedMode, followedCreators, videos]);
 
   useEffect(() => {
-    Object.entries(videoRefs.current).forEach(([id, video]) => {
-      if (!video) return;
-      if (id === activeVideo) {
-        if (!paused) {
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      } else {
-        video.pause();
-        video.currentTime = 0;
-      }
-    });
-  }, [activeVideo, paused]);
+    if (filteredVideos.length === 0) return;
+
+    const stillVisible = filteredVideos.some((video) => video.id === activeVideo);
+
+    if (!stillVisible) {
+      setActiveVideo(filteredVideos[0].id);
+    }
+  }, [activeVideo, filteredVideos]);
 
   useEffect(() => {
     const container = feedRef.current;
-    if (!container) return;
+    if (!container || filteredVideos.length === 0) return;
 
-    const sections = Array.from(container.querySelectorAll<HTMLElement>('[data-video-id]'));
+    const sections = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-video-id]'),
+    );
+
+    if (!sections.length) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
+        const best = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
 
-        if (visible && visible.intersectionRatio >= 0.6) {
-          const id = visible.target.getAttribute('data-video-id');
-          if (id && id !== activeVideo) {
-            setActiveVideo(id);
-            setPaused(false);
-          }
-        }
+        if (!best || best.intersectionRatio < 0.65) return;
+
+        const id = best.target.getAttribute('data-video-id');
+        if (id) setActiveVideo(id);
       },
       {
         root: container,
-        threshold: [0.3, 0.6, 0.9],
-      }
+        threshold: [0.65, 0.8, 0.95],
+      },
     );
 
     sections.forEach((section) => observer.observe(section));
+
     return () => observer.disconnect();
-  }, [activeVideo, feedMode]);
+  }, [filteredVideos.length, feedMode]);
 
-  const handleToggleLike = (id: string) => {
-    const alreadyLiked = likedVideos.includes(id);
-    setLikedVideos((prev) => alreadyLiked ? prev.filter((item) => item !== id) : [...prev, id]);
-    setVideos((prev) =>
-      prev.map((v) => v.id === id ? { ...v, likes: alreadyLiked ? v.likes - 1 : v.likes + 1 } : v)
-    );
-  };
+  const persistUserArray = useCallback(
+    async (field: 'likedVideos' | 'bookmarkedVideos', id: string, active: boolean) => {
+      if (!user?.uid || !firestore) return;
 
-  const handlePointerDownGesture = (e: React.PointerEvent<HTMLDivElement>) => {
-    pointerStartRef.current = {
-      time: Date.now(),
-      x: e.clientX,
-      y: e.clientY
-    };
-  };
-
-  const handlePointerUpGesture = (id: string, e: React.PointerEvent<HTMLDivElement>) => {
-    const start = pointerStartRef.current;
-    const now = Date.now();
-    const diffX = Math.abs(e.clientX - start.x);
-    const diffY = Math.abs(e.clientY - start.y);
-
-    if (diffX > 12 || diffY > 12) return; 
-
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const state = doubleTapStateRef.current;
-    const delta = now - start.time;
-
-    if (delta < 300 && state.lastTapVideo === id) {
-      if (!likedVideos.includes(id)) {
-        handleToggleLike(id);
+      try {
+        await updateDoc(doc(firestore, 'users', user.uid), {
+          [field]: active ? arrayUnion(id) : arrayRemove(id),
+        });
+      } catch (error) {
+        console.error(`Erreur Firestore (${field}):`, error);
       }
-      setActiveHeartAnimation({ videoId: id, x, y });
-      setTimeout(() => setActiveHeartAnimation(null), 850);
-      state.lastTap = 0;
-    } else {
-      state.lastTap = now;
-      state.lastTapVideo = id;
-      setTimeout(() => {
-        if (doubleTapStateRef.current.lastTapVideo === id && doubleTapStateRef.current.lastTap !== 0) {
-          setPaused((prev) => !prev);
-        }
-      }, 250);
-    }
-  };
+    },
+    [firestore, user?.uid],
+  );
 
-  const handleToggleBookmark = (id: string) => {
-    const alreadyBookmarked = bookmarkedVideos.includes(id);
-    setBookmarkedVideos((prev) => alreadyBookmarked ? prev.filter((item) => item !== id) : [...prev, id]);
-    setVideos((prev) =>
-      prev.map((v) => v.id === id ? { ...v, bookmarks: alreadyBookmarked ? v.bookmarks - 1 : v.bookmarks + 1 } : v)
-    );
-  };
+  const handleToggleLike = useCallback(
+    (id: string) => {
+      const active = !likedVideos.includes(id);
 
-  const handleToggleFollow = (creatorId: string) => {
-    if (!user?.uid || !firestore) return;
-    const userRef = doc(firestore, 'users', user.uid);
-    const isFollowing = followedCreators.includes(creatorId);
-
-    setFollowedCreators(prev => 
-      isFollowing ? prev.filter(id => id !== creatorId) : [...prev, creatorId]
-    );
-
-    updateDoc(userRef, {
-      following: isFollowing ? arrayRemove(creatorId) : arrayUnion(creatorId)
-    }).catch(() => {
-      setFollowedCreators(prev => 
-        isFollowing ? [...prev, creatorId] : prev.filter(id => id !== creatorId)
+      setLikedVideos((previous) =>
+        active
+          ? [...previous, id]
+          : previous.filter((videoId) => videoId !== id),
       );
-    });
-  };
 
-  const handleNativeShare = async (video: Video) => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const shareData = {
-      title: video.title,
-      text: `Regardez la création de ${video.fullName} sur ZAP! : ${video.description}`,
-      url: `${origin}/zap?video=${video.id}`,
-    };
+      setVideos((previous) =>
+        previous.map((video) =>
+          video.id === id
+            ? {
+                ...video,
+                likes: Math.max(0, video.likes + (active ? 1 : -1)),
+              }
+            : video,
+        ),
+      );
 
-    try {
-      if (typeof navigator !== 'undefined' && navigator.share) {
-        await navigator.share(shareData);
-      } else {
-        await navigator.clipboard.writeText(shareData.url);
-        toast({ title: 'Lien copié !' });
+      void persistUserArray('likedVideos', id, active);
+    },
+    [likedVideos, persistUserArray],
+  );
+
+  const handleToggleBookmark = useCallback(
+    (id: string) => {
+      const active = !bookmarkedVideos.includes(id);
+
+      setBookmarkedVideos((previous) =>
+        active
+          ? [...previous, id]
+          : previous.filter((videoId) => videoId !== id),
+      );
+
+      setVideos((previous) =>
+        previous.map((video) =>
+          video.id === id
+            ? {
+                ...video,
+                bookmarks: Math.max(
+                  0,
+                  video.bookmarks + (active ? 1 : -1),
+                ),
+              }
+            : video,
+        ),
+      );
+
+      void persistUserArray('bookmarkedVideos', id, active);
+    },
+    [bookmarkedVideos, persistUserArray],
+  );
+
+  const handleToggleFollow = useCallback(
+    (creatorId: string) => {
+      if (!user?.uid || !firestore) return;
+
+      const active = !followedCreators.includes(creatorId);
+
+      setFollowedCreators((previous) =>
+        active
+          ? [...previous, creatorId]
+          : previous.filter((id) => id !== creatorId),
+      );
+
+      updateDoc(doc(firestore, 'users', user.uid), {
+        following: active ? arrayUnion(creatorId) : arrayRemove(creatorId),
+      }).catch((error) => {
+        console.error('Erreur de suivi:', error);
+
+        setFollowedCreators((previous) =>
+          active
+            ? previous.filter((id) => id !== creatorId)
+            : [...previous, creatorId],
+        );
+      });
+    },
+    [firestore, followedCreators, user?.uid],
+  );
+
+  const handleNativeShare = useCallback(
+    async (video: Video) => {
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const url = `${origin}/zap?video=${encodeURIComponent(video.id)}`;
+
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: video.title,
+            text: `Regardez la création de ${video.fullName} sur ZAP !`,
+            url,
+          });
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(url);
+          toast({ title: 'Lien copié !' });
+        }
+      } catch {
+        // Annulation native du partage : aucune notification nécessaire.
       }
-    } catch (err) {}
-  };
+    },
+    [toast],
+  );
 
-  const openCommentsSheet = (video: Video) => {
+  const openCommentsSheet = useCallback((video: Video) => {
     setSelectedVideo(video);
     setActiveSheet('comments');
-  };
+  }, []);
 
-  const closeGlobalSheet = () => {
+  const openMenuSheet = useCallback((video: Video) => {
+    setSelectedVideo(video);
+    setActiveSheet('menu');
+  }, []);
+
+  const closeSheet = useCallback(() => {
     setActiveSheet(null);
     setSelectedVideo(null);
-  };
+  }, []);
 
-  const handleAddComment = (text: string) => {
-    if (!selectedVideo) return;
-    const newComment = {
-      id: `c-custom-${Date.now()}`,
-      user: user?.username || 'moi_createur',
-      text: text,
-      time: 'À l\'instant',
-      likes: 0,
-      isLiked: false
-    };
-    setCommentsStore((prev) => ({
-      ...prev,
-      [selectedVideo.id]: [...(prev[selectedVideo.id] || []), newComment]
-    }));
-    setVideos((prev) => prev.map((v) => v.id === selectedVideo.id ? { ...v, comments: v.comments + 1 } : v));
-  };
+  const handleAddComment = useCallback(
+    (text: string) => {
+      const video = selectedVideo;
+      const cleanText = text.trim();
 
-  const filteredVideos = feedMode === 'following' 
-    ? videos.filter(v => followedCreators.includes(v.creatorId))
-    : videos;
+      if (!video || !cleanText) return;
 
-  const currentSelectedVideoComments = selectedVideo ? (commentsStore[selectedVideo.id] || []) : [];
+      const comment: Comment = {
+        id: `c-${Date.now()}`,
+        user: user?.displayName || user?.email?.split('@')[0] || 'moi_createur',
+        text: cleanText,
+        time: "À l'instant",
+        likes: 0,
+        isLiked: false,
+      };
+
+      setCommentsStore((previous) => ({
+        ...previous,
+        [video.id]: [...(previous[video.id] || []), comment],
+      }));
+
+      setVideos((previous) =>
+        previous.map((item) =>
+          item.id === video.id
+            ? { ...item, comments: item.comments + 1 }
+            : item,
+        ),
+      );
+    },
+    [selectedVideo, user?.displayName, user?.email],
+  );
+
+  const handlePausedChange = useCallback(
+    (_id: string, _paused: boolean) => {
+      // L'état de pause reste local à chaque VideoCard pour éviter
+      // de rerendre tout le feed à chaque interaction.
+    },
+    [],
+  );
+
+  const currentComments = selectedVideo
+    ? commentsStore[selectedVideo.id] || []
+    : [];
 
   return (
-    <div className="flex flex-col h-full bg-black overflow-hidden">
-      {/* HEADER BARRE TRANSLUCIDE */}
-      <header className="fixed inset-x-0 top-0 z-50 flex flex-col items-center bg-black/25 backdrop-blur-xl border-b border-white/5 pt-[env(safe-area-inset-top,0px)] pb-3 md:ml-20 lg:ml-64">
-        <div className="flex items-center gap-6 px-4">
-          <button 
-            onClick={() => setFeedMode('following')}
-            className={cn(
-              "text-[15px] font-black tracking-tight transition-all duration-300 outline-none relative py-1",
-              feedMode === 'following' 
-                ? "text-white scale-110" 
-                : "text-white/40 hover:text-white/60"
-            )}
-          >
-            Abonnements
-            {feedMode === 'following' && (
-              <motion.div layoutId="headerIndicator" className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-5 h-1 bg-white rounded-full" />
-            )}
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-black text-white">
+      <header className="fixed inset-x-0 top-0 z-[60] flex items-center justify-between px-6 pt-[calc(env(safe-area-inset-top,0px)+1rem)] md:ml-20 lg:ml-64 pointer-events-none">
+        
+        {/* Left Action: Search */}
+        <div className="pointer-events-auto">
+          <button className="h-11 w-11 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-2xl border border-white/10 text-white/60 active:scale-90 transition-all hover:bg-white/5 hover:text-white">
+            <Search className="w-4.5 h-4.5 stroke-[3]" />
           </button>
-          <button 
-            onClick={() => setFeedMode('for-you')}
-            className={cn(
-              "text-[15px] font-black tracking-tight transition-all duration-300 outline-none relative py-1",
-              feedMode === 'for-you' 
-                ? "text-white scale-110" 
-                : "text-white/40 hover:text-white/60"
-            )}
-          >
-            Pour toi
-            {feedMode === 'for-you' && (
-              <motion.div layoutId="headerIndicator" className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-5 h-1 bg-white rounded-full" />
-            )}
+        </div>
+
+        {/* Center: Radical Switcher Capsule */}
+        <div className="pointer-events-auto px-1.5 py-1.5 bg-black/40 backdrop-blur-3xl border border-white/10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex items-center gap-1">
+          {(['following', 'for-you'] as const).map((mode) => {
+            const active = feedMode === (mode === 'following' ? 'following' : 'for-you');
+
+            return (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setFeedMode(mode === 'following' ? 'following' : 'for-you')}
+                className={cn(
+                  'relative px-5 py-2 text-[10px] font-[1000] uppercase tracking-[0.2em] outline-none transition-all rounded-full overflow-hidden whitespace-nowrap',
+                  active ? 'text-white' : 'text-white/30 hover:text-white/50',
+                )}
+              >
+                {active && (
+                  <motion.div
+                    layoutId="headerActivePill"
+                    className="absolute inset-0 bg-gradient-to-tr from-primary/30 to-white/5 border border-white/10"
+                    transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-2">
+                   {mode === 'following' ? 'Suivis' : 'Découvrir'}
+                   {mode === 'following' && active && (
+                     <div className="h-1 w-1 rounded-full bg-primary animate-pulse" />
+                   )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right Action: Notifications */}
+        <div className="pointer-events-auto">
+          <button className="h-11 w-11 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-2xl border border-white/10 text-white/60 active:scale-90 transition-all hover:bg-white/5 hover:text-white relative">
+            <Bell className="w-4.5 h-4.5 stroke-[3]" />
+            <span className="absolute top-3 right-3 w-1.5 h-1.5 bg-primary rounded-full shadow-[0_0_8px_rgba(255,39,0,0.8)]" />
           </button>
         </div>
       </header>
 
       <main
         ref={feedRef}
-        className="zap-feed bg-black flex-1 h-full"
+        className="zap-feed min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain bg-black [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="md:max-w-[480px] lg:max-w-[500px] mx-auto md:py-6 flex flex-col items-center">
-          {filteredVideos.length > 0 ? filteredVideos.map((video, index) => {
-            const isLiked = likedVideos.includes(video.id);
-            const isBookmarked = bookmarkedVideos.includes(video.id);
-            const isFollowed = followedCreators.includes(video.creatorId);
-            const isActive = activeVideo === video.id;
-            const isNearActive = Math.abs(filteredVideos.findIndex(v => v.id === activeVideo) - index) <= 1;
+        {filteredVideos.length > 0 ? (
+          <div className="mx-auto flex min-h-full w-full max-w-[500px] flex-col items-center">
+            {filteredVideos.map((video, index) => {
+              const activeIndex = filteredVideos.findIndex(
+                (item) => item.id === activeVideo,
+              );
 
-            const currentTime = progressState[video.id] ?? 0;
-            const duration = durationState[video.id] ?? 0;
-            const currentProgressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
-
-            return (
-              <section
-                key={video.id}
-                data-video-id={video.id}
-                className="zap-video md:mb-12 md:rounded-[2rem] md:shadow-[0_0_100px_rgba(0,0,0,0.5)] md:border md:border-neutral-800 md:h-[calc(100vh-80px)] lg:h-[calc(100vh-100px)] md:aspect-[9/16] overflow-hidden group shrink-0"
-              >
-                <div 
-                  className="absolute inset-0 bg-black cursor-pointer"
-                  onPointerDown={handlePointerDownGesture}
-                  onPointerUp={(e) => handlePointerUpGesture(video.id, e)}
+              return (
+                <div
+                  key={video.id}
+                  className="w-full shrink-0 snap-start snap-always"
                 >
-                  <video
-                    ref={(el) => { videoRefs.current[video.id] = el; }}
-                    src={video.videoUrl}
-                    poster={video.poster}
-                    muted={true}
-                    playsInline
-                    loop
-                    preload={isActive ? 'auto' : isNearActive ? 'metadata' : 'none'}
-                    className="w-full h-full object-cover pointer-events-none"
-                    onLoadedMetadata={(e) => {
-                      const d = e.currentTarget.duration;
-                      if (Number.isFinite(d)) setDurationState(prev => ({ ...prev, [video.id]: d }));
-                    }}
-                    onTimeUpdate={(e) => {
-                      const timeVal = e.currentTarget.currentTime;
-                      setProgressState(prev => prev[video.id] === timeVal ? prev : { ...prev, [video.id]: timeVal });
-                    }}
+                  <VideoCard
+                    video={video}
+                    isActive={video.id === activeVideo}
+                    isNearActive={Math.abs(activeIndex - index) <= 1}
+                    isLiked={likedVideos.includes(video.id)}
+                    isBookmarked={bookmarkedVideos.includes(video.id)}
+                    isFollowed={followedCreators.includes(video.creatorId)}
+                    isCurrentUser={user?.uid === video.creatorId}
+                    onLike={handleToggleLike}
+                    onBookmark={handleToggleBookmark}
+                    onFollow={handleToggleFollow}
+                    onComments={openCommentsSheet}
+                    onShare={handleNativeShare}
+                    onMenu={openMenuSheet}
+                    onPausedChange={handlePausedChange}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent via-50% to-black/90 pointer-events-none" />
                 </div>
-
-                <div className="zap-overlay">
-                  <AnimatePresence>
-                    {paused && isActive && (
-                      <div className="absolute left-1/2 top-1/2 z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/40 backdrop-blur-sm pointer-events-none">
-                        <Play className="ml-0.5 h-5 w-5 fill-white text-white" />
-                      </div>
-                    )}
-                  </AnimatePresence>
-
-                  <AnimatePresence>
-                    {activeHeartAnimation && activeHeartAnimation.videoId === video.id && (
-                      <div 
-                        className="pointer-events-none absolute z-40 flex items-center justify-center"
-                        style={{ left: activeHeartAnimation.x - 48, top: activeHeartAnimation.y - 48 }}
-                      >
-                        <motion.div
-                          initial={{ scale: 0.1, rotate: -15, opacity: 0 }}
-                          animate={{ scale: [0.1, 1.3, 0.95, 1.05, 1], rotate: [-15, 10, -5, 2, 0], opacity: [0, 1, 1, 1, 0] }}
-                          transition={{ duration: 0.7, ease: 'easeOut' }}
-                        >
-                          <Heart className="h-20 w-20 fill-white text-white drop-shadow-2xl" strokeWidth={1.5} />
-                        </motion.div>
-                      </div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* ACTIONS DROITE */}
-                  <div className="absolute bottom-28 right-3 z-30 flex flex-col items-center gap-4 md:bottom-20 md:right-4">
-                    <InteractionButton 
-                      onClick={() => handleToggleLike(video.id)}
-                      active={isLiked}
-                      icon={<Heart className={cn("h-6 w-6", isLiked && "fill-primary stroke-primary")} />}
-                      label={formatCount(video.likes)}
-                      activeColor="text-primary"
-                    />
-
-                    <InteractionButton 
-                      onClick={() => openCommentsSheet(video)}
-                      icon={<MessageCircle className="h-6 w-6" />}
-                      label={formatCount(video.comments)}
-                    />
-
-                    <InteractionButton 
-                      onClick={() => handleToggleBookmark(video.id)}
-                      active={isBookmarked}
-                      icon={<Bookmark className={cn("h-6 w-6", isBookmarked && "fill-yellow-400 stroke-yellow-400")} />}
-                      label={formatCount(video.bookmarks)}
-                      activeColor="text-yellow-400"
-                    />
-
-                    <InteractionButton 
-                      onClick={() => handleNativeShare(video)}
-                      icon={<Share2 className="h-5 w-5" />}
-                      label={formatCount(video.shares)}
-                    />
-
-                    <div className="flex flex-col items-center pt-2">
-                      <button
-                        onClick={() => router.push(`/zap/disque/${video.id}`)}
-                        className="relative flex h-11 w-11 items-center justify-center rounded-full border-2 border-white/30 bg-neutral-900 shadow-xl overflow-hidden animate-spin"
-                        style={{ animationDuration: '4s' }}
-                      >
-                        <img src={`https://picsum.photos/seed/${video.creator}/48/48`} className="w-full h-full object-cover mix-blend-luminosity" alt="Disc" />
-                        <div className="absolute w-4 h-4 rounded-full bg-primary flex items-center justify-center z-10 shadow-sm border border-white/20">
-                          <Music className="h-2 w-2 text-white" />
-                        </div>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* INFOS GAUCHE */}
-                  <div className="absolute bottom-28 left-4 right-16 z-20 text-left pointer-events-none md:bottom-20 md:left-6">
-                    <div className="space-y-3 pointer-events-auto max-w-[85%]">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full border-2 border-white/40 overflow-hidden shrink-0 shadow-xl">
-                          <img src={`https://picsum.photos/seed/${video.creator}/64/64`} alt={video.fullName} className="w-full h-full object-cover" />
-                        </div>
-                        <div className="flex flex-col">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-black text-white drop-shadow-md">{video.fullName}</span>
-                            {user?.uid !== video.creatorId && (
-                              <button
-                                onClick={() => handleToggleFollow(video.creatorId)}
-                                className={cn(
-                                  "text-[10px] font-black px-3 py-1 rounded-full transition-transform shrink-0 uppercase tracking-tight active:scale-95",
-                                  isFollowed ? "bg-white/20 text-white" : "bg-primary text-white shadow-lg"
-                                )}
-                              >
-                                {isFollowed ? 'Suivi' : 'Suivre'}
-                              </button>
-                            )}
-                          </div>
-                          <span className="text-[10px] font-bold text-white/60 tracking-wider uppercase">{video.institution}</span>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1 text-white">
-                        <h3 className="text-sm font-black drop-shadow-sm leading-tight">{video.title}</h3>
-                        <p className="text-xs font-medium text-white/90 drop-shadow-sm leading-snug line-clamp-2">{video.description}</p>
-                        <div className="flex items-center gap-2 text-[11px] text-white/80 font-black pt-1">
-                          <Music className="w-3.5 h-3.5 text-primary animate-pulse shrink-0" />
-                          <span className="truncate max-w-[200px] font-mono tracking-tight">{video.audioName}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* PROGRESS BAR */}
-                  <div className="absolute bottom-0 left-0 right-0 z-40 h-[4px] bg-white/10">
-                    <div className="h-full bg-primary shadow-[0_0_10px_#ff2700] transition-[width] duration-150" style={{ width: `${currentProgressPercent}%` }} />
-                  </div>
-                </div>
-              </section>
-            );
-          }) : (
-            <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-4 py-32">
-              <div className="w-20 h-20 bg-neutral-100/10 rounded-[2.5rem] flex items-center justify-center text-neutral-600">
-                <Music className="w-10 h-10" />
-              </div>
-              <p className="text-neutral-500 font-bold text-sm">Aucune vidéo disponible pour le moment.</p>
-              <Button variant="outline" className="rounded-full text-xs font-black uppercase tracking-widest text-white border-white/20" onClick={() => setFeedMode('for-you')}>Découvrir</Button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex min-h-full flex-col items-center justify-center gap-4 px-8 text-center">
+            <div className="flex h-20 w-20 items-center justify-center rounded-[2rem] bg-white/5 text-neutral-600">
+              <Music className="h-10 w-10" />
             </div>
-          )}
-        </div>
+
+            <p className="text-sm font-bold text-neutral-500">
+              {feedMode === 'following'
+                ? 'Aucune vidéo provenant de vos abonnements.'
+                : 'Aucune vidéo disponible pour le moment.'}
+            </p>
+
+            {feedMode === 'following' && (
+              <Button
+                variant="outline"
+                className="rounded-full border-white/20 text-xs font-black uppercase tracking-widest text-white"
+                onClick={() => setFeedMode('for-you')}
+              >
+                Découvrir
+              </Button>
+            )}
+          </div>
+        )}
       </main>
 
       <AnimatePresence>
         {activeSheet === 'comments' && selectedVideo && (
-          <CommentSheet 
+          <CommentSheet
             video={selectedVideo}
-            comments={currentSelectedVideoComments}
-            onClose={closeGlobalSheet}
+            comments={currentComments}
+            onClose={closeSheet}
             onAddComment={handleAddComment}
           />
         )}
-      </AnimatePresence>
-    </div>
-  );
-}
 
-function InteractionButton({ onClick, icon, label, active, activeColor }: { onClick: () => void, icon: React.ReactNode, label: string, active?: boolean, activeColor?: string }) {
-  return (
-    <div className="flex flex-col items-center">
-      <button
-        onClick={onClick}
-        className={cn(
-          "flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white shadow-xl backdrop-blur-md active:scale-90 transition-all outline-none",
-          active && (activeColor || "text-primary border-primary/20 bg-primary/10")
+        {activeSheet === 'menu' && selectedVideo && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-end bg-black/60 backdrop-blur-sm"
+            onClick={closeSheet}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+              className="w-full rounded-t-[2rem] border-t border-white/10 bg-neutral-950 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/20" />
+
+              <button
+                type="button"
+                className="flex w-full items-center gap-3 rounded-2xl px-4 py-4 text-left text-sm font-bold text-white transition-colors hover:bg-white/5"
+                onClick={() => {
+                  closeSheet();
+                  router.push(`/zap/disque/${selectedVideo.id}`);
+                }}
+              >
+                <Music className="h-5 w-5" />
+                Voir le son
+              </button>
+
+              <button
+                type="button"
+                className="flex w-full items-center gap-3 rounded-2xl px-4 py-4 text-left text-sm font-bold text-white transition-colors hover:bg-white/5"
+                onClick={() => {
+                  closeSheet();
+                  void handleNativeShare(selectedVideo);
+                }}
+              >
+                <Share2 className="h-5 w-5" />
+                Partager
+              </button>
+
+              <button
+                type="button"
+                className="mt-1 w-full rounded-2xl bg-white/5 px-4 py-4 text-sm font-bold text-white/60"
+                onClick={closeSheet}
+              >
+                Annuler
+              </button>
+            </motion.div>
+          </motion.div>
         )}
-      >
-        {icon}
-      </button>
-      <span className="mt-1.5 text-[11px] font-black text-white drop-shadow-lg select-none uppercase tracking-tighter">{label}</span>
+      </AnimatePresence>
     </div>
   );
 }
