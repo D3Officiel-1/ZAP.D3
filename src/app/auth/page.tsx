@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/button';
 
 export default function AuthGatewayPage() {
   return (
-    <div className="flex flex-col h-[100dvh] w-full bg-[#F9F9FC] text-neutral-900 overflow-hidden relative">
+    <div className="flex flex-col min-h-[100dvh] w-full bg-[#F9F9FC] text-neutral-900 overflow-hidden relative">
       
-      {/* Effets Aurora en arrière-plan */}
+      {/* Effets Aurora en arrière-plan (étendu sur tout le viewport) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <motion.div
           animate={{
@@ -36,12 +36,12 @@ export default function AuthGatewayPage() {
         />
       </div>
 
-      {/* En-tête (Logo et Titre) ancré en haut */}
+      {/* En-tête (Logo et Titre) avec padding safe area top */}
       <motion.div
         initial={{ opacity: 0, y: -40, filter: "blur(10px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full flex flex-col items-center pt-16 z-10"
+        className="w-full flex flex-col items-center pt-[calc(env(safe-area-inset-top,0px)+3rem)] z-10"
       >
         <div className="flex flex-col items-center text-center relative">
           {/* Halo derrière le logo */}
@@ -67,10 +67,10 @@ export default function AuthGatewayPage() {
         </div>
       </motion.div>
 
-      {/* Spacer flexible pour pousser le contenu suivant vers le bas */}
+      {/* Spacer flexible */}
       <div className="flex-1" />
 
-      {/* Couche Violette 3D ancrée au bas */}
+      {/* Couche Violette 3D avec padding safe area bottom */}
       <motion.div
         initial={{ opacity: 0, y: 150 }}
         animate={{ opacity: 1, y: 0 }}

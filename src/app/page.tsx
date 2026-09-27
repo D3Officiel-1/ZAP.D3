@@ -28,6 +28,7 @@ export default function SplashScreen(props: { params: Promise<any>; searchParams
 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center bg-[#FDFDFD] overflow-hidden select-none z-[9999]">
+      {/* Background Aurora */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
           animate={{
