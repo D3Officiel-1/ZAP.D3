@@ -893,7 +893,7 @@ export default function FeedPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-black text-white">
-      <header className="fixed inset-x-0 top-0 z-[60] flex items-center justify-between px-6 pt-[calc(env(safe-area-inset-top,0px)+1rem)] md:ml-20 lg:ml-64 pointer-events-none">
+      <header className="fixed inset-x-0 top-0 z-[60] flex items-center justify-between px-6 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pointer-events-none">
         
         {/* Left Action: Search */}
         <div className="pointer-events-auto">
