@@ -337,31 +337,37 @@ export default function FeedPage() {
   const currentSelectedVideoComments = selectedVideo ? (commentsStore[selectedVideo.id] || []) : [];
 
   return (
-    <div className="flex flex-col h-full bg-black md:bg-[#0A0A0A] overflow-hidden">
-      {/* HEADER FIXE */}
-      <header className="fixed inset-x-0 top-0 z-50 flex justify-center pt-[calc(env(safe-area-inset-top,0px)+1rem)] md:pt-6 pointer-events-none md:ml-20 lg:ml-64">
-        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/10 md:border-neutral-800 bg-black/40 md:bg-black/80 p-1.5 shadow-2xl backdrop-blur-xl">
+    <div className="flex flex-col h-full bg-black overflow-hidden">
+      {/* HEADER BARRE TRANSLUCIDE */}
+      <header className="fixed inset-x-0 top-0 z-50 flex flex-col items-center bg-black/25 backdrop-blur-xl border-b border-white/5 pt-[env(safe-area-inset-top,0px)] pb-3 md:ml-20 lg:ml-64">
+        <div className="flex items-center gap-6 px-4">
           <button 
             onClick={() => setFeedMode('following')}
             className={cn(
-              "rounded-full px-4 py-1.5 text-[11px] font-bold tracking-wide transition outline-none",
+              "text-[15px] font-black tracking-tight transition-all duration-300 outline-none relative py-1",
               feedMode === 'following' 
-                ? "bg-white/10 text-white shadow-inner" 
-                : "text-white/60 hover:text-white"
+                ? "text-white scale-110" 
+                : "text-white/40 hover:text-white/60"
             )}
           >
             Abonnements
+            {feedMode === 'following' && (
+              <motion.div layoutId="headerIndicator" className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-5 h-1 bg-white rounded-full" />
+            )}
           </button>
           <button 
             onClick={() => setFeedMode('for-you')}
             className={cn(
-              "rounded-full px-5 py-1.5 text-[11px] font-black tracking-wide transition outline-none",
+              "text-[15px] font-black tracking-tight transition-all duration-300 outline-none relative py-1",
               feedMode === 'for-you' 
-                ? "bg-white/10 text-white shadow-inner" 
-                : "text-white/60 hover:text-white"
+                ? "text-white scale-110" 
+                : "text-white/40 hover:text-white/60"
             )}
           >
             Pour toi
+            {feedMode === 'for-you' && (
+              <motion.div layoutId="headerIndicator" className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-5 h-1 bg-white rounded-full" />
+            )}
           </button>
         </div>
       </header>
