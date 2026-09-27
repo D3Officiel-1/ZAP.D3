@@ -21,7 +21,7 @@ export function VideoInfo({ video, isFollowed, isCurrentUser, onFollow }: VideoI
         animate={{ opacity: 1, x: 0 }}
         className="max-w-full space-y-4 md:text-right"
       >
-        <div className="flex items-center gap-3 md:flex-row-reverse">
+        <div className="flex items-center gap-2 md:flex-row-reverse">
           <div className="relative shrink-0">
             <img
               src={`https://picsum.photos/seed/${video.creator}/80/80`}
