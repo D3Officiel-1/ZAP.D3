@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import type { Video } from '@/app/zap/page';
@@ -40,9 +39,6 @@ export function VideoInfo({ video, isFollowed, isCurrentUser, onFollow }: VideoI
                 alt=""
                 className="h-12 w-12 md:h-16 md:w-16 rounded-[1.25rem] border-2 border-white/20 object-cover shadow-2xl transition-all duration-500 group-hover:rotate-3 group-hover:scale-110"
               />
-              <div className="absolute -bottom-1 -right-1 h-5 w-5 bg-primary rounded-full border-2 border-black flex items-center justify-center shadow-lg">
-                <Check className="h-2.5 w-2.5 text-white stroke-[4]" />
-              </div>
             </div>
           </div>
 
