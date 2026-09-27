@@ -4,7 +4,6 @@ import React, {
   memo,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -117,15 +116,6 @@ function formatCount(value: number) {
   return value.toString();
 }
 
-function formatTime(seconds: number) {
-  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-  const minutes = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60)
-    .toString()
-    .padStart(2, '0');
-  return `${minutes}:${secs}`;
-}
-
 function safePoster(video: Video) {
   return video.poster || `https://picsum.photos/seed/${video.id}/600/1000`;
 }
@@ -209,7 +199,6 @@ const VideoCard = memo(function VideoCard({
   const [paused, setPaused] = useState(false);
   const [heart, setHeart] = useState<{ x: number; y: number } | null>(null);
   const [progress, setProgress] = useState(0);
-  const [duration, setDuration] = useState(0);
 
   const setPausedState = useCallback(
     (value: boolean) => {
@@ -301,14 +290,6 @@ const VideoCard = memo(function VideoCard({
     [isActive, isLiked, onLike, paused, setPausedState, video.id],
   );
 
-  const handleLoadedMetadata = useCallback(
-    (event: React.SyntheticEvent<HTMLVideoElement>) => {
-      const value = event.currentTarget.duration;
-      if (Number.isFinite(value)) setDuration(value);
-    },
-    [],
-  );
-
   const handleTimeUpdate = useCallback(
     (event: React.SyntheticEvent<HTMLVideoElement>) => {
       if (!isActive) return;
@@ -318,13 +299,7 @@ const VideoCard = memo(function VideoCard({
 
       if (Number.isFinite(total) && total > 0) {
         const nextProgress = current / total;
-
-        // Limite les rerenders à ~4 fois/seconde.
-        setProgress((previous) =>
-          Math.abs(previous - nextProgress) >= 0.01
-            ? nextProgress
-            : previous,
-        );
+        setProgress(nextProgress);
       }
     },
     [isActive],
@@ -360,7 +335,6 @@ const VideoCard = memo(function VideoCard({
           loop
           preload={isActive ? 'auto' : isNearActive ? 'metadata' : 'none'}
           className="h-full w-full object-cover"
-          onLoadedMetadata={handleLoadedMetadata}
           onTimeUpdate={handleTimeUpdate}
           onEnded={handleEnded}
         />
@@ -482,7 +456,6 @@ const VideoCard = memo(function VideoCard({
           animate={{ opacity: 1, x: 0 }}
           className="max-w-full space-y-4 md:text-right"
         >
-          {/* Creator & Institution Panel */}
           <div className="flex items-center gap-3 md:flex-row-reverse">
             <div className="relative shrink-0">
               <img
@@ -524,7 +497,6 @@ const VideoCard = memo(function VideoCard({
             </div>
           </div>
 
-          {/* Description Block */}
           <div className="space-y-2.5 overflow-hidden">
             <h3 className="line-clamp-1 text-sm font-black text-white drop-shadow-md leading-none">
               {video.title}
@@ -536,7 +508,6 @@ const VideoCard = memo(function VideoCard({
               </p>
             </div>
 
-            {/* Audio & Progress Row */}
             <div className="flex flex-col gap-2 pt-1 md:items-end">
               <div className={cn(
                 "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl max-w-full overflow-hidden",
@@ -552,11 +523,16 @@ const VideoCard = memo(function VideoCard({
         </motion.div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-40 h-[3px] bg-white/10">
+      {/* REINVENTED PROGRESS BAR: LASER LINE */}
+      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-40 h-[1.5px] bg-white/10">
         <div
-          className="h-full origin-left bg-primary transition-[transform] duration-100"
+          className="h-full origin-left bg-primary transition-[transform] duration-100 relative"
           style={{ transform: `scaleX(${progress})` }}
-        />
+        >
+          {/* Laser Head Effect */}
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 h-[300%] w-[2px] bg-primary shadow-[0_0_12px_rgba(255,39,0,1)] rounded-full" />
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 h-[600%] w-[10px] bg-primary/20 blur-md rounded-full" />
+        </div>
       </div>
     </section>
   );
@@ -885,8 +861,7 @@ export default function FeedPage() {
 
   const handlePausedChange = useCallback(
     (_id: string, _paused: boolean) => {
-      // L'état de pause reste local à chaque VideoCard pour éviter
-      // de rerendre tout le feed à chaque interaction.
+      // L'état de pause reste local à chaque VideoCard
     },
     [],
   );
@@ -898,24 +873,21 @@ export default function FeedPage() {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-black text-white">
       <header className="fixed inset-x-0 top-0 z-[60] flex items-center justify-between px-6 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pointer-events-none">
-        
-        {/* Left Action: Search */}
         <div className="pointer-events-auto">
           <button className="h-11 w-11 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-2xl border border-white/10 text-white/60 active:scale-90 transition-all hover:bg-white/5 hover:text-white">
             <Search className="w-4.5 h-4.5 stroke-[3]" />
           </button>
         </div>
 
-        {/* Center: Radical Switcher Capsule */}
         <div className="pointer-events-auto p-1 bg-black/30 md:bg-black/40 backdrop-blur-3xl border border-white/10 rounded-full shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] flex items-center">
           {(['following', 'for-you'] as const).map((mode) => {
-            const active = feedMode === (mode === 'following' ? 'following' : 'for-you');
+            const active = feedMode === mode;
 
             return (
               <button
                 key={mode}
                 type="button"
-                onClick={() => setFeedMode(mode === 'following' ? 'following' : 'for-you')}
+                onClick={() => setFeedMode(mode)}
                 className={cn(
                   'relative px-4 py-1.5 md:px-6 md:py-2 text-[9px] md:text-[10px] font-[1000] uppercase tracking-[0.25em] outline-none transition-all rounded-full overflow-hidden whitespace-nowrap',
                   active ? 'text-white' : 'text-white/25 hover:text-white/50',
@@ -945,7 +917,6 @@ export default function FeedPage() {
           })}
         </div>
 
-        {/* Right Action: Notifications */}
         <div className="pointer-events-auto">
           <button className="h-11 w-11 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-2xl border border-white/10 text-white/60 active:scale-90 transition-all hover:bg-white/5 hover:text-white relative">
             <Bell className="w-4.5 h-4.5 stroke-[3]" />
