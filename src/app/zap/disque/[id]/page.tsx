@@ -21,8 +21,9 @@ const AUDIO_MAP: Record<string, VideoTrackMock> = {
 
 export default function DisqueAudioPage(props: { params: Promise<{ id: string }> }) {
   const router = useRouter();
-  const params = React.use(props.params);
-  const trackId = params?.id || 'vid-1';
+  // Next.js 15: params is a Promise
+  const resolvedParams = React.use(props.params);
+  const trackId = resolvedParams?.id || 'vid-1';
   
   const currentTrack = AUDIO_MAP[trackId] || AUDIO_MAP['vid-1'];
 

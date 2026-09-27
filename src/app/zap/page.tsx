@@ -78,8 +78,9 @@ function formatCount(value: number) {
 }
 
 export default function FeedPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
-  const _params = React.use(props.params);
-  const _searchParams = React.use(props.searchParams);
+  // Next.js 15: params and searchParams are Promises
+  const resolvedParams = React.use(props.params);
+  const resolvedSearchParams = React.use(props.searchParams);
 
   const router = useRouter();
   const { toast } = useToast();
@@ -113,7 +114,6 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
   const pointerStartRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 });
   const doubleTapStateRef = useRef<{ lastTap: number; lastTapVideo: string }>({ lastTap: 0, lastTapVideo: '' });
 
-  // Charger les vidéos réelles depuis Firestore
   useEffect(() => {
     if (!firestore) return;
 

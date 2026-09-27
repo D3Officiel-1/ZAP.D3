@@ -2,84 +2,422 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =========================================================
+   ZAP — GLOBAL DESIGN SYSTEM
+   ========================================================= */
+
 @layer base {
   :root {
     --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;
+
     --card: 0 0% 100%;
     --card-foreground: 240 10% 3.9%;
+
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 0 100% 50%; /* Rouge Pur ZAP (#FF2700) */
+
+    --primary: 9 100% 50%;
     --primary-foreground: 0 0% 98%;
+
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
+
     --muted: 240 4.8% 95.9%;
     --muted-foreground: 240 3.8% 46.1%;
-    --accent: 0 0% 9%; /* Noir Intense contrasté */
+
+    --accent: 0 0% 9%;
     --accent-foreground: 0 0% 98%;
+
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
+
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
-    --ring: 0 100% 50%;
+    --ring: 9 100% 50%;
+
     --radius: 1.5rem;
   }
 
   .dark {
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
+
     --card: 240 10% 3.9%;
     --card-foreground: 0 0% 98%;
+
     --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 0 100% 50%;
+
+    --primary: 9 100% 50%;
     --primary-foreground: 0 0% 98%;
+
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
+
     --muted: 240 3.7% 15.9%;
     --muted-foreground: 240 5% 64.9%;
+
     --accent: 0 0% 98%;
     --accent-foreground: 0 0% 9%;
+
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
+
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
-    --ring: 0 100% 50%;
+    --ring: 9 100% 50%;
   }
-}
 
-@layer base {
-  * {
-    @apply border-border;
+  /* =======================================================
+     RESET
+     ======================================================= */
+
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
   }
-  
-  html, body {
-    @apply h-full m-0 p-0 overflow-x-hidden;
-    background-color: #F9F9FC;
+
+  html {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+
+    background: #000;
+
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+
+    overscroll-behavior: none;
   }
 
   body {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+
+    background: #F9F9FC;
+
     @apply antialiased font-sans;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
+
+    overscroll-behavior: none;
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  video {
+    background: #000;
   }
 }
 
+/* =========================================================
+   ZAP APP
+   ========================================================= */
+
 @layer utilities {
-  .glass {
-    @apply bg-white/40 dark:bg-black/40 backdrop-blur-[50px] border border-white/20 dark:border-white/10;
+  /*
+   * Conteneur principal de l'application.
+   * Utiliser 100dvh plutôt que 100vh.
+   */
+  .zap-app {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+
+    overflow: hidden;
+
+    position: relative;
+  }
+
+  /*
+   * Flux vidéo vertical type TikTok.
+   */
+  .zap-feed {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scroll-snap-type: y mandatory;
+    overscroll-behavior-y: contain;
+
+    -webkit-overflow-scrolling: touch;
+
+    scrollbar-width: none;
+  }
+
+  .zap-feed::-webkit-scrollbar {
+    display: none;
+  }
+
+  /*
+   * Chaque vidéo occupe exactement un écran.
+   */
+  .zap-video {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+
+    position: relative;
+
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+
+    overflow: hidden;
+
+    background: #000;
+  }
+
+  /*
+   * Vidéo plein écran.
+   */
+  .zap-video video {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    background: #000;
+  }
+
+  /*
+   * Alternative pour une vidéo qui doit être entièrement visible.
+   */
+  .zap-video-contain video {
+    object-fit: contain;
+  }
+
+  /*
+   * Overlay permettant de placer les boutons
+   * au-dessus de la vidéo.
+   */
+  .zap-overlay {
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+  }
+
+  .zap-overlay > * {
+    pointer-events: auto;
+  }
+
+  /* =======================================================
+     SAFE AREAS
+     ======================================================= */
+
+  /*
+   * Ne PAS appliquer les safe areas au body.
+   * On les applique uniquement aux éléments concernés.
+   */
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .safe-left {
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+
+  .safe-right {
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .safe-x {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .safe-y {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /*
+   * Navigation inférieure type TikTok.
+   */
+  .zap-bottom-nav {
+    position: fixed;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    z-index: 50;
+  }
+
+  /*
+   * Header supérieur.
+   */
+  .zap-top-bar {
+    position: fixed;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    padding-top: env(safe-area-inset-top, 0px);
+
+    z-index: 50;
+  }
+
+  /* =======================================================
+     TOUCH
+     ======================================================= */
+
+  .touch-none {
+    touch-action: none;
+  }
+
+  .touch-pan-y {
+    touch-action: pan-y;
+  }
+
+  .touch-manipulation {
+    touch-action: manipulation;
+  }
+
+  /*
+   * Empêche les sélections accidentelles
+   * dans l'interface mobile.
+   */
+  .zap-ui {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* =======================================================
+     SCROLLBAR
+     ======================================================= */
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+
+  /* =======================================================
+     GLASS
+     ======================================================= */
+
+  .glass {
+    @apply bg-white/40 dark:bg-black/40
+      backdrop-blur-[50px]
+      border border-white/20
+      dark:border-white/10;
+  }
+
+  .glass-dark {
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* =======================================================
+     PERFORMANCE
+     ======================================================= */
+
+  .gpu {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+
+  .contain-paint {
+    contain: paint;
+  }
+
+  .contain-layout {
+    contain: layout;
+  }
+
+  .contain-content {
+    contain: content;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 768px) {
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
+  /*
+   * Désactive le comportement de sélection
+   * sur l'interface mobile.
+   */
+  body {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

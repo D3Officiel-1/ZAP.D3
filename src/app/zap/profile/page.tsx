@@ -42,8 +42,10 @@ export default function TikTokProfilePage(props: { params: Promise<any>; searchP
   const fs = useFirestore();
   const { toast } = useToast();
   
-  const searchParams = React.use(props.searchParams);
-  const scannedUsername = searchParams?.user;
+  // Next.js 15: params and searchParams are Promises
+  const resolvedParams = React.use(props.params);
+  const resolvedSearchParams = React.use(props.searchParams);
+  const scannedUsername = resolvedSearchParams?.user;
 
   const [profile, setProfile] = useState<any>(null);
   const [isScannedProfile, setIsScannedProfile] = useState(false);
@@ -153,7 +155,6 @@ export default function TikTokProfilePage(props: { params: Promise<any>; searchP
                 <ProfileVideoGrid items={mediaImages} />
               </motion.div>
             )}
-            {/* Autres onglets simplifiés pour l'exemple */}
             {activeTab !== 'videos' && (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-24 text-center text-neutral-400">
                 <p className="text-sm font-bold uppercase">Aucun contenu</p>

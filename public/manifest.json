@@ -1,24 +1,96 @@
 {
-  "name": "ZAP Studio CI",
-  "short_name": "ZAP",
+  "name": "ZAP !",
+  "short_name": "ZAP !",
   "description": "Plateforme vidéo scolaire moderne et créative pour les talents de demain.",
-  "start_url": "/zap",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
   "background_color": "#F9F9FC",
   "theme_color": "#FF2700",
-  "orientation": "portrait",
+  "lang": "fr-CI",
+  "dir": "ltr",
+
   "icons": [
     {
-      "src": "https://picsum.photos/seed/zaplogo192/192/192",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "https://picsum.photos/seed/zaplogo512/512/512",
+      "src": "/icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+
+  "shortcuts": [
+    {
+      "name": "Accueil",
+      "short_name": "Accueil",
+      "description": "Voir les dernières vidéos",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Créer une vidéo",
+      "short_name": "Créer",
+      "description": "Publier une nouvelle vidéo",
+      "url": "/create",
+      "icons": [
+        {
+          "src": "/icons/create-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Profil",
+      "short_name": "Profil",
+      "description": "Ouvrir mon profil",
+      "url": "/profile",
+      "icons": [
+        {
+          "src": "/icons/profile-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+
+  "categories": [
+    "education",
+    "social",
+    "entertainment"
+  ],
+
+  "prefer_related_applications": false
 }
