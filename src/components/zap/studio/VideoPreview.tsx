@@ -19,17 +19,16 @@ export function VideoPreview({ videoUrl, onNext, onBack }: VideoPreviewProps) {
     { name: 'Naturel', value: 'none' },
     { name: 'Vibrant', value: 'saturate(1.5) contrast(1.1)' },
     { name: 'Rétro', value: 'sepia(0.4) contrast(0.9) brightness(1.1)' },
-    { name: 'Noir & Blanc', value: 'grayscale(1)' },
+    { name: 'N&B', value: 'grayscale(1)' },
     { name: 'Glitch', value: 'hue-rotate(90deg) contrast(1.2)' },
   ];
 
   return (
-    <div className="fixed inset-0 bg-black z-50 flex flex-col h-[100dvh] w-full overflow-hidden">
-      {/* Immersive Background Video */}
-      <div className="absolute inset-0 z-0">
+    <div className="fixed inset-0 bg-black z-50 flex flex-col h-[100dvh] w-full overflow-hidden touch-none">
+      <div className="absolute inset-0 z-0 overflow-hidden flex items-center justify-center">
         <video 
           src={videoUrl} 
-          className="w-full h-full object-cover transition-all duration-700" 
+          className="w-full h-full object-cover transition-all duration-700 pointer-events-none" 
           style={{ filter }}
           autoPlay 
           loop 
@@ -38,24 +37,27 @@ export function VideoPreview({ videoUrl, onNext, onBack }: VideoPreviewProps) {
         />
       </div>
       
-      {/* Controls Overlay */}
       <div className="relative z-10 h-full w-full flex flex-col pointer-events-none">
-        <header className="flex items-center justify-between p-6 pt-10 bg-gradient-to-b from-black/40 to-transparent pointer-events-auto">
-          <button onClick={onBack} className="p-3 bg-white/10 backdrop-blur-2xl border border-white/10 rounded-2xl text-white active:scale-90 transition-transform">
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+        <header className="flex items-center justify-between p-6 pt-10 pointer-events-auto">
+          <motion.button 
+            whileTap={{ scale: 0.9 }}
+            onClick={onBack} 
+            className="p-3 bg-black/40 backdrop-blur-2xl border border-white/10 rounded-2xl text-white shadow-xl"
+          >
+            <ArrowLeft className="w-6 h-6" />
+          </motion.button>
           
-          <button 
+          <motion.button 
+            whileTap={{ scale: 0.95 }}
             onClick={onNext}
-            className="h-12 px-8 bg-white text-black rounded-2xl font-[1000] text-xs uppercase tracking-widest shadow-xl active:scale-95 transition-transform flex items-center gap-2 pointer-events-auto"
+            className="h-12 px-8 bg-white text-black rounded-2xl font-black text-xs uppercase tracking-widest shadow-2xl flex items-center gap-2"
           >
             Suivant <Check className="w-4 h-4 stroke-[4]" />
-          </button>
+          </motion.button>
         </header>
 
         <div className="flex-1" />
 
-        {/* Vertical Tool Buttons */}
         <div className="absolute right-6 top-1/2 -translate-y-1/2 flex flex-col gap-6 pointer-events-auto">
           <ToolButton icon={<Scissors className="w-5 h-5" />} label="Couper" />
           <ToolButton icon={<Type className="w-5 h-5" />} label="Texte" />
@@ -68,7 +70,6 @@ export function VideoPreview({ videoUrl, onNext, onBack }: VideoPreviewProps) {
           />
         </div>
 
-        {/* Filter Selector & Audio Label */}
         <div className="px-6 pb-[calc(env(safe-area-inset-bottom,20px)+2rem)] space-y-8 pointer-events-auto">
           <div className="flex gap-3 overflow-x-auto no-scrollbar pb-4">
             {filters.map((f) => (
@@ -76,9 +77,9 @@ export function VideoPreview({ videoUrl, onNext, onBack }: VideoPreviewProps) {
                 key={f.name}
                 onClick={() => setFilter(f.value)}
                 className={cn(
-                  "px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all border",
+                  "px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all border shadow-lg",
                   filter === f.value 
-                    ? "bg-primary border-primary text-white shadow-lg shadow-primary/20" 
+                    ? "bg-primary border-primary text-white" 
                     : "bg-black/40 border-white/10 text-white/60 backdrop-blur-md"
                 )}
               >
@@ -88,16 +89,16 @@ export function VideoPreview({ videoUrl, onNext, onBack }: VideoPreviewProps) {
           </div>
 
           <motion.div 
-            animate={{ x: [0, -10, 0] }}
-            transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-            className="flex items-center gap-3 p-3 bg-white/10 backdrop-blur-3xl border border-white/10 rounded-2xl w-fit max-w-full overflow-hidden shadow-2xl"
+            animate={{ x: [0, -5, 0] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+            className="flex items-center gap-3 p-3 bg-black/40 backdrop-blur-3xl border border-white/10 rounded-2xl w-fit max-w-full shadow-2xl"
           >
-            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-lg">
               <Music className="w-4 h-4 text-white animate-pulse" />
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-[10px] font-black text-white truncate uppercase tracking-tighter italic">Studio Master Audio</span>
-              <span className="text-[8px] font-bold text-white/40 uppercase tracking-widest leading-none">ZAP Records — 2024</span>
+              <span className="text-[10px] font-black text-white truncate uppercase italic tracking-tighter">Audio original - Studio</span>
+              <span className="text-[8px] font-bold text-white/30 uppercase tracking-widest leading-none">ZAP Record — 2024</span>
             </div>
           </motion.div>
         </div>
@@ -108,14 +109,18 @@ export function VideoPreview({ videoUrl, onNext, onBack }: VideoPreviewProps) {
 
 function ToolButton({ icon, label, onClick, active }: { icon: React.ReactNode; label: string; onClick?: () => void; active?: boolean }) {
   return (
-    <button onClick={onClick} className="flex flex-col items-center gap-1.5 active:scale-90 transition-transform group">
+    <motion.button 
+      whileTap={{ scale: 0.9 }}
+      onClick={onClick} 
+      className="flex flex-col items-center gap-1.5 group"
+    >
       <div className={cn(
-        "w-12 h-12 backdrop-blur-3xl rounded-2xl flex items-center justify-center border transition-all shadow-xl",
-        active ? "bg-primary border-primary text-white" : "bg-black/40 border-white/10 text-white/90 group-hover:bg-white/10"
+        "w-12 h-12 backdrop-blur-3xl rounded-2xl flex items-center justify-center border transition-all shadow-2xl",
+        active ? "bg-primary border-primary text-white" : "bg-black/40 border-white/10 text-white/90"
       )}>
         {icon}
       </div>
-      <span className="text-[9px] font-[1000] text-white uppercase tracking-widest drop-shadow-md">{label}</span>
-    </button>
+      <span className="text-[9px] font-black text-white uppercase tracking-tighter drop-shadow-lg">{label}</span>
+    </motion.button>
   );
 }
