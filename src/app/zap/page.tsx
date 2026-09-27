@@ -487,10 +487,6 @@ const VideoCard = memo(function VideoCard({
                   </button>
                 )}
               </div>
-
-              <span className="block truncate text-[10px] font-black uppercase tracking-[0.15em] text-white/50 md:text-primary/80">
-                {video.institution}
-              </span>
             </div>
           </div>
 
