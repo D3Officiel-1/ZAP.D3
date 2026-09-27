@@ -36,7 +36,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
   const MAX_DURATION = 60;
 
-  const getSupportedMimeType = () => {
+  const getSupportedMimeType = useCallback(() => {
     const types = [
       'video/mp4',
       'video/webm;codecs=vp9,opus',
@@ -44,7 +44,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
       'video/webm',
     ];
     return types.find(type => MediaRecorder.isTypeSupported(type)) || '';
-  };
+  }, []);
 
   const startCamera = async () => {
     const requestId = ++cameraRequestRef.current;
@@ -52,15 +52,17 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
     try {
       if (!navigator.mediaDevices?.getUserMedia) return;
 
-      // Nettoyage flux précédent
-      streamRef.current?.getTracks().forEach(track => track.stop());
+      // Nettoyage flux précédent pour libérer le matériel
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
       streamRef.current = null;
       if (videoRef.current) videoRef.current.srcObject = null;
       
       setFlash(false);
       setZoom(1);
 
-      const newStream = await navigator.mediaDevices.getUserMedia({
+      const constraints = {
         video: {
           facingMode: { ideal: facingMode },
           width: { ideal: 1080 },
@@ -68,7 +70,9 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           aspectRatio: { ideal: 9 / 16 },
         },
         audio: true,
-      });
+      };
+
+      const newStream = await navigator.mediaDevices.getUserMedia(constraints);
 
       if (requestId !== cameraRequestRef.current) {
         newStream.getTracks().forEach(track => track.stop());
@@ -77,7 +81,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
       streamRef.current = newStream;
 
-      // Détection des capacités de zoom du capteur
+      // Détection des capacités de zoom
       const videoTrack = newStream.getVideoTracks()[0];
       const caps = videoTrack.getCapabilities() as any;
       
@@ -107,7 +111,9 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   useEffect(() => {
     startCamera();
     return () => {
-      streamRef.current?.getTracks().forEach(track => track.stop());
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
       streamRef.current = null;
     };
   }, [facingMode]);
@@ -124,7 +130,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         advanced: [{ zoom: clampedZoom } as any]
       });
     } catch (e) {
-      console.error("Hardware zoom application failed", e);
+      // Ignorer si l'API n'est pas supportée sur ce navigateur spécifique
     }
   }, [zoomCaps]);
 
@@ -173,10 +179,14 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
     setRecordingDuration(0);
 
     try {
-      const recorder = new MediaRecorder(currentStream, { mimeType });
+      const recorder = new MediaRecorder(currentStream, { mimeType: mimeType || undefined });
+      
       recorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
+        if (e.data && e.data.size > 0) {
+          chunksRef.current.push(e.data);
+        }
       };
+
       recorder.onstop = () => {
         const chunks = chunksRef.current;
         if (chunks.length > 0) {
@@ -185,18 +195,22 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         }
         setIsRecording(false);
       };
+
       mediaRecorderRef.current = recorder;
       recordingStartRef.current = Date.now();
       recorder.start(250); 
       setIsRecording(true);
     } catch (error) {
+      console.error("Recording error:", error);
       setIsRecording(false);
     }
   };
 
   const stopRecording = () => {
     const recorder = mediaRecorderRef.current;
-    if (recorder && recorder.state === 'recording') recorder.stop();
+    if (recorder && recorder.state === 'recording') {
+      recorder.stop();
+    }
     recordingStartRef.current = null;
     setIsRecording(false);
   };
@@ -211,7 +225,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
             clearInterval(countdownTimerRef.current);
             countdownTimerRef.current = null;
           }
-          setTimeout(() => startRecording(), 0);
+          setTimeout(() => startRecording(), 10);
           return null;
         }
         return prev - 1;
@@ -225,7 +239,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   };
 
   const toggleFlash = async () => {
-    if (!streamRef.current) return;
+    if (!streamRef.current || facingMode === 'user') return;
     const track = streamRef.current.getVideoTracks()[0];
     try {
       const newFlashState = !flash;
@@ -234,7 +248,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
       });
       setFlash(newFlashState);
     } catch (error) {
-      console.warn("Flash not supported on this camera/browser");
+      console.warn("Flash not supported on this device/browser");
     }
   };
 
@@ -246,8 +260,8 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Conteneur 9:16 Verrouillé */}
-      <div className="relative h-full aspect-[9/16] max-w-full overflow-hidden bg-black flex items-center justify-center">
+      {/* Conteneur 9:16 Strict (façon TikTok) */}
+      <div className="relative h-full aspect-[9/16] max-w-full overflow-hidden bg-black">
         <video 
           ref={videoRef} 
           autoPlay 
@@ -259,12 +273,15 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
             facingMode === 'user' && "scale-x-[-1]"
           )} 
         />
+        
+        {/* Gradiant Overlay pour lisibilité des contrôles */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 pointer-events-none" />
       </div>
 
-      {/* Overlays UI (Couvrant tout l'écran) */}
+      {/* Interface utilisateur */}
       <div className="absolute inset-0 z-10 h-full w-full flex flex-col pointer-events-none">
-        {/* Progress Bar */}
-        <div className="absolute top-4 inset-x-4 h-1 bg-white/10 rounded-full z-50 overflow-hidden backdrop-blur-md">
+        {/* Barre de progression en haut */}
+        <div className="absolute top-4 inset-x-4 h-1 bg-white/20 rounded-full z-50 overflow-hidden backdrop-blur-md">
           <motion.div 
             className="h-full bg-primary shadow-[0_0_15px_rgba(255,39,0,0.8)]"
             initial={{ width: 0 }}
@@ -277,22 +294,22 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           <motion.button 
             whileTap={{ scale: 0.9 }}
             onClick={onCancel} 
-            className="p-2.5 backdrop-blur-2xl rounded-full text-white border border-white/10 bg-black/40 shadow-xl active:bg-black/60"
+            className="p-2.5 backdrop-blur-2xl rounded-full text-white border border-white/10 bg-black/40 shadow-xl active:bg-black/60 transition-colors"
           >
             <X className="w-6 h-6" />
           </motion.button>
 
-          {/* Control Dock Latéral */}
+          {/* Dock de contrôle latéral */}
           <div className="flex flex-col items-end gap-3">
             <motion.button 
               whileTap={{ scale: 0.9 }}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className={cn(
-                "w-12 h-12 flex items-center justify-center backdrop-blur-3xl rounded-2xl text-white transition-all border border-white/10 shadow-2xl active:scale-95",
+                "w-12 h-12 flex items-center justify-center backdrop-blur-3xl rounded-2xl text-white transition-all border border-white/10 shadow-2xl active:bg-white/10",
                 isMenuOpen ? "bg-primary border-primary" : "bg-black/40"
               )}
             >
-              <motion.div animate={{ rotate: isMenuOpen ? 180 : 0 }}>
+              <motion.div animate={{ rotate: isMenuOpen ? 180 : 0 }} transition={{ type: "spring", damping: 15 }}>
                 <ChevronDown className="w-6 h-6" />
               </motion.div>
             </motion.button>
@@ -306,21 +323,23 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
                   className="flex flex-col gap-3"
                 >
                   <ControlButton icon={<RefreshCcw className="w-5 h-5" />} label="Flip" onClick={toggleCamera} />
-                  <ControlButton 
-                    icon={flash ? <Zap className="w-5 h-5 fill-current" /> : <ZapOff className="w-5 h-5" />} 
-                    label="Flash" 
-                    onClick={toggleFlash} 
-                    active={flash}
-                  />
+                  {facingMode === 'environment' && (
+                    <ControlButton 
+                      icon={flash ? <Zap className="w-5 h-5 fill-current" /> : <ZapOff className="w-5 h-5" />} 
+                      label="Flash" 
+                      onClick={toggleFlash} 
+                      active={flash}
+                    />
+                  )}
                   <ControlButton icon={<TimerIcon className="w-5 h-5" />} label="Timer" onClick={startCountdown} />
-                  <ControlButton icon={<Layers className="w-5 h-5" />} label="Styles" onClick={() => {}} />
+                  <ControlButton icon={<Layers className="w-5 h-5" />} label="Filtres" onClick={() => {}} />
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
         </header>
 
-        {/* Zoom Slider */}
+        {/* Zoom Slider Vertical */}
         {zoomCaps && (
           <div className="absolute right-6 top-1/2 -translate-y-1/2 h-48 flex flex-col items-center gap-4 pointer-events-auto z-40 bg-black/30 backdrop-blur-xl p-3 rounded-full border border-white/10 shadow-2xl">
             <Maximize2 className="w-4 h-4 text-white/50" />
@@ -343,7 +362,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
         <div className="flex-1" />
 
-        {/* Countdown */}
+        {/* Compte à rebours central */}
         <AnimatePresence>
           {countdown !== null && (
             <motion.div 
@@ -359,22 +378,24 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           )}
         </AnimatePresence>
 
-        <footer className="px-10 pb-[calc(env(safe-area-inset-bottom,20px)+2.5rem)] flex items-center justify-between pointer-events-auto shrink-0">
+        {/* Footer avec bouton de capture */}
+        <footer className="px-10 pb-[calc(env(safe-area-inset-bottom,20px)+2.5rem)] flex items-center justify-between pointer-events-auto shrink-0 relative z-20">
           <motion.button 
             whileTap={{ scale: 0.9 }}
             onClick={onGalleryClick} 
-            className="flex flex-col items-center gap-2"
+            className="flex flex-col items-center gap-2 group"
           >
-            <div className="w-14 h-14 bg-white/10 backdrop-blur-3xl rounded-full flex items-center justify-center border border-white/20 shadow-2xl overflow-hidden active:bg-white/20">
+            <div className="w-14 h-14 bg-white/10 backdrop-blur-3xl rounded-full flex items-center justify-center border border-white/20 shadow-2xl overflow-hidden active:bg-white/20 transition-colors">
               <ImageIcon className="w-6 h-6 text-white" />
             </div>
-            <span className="text-[10px] font-black uppercase text-white/50 tracking-widest">Galerie</span>
+            <span className="text-[10px] font-black uppercase text-white/50 tracking-widest group-active:text-white transition-colors">Galerie</span>
           </motion.button>
 
-          {/* Capture Button */}
+          {/* Bouton de capture dynamique */}
           <motion.button 
             whileTap={{ scale: 0.95 }}
             onClick={() => isRecording ? stopRecording() : startRecording()}
+            disabled={countdown !== null}
             className="relative flex items-center justify-center"
           >
             <motion.div 
@@ -403,7 +424,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
             )}
           </motion.button>
 
-          <div className="w-14" />
+          <div className="w-14 h-14" /> {/* Spacer pour équilibre visuel */}
         </footer>
       </div>
     </div>

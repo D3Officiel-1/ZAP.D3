@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useFirestore } from '@/firebase/provider';
 import { useUser } from '@/firebase/auth/use-user';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { StudioCamera } from '@/components/zap/studio/StudioCamera';
@@ -26,26 +26,30 @@ export default function StudioPage() {
   const [videoUrl, setVideoUrl] = useState<string>('');
   const [isPublishing, setIsPublishing] = useState(false);
 
+  // Nettoyage de l'URL du blob lors du changement ou du démontage
   useEffect(() => {
     return () => {
-      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      if (videoUrl) {
+        URL.revokeObjectURL(videoUrl);
+      }
     };
   }, [videoUrl]);
 
-  const handleVideoCaptured = (blob: Blob) => {
+  const handleVideoCaptured = useCallback((blob: Blob) => {
     const url = URL.createObjectURL(blob);
     setVideoBlob(blob);
     setVideoUrl(url);
     setState('PREVIEW');
-  };
+  }, []);
 
-  const handleGallerySelect = () => {
+  const handleGallerySelect = useCallback(() => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'video/*';
     input.onchange = (e: any) => {
       const file = e.target.files?.[0];
       if (file) {
+        if (videoUrl) URL.revokeObjectURL(videoUrl);
         const url = URL.createObjectURL(file);
         setVideoBlob(file);
         setVideoUrl(url);
@@ -53,11 +57,11 @@ export default function StudioPage() {
       }
     };
     input.click();
-  };
+  }, [videoUrl]);
 
   const handlePublish = async (data: { title: string; description: string; allowComments: boolean }) => {
     if (!videoBlob || !user || !firestore) {
-        toast({ variant: 'destructive', title: 'Erreur', description: 'Données manquantes.' });
+        toast({ variant: 'destructive', title: 'Erreur', description: 'Impossible de publier : données manquantes.' });
         return;
     }
 
@@ -67,8 +71,8 @@ export default function StudioPage() {
     try {
       const formData = new FormData();
       formData.append('file', videoBlob);
-      formData.append('upload_preset', 'predict_uploads');
-      formData.append('cloud_name', 'dlxomrluy');
+      formData.append('upload_preset', 'predict_uploads'); // Preset utilisateur
+      formData.append('cloud_name', 'dlxomrluy'); // Cloud name utilisateur
 
       const cloudinaryUrl = `https://api.cloudinary.com/v1_1/dlxomrluy/video/upload`;
       
@@ -77,7 +81,10 @@ export default function StudioPage() {
         body: formData,
       });
 
-      if (!response.ok) throw new Error('Échec du téléversement Cloudinary');
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error?.message || 'Échec du téléversement sur Cloudinary');
+      }
 
       const cloudinaryData = await response.json();
       const downloadUrl = cloudinaryData.secure_url;
@@ -107,6 +114,7 @@ export default function StudioPage() {
       toast({ title: 'Chef-d\'œuvre publié ! 🔥' });
       router.push('/zap');
     } catch (error: any) {
+      console.error("Publishing error:", error);
       toast({ variant: 'destructive', title: 'Erreur de publication', description: error.message });
       setState('DETAILS');
     } finally {
@@ -139,8 +147,8 @@ export default function StudioPage() {
                 <Sparkles className="w-8 h-8 text-primary fill-primary" />
               </motion.div>
             </div>
-            <h2 className="text-2xl font-[1000] tracking-tighter uppercase italic">Optimisation...</h2>
-            <p className="text-neutral-500 text-[10px] font-black uppercase tracking-[0.3em] mt-4 animate-pulse">Traitement studio en cours</p>
+            <h2 className="text-2xl font-[1000] tracking-tighter uppercase italic text-white text-center">Optimisation en cours...</h2>
+            <p className="text-neutral-500 text-[10px] font-black uppercase tracking-[0.3em] mt-4 animate-pulse">Traitement Studio ZAP! en cours</p>
           </motion.div>
         ) : (
           <motion.div 
@@ -163,7 +171,12 @@ export default function StudioPage() {
               <VideoPreview 
                 videoUrl={videoUrl} 
                 onNext={() => setState('DETAILS')} 
-                onBack={() => { setState('CAMERA'); setVideoBlob(null); }}
+                onBack={() => { 
+                  setState('CAMERA'); 
+                  setVideoBlob(null); 
+                  if(videoUrl) URL.revokeObjectURL(videoUrl);
+                  setVideoUrl('');
+                }}
               />
             )}
 
