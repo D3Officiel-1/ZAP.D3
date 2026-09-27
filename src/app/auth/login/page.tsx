@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UserCircle, Lock, Loader2, Eye, EyeOff, Sparkles, ChevronLeft } from 'lucide-react';
+import { UserCircle, Lock, Loader2, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Logo } from '@/components/logo';
 
@@ -99,18 +99,12 @@ export default function LoginPage() {
         />
       </div>
 
-      <header className="fixed top-0 inset-x-0 h-16 flex items-center px-4 z-50 md:px-8">
-        <button onClick={() => router.back()} className="p-2.5 rounded-2xl bg-white border border-neutral-200 text-neutral-600 active:scale-90 transition-all shadow-sm">
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-      </header>
-
-      <main className="flex-1 flex items-center justify-center p-6 pt-[calc(env(safe-area-inset-top,0px)+4rem)] pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] z-10 overflow-y-auto no-scrollbar">
+      <main className="flex-1 flex justify-center p-6 pt-[calc(env(safe-area-inset-top,0px)+3rem)] md:items-center md:pt-0 z-10 overflow-y-auto no-scrollbar">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="w-full max-w-md space-y-8 bg-white/50 backdrop-blur-sm p-8 rounded-[3rem] border border-neutral-100 shadow-xl md:bg-white md:p-10"
+          className="w-full max-w-md space-y-8 p-2 md:bg-white/50 md:backdrop-blur-sm md:p-10 md:rounded-[3rem] md:border md:border-neutral-100 md:shadow-xl"
         >
           <div className="flex flex-col items-center text-center">
             <div className="w-20 h-20 p-4 rounded-[2.5rem] bg-white border border-neutral-200 shadow-sm mb-4 flex items-center justify-center">
