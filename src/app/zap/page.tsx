@@ -531,7 +531,7 @@ const VideoCard = memo(function VideoCard({
             </h3>
 
             <div className="relative">
-              <p className="line-clamp-3 text-[13px] font-medium leading-[1.5] text-white/80 drop-shadow-sm break-words md:line-clamp-none">
+              <p className="line-clamp-3 text-[13px] font-medium leading-[1.45] text-white/80 drop-shadow-sm break-words md:line-clamp-none">
                 {video.description || "Aucune description fournie pour ce talent ZAP!."}
               </p>
             </div>
@@ -907,7 +907,7 @@ export default function FeedPage() {
         </div>
 
         {/* Center: Radical Switcher Capsule */}
-        <div className="pointer-events-auto px-1.5 py-1.5 bg-black/40 backdrop-blur-3xl border border-white/10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex items-center gap-1">
+        <div className="pointer-events-auto p-1 bg-black/30 md:bg-black/40 backdrop-blur-3xl border border-white/10 rounded-full shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] flex items-center">
           {(['following', 'for-you'] as const).map((mode) => {
             const active = feedMode === (mode === 'following' ? 'following' : 'for-you');
 
@@ -917,21 +917,27 @@ export default function FeedPage() {
                 type="button"
                 onClick={() => setFeedMode(mode === 'following' ? 'following' : 'for-you')}
                 className={cn(
-                  'relative px-5 py-2 text-[10px] font-[1000] uppercase tracking-[0.2em] outline-none transition-all rounded-full overflow-hidden whitespace-nowrap',
-                  active ? 'text-white' : 'text-white/30 hover:text-white/50',
+                  'relative px-4 py-1.5 md:px-6 md:py-2 text-[9px] md:text-[10px] font-[1000] uppercase tracking-[0.25em] outline-none transition-all rounded-full overflow-hidden whitespace-nowrap',
+                  active ? 'text-white' : 'text-white/25 hover:text-white/50',
                 )}
               >
                 {active && (
                   <motion.div
                     layoutId="headerActivePill"
-                    className="absolute inset-0 bg-gradient-to-tr from-primary/30 to-white/5 border border-white/10"
+                    className="absolute inset-0 bg-gradient-to-b from-white/15 to-transparent border-t border-white/20"
                     transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                {active && (
+                  <motion.div
+                    layoutId="headerActiveGlow"
+                    className="absolute inset-0 bg-primary/20 blur-md"
                   />
                 )}
                 <span className="relative z-10 flex items-center gap-2">
                    {mode === 'following' ? 'Suivis' : 'Découvrir'}
                    {mode === 'following' && active && (
-                     <div className="h-1 w-1 rounded-full bg-primary animate-pulse" />
+                     <div className="h-1 w-1 rounded-full bg-primary shadow-[0_0_8px_rgba(255,39,0,0.8)]" />
                    )}
                 </span>
               </button>
