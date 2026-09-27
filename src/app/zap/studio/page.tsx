@@ -67,11 +67,11 @@ export default function StudioPage() {
       // 1. Upload to Cloudinary (Unsigned upload using the preset)
       const formData = new FormData();
       formData.append('file', videoBlob);
-      // Utilisation du preset ml_default comme demandé
-      formData.append('upload_preset', process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'ml_default');
-      formData.append('cloud_name', process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'predict');
+      // Utilisation du nouveau preset predict_uploads
+      formData.append('upload_preset', process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'predict_uploads');
+      formData.append('cloud_name', process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dlxomrluy');
 
-      const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'predict'}/video/upload`;
+      const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dlxomrluy'}/video/upload`;
       
       const response = await fetch(cloudinaryUrl, {
         method: 'POST',
