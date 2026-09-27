@@ -9,7 +9,7 @@ import { useAuth, useFirestore } from '@/firebase/provider';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ChevronRight, ChevronLeft, Sparkles, ShieldCheck, Eye, EyeOff } from 'lucide-react';
+import { ChevronRight, Sparkles, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
@@ -133,17 +133,11 @@ export default function RegisterPage() {
         />
       </div>
 
-      <header className="fixed top-0 inset-x-0 h-16 flex items-center px-4 z-50 md:px-8">
-        <button onClick={() => step === 2 ? setStep(1) : router.back()} className="p-2.5 rounded-2xl bg-white border border-neutral-200 text-neutral-600 active:scale-90 transition-all shadow-sm">
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-      </header>
-
-      <main className="flex-1 flex justify-center p-6 pt-[calc(env(safe-area-inset-top,0px)+5rem)] md:items-center md:pt-0 z-10 overflow-y-auto no-scrollbar">
+      <main className="flex-1 flex justify-center p-6 pt-[calc(env(safe-area-inset-top,0px)+3rem)] md:items-center md:pt-0 z-10 overflow-y-auto no-scrollbar">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md space-y-8 md:bg-white/50 md:backdrop-blur-sm p-2 md:p-10 md:rounded-[3rem] md:border md:border-neutral-100 md:shadow-xl"
+          className="w-full max-w-md space-y-8 p-2 md:bg-white/50 md:backdrop-blur-sm md:p-10 md:rounded-[3rem] md:border md:border-neutral-100 md:shadow-xl"
         >
           <div className="flex justify-center gap-2">
             {[1, 2].map((s) => (
