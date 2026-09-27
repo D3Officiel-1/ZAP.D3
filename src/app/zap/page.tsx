@@ -478,19 +478,29 @@ const VideoCard = memo(function VideoCard({
         </button>
       </div>
 
-      <div className="absolute bottom-24 left-4 right-20 z-20 md:bottom-0 md:left-auto md:right-[calc(100%+24px)] md:w-[280px] md:pb-8 md:text-right">
-        <div className="max-w-[90%] space-y-3 md:max-w-none">
+      <div className="absolute bottom-24 left-4 right-20 z-20 md:bottom-0 md:left-auto md:right-[calc(100%+24px)] md:w-[320px] md:pb-8">
+        <motion.div 
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="max-w-full space-y-4 md:text-right"
+        >
+          {/* Creator & Institution Panel */}
           <div className="flex items-center gap-3 md:flex-row-reverse">
-            <img
-              src={`https://picsum.photos/seed/${video.creator}/64/64`}
-              alt=""
-              loading="lazy"
-              className="h-10 w-10 shrink-0 rounded-full border-2 border-white/40 object-cover shadow-xl"
-            />
+            <div className="relative shrink-0">
+              <img
+                src={`https://picsum.photos/seed/${video.creator}/80/80`}
+                alt=""
+                loading="lazy"
+                className="h-11 w-11 rounded-2xl border-2 border-white/30 object-cover shadow-2xl transition-transform active:scale-90"
+              />
+              <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-primary rounded-full border-2 border-black flex items-center justify-center">
+                <Check className="h-2 w-2 text-white stroke-[4]" />
+              </div>
+            </div>
 
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 md:justify-end">
-                <span className="truncate text-sm font-black text-white drop-shadow-md">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="flex items-center gap-2 md:justify-end">
+                <span className="truncate text-base font-[1000] text-white drop-shadow-xl tracking-tight">
                   {video.fullName}
                 </span>
 
@@ -499,53 +509,60 @@ const VideoCard = memo(function VideoCard({
                     type="button"
                     onClick={handleFollowClick}
                     className={cn(
-                      'shrink-0 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-tight transition-transform active:scale-95',
+                      'shrink-0 rounded-xl px-3.5 py-1 text-[9px] font-black uppercase tracking-wider transition-all active:scale-95 shadow-md',
                       isFollowed
-                        ? 'bg-white/20 text-white'
-                        : 'bg-primary text-white shadow-lg',
+                        ? 'bg-white/10 text-white/80 backdrop-blur-md border border-white/10'
+                        : 'bg-primary text-white hover:bg-primary/90',
                     )}
                   >
-                    {isFollowed ? (
-                      <span className="flex items-center gap-1">
-                        <Check className="h-3 w-3" />
-                        Suivi
-                      </span>
-                    ) : (
-                      'Suivre'
-                    )}
+                    {isFollowed ? 'Suivi' : 'Suivre'}
                   </button>
                 )}
               </div>
 
-              <span className="block truncate text-[10px] font-bold uppercase tracking-wider text-white/60">
+              <span className="block truncate text-[10px] font-black uppercase tracking-[0.15em] text-white/50 md:text-primary/80">
                 {video.institution}
               </span>
             </div>
           </div>
 
-          <div className="space-y-1 text-white">
-            <h3 className="text-sm font-black leading-tight drop-shadow-sm">
+          {/* Description Block */}
+          <div className="space-y-2.5 overflow-hidden">
+            <h3 className="line-clamp-1 text-sm font-black text-white drop-shadow-md leading-none">
               {video.title}
             </h3>
 
-            <p className="line-clamp-2 text-xs font-medium leading-snug text-white/90 drop-shadow-sm">
-              {video.description}
-            </p>
-
-            <div className="flex min-w-0 items-center gap-2 pt-1 text-[11px] font-black text-white/80 md:flex-row-reverse">
-              <Music className="h-3.5 w-3.5 shrink-0 text-primary" />
-              <span className="truncate font-mono tracking-tight">
-                {video.audioName}
-              </span>
+            <div className="relative">
+              <p className="line-clamp-3 text-[13px] font-medium leading-[1.5] text-white/80 drop-shadow-sm break-words md:line-clamp-none">
+                {video.description || "Aucune description fournie pour ce talent ZAP!."}
+              </p>
             </div>
 
-            {isActive && duration > 0 && (
-              <span className="block pt-0.5 text-[9px] font-semibold tabular-nums text-white/45">
-                {formatTime(currentSeconds)} / {formatTime(duration)}
-              </span>
-            )}
+            {/* Audio & Progress Row */}
+            <div className="flex flex-col gap-2 pt-1 md:items-end">
+              <div className={cn(
+                "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl max-w-full overflow-hidden",
+                "md:flex-row-reverse md:bg-primary/5 md:border-primary/20"
+              )}>
+                <Music className="h-3.5 w-3.5 shrink-0 text-primary animate-pulse" />
+                <span className="truncate font-mono text-[10px] font-black text-white/90 uppercase tracking-tighter">
+                  {video.audioName}
+                </span>
+              </div>
+
+              {isActive && duration > 0 && (
+                <div className="flex items-center gap-2 tabular-nums">
+                  <div className="h-1 w-12 rounded-full bg-white/10 overflow-hidden md:hidden">
+                     <div className="h-full bg-primary" style={{ width: `${progress * 100}%` }} />
+                  </div>
+                  <span className="text-[9px] font-black tracking-widest text-white/40 uppercase">
+                    {formatTime(currentSeconds)} <span className="opacity-30">/</span> {formatTime(duration)}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-40 h-[3px] bg-white/10">
