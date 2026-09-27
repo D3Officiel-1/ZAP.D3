@@ -120,7 +120,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
   return (
     <div className="fixed inset-0 bg-black z-50 overflow-hidden h-[100dvh] w-full">
-      {/* Camera Feed Background */}
       <div className="absolute inset-0 z-0 bg-black">
         <video 
           ref={videoRef} 
@@ -134,10 +133,8 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         />
       </div>
 
-      {/* Interface Layer */}
       <div className="relative z-10 h-full w-full flex flex-col pointer-events-none">
         
-        {/* Top Progress Bar */}
         <div className="absolute top-4 inset-x-4 h-1 bg-white/10 rounded-full z-50 overflow-hidden backdrop-blur-md border border-white/5">
           <motion.div 
             className="h-full bg-primary shadow-[0_0_15px_rgba(255,39,0,0.8)]"
@@ -147,14 +144,14 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           />
         </div>
 
-        {/* Header with Cancel and Toggle Controls */}
         <header className="flex items-start justify-between p-6 pt-10 pointer-events-auto">
-          <button 
+          <motion.button 
+            whileTap={{ scale: 0.9 }}
             onClick={onCancel} 
-            className="p-3 bg-black/40 backdrop-blur-2xl rounded-2xl text-white active:scale-90 transition-all border border-white/10 shadow-2xl"
+            className="p-3 bg-black/40 backdrop-blur-2xl rounded-2xl text-white active:bg-white/10 transition-all border border-white/10 shadow-2xl"
           >
             <X className="w-6 h-6" />
-          </button>
+          </motion.button>
 
           <div className="flex flex-col items-end gap-4">
             <motion.button 
@@ -162,7 +159,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className={cn(
                 "w-12 h-12 flex items-center justify-center backdrop-blur-2xl rounded-2xl text-white transition-all border border-white/10 shadow-xl",
-                isMenuOpen ? "bg-primary border-primary rotate-180 shadow-primary/30" : "bg-black/40"
+                isMenuOpen ? "bg-primary border-primary rotate-180 shadow-primary/30" : "bg-black/40 active:bg-white/10"
               )}
             >
               <ChevronDown className="w-6 h-6" />
@@ -190,7 +187,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
         <div className="flex-1" />
 
-        {/* Countdown Overlay */}
         <AnimatePresence>
           {countdown !== null && (
             <motion.div 
@@ -204,19 +200,20 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           )}
         </AnimatePresence>
 
-        {/* Footer Controls */}
         <footer className="px-8 pb-[calc(env(safe-area-inset-bottom,20px)+2rem)] flex items-center justify-between pointer-events-auto shrink-0">
-          <button 
+          <motion.button 
+            whileTap={{ scale: 0.9 }}
             onClick={onGalleryClick} 
-            className="flex flex-col items-center gap-1.5 group"
+            className="flex flex-col items-center gap-1.5"
           >
-            <div className="w-14 h-14 bg-white/10 backdrop-blur-3xl rounded-2xl flex items-center justify-center border border-white/20 group-active:scale-90 transition-all overflow-hidden shadow-2xl group-hover:border-white/40">
+            <div className="w-14 h-14 bg-white/10 backdrop-blur-3xl rounded-2xl flex items-center justify-center border border-white/20 active:border-white/40 transition-all overflow-hidden shadow-2xl">
               <ImageIcon className="w-6 h-6 text-white" />
             </div>
             <span className="text-[9px] font-black uppercase text-white/60 tracking-[0.1em]">Galerie</span>
-          </button>
+          </motion.button>
 
-          <button 
+          <motion.button 
+            whileTap={{ scale: 0.95 }}
             onClick={() => isRecording ? stopRecording() : startRecording()}
             className="relative flex items-center justify-center"
           >
@@ -244,17 +241,18 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
                 {Math.floor(recordingDuration)}S
               </div>
             )}
-          </button>
+          </motion.button>
 
           <div className="w-14 flex justify-center">
             <AnimatePresence>
               {recordedChunks.length > 0 && !isRecording && (
                 <motion.button 
+                  whileTap={{ scale: 0.85 }}
                   initial={{ scale: 0, rotate: -30 }} 
                   animate={{ scale: 1, rotate: 0 }} 
                   exit={{ scale: 0, rotate: 30 }}
                   onClick={handleFinish}
-                  className="w-14 h-14 bg-emerald-500 rounded-2xl flex items-center justify-center shadow-[0_10px_25px_rgba(16,185,129,0.3)] active:scale-90 transition-all border-b-4 border-emerald-700"
+                  className="w-14 h-14 bg-emerald-500 rounded-2xl flex items-center justify-center shadow-[0_10px_25px_rgba(16,185,129,0.3)] transition-all border-b-4 border-emerald-700 active:translate-y-1 active:border-b-0"
                 >
                   <Check className="w-8 h-8 text-white stroke-[4]" />
                 </motion.button>
@@ -269,19 +267,20 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
 function ControlButton({ icon, label, onClick, active }: { icon: React.ReactNode; label: string; onClick?: () => void; active?: boolean }) {
   return (
-    <button 
+    <motion.button 
+      whileTap={{ scale: 0.9 }}
       onClick={onClick} 
-      className="flex flex-col items-center gap-1.5 group w-12"
+      className="flex flex-col items-center gap-1.5 w-12"
     >
       <div className={cn(
-        "w-11 h-11 rounded-2xl flex items-center justify-center transition-all active:scale-90 shadow-xl border",
+        "w-11 h-11 rounded-2xl flex items-center justify-center transition-all shadow-xl border",
         active 
           ? "bg-primary border-primary text-white" 
-          : "bg-black/40 border-white/10 text-white/90 group-hover:bg-white/10"
+          : "bg-black/40 border-white/10 text-white/90 active:bg-white/10"
       )}>
         {icon}
       </div>
       <span className="text-[8px] font-black text-white/40 uppercase tracking-widest text-center">{label}</span>
-    </button>
+    </motion.button>
   );
 }
