@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { X, Zap, ZapOff, RefreshCcw, ImageIcon, Timer as TimerIcon, Layers, ChevronDown } from 'lucide-react';
+import { X, RefreshCcw, ImageIcon, Timer as TimerIcon, Layers, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -19,15 +19,14 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   const chunksRef = useRef<Blob[]>([]);
   const recordingStartRef = useRef<number | null>(null);
   const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const cameraRequestRef = useRef(0);
 
   // States UI
-  const [stream, setStream] = useState<MediaStream | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [flash, setFlash] = useState(false);
 
   const MAX_DURATION = 60;
 
@@ -43,6 +42,8 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   };
 
   const startCamera = async () => {
+    const requestId = ++cameraRequestRef.current;
+
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
         console.error('Camera API unavailable');
@@ -51,6 +52,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
       // Nettoyage préalable
       streamRef.current?.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
 
       const newStream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -61,8 +63,13 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         audio: true,
       });
 
+      // Vérifier si une nouvelle demande a été effectuée entre-temps
+      if (requestId !== cameraRequestRef.current) {
+        newStream.getTracks().forEach(track => track.stop());
+        return;
+      }
+
       streamRef.current = newStream;
-      setStream(newStream);
 
       if (videoRef.current) {
         videoRef.current.srcObject = newStream;
@@ -73,7 +80,9 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         }
       }
     } catch (error) {
-      console.error("Camera access error:", error);
+      if (requestId === cameraRequestRef.current) {
+        console.error("Camera access error:", error);
+      }
     }
   };
 
@@ -111,6 +120,8 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   }, [isRecording]);
 
   const startRecording = () => {
+    if (countdown !== null) return;
+    
     const currentStream = streamRef.current;
     if (!currentStream || isRecording) return;
 
@@ -141,7 +152,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
       mediaRecorderRef.current = recorder;
       recordingStartRef.current = Date.now();
-      recorder.start(250); // Capturer par segments de 250ms
+      recorder.start(250); 
       setIsRecording(true);
     } catch (error) {
       console.error('Unable to start recording:', error);
@@ -246,14 +257,12 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
                   className="flex flex-col gap-3"
                 >
                   <ControlButton icon={<RefreshCcw className="w-5 h-5" />} label="Flip" onClick={toggleCamera} />
-                  <ControlButton 
-                    icon={flash ? <Zap className="w-5 h-5 fill-current" /> : <ZapOff className="w-5 h-5" />} 
-                    label="Flash" 
-                    onClick={() => setFlash(!flash)} 
-                    active={flash} 
-                  />
                   <ControlButton icon={<TimerIcon className="w-5 h-5" />} label="Timer" onClick={startCountdown} />
-                  <ControlButton icon={<Layers className="w-5 h-5" />} label="Styles" />
+                  <ControlButton 
+                    icon={<Layers className="w-5 h-5" />} 
+                    label="Styles" 
+                    onClick={() => console.log('Ouvrir les filtres visuels')} 
+                  />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -305,12 +314,12 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
             />
             
             <div className={cn(
-              "w-20 h-22 rounded-full border-[5px] flex items-center justify-center transition-all duration-500 shadow-2xl",
+              "w-20 h-20 rounded-full border-[5px] flex items-center justify-center transition-all duration-500 shadow-2xl",
               isRecording ? "border-primary/40 scale-110" : "border-white"
             )}>
               <div className={cn(
                 "bg-primary transition-all duration-300 shadow-inner",
-                isRecording ? "w-8 h-8 rounded-lg" : "w-15 h-15 rounded-full"
+                isRecording ? "w-8 h-8 rounded-lg" : "w-16 h-16 rounded-full"
               )} />
             </div>
 
@@ -321,7 +330,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
             )}
           </motion.button>
 
-          {/* Spacer pour l'équilibre visuel car le bouton de validation a été supprimé */}
           <div className="w-14" />
         </footer>
       </div>
