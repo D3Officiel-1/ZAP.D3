@@ -8,7 +8,8 @@ import {
   Bookmark,
   Play,
   Music,
-  MoreVertical
+  MoreVertical,
+  Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -385,7 +386,8 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
   return (
     <>
       <div className="fixed inset-0 overflow-hidden bg-black text-white select-none">
-        <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center pt-4">
+        {/* HEADER IMMERSIF */}
+        <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center pt-[calc(env(safe-area-inset-top,0px)+1rem)]">
           <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/10 bg-black/40 p-1.5 shadow-2xl backdrop-blur-xl">
             <button 
               onClick={() => setFeedMode('following')}
@@ -457,7 +459,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
                       });
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent via-50% to-black/80 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent via-50% to-black/90 pointer-events-none" />
                 </div>
 
                 <div className="zap-overlay">
@@ -496,7 +498,8 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
                     )}
                   </AnimatePresence>
 
-                  <div className="absolute bottom-[130px] right-3 z-30 flex flex-col items-center gap-4">
+                  {/* INTERACTIONS DROITE - AJUSTÉES AVEC SAFE AREA BOTTOM */}
+                  <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+110px)] right-3 z-30 flex flex-col items-center gap-4">
                     <div className="flex flex-col items-center">
                       <button
                         onClick={() => handleToggleLike(video.id)}
@@ -560,7 +563,8 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
                     </div>
                   </div>
 
-                  <div className="absolute bottom-[125px] left-4 right-16 z-20 text-left pointer-events-none">
+                  {/* DESCRIPTION GAUCHE - AJUSTÉE AVEC SAFE AREA BOTTOM */}
+                  <div className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+105px)] left-4 right-16 z-20 text-left pointer-events-none">
                     <div className="space-y-1.5 pointer-events-auto max-w-[85%]">
                       <div className="flex items-center gap-2">
                         <div className="w-7 h-7 rounded-full border border-white/30 overflow-hidden shrink-0 shadow-md">
@@ -600,6 +604,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
                     </div>
                   </div>
 
+                  {/* BARRE DE PROGRESSION - COLLÉE AU BAS ABSOLU */}
                   <div className="absolute bottom-0 left-0 right-0 z-40 h-[3px] bg-white/10">
                     <div 
                       className="h-full bg-primary transition-[width] duration-100 origin-left" 
