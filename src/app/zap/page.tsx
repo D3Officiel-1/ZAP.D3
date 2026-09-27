@@ -478,9 +478,9 @@ const VideoCard = memo(function VideoCard({
         </button>
       </div>
 
-      <div className="absolute bottom-24 left-4 right-20 z-20 md:bottom-20 md:left-6">
-        <div className="max-w-[90%] space-y-3">
-          <div className="flex items-center gap-3">
+      <div className="absolute bottom-24 left-4 right-20 z-20 md:bottom-0 md:left-auto md:right-[calc(100%+24px)] md:w-[280px] md:pb-8 md:text-right">
+        <div className="max-w-[90%] space-y-3 md:max-w-none">
+          <div className="flex items-center gap-3 md:flex-row-reverse">
             <img
               src={`https://picsum.photos/seed/${video.creator}/64/64`}
               alt=""
@@ -489,7 +489,7 @@ const VideoCard = memo(function VideoCard({
             />
 
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 md:justify-end">
                 <span className="truncate text-sm font-black text-white drop-shadow-md">
                   {video.fullName}
                 </span>
@@ -532,7 +532,7 @@ const VideoCard = memo(function VideoCard({
               {video.description}
             </p>
 
-            <div className="flex min-w-0 items-center gap-2 pt-1 text-[11px] font-black text-white/80">
+            <div className="flex min-w-0 items-center gap-2 pt-1 text-[11px] font-black text-white/80 md:flex-row-reverse">
               <Music className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span className="truncate font-mono tracking-tight">
                 {video.audioName}
