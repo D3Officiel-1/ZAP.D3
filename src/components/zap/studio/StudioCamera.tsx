@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { X, RefreshCcw, ImageIcon, Timer as TimerIcon, Layers, ChevronDown, Zap, ZapOff } from 'lucide-react';
+import { X, RefreshCcw, ImageIcon, Timer as TimerIcon, Layers, ChevronDown, Zap, ZapOff, Maximize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Slider } from '@/components/ui/slider';
 
 interface StudioCameraProps {
   onVideoCaptured: (blob: Blob) => void;
@@ -26,6 +27,10 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   const [countdown, setCountdown] = useState<number | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [flash, setFlash] = useState(false);
+  
+  // Zoom States
+  const [zoom, setZoom] = useState(1);
+  const [zoomCaps, setZoomCaps] = useState<{ min: number; max: number; step: number } | null>(null);
 
   const MAX_DURATION = 60;
 
@@ -48,11 +53,11 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
       streamRef.current?.getTracks().forEach(track => track.stop());
       streamRef.current = null;
       setFlash(false);
+      setZoom(1);
 
       const newStream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: facingMode },
-          // Forcer le ratio 9:16 pour éviter l'effet "agrandi/débordant"
           aspectRatio: { ideal: 9/16 },
           width: { ideal: 1080 },
           height: { ideal: 1920 },
@@ -66,6 +71,19 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
       }
 
       streamRef.current = newStream;
+
+      const videoTrack = newStream.getVideoTracks()[0];
+      const caps = videoTrack.getCapabilities() as any;
+      
+      if (caps && caps.zoom) {
+        setZoomCaps({
+          min: caps.zoom.min || 1,
+          max: caps.zoom.max || 1,
+          step: caps.zoom.step || 0.1
+        });
+      } else {
+        setZoomCaps(null);
+      }
 
       if (videoRef.current) {
         videoRef.current.srcObject = newStream;
@@ -91,6 +109,22 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
       if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
     };
   }, []);
+
+  const handleZoomChange = async (values: number[]) => {
+    const newValue = values[0];
+    setZoom(newValue);
+    
+    if (streamRef.current) {
+      const track = streamRef.current.getVideoTracks()[0];
+      try {
+        await track.applyConstraints({
+          advanced: [{ zoom: newValue } as any]
+        });
+      } catch (e) {
+        console.error("Failed to apply zoom", e);
+      }
+    }
+  };
 
   useEffect(() => {
     if (!isRecording) return;
@@ -186,7 +220,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
   return (
     <div className="fixed inset-0 bg-black z-50 overflow-hidden h-[100dvh] w-full touch-none">
-      {/* Container vidéo verrouillé en plein écran */}
       <div className="absolute inset-0 z-0 bg-black overflow-hidden flex items-center justify-center">
         <video 
           ref={videoRef} 
@@ -201,7 +234,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         />
       </div>
 
-      {/* Interface UI */}
       <div className="relative z-10 h-full w-full flex flex-col pointer-events-none">
         <div className="absolute top-4 inset-x-4 h-1 bg-white/10 rounded-full z-50 overflow-hidden backdrop-blur-md">
           <motion.div 
@@ -257,6 +289,25 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
             </AnimatePresence>
           </div>
         </header>
+
+        {/* Zoom Slider - Vertical on the right */}
+        {zoomCaps && (
+          <div className="absolute right-6 top-1/2 -translate-y-1/2 h-48 flex flex-col items-center gap-4 pointer-events-auto z-40 bg-black/20 backdrop-blur-lg p-3 rounded-full border border-white/10">
+            <Maximize2 className="w-4 h-4 text-white/50" />
+            <div className="flex-1 h-full py-2">
+              <Slider
+                orientation="vertical"
+                min={zoomCaps.min}
+                max={zoomCaps.max}
+                step={zoomCaps.step}
+                value={[zoom]}
+                onValueChange={handleZoomChange}
+                className="h-full"
+              />
+            </div>
+            <span className="text-[10px] font-black text-white font-mono">{zoom.toFixed(1)}x</span>
+          </div>
+        )}
 
         <div className="flex-1" />
 
