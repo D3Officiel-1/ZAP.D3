@@ -9,7 +9,6 @@ import { cn } from '@/lib/utils';
 export function ZapNavigation() {
   const pathname = usePathname();
 
-  // Ne pas afficher la barre de navigation sur les pages immersives
   const hideOn = [
     '/zap/profile/edit',
     '/zap/profile/vue',
@@ -45,10 +44,10 @@ export function ZapNavigation() {
   return (
     <nav 
       className={cn(
-        "fixed bottom-0 left-0 right-0 w-full z-50 border-t transition-all duration-300",
+        "fixed bottom-0 left-0 right-0 w-full z-50 border-t transition-all duration-500 ease-out",
         isFeedMode 
-          ? "bg-black text-white border-white/10" 
-          : "bg-white text-black border-neutral-100"
+          ? "bg-black/80 backdrop-blur-xl text-white border-white/10" 
+          : "bg-white/95 backdrop-blur-xl text-black border-neutral-100"
       )}
     >
       <div className="flex items-center justify-between h-[calc(env(safe-area-inset-bottom,0px)+56px)] px-2 max-w-lg mx-auto pb-[env(safe-area-inset-bottom,0px)]">
@@ -63,7 +62,7 @@ export function ZapNavigation() {
                   <div className="absolute inset-y-0 w-8 bg-[#00f2ea] rounded-md left-0" />
                   <div className="absolute inset-y-0 w-8 bg-[#ff0050] rounded-md right-0" />
                   <div className={cn(
-                    "absolute inset-x-1.5 inset-y-0 rounded-md flex items-center justify-center transition-colors",
+                    "absolute inset-x-1.5 inset-y-0 rounded-md flex items-center justify-center transition-colors shadow-lg",
                     isFeedMode ? "bg-white text-black" : "bg-black text-white"
                   )}>
                     <Plus className="w-4 h-4 stroke-[4]" />
@@ -80,21 +79,27 @@ export function ZapNavigation() {
             <Link
               key={item.id}
               href={item.href}
-              className="flex flex-col items-center justify-center flex-1 h-full min-w-0 transition-all active:scale-95"
+              className="flex flex-col items-center justify-center flex-1 h-full min-w-0 transition-all active:scale-[0.88] relative group"
             >
               <Icon 
                 className={cn(
-                  "w-5 h-5 transition-all duration-200", 
-                  isActive ? "stroke-[2.5]" : "stroke-[2]",
-                  !isActive && (isFeedMode ? "opacity-70" : "opacity-45")
+                  "w-[22px] h-[22px] transition-all duration-300", 
+                  isActive ? "stroke-[2.5] scale-110" : "stroke-[2]",
+                  !isActive && (isFeedMode ? "opacity-60" : "opacity-40")
                 )} 
               />
               <span className={cn(
-                "text-[9px] mt-0.5 font-bold transition-all duration-200 truncate w-full text-center",
-                isActive ? "opacity-100 font-extrabold" : (isFeedMode ? "opacity-70" : "opacity-45")
+                "text-[9px] mt-1 font-black transition-all duration-300 truncate w-full text-center uppercase tracking-widest",
+                isActive ? "opacity-100 scale-105" : (isFeedMode ? "opacity-60" : "opacity-40")
               )}>
                 {item.label}
               </span>
+              {isActive && (
+                <motion.div 
+                  layoutId="activeNavTab" 
+                  className={cn("absolute -top-0.5 w-1 h-1 rounded-full", isFeedMode ? "bg-white" : "bg-primary")} 
+                />
+              )}
             </Link>
           );
         })}

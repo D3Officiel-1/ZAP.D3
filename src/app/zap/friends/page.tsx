@@ -50,7 +50,7 @@ export default function FriendsPage() {
   };
 
   return (
-    <div className="p-4 space-y-6 max-w-md mx-auto text-neutral-900 pb-[calc(env(safe-area-inset-bottom,0px)+6rem)] pt-6 bg-[#F9F9FC] min-h-screen">
+    <div className="p-4 space-y-6 max-w-md mx-auto text-neutral-900 pb-[calc(env(safe-area-inset-bottom,0px)+6.5rem)] pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] bg-[#F9F9FC] min-h-screen">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-black tracking-tight flex items-center gap-2 text-neutral-950">
@@ -58,57 +58,60 @@ export default function FriendsPage() {
           </h2>
           <p className="text-xs text-neutral-500 font-medium">Le fil d'actualité créatif de votre école.</p>
         </div>
-        <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+        <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-sm border border-primary/5">
           <Users className="w-5 h-5" />
         </div>
       </div>
 
-      <div className="p-5 bg-gradient-to-br from-neutral-900 via-purple-950 to-neutral-900 rounded-[2rem] text-white shadow-lg border border-white/5 relative overflow-hidden">
-        <div className="absolute right-0 top-0 p-4 opacity-10">
-          <Award className="w-24 h-24" />
+      <div className="p-5 bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 rounded-[2.5rem] text-white shadow-xl border border-white/5 relative overflow-hidden">
+        <div className="absolute right-[-10%] top-[-10%] p-4 opacity-5 rotate-12">
+          <Award className="w-32 h-32" />
         </div>
-        <div className="flex items-center gap-1.5 text-primary text-[10px] font-black uppercase tracking-widest">
-          <Flame className="w-3.5 h-3.5 fill-primary stroke-none animate-bounce" /> Challenge en cours
+        <div className="flex items-center gap-1.5 text-primary text-[10px] font-black uppercase tracking-[0.2em]">
+          <Flame className="w-3.5 h-3.5 fill-primary stroke-none animate-pulse" /> Challenge en cours
         </div>
-        <h3 className="font-black text-base mt-1 tracking-tight">ZAP d'Or de l'Établissement</h3>
-        <p className="text-xs text-neutral-300 mt-1">
-          Votre école <strong>{profile?.company || 'Chargement...'}</strong> concourt pour le meilleur court-métrage de la commune.
+        <h3 className="font-black text-lg mt-1.5 tracking-tight">ZAP d'Or de l'Établissement</h3>
+        <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed font-medium">
+          Votre école <strong className="text-white">{profile?.company || 'Chargement...'}</strong> concourt pour le meilleur court-métrage de la commune.
         </p>
       </div>
 
-      <form onSubmit={handleCreatePost} className="p-4 bg-white rounded-3xl border border-neutral-200/80 shadow-sm space-y-3">
+      <form onSubmit={handleCreatePost} className="p-4 bg-white rounded-[2rem] border border-neutral-200/80 shadow-sm space-y-3">
         <div className="flex gap-2.5 items-start">
-          <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-black uppercase">
+          <div className="w-9 h-9 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-[10px] font-black uppercase border border-primary/5">
             {profile?.name?.substring(0,2) || 'Z'}
           </div>
           <Input 
             placeholder="Partager une idée ou un besoin..."
             value={newPostText}
             onChange={(e) => setNewPostText(e.target.value)}
-            className="border-none focus-visible:ring-0 px-0 placeholder:text-neutral-400 text-base font-medium bg-transparent"
+            className="border-none focus-visible:ring-0 px-1 placeholder:text-neutral-300 text-sm font-bold bg-transparent h-10"
           />
         </div>
-        <div className="flex justify-end pt-2 border-t border-neutral-100">
-          <Button type="submit" size="sm" className="rounded-xl px-4 text-xs font-bold gap-1.5">
+        <div className="flex justify-end pt-2 border-t border-neutral-50">
+          <Button type="submit" size="sm" className="rounded-xl px-5 text-[11px] font-black uppercase tracking-widest gap-2 bg-neutral-950 text-white shadow-md active:scale-95 transition-all">
             <PenSquare className="w-3.5 h-3.5" /> Publier
           </Button>
         </div>
       </form>
 
-      <div className="space-y-3">
-        <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Publications récentes</p>
+      <div className="space-y-3.5">
+        <p className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-400 ml-1.5 opacity-60">Fil d'actualité</p>
         {friendsPosts.map((post) => (
-          <div key={post.id} className="p-4 bg-white rounded-3xl border border-neutral-200/60 shadow-sm flex gap-3 items-start hover:border-neutral-300 transition-all">
-            <div className="w-10 h-10 rounded-full bg-neutral-100 overflow-hidden shrink-0 border border-neutral-200">
+          <div key={post.id} className="p-4 bg-white rounded-[2rem] border border-neutral-200/60 shadow-sm flex gap-3.5 items-start hover:border-neutral-300 transition-all">
+            <div className="w-11 h-11 rounded-full bg-neutral-50 overflow-hidden shrink-0 border border-neutral-100 shadow-inner">
               <img src={`https://picsum.photos/seed/${post.avatarSeed}/100/100`} alt="Avatar" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1 space-y-1">
               <div className="flex items-center justify-between">
-                <h4 className="font-black text-xs text-neutral-900">@{post.user}</h4>
-                <span className="text-[10px] font-bold text-neutral-400 font-mono">{post.time}</span>
+                <h4 className="font-black text-xs text-neutral-900 tracking-tight">@{post.user}</h4>
+                <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">{post.time}</span>
               </div>
-              <p className="text-xs text-neutral-700 leading-relaxed font-medium">{post.action}</p>
-              <p className="text-[10px] text-primary font-black uppercase tracking-wider pt-0.5">{post.school}</p>
+              <p className="text-xs text-neutral-600 leading-relaxed font-semibold">{post.action}</p>
+              <div className="flex items-center gap-1.5 pt-1">
+                <div className="w-1 h-1 rounded-full bg-primary" />
+                <p className="text-[9px] text-primary font-black uppercase tracking-[0.1em]">{post.school}</p>
+              </div>
             </div>
           </div>
         ))}

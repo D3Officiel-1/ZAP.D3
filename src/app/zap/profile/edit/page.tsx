@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -62,123 +61,126 @@ export default function EditProfilePage() {
   const linksCount = profile?.links?.length || 0;
 
   return (
-    <div className="min-h-screen bg-[#F9F9FC] text-neutral-900 pb-[calc(env(safe-area-inset-bottom,0px)+4rem)]">
-      <header className="sticky top-0 z-50 bg-[#F9F9FC] border-b border-neutral-100 px-4 h-14 flex items-center justify-center relative">
+    <div className="min-h-screen bg-[#F9F9FC] text-neutral-900 pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] flex flex-col">
+      <header className="sticky top-0 z-50 bg-[#F9F9FC]/80 backdrop-blur-xl border-b border-neutral-100 px-4 h-[calc(env(safe-area-inset-top,0px)+3.5rem)] pt-[env(safe-area-inset-top,0px)] flex items-center justify-center relative shrink-0">
         <button 
           onClick={() => router.back()} 
-          className="absolute left-4 p-2 rounded-xl text-neutral-600 active:scale-95 transition-transform"
+          className="absolute left-4 p-2.5 rounded-2xl bg-white border border-neutral-200 text-neutral-600 active:scale-90 transition-all shadow-sm"
         >
-          <ChevronLeft className="w-6 h-6" />
+          <ChevronLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-sm font-black uppercase tracking-widest text-neutral-900">modifier le profil</h1>
+        <h1 className="text-xs font-black uppercase tracking-[0.2em] text-neutral-900 italic">Modifier mon pass</h1>
       </header>
 
-      <main className="max-w-md mx-auto p-4 space-y-8">
+      <main className="flex-1 max-w-md mx-auto w-full p-6 space-y-10 overflow-y-auto">
         
-        <div className="flex flex-col items-center justify-center pt-6 space-y-4">
+        <div className="flex flex-col items-center justify-center space-y-5">
           <div 
-            className="w-24 h-24 rounded-full bg-neutral-100 flex items-center justify-center cursor-pointer active:opacity-80 transition-all shadow-inner relative overflow-hidden group"
+            className="w-28 h-28 rounded-[2.5rem] bg-white border-2 border-neutral-100 flex items-center justify-center cursor-pointer active:scale-95 transition-all shadow-xl relative overflow-hidden group"
             onClick={() => toast({ title: "Prochainement", description: "Le téléchargement de photo sera bientôt disponible." })}
           >
-            <div className="absolute inset-0 bg-black/20 flex items-center justify-center z-10">
-              <Camera className="w-8 h-8 text-white/90" />
+            <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px] flex items-center justify-center z-10 opacity-0 group-active:opacity-100 transition-opacity">
+              <Camera className="w-8 h-8 text-white" />
             </div>
             <img 
-              src={`https://picsum.photos/seed/${profile?.username || 'avatar'}/200/200`} 
+              src={`https://picsum.photos/seed/${profile?.username || 'avatar'}/250/250`} 
               alt="Avatar" 
-              className="w-full h-full object-cover opacity-80"
+              className="w-full h-full object-cover"
             />
+            <div className="absolute bottom-2 right-2 w-8 h-8 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg border-2 border-white">
+              <Camera className="w-4 h-4" />
+            </div>
           </div>
           <button 
             onClick={() => toast({ title: "Prochainement", description: "Le téléchargement de photo sera bientôt disponible." })}
-            className="text-[13px] font-bold text-primary hover:opacity-80 transition-opacity"
+            className="text-[11px] font-black uppercase tracking-widest text-primary hover:opacity-70 transition-opacity bg-primary/5 px-4 py-2 rounded-full border border-primary/10"
           >
             Changer ma photo
           </button>
         </div>
 
-        <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-neutral-200/60 shadow-sm overflow-hidden divide-y divide-neutral-100">
-            <Link href="/zap/profile/edit/nom" className="flex items-center px-4 py-4 group cursor-pointer active:bg-neutral-50 justify-between">
-              <span className="text-[13px] font-bold text-neutral-500">Nom</span>
-              <div className="flex items-center space-x-1.5 min-w-0 flex-1 justify-end">
-                <span className="text-[13px] font-bold text-neutral-900 truncate max-w-[200px]">
-                  {profile?.name || 'Ajouter un nom'}
-                </span>
-                <ChevronRight className="w-4 h-4 text-neutral-300 shrink-0 ml-1" />
-              </div>
-            </Link>
+        <div className="space-y-8">
+          <div className="space-y-3">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-4 opacity-70">Identité publique</p>
+            <div className="bg-white rounded-[2.5rem] border border-neutral-200/80 shadow-sm overflow-hidden divide-y divide-neutral-50">
+              <Link href="/zap/profile/edit/nom" className="flex items-center px-6 py-5 group cursor-pointer active:bg-neutral-50 justify-between">
+                <span className="text-[13px] font-bold text-neutral-400 uppercase tracking-widest">Nom</span>
+                <div className="flex items-center space-x-2 min-w-0 flex-1 justify-end">
+                  <span className="text-sm font-black text-neutral-900 truncate">
+                    {profile?.name || 'Ajouter un nom'}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-neutral-200 shrink-0" />
+                </div>
+              </Link>
 
-            <Link href="/zap/profile/edit/username" className="flex items-center px-4 py-4 group cursor-pointer active:bg-neutral-50 justify-between">
-              <span className="text-[13px] font-bold text-neutral-500">Pseudo</span>
-              <div className="flex items-center space-x-1.5 min-w-0 flex-1 justify-end">
-                <span className="text-[13px] font-mono font-bold text-neutral-900 truncate max-w-[200px]">
-                  {profile?.username || 'Pseudo unique'}
-                </span>
-                <ChevronRight className="w-4 h-4 text-neutral-300 shrink-0 ml-1" />
-              </div>
-            </Link>
+              <Link href="/zap/profile/edit/username" className="flex items-center px-6 py-5 group cursor-pointer active:bg-neutral-50 justify-between">
+                <span className="text-[13px] font-bold text-neutral-400 uppercase tracking-widest">Pseudo</span>
+                <div className="flex items-center space-x-2 min-w-0 flex-1 justify-end">
+                  <span className="text-sm font-mono font-black text-primary truncate">
+                    @{profile?.username || 'pseudo'}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-neutral-200 shrink-0" />
+                </div>
+              </Link>
 
-            <div className="flex items-center px-4 py-4 justify-between">
-              <span className="text-[13px] font-bold text-neutral-500">Lien du pass</span>
-              <div className="flex items-center space-x-1.5 justify-end flex-1 min-w-0">
-                <span className="text-[12px] font-mono font-medium text-neutral-400 truncate max-w-[220px]">
-                  zap.ci/@{profile?.username || '...'}
-                </span>
-                <button 
-                  onClick={() => copyToClipboard(`zap.ci/@${profile?.username}`)}
-                  className="p-1 text-neutral-400 hover:text-neutral-600 active:scale-90 transition-all shrink-0 ml-1"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                </button>
+              <div className="flex items-center px-6 py-5 justify-between">
+                <span className="text-[13px] font-bold text-neutral-400 uppercase tracking-widest">Lien Pass</span>
+                <div className="flex items-center space-x-2 justify-end flex-1 min-w-0">
+                  <span className="text-[12px] font-mono font-bold text-neutral-300 truncate">
+                    zap.ci/@{profile?.username || '...'}
+                  </span>
+                  <button 
+                    onClick={() => copyToClipboard(`zap.ci/@${profile?.username}`)}
+                    className="p-2 bg-neutral-50 rounded-xl text-neutral-400 hover:text-primary active:scale-90 transition-all shrink-0 border border-neutral-100 shadow-inner"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
           
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-4 mb-2">À propos de toi</p>
-            <div className="bg-white rounded-2xl border border-neutral-200/60 shadow-sm overflow-hidden divide-y divide-neutral-100">
-              <Link href="/zap/profile/edit/bio" className="flex items-center px-4 py-4 group cursor-pointer active:bg-neutral-50 justify-between">
-                <span className="text-[13px] font-bold text-neutral-500">Bio</span>
-                <div className="flex items-center space-x-1.5 min-w-0 flex-1 justify-end">
-                  <span className="text-[13px] font-bold text-neutral-400 truncate max-w-[220px]">
+          <div className="space-y-3">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-4 opacity-70">Bio & Réseaux</p>
+            <div className="bg-white rounded-[2.5rem] border border-neutral-200/80 shadow-sm overflow-hidden divide-y divide-neutral-50">
+              <Link href="/zap/profile/edit/bio" className="flex items-center px-6 py-5 group cursor-pointer active:bg-neutral-50 justify-between">
+                <span className="text-[13px] font-bold text-neutral-400 uppercase tracking-widest">Bio</span>
+                <div className="flex items-center space-x-2 min-w-0 flex-1 justify-end">
+                  <span className="text-sm font-bold text-neutral-900 line-clamp-1 max-w-[180px]">
                     {profile?.bio || 'Décrivez votre univers...'}
                   </span>
-                  <ChevronRight className="w-4 h-4 text-neutral-300 shrink-0 ml-1" />
+                  <ChevronRight className="w-4 h-4 text-neutral-200 shrink-0" />
                 </div>
               </Link>
 
-              <Link href="/zap/profile/edit/links" className="flex items-center px-4 py-4 group cursor-pointer active:bg-neutral-50 justify-between">
+              <Link href="/zap/profile/edit/links" className="flex items-center px-6 py-5 group cursor-pointer active:bg-neutral-50 justify-between">
                 <div className="flex items-center gap-2">
-                  <Link2 className="w-4 h-4 text-neutral-400" />
-                  <span className="text-[13px] font-bold text-neutral-500">Liens</span>
+                  <Link2 className="w-4 h-4 text-primary" />
+                  <span className="text-[13px] font-bold text-neutral-400 uppercase tracking-widest">Liens</span>
                 </div>
-                <div className="flex items-center space-x-1.5 min-w-0 flex-1 justify-end">
-                  <span className="text-[13px] font-bold text-primary">
+                <div className="flex items-center space-x-2 min-w-0 flex-1 justify-end">
+                  <span className="text-sm font-black text-primary bg-primary/5 px-3 py-1 rounded-full">
                     {linksCount > 0 ? `${linksCount} lien${linksCount > 1 ? 's' : ''}` : 'Ajouter'}
                   </span>
-                  <ChevronRight className="w-4 h-4 text-neutral-300 shrink-0 ml-1" />
+                  <ChevronRight className="w-4 h-4 text-neutral-200 shrink-0" />
                 </div>
               </Link>
 
-              <div className="flex items-center px-4 py-4 justify-between">
-                <span className="text-[13px] font-bold text-neutral-500">Commune</span>
-                <div className="flex items-center space-x-1.5 min-w-0 flex-1 justify-end">
-                  <span className="text-[13px] font-bold text-neutral-900 truncate">
-                    {profile?.commune || 'Abidjan'}
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-neutral-300 shrink-0 ml-1 opacity-0" />
-                </div>
+              <div className="flex items-center px-6 py-5 justify-between bg-neutral-50/30">
+                <span className="text-[13px] font-bold text-neutral-400 uppercase tracking-widest">Commune</span>
+                <span className="text-sm font-black text-neutral-900">
+                  {profile?.commune || 'Abidjan'}
+                </span>
               </div>
             </div>
           </div>
 
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-4 mb-2">Etablissement scolaire</p>
-            <div className="bg-white rounded-2xl border border-neutral-200/60 shadow-sm overflow-hidden divide-y divide-neutral-100">
-              <div className="flex items-center px-4 py-4 justify-between bg-neutral-50/50">
-                <span className="text-[13px] font-bold text-neutral-500">Établissement</span>
-                <span className="text-[12px] font-black text-neutral-400 text-right truncate max-w-[240px] uppercase tracking-tight">
+          <div className="space-y-3">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-4 opacity-70">École</p>
+            <div className="bg-white rounded-[2.5rem] border border-neutral-200/80 shadow-sm overflow-hidden p-6 bg-neutral-50/50">
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] font-black text-neutral-300 uppercase tracking-widest">Établissement actuel</span>
+                <span className="text-sm font-black text-neutral-500 leading-tight uppercase">
                   {profile?.company || 'Non défini'}
                 </span>
               </div>
