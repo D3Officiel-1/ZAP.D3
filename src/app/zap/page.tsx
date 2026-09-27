@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, {
@@ -453,7 +454,11 @@ const VideoCard = memo(function VideoCard({
       />
 
       {/* REINVENTED PROGRESS BAR: LASER LINE */}
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-40 h-[1.5px] bg-white/10">
+      <div className={cn(
+        "pointer-events-none absolute left-0 right-0 z-40 h-[1.5px] bg-white/10",
+        "bottom-0 md:bottom-0",
+        "max-md:bottom-[92px]" // Positionné entre la description et la barre de navigation mobile
+      )}>
         <div
           className="h-full origin-left bg-primary transition-[transform] duration-100 relative"
           style={{ transform: `scaleX(${progress})` }}
