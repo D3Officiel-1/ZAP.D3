@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, {
@@ -11,13 +10,8 @@ import React, {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Bookmark,
-  Heart,
-  MessageCircle,
-  Music,
   Play,
-  Share2,
-  MoreVertical,
+  Music,
   Search,
   Bell,
 } from 'lucide-react';
@@ -40,6 +34,7 @@ import {
 } from 'firebase/firestore';
 import { CommentSheet } from '@/components/zap/comment-sheet';
 import { VideoInfo } from '@/components/zap/video-info';
+import { VideoInteractions } from '@/components/zap/video-interactions';
 
 export type Video = {
   id: string;
@@ -108,58 +103,9 @@ const BACKUP_VIDEOS: Video[] = [
   },
 ];
 
-function formatCount(value: number) {
-  if (value >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(1).replace('.0', '')} M`;
-  }
-  if (value >= 1_000) {
-    return `${(value / 1_000).toFixed(1).replace('.0', '')} K`;
-  }
-  return value.toString();
-}
-
 function safePoster(video: Video) {
   return video.poster || `https://picsum.photos/seed/${video.id}/600/1000`;
 }
-
-type InteractionButtonProps = {
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-  active?: boolean;
-  activeColor?: string;
-  ariaLabel: string;
-};
-
-const InteractionButton = memo(function InteractionButton({
-  onClick,
-  icon,
-  label,
-  active,
-  activeColor,
-  ariaLabel,
-}: InteractionButtonProps) {
-  return (
-    <div className="flex flex-col items-center">
-      <button
-        type="button"
-        aria-label={ariaLabel}
-        onClick={onClick}
-        className={cn(
-          'flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white shadow-xl backdrop-blur-md transition-transform duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80',
-          active && (activeColor || 'text-primary border-primary/20 bg-primary/10'),
-        )}
-      >
-        {icon}
-      </button>
-      {label !== "" && (
-        <span className="mt-1.5 select-none text-[11px] font-black uppercase tracking-tighter text-white drop-shadow-lg">
-          {label}
-        </span>
-      )}
-    </div>
-  );
-});
 
 type VideoCardProps = {
   video: Video;
@@ -192,7 +138,6 @@ const VideoCard = memo(function VideoCard({
   onMenu,
   onPausedChange,
 }: VideoCardProps) {
-  const router = useRouter();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTapRef = useRef(0);
@@ -383,68 +328,15 @@ const VideoCard = memo(function VideoCard({
         </AnimatePresence>
       </div>
 
-      {/* Interactions list */}
-      <div className="absolute bottom-24 right-3 z-30 flex flex-col items-center gap-3 md:bottom-0 md:left-[calc(100%+16px)] md:right-auto md:pb-6">
-        <InteractionButton
-          ariaLabel={isLiked ? 'Retirer le j’aime' : 'Aimer la vidéo'}
-          onClick={() => onLike(video.id)}
-          active={isLiked}
-          activeColor="text-primary"
-          icon={
-            <Heart
-              className={cn('h-6 w-6', isLiked && 'fill-primary stroke-primary')}
-            />
-          }
-          label={formatCount(video.likes)}
-        />
-
-        <InteractionButton
-          ariaLabel="Ouvrir les commentaires"
-          onClick={() => onComments(video)}
-          icon={<MessageCircle className="h-6 w-6" />}
-          label={formatCount(video.comments)}
-        />
-
-        <InteractionButton
-          ariaLabel={isBookmarked ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-          onClick={() => onBookmark(video.id)}
-          active={isBookmarked}
-          activeColor="text-yellow-400"
-          icon={
-            <Bookmark
-              className={cn(
-                'h-6 w-6',
-                isBookmarked && 'fill-yellow-400 stroke-yellow-400',
-              )}
-            />
-          }
-          label={formatCount(video.bookmarks)}
-        />
-
-        <InteractionButton
-          ariaLabel="Plus d’options"
-          onClick={() => onMenu(video)}
-          icon={<MoreVertical className="h-5 w-5" />}
-          label=""
-        />
-
-        <button
-          type="button"
-          aria-label={`Voir le son ${video.audioName}`}
-          onClick={() => router.push(`/zap/disque/${video.id}`)}
-          className="mt-1 flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-neutral-900 shadow-xl"
-        >
-          <img
-            src={`https://picsum.photos/seed/${video.creator}/48/48`}
-            className="h-full w-full object-cover"
-            alt=""
-            loading="lazy"
-          />
-          <span className="absolute flex h-4 w-4 items-center justify-center rounded-full border border-white/20 bg-primary shadow-sm">
-            <Music className="h-2 w-2 text-white" />
-          </span>
-        </button>
-      </div>
+      <VideoInteractions
+        video={video}
+        isLiked={isLiked}
+        isBookmarked={isBookmarked}
+        onLike={onLike}
+        onBookmark={onBookmark}
+        onComments={onComments}
+        onMenu={onMenu}
+      />
 
       <VideoInfo 
         video={video} 
@@ -453,17 +345,15 @@ const VideoCard = memo(function VideoCard({
         onFollow={handleFollowClick} 
       />
 
-      {/* REINVENTED PROGRESS BAR: LASER LINE */}
       <div className={cn(
         "pointer-events-none absolute left-0 right-0 z-40 h-[1.5px] bg-white/10",
         "bottom-0 md:bottom-0",
-        "max-md:bottom-[92px]" // Positionné entre la description et la barre de navigation mobile
+        "max-md:bottom-[92px]"
       )}>
         <div
           className="h-full origin-left bg-primary transition-[transform] duration-100 relative"
           style={{ transform: `scaleX(${progress})` }}
         >
-          {/* Laser Head Effect */}
           <div className="absolute right-0 top-1/2 -translate-y-1/2 h-[300%] w-[2px] bg-primary shadow-[0_0_12px_rgba(255,39,0,1)] rounded-full" />
           <div className="absolute right-0 top-1/2 -translate-y-1/2 h-[600%] w-[10px] bg-primary/20 blur-md rounded-full" />
         </div>
@@ -721,29 +611,6 @@ export default function FeedPage() {
       });
     },
     [firestore, followedCreators, user?.uid],
-  );
-
-  const handleNativeShare = useCallback(
-    async (video: Video) => {
-      const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      const url = `${origin}/zap?video=${encodeURIComponent(video.id)}`;
-
-      try {
-        if (navigator.share) {
-          await navigator.share({
-            title: video.title,
-            text: `Regardez la création de ${video.fullName} sur ZAP !`,
-            url,
-          });
-        } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(url);
-          toast({ title: 'Lien copié !' });
-        }
-      } catch {
-        // Annulation native du partage : aucune notification nécessaire.
-      }
-    },
-    [toast],
   );
 
   const openCommentsSheet = useCallback((video: Video) => {
