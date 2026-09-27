@@ -11,7 +11,6 @@ import React, {
 import { useRouter } from 'next/navigation';
 import {
   Bookmark,
-  Check,
   Heart,
   MessageCircle,
   Music,
@@ -173,7 +172,6 @@ type VideoCardProps = {
   onBookmark: (id: string) => void;
   onFollow: (creatorId: string) => void;
   onComments: (video: Video) => void;
-  onShare: (video: Video) => void;
   onMenu: (video: Video) => void;
   onPausedChange: (id: string, paused: boolean) => void;
 };
@@ -190,7 +188,6 @@ const VideoCard = memo(function VideoCard({
   onBookmark,
   onFollow,
   onComments,
-  onShare,
   onMenu,
   onPausedChange,
 }: VideoCardProps) {
@@ -885,7 +882,6 @@ export default function FeedPage() {
                     onBookmark={handleToggleBookmark}
                     onFollow={handleToggleFollow}
                     onComments={openCommentsSheet}
-                    onShare={handleNativeShare}
                     onMenu={openMenuSheet}
                     onPausedChange={handlePausedChange}
                   />
@@ -956,18 +952,6 @@ export default function FeedPage() {
               >
                 <Music className="h-5 w-5" />
                 Voir le son
-              </button>
-
-              <button
-                type="button"
-                className="flex w-full items-center gap-3 rounded-2xl px-4 py-4 text-left text-sm font-bold text-white transition-colors hover:bg-white/5"
-                onClick={() => {
-                  closeSheet();
-                  void handleNativeShare(selectedVideo);
-                }}
-              >
-                <Share2 className="h-5 w-5" />
-                Partager
               </button>
 
               <button
