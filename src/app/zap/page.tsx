@@ -491,10 +491,6 @@ const VideoCard = memo(function VideoCard({
           </div>
 
           <div className="space-y-2.5 overflow-hidden">
-            <h3 className="line-clamp-1 text-sm font-black text-white drop-shadow-md leading-none">
-              {video.title}
-            </h3>
-
             <div className="relative">
               <p className="line-clamp-3 text-[13px] font-medium leading-[1.45] text-white/80 drop-shadow-sm break-words md:line-clamp-none">
                 {video.description || "Aucune description fournie pour ce talent ZAP!."}
