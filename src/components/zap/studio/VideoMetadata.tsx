@@ -61,7 +61,6 @@ export function VideoMetadata({ videoPreview, onPublish, onBack, isPublishing }:
               className="w-full h-full object-cover" 
               autoPlay 
               loop 
-              muted 
               playsInline 
             />
             <div className="absolute inset-0 flex items-center justify-center bg-black/10 pointer-events-none">

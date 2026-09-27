@@ -175,6 +175,8 @@ const VideoCard = memo(function VideoCard({
 
     const playPromise = element.play();
     playPromise?.catch(() => {
+      // Browsers often block autoplay with sound. 
+      // If it fails, we show the paused state with play button.
       setPausedState(true);
     });
   }, [isActive, paused, setPausedState]);
@@ -278,7 +280,6 @@ const VideoCard = memo(function VideoCard({
           ref={videoRef}
           src={video.videoUrl}
           poster={safePoster(video)}
-          muted
           playsInline
           loop
           preload={isActive ? 'auto' : isNearActive ? 'metadata' : 'none'}
