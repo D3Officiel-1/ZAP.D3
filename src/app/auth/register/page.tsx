@@ -15,10 +15,7 @@ import { cn } from '@/lib/utils';
 
 const AUTH_DOMAIN = "@zap.ci";
 
-export default function RegisterPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
-  const _params = React.use(props.params);
-  const _searchParams = React.use(props.searchParams);
-
+export default function RegisterPage() {
   const [step, setStep] = useState(1);
   const [matricule, setMatricule] = useState('');
   const [password, setPassword] = useState('');
@@ -51,16 +48,12 @@ export default function RegisterPage(props: { params: Promise<any>; searchParams
         toast({
           variant: 'destructive',
           title: 'Format incorrect',
-          description: 'Le matricule is trop court pour être valide.',
+          description: 'Le matricule est trop court.',
         });
         return;
       }
       setStep(2);
     }
-  };
-
-  const handleBackStep = () => {
-    setStep(1);
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -76,12 +69,12 @@ export default function RegisterPage(props: { params: Promise<any>; searchParams
     }
 
     if (password.length < 6) {
-      toast({ variant: 'destructive', title: 'Mot de passe trop court', description: 'Utilisez au moins 6 caractères.' });
+      toast({ variant: 'destructive', title: 'Trop court', description: 'Utilisez au moins 6 caractères.' });
       return;
     }
 
     if (password !== confirmPassword) {
-      toast({ variant: 'destructive', title: 'Erreur de confirmation', description: 'Les deux mots de passe ne correspondent pas.' });
+      toast({ variant: 'destructive', title: 'Erreur', description: 'Les mots de passe ne correspondent pas.' });
       return;
     }
 
@@ -122,7 +115,7 @@ export default function RegisterPage(props: { params: Promise<any>; searchParams
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Inscription impossible',
+        title: 'Erreur',
         description: error.code === 'auth/email-already-in-use' ? 'Ce matricule est déjà enregistré.' : error.message,
       });
     } finally {
@@ -131,176 +124,152 @@ export default function RegisterPage(props: { params: Promise<any>; searchParams
   };
 
   return (
-    <div className="flex flex-col min-h-[100dvh] w-full bg-[#F9F9FC] text-neutral-900 px-6 pt-[calc(env(safe-area-inset-top,0px)+3rem)] pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] justify-start items-center relative overflow-y-auto">
+    <div className="flex flex-col h-[100dvh] w-full bg-[#F9F9FC] text-neutral-900 relative overflow-hidden">
+      
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <div 
-          className="absolute top-[-10%] left-[-10%] w-[70vw] h-[70vw] rounded-full blur-[100px]"
-          style={{ background: 'radial-gradient(circle, rgba(255,39,0,0.06) 0%, transparent 60%)' }}
+          className="absolute top-[-10%] right-[-10%] w-[70vw] h-[70vw] rounded-full blur-[100px]"
+          style={{ background: 'radial-gradient(circle, rgba(124,58,237,0.03) 0%, transparent 60%)' }}
         />
       </div>
 
-      <div className="w-full max-w-md z-10 space-y-8 mt-4">
-        <div className="flex justify-center gap-2">
-          {[1, 2].map((s) => (
-            <div 
-              key={s}
-              className={cn(
-                "h-2 w-2 rounded-full transition-all duration-300",
-                step === s ? "bg-primary scale-125" : "bg-neutral-200"
-              )}
-            />
-          ))}
-        </div>
+      <header className="fixed top-0 inset-x-0 h-16 flex items-center px-4 z-50 md:px-8">
+        <button onClick={() => step === 2 ? setStep(1) : router.back()} className="p-2.5 rounded-2xl bg-white border border-neutral-200 text-neutral-600 active:scale-90 transition-all shadow-sm">
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+      </header>
 
-        <form onSubmit={handleRegister} className="space-y-6">
-          <div className="text-center">
-            <h2 className="text-xl font-black tracking-tight text-neutral-900 flex items-center justify-center gap-2">
-              {step === 1 ? (
-                <>
-                  <Sparkles className="w-4 h-4 text-primary" />
-                  Quel est votre matricule ?
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                  Créez votre mot de passe
-                </>
-              )}
-            </h2>
+      <main className="flex-1 flex items-center justify-center p-6 pt-[calc(env(safe-area-inset-top,0px)+4rem)] pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] z-10 overflow-y-auto no-scrollbar">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-full max-w-md space-y-8 bg-white/50 backdrop-blur-sm p-8 rounded-[3rem] border border-neutral-100 shadow-xl md:bg-white md:p-10"
+        >
+          <div className="flex justify-center gap-2">
+            {[1, 2].map((s) => (
+              <div 
+                key={s}
+                className={cn(
+                  "h-2 w-2 rounded-full transition-all duration-300",
+                  step === s ? "bg-primary scale-125" : "bg-neutral-200"
+                )}
+              />
+            ))}
           </div>
 
-          <div className="min-h-[140px] flex flex-col justify-center">
-            <AnimatePresence mode="wait">
-              {step === 1 ? (
-                <motion.div
-                  key="step-matricule"
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                  className="space-y-4"
-                >
-                  <div className="relative flex flex-col items-center">
-                    <div className="w-full relative max-w-xs mx-auto">
+          <form onSubmit={handleRegister} className="space-y-8">
+            <div className="text-center">
+              <h2 className="text-xl font-black tracking-tight text-neutral-900 flex items-center justify-center gap-2">
+                {step === 1 ? (
+                  <>
+                    <Sparkles className="w-4 h-4 text-primary" />
+                    Quel est ton matricule ?
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                    Crée ton mot de passe
+                  </>
+                )}
+              </h2>
+            </div>
+
+            <div className="min-h-[140px] flex flex-col justify-center">
+              <AnimatePresence mode="wait">
+                {step === 1 ? (
+                  <motion.div
+                    key="step-matricule"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    className="space-y-4"
+                  >
+                    <div className="relative flex flex-col items-center">
                       <Input
                         id="matricule"
                         placeholder="EX: 24X94829"
                         value={matricule}
                         onChange={handleMatriculeChange}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            handleNextStep();
-                          }
-                        }}
-                        className="w-full h-14 bg-white border-2 border-primary/20 rounded-2xl text-center font-mono font-black tracking-widest text-lg shadow-inner focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all uppercase placeholder:text-neutral-300 px-4"
+                        className="w-full h-16 bg-white border-2 border-primary/20 rounded-2xl text-center font-mono font-black tracking-widest text-lg shadow-inner focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all uppercase px-4"
                         disabled={loading}
                         autoFocus
-                        maxLength={15}
                       />
+                      <span className="text-[10px] text-muted-foreground font-bold tracking-wider uppercase mt-3 opacity-60">
+                        Lettres majuscules et chiffres uniquement
+                      </span>
                     </div>
-                    <span className="text-[10px] text-muted-foreground font-bold tracking-wider uppercase mt-2 opacity-60">
-                      Lettres majuscules et chiffres uniquement
-                    </span>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="step-security"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.25 }}
-                  className="space-y-4"
-                >
-                  <div className="relative">
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Mot de passe secret (min 6)"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="h-12 bg-white border-neutral-200 rounded-xl pr-12 pl-4 text-base focus-visible:ring-primary/20"
-                      disabled={loading}
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 p-1"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="step-security"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    className="space-y-4"
+                  >
+                    <div className="relative">
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Mot de passe secret (min 6)"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="h-14 bg-white border-neutral-200 rounded-2xl pr-12 pl-6 text-base font-bold"
+                        disabled={loading}
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 p-1"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
 
-                  <div className="relative">
-                    <Input
-                      id="confirmPassword"
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Confirmez le mot de passe"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="h-12 bg-white border-neutral-200 rounded-xl pr-12 px-4 text-base focus-visible:ring-primary/20"
-                      disabled={loading}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 p-1"
-                    >
-                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <div className="flex flex-col gap-6 pt-2">
-            <div className="flex w-full items-center justify-between gap-3">
-              {step === 2 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleBackStep}
-                  disabled={loading}
-                  className="rounded-xl px-4 border-neutral-200 text-neutral-600 font-bold text-xs h-11 transition-all bg-white"
-                >
-                  <ChevronLeft className="w-4 h-4 mr-1" /> Retour
-                </Button>
-              )}
-
-              {step === 1 ? (
-                <Button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNextStep();
-                  }}
-                  className="w-full bg-neutral-900 text-white hover:bg-neutral-800 rounded-xl font-bold text-xs h-11 transition-all flex items-center justify-center gap-1 shadow-sm"
-                >
-                  Continuer <ChevronRight className="w-4 h-4" />
-                </Button>
-              ) : (
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  className="flex-1 bg-primary text-white hover:bg-primary/95 rounded-xl font-bold text-xs h-11 transition-all shadow-md"
-                >
-                  {loading ? 'Création...' : 'Finaliser l\'inscription'}
-                </Button>
-              )}
+                    <div className="relative">
+                      <Input
+                        id="confirmPassword"
+                        type={showConfirmPassword ? "text" : "password"}
+                        placeholder="Confirme le mot de passe"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="h-14 bg-white border-neutral-200 rounded-2xl pr-12 pl-6 text-base font-bold"
+                        disabled={loading}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 p-1"
+                      >
+                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
-            <div className="text-center w-full">
-              <span className="text-xs text-muted-foreground font-medium">Déjà inscrit ? </span>
-              <Link href="/auth/login" className="text-xs text-primary font-bold hover:underline">
-                Se connecter
-              </Link>
+            <div className="flex flex-col gap-6 pt-2">
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-neutral-900 text-white hover:bg-neutral-800 rounded-2xl h-14 font-black text-sm tracking-tight shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+              >
+                {step === 1 ? 'Continuer' : (loading ? 'Création...' : 'Finaliser l\'inscription')}
+                {step === 1 && <ChevronRight className="w-4 h-4" />}
+              </Button>
+
+              <div className="text-center w-full">
+                <span className="text-xs text-muted-foreground font-medium">Déjà inscrit ? </span>
+                <Link href="/auth/login" className="text-xs text-primary font-black hover:underline">
+                  Se connecter
+                </Link>
+              </div>
             </div>
-          </div>
-        </form>
-      </div>
+          </form>
+        </motion.div>
+      </main>
     </div>
   );
 }
