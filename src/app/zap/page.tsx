@@ -308,11 +308,6 @@ export default function FeedPage() {
     setActiveSheet('comments');
   };
 
-  const openMenuSheet = (video: Video) => {
-    setSelectedVideo(video);
-    setActiveSheet('menu');
-  };
-
   const closeGlobalSheet = () => {
     setActiveSheet(null);
     setSelectedVideo(null);
@@ -342,17 +337,17 @@ export default function FeedPage() {
   const currentSelectedVideoComments = selectedVideo ? (commentsStore[selectedVideo.id] || []) : [];
 
   return (
-    <div className="flex flex-col h-screen md:h-full bg-black md:bg-transparent overflow-hidden">
+    <div className="flex flex-col h-full bg-black md:bg-[#0A0A0A] overflow-hidden">
       {/* HEADER FIXE */}
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center pt-[calc(env(safe-area-inset-top,0px)+1rem)] md:pt-6 pointer-events-none md:ml-20 lg:ml-64">
-        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/10 md:border-neutral-200 bg-black/40 md:bg-white/80 p-1.5 shadow-2xl backdrop-blur-xl">
+        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/10 md:border-neutral-800 bg-black/40 md:bg-black/80 p-1.5 shadow-2xl backdrop-blur-xl">
           <button 
             onClick={() => setFeedMode('following')}
             className={cn(
               "rounded-full px-4 py-1.5 text-[11px] font-bold tracking-wide transition outline-none",
               feedMode === 'following' 
-                ? "bg-white/10 md:bg-neutral-900 text-white shadow-inner" 
-                : "text-white/60 md:text-neutral-500 hover:text-white md:hover:text-neutral-900"
+                ? "bg-white/10 text-white shadow-inner" 
+                : "text-white/60 hover:text-white"
             )}
           >
             Abonnements
@@ -362,8 +357,8 @@ export default function FeedPage() {
             className={cn(
               "rounded-full px-5 py-1.5 text-[11px] font-black tracking-wide transition outline-none",
               feedMode === 'for-you' 
-                ? "bg-white/10 md:bg-neutral-900 text-white shadow-inner" 
-                : "text-white/60 md:text-neutral-500 hover:text-white md:hover:text-neutral-900"
+                ? "bg-white/10 text-white shadow-inner" 
+                : "text-white/60 hover:text-white"
             )}
           >
             Pour toi
@@ -373,9 +368,9 @@ export default function FeedPage() {
 
       <main
         ref={feedRef}
-        className="zap-feed bg-black md:bg-transparent flex-1"
+        className="zap-feed bg-black flex-1 h-full"
       >
-        <div className="md:max-w-[480px] lg:max-w-[800px] mx-auto md:py-10">
+        <div className="md:max-w-[480px] lg:max-w-[500px] mx-auto md:py-6 flex flex-col items-center">
           {filteredVideos.length > 0 ? filteredVideos.map((video, index) => {
             const isLiked = likedVideos.includes(video.id);
             const isBookmarked = bookmarkedVideos.includes(video.id);
@@ -391,7 +386,7 @@ export default function FeedPage() {
               <section
                 key={video.id}
                 data-video-id={video.id}
-                className="zap-video md:mb-8 md:rounded-[2.5rem] md:shadow-2xl md:border md:border-neutral-200/20 md:h-[calc(100vh-80px)] lg:h-[calc(100vh-120px)] overflow-hidden"
+                className="zap-video md:mb-12 md:rounded-[2rem] md:shadow-[0_0_100px_rgba(0,0,0,0.5)] md:border md:border-neutral-800 md:h-[calc(100vh-80px)] lg:h-[calc(100vh-100px)] md:aspect-[9/16] overflow-hidden group shrink-0"
               >
                 <div 
                   className="absolute inset-0 bg-black cursor-pointer"
@@ -446,7 +441,7 @@ export default function FeedPage() {
                   </AnimatePresence>
 
                   {/* ACTIONS DROITE */}
-                  <div className="absolute bottom-28 right-3 z-30 flex flex-col items-center gap-4 md:bottom-20 md:right-6 lg:right-10">
+                  <div className="absolute bottom-28 right-3 z-30 flex flex-col items-center gap-4 md:bottom-20 md:right-4">
                     <InteractionButton 
                       onClick={() => handleToggleLike(video.id)}
                       active={isLiked}
@@ -490,7 +485,7 @@ export default function FeedPage() {
                   </div>
 
                   {/* INFOS GAUCHE */}
-                  <div className="absolute bottom-28 left-4 right-16 z-20 text-left pointer-events-none md:bottom-20 md:left-8">
+                  <div className="absolute bottom-28 left-4 right-16 z-20 text-left pointer-events-none md:bottom-20 md:left-6">
                     <div className="space-y-3 pointer-events-auto max-w-[85%]">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full border-2 border-white/40 overflow-hidden shrink-0 shadow-xl">
@@ -517,7 +512,7 @@ export default function FeedPage() {
 
                       <div className="space-y-1 text-white">
                         <h3 className="text-sm font-black drop-shadow-sm leading-tight">{video.title}</h3>
-                        <p className="text-xs font-medium text-white/90 drop-shadow-sm leading-snug line-clamp-2 md:line-clamp-none">{video.description}</p>
+                        <p className="text-xs font-medium text-white/90 drop-shadow-sm leading-snug line-clamp-2">{video.description}</p>
                         <div className="flex items-center gap-2 text-[11px] text-white/80 font-black pt-1">
                           <Music className="w-3.5 h-3.5 text-primary animate-pulse shrink-0" />
                           <span className="truncate max-w-[200px] font-mono tracking-tight">{video.audioName}</span>
@@ -535,11 +530,11 @@ export default function FeedPage() {
             );
           }) : (
             <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-4 py-32">
-              <div className="w-20 h-20 bg-neutral-100 rounded-[2.5rem] flex items-center justify-center text-neutral-300">
+              <div className="w-20 h-20 bg-neutral-100/10 rounded-[2.5rem] flex items-center justify-center text-neutral-600">
                 <Music className="w-10 h-10" />
               </div>
-              <p className="text-neutral-400 font-bold text-sm">Aucune vidéo disponible pour le moment.</p>
-              <Button variant="outline" className="rounded-full text-xs font-black uppercase tracking-widest" onClick={() => setFeedMode('for-you')}>Découvrir</Button>
+              <p className="text-neutral-500 font-bold text-sm">Aucune vidéo disponible pour le moment.</p>
+              <Button variant="outline" className="rounded-full text-xs font-black uppercase tracking-widest text-white border-white/20" onClick={() => setFeedMode('for-you')}>Découvrir</Button>
             </div>
           )}
         </div>

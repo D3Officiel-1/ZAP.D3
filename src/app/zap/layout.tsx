@@ -20,9 +20,9 @@ export default function ZapLayout({ children }: { children: React.ReactNode }) {
   if (!authorized) return null;
 
   return (
-    <div className="min-h-screen bg-[#F9F9FC] md:flex">
+    <div className="h-screen w-full bg-[#F9F9FC] md:flex overflow-hidden">
       <ZapNavigation />
-      <main className="flex-1 relative md:ml-20 lg:ml-64 transition-all duration-300">
+      <main className="flex-1 relative md:ml-20 lg:ml-64 transition-all duration-300 h-full overflow-hidden">
         {children}
       </main>
     </div>
