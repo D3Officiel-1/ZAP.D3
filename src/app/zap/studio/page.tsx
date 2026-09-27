@@ -6,7 +6,8 @@ import { useFirestore } from '@/firebase/provider';
 import { useUser } from '@/firebase/auth/use-user';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import { StudioCamera } from '@/components/zap/studio/StudioCamera';
 import { VideoPreview } from '@/components/zap/studio/VideoPreview';
@@ -56,7 +57,7 @@ export default function StudioPage() {
 
   const handlePublish = async (data: { title: string; description: string; allowComments: boolean }) => {
     if (!videoBlob || !user || !firestore) {
-        toast({ variant: 'destructive', title: 'Erreur', description: 'Données manquantes pour la publication.' });
+        toast({ variant: 'destructive', title: 'Erreur', description: 'Données manquantes.' });
         return;
     }
 
@@ -64,31 +65,24 @@ export default function StudioPage() {
     setState('UPLOADING');
 
     try {
-      // 1. Upload to Cloudinary (Unsigned upload using the preset)
       const formData = new FormData();
       formData.append('file', videoBlob);
-      // Utilisation du nouveau preset predict_uploads
-      formData.append('upload_preset', process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'predict_uploads');
-      formData.append('cloud_name', process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dlxomrluy');
+      formData.append('upload_preset', 'predict_uploads');
+      formData.append('cloud_name', 'dlxomrluy');
 
-      const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dlxomrluy'}/video/upload`;
+      const cloudinaryUrl = `https://api.cloudinary.com/v1_1/dlxomrluy/video/upload`;
       
       const response = await fetch(cloudinaryUrl, {
         method: 'POST',
         body: formData,
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error?.message || 'Erreur lors du téléversement Cloudinary');
-      }
+      if (!response.ok) throw new Error('Échec du téléversement Cloudinary');
 
       const cloudinaryData = await response.json();
       const downloadUrl = cloudinaryData.secure_url;
-      // Cloudinary génère automatiquement une miniature pour les vidéos
       const posterUrl = cloudinaryData.secure_url.replace(/\.[^/.]+$/, ".jpg");
 
-      // 2. Save Metadata to Firestore
       await addDoc(collection(firestore, 'videos'), {
         creatorId: user.uid,
         creator: user.username || 'createur_zap',
@@ -110,65 +104,80 @@ export default function StudioPage() {
         duration: cloudinaryData.duration || 0,
       });
 
-      toast({ title: 'Vidéo publiée ! 🔥', description: 'Votre création est en ligne via Cloudinary.' });
+      toast({ title: 'Chef-d\'œuvre publié ! 🔥' });
       router.push('/zap');
     } catch (error: any) {
-      console.error("Publication error:", error);
-      toast({ 
-        variant: 'destructive', 
-        title: 'Erreur de publication', 
-        description: error.message || 'Impossible de publier la vidéo.' 
-      });
+      toast({ variant: 'destructive', title: 'Erreur de publication', description: error.message });
       setState('DETAILS');
     } finally {
       setIsPublishing(false);
     }
   };
 
-  if (state === 'UPLOADING') {
-    return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white p-8">
-        <div className="relative w-24 h-24 mb-8">
-            <Loader2 className="w-24 h-24 animate-spin text-primary opacity-20" />
-            <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-12 h-12 bg-primary rounded-full animate-pulse" />
-            </div>
-        </div>
-        <h2 className="text-xl font-black uppercase tracking-[0.2em] animate-pulse text-center">Optimisation Cloudinary...</h2>
-        <p className="text-neutral-500 text-[10px] font-bold uppercase tracking-widest mt-4 text-center max-w-[240px]">Traitement haute définition en cours. Ne fermez pas ZAP.</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-black">
-      {state === 'CAMERA' && (
-        <StudioCamera 
-          onVideoCaptured={handleVideoCaptured} 
-          onGalleryClick={handleGallerySelect}
-          onCancel={() => router.back()}
-        />
-      )}
+    <div className="min-h-screen bg-black text-white selection:bg-primary/30 overflow-hidden">
+      <AnimatePresence mode="wait">
+        {state === 'UPLOADING' ? (
+          <motion.div 
+            key="uploading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center p-8"
+          >
+            <div className="relative w-32 h-32 mb-12">
+              <motion.div 
+                animate={{ rotate: 360 }}
+                transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-0 border-t-2 border-primary rounded-full shadow-[0_0_20px_rgba(255,39,0,0.4)]"
+              />
+              <motion.div 
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                className="absolute inset-4 bg-primary/20 rounded-full flex items-center justify-center backdrop-blur-xl"
+              >
+                <Sparkles className="w-8 h-8 text-primary fill-primary" />
+              </motion.div>
+            </div>
+            <h2 className="text-2xl font-[1000] tracking-tighter uppercase italic">Optimisation...</h2>
+            <p className="text-neutral-500 text-[10px] font-black uppercase tracking-[0.3em] mt-4 animate-pulse">Traitement studio en cours</p>
+          </motion.div>
+        ) : (
+          <motion.div 
+            key={state}
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="h-full w-full"
+          >
+            {state === 'CAMERA' && (
+              <StudioCamera 
+                onVideoCaptured={handleVideoCaptured} 
+                onGalleryClick={handleGallerySelect}
+                onCancel={() => router.back()}
+              />
+            )}
 
-      {state === 'PREVIEW' && (
-        <VideoPreview 
-          videoUrl={videoUrl} 
-          onNext={() => setState('DETAILS')} 
-          onBack={() => {
-            setState('CAMERA');
-            setVideoBlob(null);
-          }}
-        />
-      )}
+            {state === 'PREVIEW' && (
+              <VideoPreview 
+                videoUrl={videoUrl} 
+                onNext={() => setState('DETAILS')} 
+                onBack={() => { setState('CAMERA'); setVideoBlob(null); }}
+              />
+            )}
 
-      {state === 'DETAILS' && (
-        <VideoMetadata 
-          videoPreview={videoUrl}
-          onPublish={handlePublish}
-          onBack={() => setState('PREVIEW')}
-          isPublishing={isPublishing}
-        />
-      )}
+            {state === 'DETAILS' && (
+              <VideoMetadata 
+                videoPreview={videoUrl}
+                onPublish={handlePublish}
+                onBack={() => setState('PREVIEW')}
+                isPublishing={isPublishing}
+              />
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
