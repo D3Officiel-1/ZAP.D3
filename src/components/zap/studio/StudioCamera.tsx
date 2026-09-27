@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { X, RefreshCcw, ImageIcon, Timer as TimerIcon, Layers, ChevronDown } from 'lucide-react';
+import { X, RefreshCcw, ImageIcon, Timer as TimerIcon, Layers, ChevronDown, Zap, ZapOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -27,10 +27,10 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [flash, setFlash] = useState(false);
 
   const MAX_DURATION = 60;
 
-  // Détection du format supporté (Safari vs Chrome)
   const getSupportedMimeType = () => {
     const types = [
       'video/mp4',
@@ -50,9 +50,9 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         return;
       }
 
-      // Nettoyage préalable
       streamRef.current?.getTracks().forEach(track => track.stop());
       streamRef.current = null;
+      setFlash(false); // Reset flash on camera change
 
       const newStream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -63,7 +63,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         audio: true,
       });
 
-      // Vérifier si une nouvelle demande a été effectuée entre-temps
       if (requestId !== cameraRequestRef.current) {
         newStream.getTracks().forEach(track => track.stop());
         return;
@@ -76,7 +75,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         try {
           await videoRef.current.play();
         } catch (e) {
-          // Gestion du délai de lecture Safari
+          // Silent catch for autoplay restrictions
         }
       }
     } catch (error) {
@@ -100,7 +99,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
     };
   }, []);
 
-  // Gestion de la durée de l'enregistrement
   useEffect(() => {
     if (!isRecording) return;
 
@@ -193,11 +191,26 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
     setFacingMode(prev => prev === 'user' ? 'environment' : 'user');
   };
 
+  const toggleFlash = async () => {
+    if (!streamRef.current) return;
+    const track = streamRef.current.getVideoTracks()[0];
+    
+    try {
+      const newFlashState = !flash;
+      // Note: torch is not supported on all devices/browsers (like front cameras or desktop)
+      await (track as any).applyConstraints({
+        advanced: [{ torch: newFlashState }]
+      });
+      setFlash(newFlashState);
+    } catch (error) {
+      console.warn("Torch/Flash not supported on this device/camera.");
+    }
+  };
+
   const progressPercent = (recordingDuration / MAX_DURATION) * 100;
 
   return (
     <div className="fixed inset-0 bg-black z-50 overflow-hidden h-[100dvh] w-full">
-      {/* Flux Vidéo Verrouillé */}
       <div className="absolute inset-0 z-0 bg-black flex items-center justify-center">
         <video 
           ref={videoRef} 
@@ -211,9 +224,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         />
       </div>
 
-      {/* UI Overlay */}
       <div className="relative z-10 h-full w-full flex flex-col pointer-events-none">
-        {/* Barre de progression avec Glow */}
         <div className="absolute top-4 inset-x-4 h-1.5 bg-white/10 rounded-full z-50 overflow-hidden backdrop-blur-md border border-white/5 shadow-inner">
           <motion.div 
             className="h-full bg-primary shadow-[0_0_15px_rgba(255,39,0,0.9)]"
@@ -224,7 +235,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         </div>
 
         <header className="flex items-start justify-between p-6 pt-10 pointer-events-auto">
-          {/* Bouton Fermer Fixe */}
           <motion.button 
             whileTap={{ scale: 0.9 }}
             onClick={onCancel} 
@@ -233,7 +243,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
             <X className="w-6 h-6" />
           </motion.button>
 
-          {/* Dock de Contrôle Pro */}
           <div className="flex flex-col items-end gap-3">
             <motion.button 
               whileTap={{ scale: 0.9 }}
@@ -257,6 +266,12 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
                   className="flex flex-col gap-3"
                 >
                   <ControlButton icon={<RefreshCcw className="w-5 h-5" />} label="Flip" onClick={toggleCamera} />
+                  <ControlButton 
+                    icon={flash ? <Zap className="w-5 h-5 fill-current" /> : <ZapOff className="w-5 h-5" />} 
+                    label="Flash" 
+                    onClick={toggleFlash} 
+                    active={flash}
+                  />
                   <ControlButton icon={<TimerIcon className="w-5 h-5" />} label="Timer" onClick={startCountdown} />
                   <ControlButton 
                     icon={<Layers className="w-5 h-5" />} 
@@ -271,7 +286,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
         <div className="flex-1" />
 
-        {/* Countdown Immersif */}
         <AnimatePresence>
           {countdown !== null && (
             <motion.div 
@@ -285,7 +299,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           )}
         </AnimatePresence>
 
-        {/* Footer de Contrôle */}
         <footer className="px-10 pb-[calc(env(safe-area-inset-bottom,20px)+2.5rem)] flex items-center justify-between pointer-events-auto shrink-0">
           <motion.button 
             whileTap={{ scale: 0.9 }}
@@ -298,7 +311,6 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
             <span className="text-[9px] font-black uppercase text-white/60 tracking-[0.15em]">Galerie</span>
           </motion.button>
 
-          {/* Bouton Enregistrement Master */}
           <motion.button 
             whileTap={{ scale: 0.95 }}
             onClick={() => isRecording ? stopRecording() : startRecording()}
