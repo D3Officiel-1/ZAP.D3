@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { X, Zap, ZapOff, RefreshCcw, Check, ImageIcon, Timer as TimerIcon, Music, Layers, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, Zap, ZapOff, RefreshCcw, ImageIcon, Timer as TimerIcon, Layers, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -12,132 +12,200 @@ interface StudioCameraProps {
 }
 
 export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: StudioCameraProps) {
+  // Refs techniques
   const videoRef = useRef<HTMLVideoElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const recordingStartRef = useRef<number | null>(null);
+  const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // States UI
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
-  const [flash, setFlash] = useState(false);
-  const [recordedChunks, setRecordedChunks] = useState<Blob[]>([]);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  
+  const [flash, setFlash] = useState(false);
+
   const MAX_DURATION = 60;
 
-  useEffect(() => {
-    startCamera();
-    return () => stopCamera();
-  }, [facingMode]);
-
-  useEffect(() => {
-    let interval: any;
-    if (isRecording) {
-      interval = setInterval(() => {
-        setRecordingDuration(prev => {
-          if (prev >= MAX_DURATION) {
-            stopRecording();
-            return prev;
-          }
-          return prev + 0.1;
-        });
-      }, 100);
-    }
-    return () => clearInterval(interval);
-  }, [isRecording]);
+  // Détection du format supporté (Safari vs Chrome)
+  const getSupportedMimeType = () => {
+    const types = [
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm',
+    ];
+    return types.find(type => MediaRecorder.isTypeSupported(type)) || '';
+  };
 
   const startCamera = async () => {
     try {
-      if (stream) stream.getTracks().forEach(track => track.stop());
+      if (!navigator.mediaDevices?.getUserMedia) {
+        console.error('Camera API unavailable');
+        return;
+      }
+
+      // Nettoyage préalable
+      streamRef.current?.getTracks().forEach(track => track.stop());
+
       const newStream = await navigator.mediaDevices.getUserMedia({
-        video: { 
-          facingMode, 
-          width: { ideal: 1920 }, 
-          height: { ideal: 1080 },
-          aspectRatio: 9/16
+        video: {
+          facingMode: { ideal: facingMode },
+          width: { ideal: 1080 },
+          height: { ideal: 1920 },
         },
-        audio: true
+        audio: true,
       });
+
+      streamRef.current = newStream;
       setStream(newStream);
-      if (videoRef.current) videoRef.current.srcObject = newStream;
-    } catch (err) {
-      console.error("Camera access error:", err);
+
+      if (videoRef.current) {
+        videoRef.current.srcObject = newStream;
+        try {
+          await videoRef.current.play();
+        } catch (e) {
+          // Gestion du délai de lecture Safari
+        }
+      }
+    } catch (error) {
+      console.error("Camera access error:", error);
     }
   };
 
-  const stopCamera = () => {
-    if (stream) stream.getTracks().forEach(track => track.stop());
-  };
+  useEffect(() => {
+    startCamera();
+    return () => {
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    };
+  }, [facingMode]);
+
+  useEffect(() => {
+    return () => {
+      if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
+    };
+  }, []);
+
+  // Gestion de la durée de l'enregistrement
+  useEffect(() => {
+    if (!isRecording) return;
+
+    const interval = setInterval(() => {
+      if (!recordingStartRef.current) return;
+      const elapsed = (Date.now() - recordingStartRef.current) / 1000;
+
+      if (elapsed >= MAX_DURATION) {
+        setRecordingDuration(MAX_DURATION);
+        stopRecording();
+        return;
+      }
+      setRecordingDuration(elapsed);
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [isRecording]);
 
   const startRecording = () => {
-    if (!stream) return;
-    setRecordedChunks([]);
-    setRecordingDuration(0);
-    const options = { mimeType: 'video/webm;codecs=vp9,opus' };
-    const recorder = new MediaRecorder(stream, options);
-    recorder.ondataavailable = (e) => { if (e.data.size > 0) setRecordedChunks(prev => [...prev, e.data]); };
-    recorder.start();
-    mediaRecorderRef.current = recorder;
-    setIsRecording(true);
-  };
+    const currentStream = streamRef.current;
+    if (!currentStream || isRecording) return;
 
-  const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop();
+    const mimeType = getSupportedMimeType();
+    if (!mimeType) {
+      console.error('No supported format');
+      return;
+    }
+
+    chunksRef.current = [];
+    setRecordingDuration(0);
+
+    try {
+      const recorder = new MediaRecorder(currentStream, { mimeType });
+      
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const chunks = chunksRef.current;
+        if (chunks.length > 0) {
+          const blob = new Blob(chunks, { type: recorder.mimeType || mimeType });
+          onVideoCaptured(blob);
+        }
+        setIsRecording(false);
+      };
+
+      mediaRecorderRef.current = recorder;
+      recordingStartRef.current = Date.now();
+      recorder.start(250); // Capturer par segments de 250ms
+      setIsRecording(true);
+    } catch (error) {
+      console.error('Unable to start recording:', error);
       setIsRecording(false);
     }
   };
 
-  const handleFinish = () => {
-    if (recordedChunks.length > 0) {
-      onVideoCaptured(new Blob(recordedChunks, { type: 'video/webm' }));
+  const stopRecording = () => {
+    const recorder = mediaRecorderRef.current;
+    if (recorder && recorder.state === 'recording') {
+      recorder.stop();
     }
+    recordingStartRef.current = null;
+    setIsRecording(false);
   };
 
   const startCountdown = () => {
+    if (isRecording || countdown !== null) return;
     setCountdown(3);
-    const timer = setInterval(() => {
+
+    countdownTimerRef.current = setInterval(() => {
       setCountdown(prev => {
-        if (prev === 1) {
-          clearInterval(timer);
-          setCountdown(null);
-          startRecording();
+        if (prev === null || prev <= 1) {
+          if (countdownTimerRef.current) {
+            clearInterval(countdownTimerRef.current);
+            countdownTimerRef.current = null;
+          }
+          setTimeout(() => startRecording(), 0);
           return null;
         }
-        return prev ? prev - 1 : null;
+        return prev - 1;
       });
     }, 1000);
   };
 
-  const progressPercent = (recordingDuration / MAX_DURATION) * 100;
+  const toggleCamera = () => {
+    if (isRecording) return;
+    setFacingMode(prev => prev === 'user' ? 'environment' : 'user');
+  };
 
-  const menuItems = [
-    { id: 'flip', icon: <RefreshCcw className="w-5 h-5" />, label: "Flip", onClick: () => setFacingMode(prev => prev === 'user' ? 'environment' : 'user') },
-    { id: 'flash', icon: flash ? <Zap className="w-5 h-5" /> : <ZapOff className="w-5 h-5" />, label: "Flash", onClick: () => setFlash(!flash), active: flash },
-    { id: 'timer', icon: <TimerIcon className="w-5 h-5" />, label: "Timer", onClick: startCountdown },
-    { id: 'styles', icon: <Layers className="w-5 h-5" />, label: "Styles" },
-  ];
+  const progressPercent = (recordingDuration / MAX_DURATION) * 100;
 
   return (
     <div className="fixed inset-0 bg-black z-50 overflow-hidden h-[100dvh] w-full">
-      <div className="absolute inset-0 z-0 bg-black">
+      {/* Flux Vidéo Verrouillé */}
+      <div className="absolute inset-0 z-0 bg-black flex items-center justify-center">
         <video 
           ref={videoRef} 
           autoPlay 
           muted 
           playsInline 
           className={cn(
-            "w-full h-full object-cover",
+            "min-w-full min-h-full object-cover",
             facingMode === 'user' && "scale-x-[-1]"
           )} 
         />
       </div>
 
+      {/* UI Overlay */}
       <div className="relative z-10 h-full w-full flex flex-col pointer-events-none">
-        
-        <div className="absolute top-4 inset-x-4 h-1 bg-white/10 rounded-full z-50 overflow-hidden backdrop-blur-md border border-white/5">
+        {/* Barre de progression avec Glow */}
+        <div className="absolute top-4 inset-x-4 h-1.5 bg-white/10 rounded-full z-50 overflow-hidden backdrop-blur-md border border-white/5 shadow-inner">
           <motion.div 
-            className="h-full bg-primary shadow-[0_0_15px_rgba(255,39,0,0.8)]"
+            className="h-full bg-primary shadow-[0_0_15px_rgba(255,39,0,0.9)]"
             initial={{ width: 0 }}
             animate={{ width: `${progressPercent}%` }}
             transition={{ duration: 0.1 }}
@@ -145,41 +213,48 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         </div>
 
         <header className="flex items-start justify-between p-6 pt-10 pointer-events-auto">
+          {/* Bouton Fermer Fixe */}
           <motion.button 
             whileTap={{ scale: 0.9 }}
             onClick={onCancel} 
-            className="p-3 bg-black/40 backdrop-blur-2xl rounded-2xl text-white active:bg-white/10 transition-all border border-white/10 shadow-2xl"
+            className="p-2.5 backdrop-blur-xl rounded-full text-white active:bg-white/10 transition-all border border-white/10 bg-black/30 shadow-2xl"
           >
             <X className="w-6 h-6" />
           </motion.button>
 
-          <div className="flex flex-col items-end gap-4">
+          {/* Dock de Contrôle Pro */}
+          <div className="flex flex-col items-end gap-3">
             <motion.button 
               whileTap={{ scale: 0.9 }}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className={cn(
-                "w-12 h-12 flex items-center justify-center backdrop-blur-2xl rounded-2xl text-white transition-all border border-white/10 shadow-xl",
-                isMenuOpen ? "bg-primary border-primary rotate-180 shadow-primary/30" : "bg-black/40 active:bg-white/10"
+                "w-12 h-12 flex items-center justify-center backdrop-blur-2xl rounded-[1.2rem] text-white transition-all border border-white/10 shadow-xl",
+                isMenuOpen ? "bg-primary border-primary shadow-primary/30" : "bg-black/30 active:bg-white/10"
               )}
             >
-              <ChevronDown className="w-6 h-6" />
+              <motion.div animate={{ rotate: isMenuOpen ? 180 : 0 }}>
+                <ChevronDown className="w-6 h-6" />
+              </motion.div>
             </motion.button>
 
             <AnimatePresence>
               {isMenuOpen && (
-                <div className="flex flex-col gap-4">
-                  {menuItems.map((item, i) => (
-                    <motion.div
-                      key={item.id}
-                      initial={{ opacity: 0, x: 20, scale: 0.8 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, x: 20, scale: 0.8 }}
-                      transition={{ delay: i * 0.05, type: "spring", stiffness: 400, damping: 25 }}
-                    >
-                       <ControlButton {...item} />
-                    </motion.div>
-                  ))}
-                </div>
+                <motion.div 
+                  initial={{ opacity: 0, y: -20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  className="flex flex-col gap-3"
+                >
+                  <ControlButton icon={<RefreshCcw className="w-5 h-5" />} label="Flip" onClick={toggleCamera} />
+                  <ControlButton 
+                    icon={flash ? <Zap className="w-5 h-5 fill-current" /> : <ZapOff className="w-5 h-5" />} 
+                    label="Flash" 
+                    onClick={() => setFlash(!flash)} 
+                    active={flash} 
+                  />
+                  <ControlButton icon={<TimerIcon className="w-5 h-5" />} label="Timer" onClick={startCountdown} />
+                  <ControlButton icon={<Layers className="w-5 h-5" />} label="Styles" />
+                </motion.div>
               )}
             </AnimatePresence>
           </div>
@@ -187,6 +262,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
 
         <div className="flex-1" />
 
+        {/* Countdown Immersif */}
         <AnimatePresence>
           {countdown !== null && (
             <motion.div 
@@ -195,23 +271,25 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
               exit={{ opacity: 0, scale: 2 }} 
               className="absolute inset-0 z-[60] flex items-center justify-center bg-black/20 backdrop-blur-sm pointer-events-none"
             >
-              <span className="text-9xl font-[1000] text-white drop-shadow-[0_0_50px_rgba(255,39,0,0.6)] italic tracking-tighter">{countdown}</span>
+              <span className="text-9xl font-[1000] text-white drop-shadow-[0_0_50px_rgba(255,39,0,0.7)] italic tracking-tighter">{countdown}</span>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <footer className="px-8 pb-[calc(env(safe-area-inset-bottom,20px)+2rem)] flex items-center justify-between pointer-events-auto shrink-0">
+        {/* Footer de Contrôle */}
+        <footer className="px-10 pb-[calc(env(safe-area-inset-bottom,20px)+2.5rem)] flex items-center justify-between pointer-events-auto shrink-0">
           <motion.button 
             whileTap={{ scale: 0.9 }}
             onClick={onGalleryClick} 
-            className="flex flex-col items-center gap-1.5"
+            className="flex flex-col items-center gap-2 group"
           >
-            <div className="w-14 h-14 bg-white/10 backdrop-blur-3xl rounded-2xl flex items-center justify-center border border-white/20 active:border-white/40 transition-all overflow-hidden shadow-2xl">
+            <div className="w-14 h-14 bg-white/10 backdrop-blur-3xl rounded-full flex items-center justify-center border-2 border-white/20 active:border-white/50 transition-all overflow-hidden shadow-2xl">
               <ImageIcon className="w-6 h-6 text-white" />
             </div>
-            <span className="text-[9px] font-black uppercase text-white/60 tracking-[0.1em]">Galerie</span>
+            <span className="text-[9px] font-black uppercase text-white/60 tracking-[0.15em]">Galerie</span>
           </motion.button>
 
+          {/* Bouton Enregistrement Master */}
           <motion.button 
             whileTap={{ scale: 0.95 }}
             onClick={() => isRecording ? stopRecording() : startRecording()}
@@ -219,46 +297,32 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
           >
             <motion.div 
               animate={{ 
-                scale: isRecording ? [1, 1.15, 1] : 1,
-                opacity: isRecording ? [0.6, 0.9, 0.6] : 0.4
+                scale: isRecording ? [1, 1.12, 1] : 1,
+                opacity: isRecording ? [0.6, 1, 0.6] : 0.4
               }}
               transition={{ duration: 1.5, repeat: Infinity }}
-              className="absolute inset-[-15px] rounded-full bg-primary/40 blur-xl"
+              className="absolute inset-[-18px] rounded-full bg-primary/40 blur-2xl"
             />
             
             <div className={cn(
-              "w-22 h-22 rounded-full border-[6px] flex items-center justify-center transition-all duration-500 shadow-2xl",
+              "w-20 h-22 rounded-full border-[5px] flex items-center justify-center transition-all duration-500 shadow-2xl",
               isRecording ? "border-primary/40 scale-110" : "border-white"
             )}>
               <div className={cn(
                 "bg-primary transition-all duration-300 shadow-inner",
-                isRecording ? "w-8 h-8 rounded-xl" : "w-16 h-16 rounded-full"
+                isRecording ? "w-8 h-8 rounded-lg" : "w-15 h-15 rounded-full"
               )} />
             </div>
 
             {isRecording && (
-              <div className="absolute -top-16 bg-primary text-white text-[11px] font-[1000] px-4 py-1.5 rounded-full shadow-[0_5px_15px_rgba(255,39,0,0.4)] italic">
+              <div className="absolute -top-16 bg-primary text-white text-[11px] font-[1000] px-4 py-1.5 rounded-full shadow-[0_5px_15px_rgba(255,39,0,0.5)] italic tracking-widest">
                 {Math.floor(recordingDuration)}S
               </div>
             )}
           </motion.button>
 
-          <div className="w-14 flex justify-center">
-            <AnimatePresence>
-              {recordedChunks.length > 0 && !isRecording && (
-                <motion.button 
-                  whileTap={{ scale: 0.85 }}
-                  initial={{ scale: 0, rotate: -30 }} 
-                  animate={{ scale: 1, rotate: 0 }} 
-                  exit={{ scale: 0, rotate: 30 }}
-                  onClick={handleFinish}
-                  className="w-14 h-14 bg-emerald-500 rounded-2xl flex items-center justify-center shadow-[0_10px_25px_rgba(16,185,129,0.3)] transition-all border-b-4 border-emerald-700 active:translate-y-1 active:border-b-0"
-                >
-                  <Check className="w-8 h-8 text-white stroke-[4]" />
-                </motion.button>
-              )}
-            </AnimatePresence>
-          </div>
+          {/* Spacer pour l'équilibre visuel car le bouton de validation a été supprimé */}
+          <div className="w-14" />
         </footer>
       </div>
     </div>
@@ -273,14 +337,14 @@ function ControlButton({ icon, label, onClick, active }: { icon: React.ReactNode
       className="flex flex-col items-center gap-1.5 w-12"
     >
       <div className={cn(
-        "w-11 h-11 rounded-2xl flex items-center justify-center transition-all shadow-xl border",
+        "w-11 h-11 rounded-[1.1rem] flex items-center justify-center transition-all shadow-xl border",
         active 
           ? "bg-primary border-primary text-white" 
-          : "bg-black/40 border-white/10 text-white/90 active:bg-white/10"
+          : "bg-black/30 border-white/10 text-white/90 active:bg-white/10"
       )}>
         {icon}
       </div>
-      <span className="text-[8px] font-black text-white/40 uppercase tracking-widest text-center">{label}</span>
+      <span className="text-[8px] font-black text-white/40 uppercase tracking-[0.1em] text-center">{label}</span>
     </motion.button>
   );
 }
