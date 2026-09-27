@@ -13,13 +13,11 @@ import {
   Play,
   Music,
   Search,
-  Bell,
   Heart,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/firebase/auth/use-user';
 import { useFirestore } from '@/firebase/provider';
 import {
@@ -366,7 +364,6 @@ const VideoCard = memo(function VideoCard({
 
 export default function FeedPage() {
   const router = useRouter();
-  const { toast } = useToast();
   const { user } = useUser();
   const firestore = useFirestore();
 
@@ -738,12 +735,7 @@ export default function FeedPage() {
           })}
         </div>
 
-        <div className="pointer-events-auto">
-          <button className="h-11 w-11 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-2xl border border-white/10 text-white/60 active:scale-90 transition-all hover:bg-white/5 hover:text-white relative">
-            <Bell className="w-4.5 h-4.5 stroke-[3]" />
-            <span className="absolute top-3 right-3 w-1.5 h-1.5 bg-primary rounded-full shadow-[0_0_8px_rgba(255,39,0,0.8)]" />
-          </button>
-        </div>
+        <div className="w-11" />
       </header>
 
       <main
