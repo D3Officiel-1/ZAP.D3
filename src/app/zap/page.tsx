@@ -128,7 +128,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
             creatorId: data.creatorId || 'anonymous',
             title: data.title || 'Sans titre',
             creator: data.creator || 'anonymous',
-            fullName: data.fullName || 'Élève',
+            fullName: data.fullName || data.name || 'Élève',
             institution: data.institution || 'École',
             likes: data.likes || 0,
             comments: data.comments || 0,
@@ -294,7 +294,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const shareData = {
       title: video.title,
-      text: `Regardez la création de @${video.creator} sur ZAP! : ${video.description}`,
+      text: `Regardez la création de ${video.fullName} sur ZAP! : ${video.description}`,
       url: `${origin}/zap?video=${video.id}`,
     };
 
@@ -327,7 +327,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
     if (!selectedVideo) return;
     const newComment = {
       id: `c-custom-${Date.now()}`,
-      user: 'moi_createur',
+      user: user?.username || 'moi_createur',
       text: text,
       time: 'À l\'instant',
       likes: 0,
@@ -575,7 +575,7 @@ export default function FeedPage(props: { params: Promise<any>; searchParams: Pr
                           />
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-black text-white drop-shadow-md">@{video.creator}</span>
+                          <span className="text-xs font-black text-white drop-shadow-md">{video.fullName}</span>
                           {user?.uid !== video.creatorId && (
                             <button
                               onClick={() => handleToggleFollow(video.creatorId)}
