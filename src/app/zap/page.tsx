@@ -151,9 +151,11 @@ const InteractionButton = memo(function InteractionButton({
       >
         {icon}
       </button>
-      <span className="mt-1.5 select-none text-[11px] font-black uppercase tracking-tighter text-white drop-shadow-lg">
-        {label}
-      </span>
+      {label !== "" && (
+        <span className="mt-1.5 select-none text-[11px] font-black uppercase tracking-tighter text-white drop-shadow-lg">
+          {label}
+        </span>
+      )}
     </div>
   );
 });
@@ -382,6 +384,7 @@ const VideoCard = memo(function VideoCard({
         </AnimatePresence>
       </div>
 
+      {/* Interactions list */}
       <div className="absolute bottom-24 right-3 z-30 flex flex-col items-center gap-3 md:bottom-0 md:left-[calc(100%+16px)] md:right-auto md:pb-6">
         <InteractionButton
           ariaLabel={isLiked ? 'Retirer le j’aime' : 'Aimer la vidéo'}
@@ -417,13 +420,6 @@ const VideoCard = memo(function VideoCard({
             />
           }
           label={formatCount(video.bookmarks)}
-        />
-
-        <InteractionButton
-          ariaLabel="Partager la vidéo"
-          onClick={() => onShare(video)}
-          icon={<Share2 className="h-5 w-5" />}
-          label={formatCount(video.shares)}
         />
 
         <InteractionButton
