@@ -141,7 +141,7 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
         </div>
 
         {/* Header with Cancel and Toggle Controls */}
-        <header className="flex items-center justify-between p-6 pt-10 pointer-events-auto">
+        <header className="flex items-start justify-between p-6 pt-10 pointer-events-auto">
           <button 
             onClick={onCancel} 
             className="p-2.5 bg-black/30 backdrop-blur-xl rounded-full text-white active:scale-90 transition-all border border-white/10"
@@ -163,9 +163,9 @@ export function StudioCamera({ onVideoCaptured, onGalleryClick, onCancel }: Stud
             <AnimatePresence>
               {isMenuOpen && (
                 <motion.div 
-                  initial={{ opacity: 0, y: -20, scale: 0.95 }}
+                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -20, scale: 0.95 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
                   className="bg-black/30 backdrop-blur-2xl rounded-3xl border border-white/10 p-2 flex flex-col gap-4 shadow-2xl"
                 >
                   <ControlButton icon={<RefreshCcw className="w-5 h-5" />} label="Flip" onClick={() => setFacingMode(prev => prev === 'user' ? 'environment' : 'user')} />
