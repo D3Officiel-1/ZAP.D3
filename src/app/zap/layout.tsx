@@ -20,9 +20,10 @@ export default function ZapLayout({ children }: { children: React.ReactNode }) {
   if (!authorized) return null;
 
   return (
-    <div className="h-screen w-full bg-[#F9F9FC] md:flex overflow-hidden">
+    <div className="h-[100dvh] w-full bg-[#F9F9FC] md:flex overflow-hidden">
       <ZapNavigation />
-      <main className="flex-1 relative md:ml-20 lg:ml-64 transition-all duration-300 h-full overflow-hidden">
+      {/* Ajout d'une marge à gauche pour la barre desktop flottante */}
+      <main className="flex-1 relative md:ml-[120px] lg:ml-[340px] transition-all duration-700 h-full overflow-hidden">
         {children}
       </main>
     </div>

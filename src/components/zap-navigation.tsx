@@ -5,180 +5,205 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Users, Plus, MessageCircle, User, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/logo';
 
 export function ZapNavigation() {
   const pathname = usePathname();
 
+  // Pages où masquer la navigation pour une immersion totale
   const hideOn = [
-    '/zap/profile/edit',
-    '/zap/profile/vue',
-    '/zap/profile/qrcode',
-    '/zap/scanner',
     '/zap/studio',
+    '/zap/scanner',
+    '/zap/profile/qrcode',
   ];
 
   if (hideOn.some(path => pathname.startsWith(path))) {
     return null;
   }
 
+  const navItems = [
+    { id: 'feed', href: '/zap', icon: Home, label: 'Flux' },
+    { id: 'friends', href: '/zap/friends', icon: Users, label: 'Amis' },
+    { id: 'studio', href: '/zap/studio', isCenter: true, label: 'Créer' },
+    { id: 'chat', href: '/zap/chat', icon: MessageCircle, label: 'Inbox' },
+    { id: 'profile', href: '/zap/profile', icon: User, label: 'Moi' },
+  ];
+
   const getActiveTab = () => {
     if (pathname === '/zap') return 'feed';
     if (pathname.startsWith('/zap/friends')) return 'friends';
-    if (pathname.startsWith('/zap/studio')) return 'studio';
     if (pathname.startsWith('/zap/chat')) return 'chat';
     if (pathname.startsWith('/zap/profile')) return 'profile';
     return 'feed';
   };
 
   const activeTab = getActiveTab();
-  const isFeedMode = activeTab === 'feed';
-
-  const navItems = [
-    { id: 'feed', href: '/zap', icon: Home, label: 'Accueil' },
-    { id: 'friends', href: '/zap/friends', icon: Users, label: 'Amis' },
-    { id: 'studio', href: '/zap/studio', isCenter: true, label: 'Créer' },
-    { id: 'chat', href: '/zap/chat', icon: MessageCircle, label: 'Messages' },
-    { id: 'profile', href: '/zap/profile', icon: User, label: 'Profil' },
-  ];
+  const isFeedMode = pathname === '/zap';
 
   return (
     <>
-      {/* MOBILE NAVIGATION (Bottom Bar) */}
-      <nav 
-        className={cn(
-          "fixed bottom-0 left-0 right-0 w-full z-50 border-t transition-all duration-500 ease-out md:hidden",
-          isFeedMode 
-            ? "bg-black/80 backdrop-blur-xl text-white border-white/10" 
-            : "bg-white/95 backdrop-blur-xl text-black border-neutral-100"
-        )}
-      >
-        <div className="flex items-center justify-between h-[calc(env(safe-area-inset-bottom,0px)+56px)] px-2 max-w-lg mx-auto pb-[env(safe-area-inset-bottom,0px)]">
+      {/* =========================================================
+          MOBILE: FLOATING GLASS DOCK
+          ========================================================= */}
+      <div className="md:hidden fixed bottom-6 inset-x-0 z-[100] flex justify-center px-6 pointer-events-none">
+        <nav 
+          className={cn(
+            "pointer-events-auto flex items-center justify-around h-16 w-full max-w-[400px] rounded-[2rem] border transition-all duration-500 shadow-2xl overflow-hidden px-2",
+            isFeedMode 
+              ? "bg-black/60 backdrop-blur-2xl border-white/10 text-white" 
+              : "bg-white/80 backdrop-blur-2xl border-neutral-200/50 text-neutral-900"
+          )}
+        >
           {navItems.map((item) => {
-            if (item.isCenter) {
-              return (
-                <div key={item.id} className="flex-1 flex items-center justify-center h-full">
-                  <Link 
-                    href="/zap/studio"
-                    className="relative w-11 h-7 block active:scale-95 transition-transform"
-                  >
-                    <div className="absolute inset-y-0 w-8 bg-[#00f2ea] rounded-md left-0" />
-                    <div className="absolute inset-y-0 w-8 bg-[#ff0050] rounded-md right-0" />
-                    <div className={cn(
-                      "absolute inset-x-1.5 inset-y-0 rounded-md flex items-center justify-center transition-colors shadow-lg",
-                      isFeedMode ? "bg-white text-black" : "bg-black text-white"
-                    )}>
-                      <Plus className="w-4 h-4 stroke-[4]" />
-                    </div>
-                  </Link>
-                </div>
-              );
-            }
-
-            const Icon = item.icon!;
             const isActive = activeTab === item.id;
 
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                className="flex flex-col items-center justify-center flex-1 h-full min-w-0 transition-all active:scale-[0.88] relative group"
-              >
-                <Icon 
-                  className={cn(
-                    "w-[22px] h-[22px] transition-all duration-300", 
-                    isActive ? "stroke-[2.5] scale-110" : "stroke-[2]",
-                    !isActive && (isFeedMode ? "opacity-60" : "opacity-40")
-                  )} 
-                />
-                <span className={cn(
-                  "text-[9px] mt-1 font-black transition-all duration-300 truncate w-full text-center uppercase tracking-widest",
-                  isActive ? "opacity-100 scale-105" : (isFeedMode ? "opacity-60" : "opacity-40")
-                )}>
-                  {item.label}
-                </span>
-                {isActive && (
-                  <motion.div 
-                    layoutId="activeNavTabMobile" 
-                    className={cn("absolute -top-0.5 w-1 h-1 rounded-full", isFeedMode ? "bg-white" : "bg-primary")} 
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* DESKTOP NAVIGATION (Sidebar) */}
-      <aside className="hidden md:flex fixed left-0 top-0 bottom-0 w-20 lg:w-64 bg-white border-r border-neutral-100 flex-col py-8 z-50">
-        <div className="px-6 mb-10 flex items-center gap-3">
-          <div className="w-10 h-10 p-2 bg-primary rounded-xl shrink-0">
-            <Logo className="text-white" />
-          </div>
-          <h1 className="hidden lg:block text-2xl font-black tracking-tighter text-neutral-950 italic">
-            ZAP<span className="text-primary">!</span>
-          </h1>
-        </div>
-
-        <nav className="flex-1 px-4 space-y-2">
-          {navItems.map((item) => {
             if (item.isCenter) {
               return (
-                <Link
-                  key={item.id}
-                  href="/zap/studio"
-                  className="flex items-center gap-4 px-4 py-4 rounded-2xl bg-neutral-950 text-white font-black hover:bg-neutral-800 transition-all group"
-                >
-                  <div className="w-6 h-6 flex items-center justify-center">
-                    <Plus className="w-5 h-5 stroke-[3]" />
-                  </div>
-                  <span className="hidden lg:block text-sm uppercase tracking-widest">Créer</span>
+                <Link key={item.id} href={item.href} className="relative group">
+                  <motion.div
+                    whileTap={{ scale: 0.9 }}
+                    className={cn(
+                      "w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg transition-all relative z-10",
+                      isFeedMode ? "bg-primary text-white" : "bg-neutral-900 text-white"
+                    )}
+                  >
+                    <Plus className="w-6 h-6 stroke-[3]" />
+                    <motion.div 
+                      animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0, 0.3] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                      className="absolute inset-0 bg-primary rounded-2xl -z-10 blur-md"
+                    />
+                  </motion.div>
                 </Link>
               );
             }
 
             const Icon = item.icon!;
-            const isActive = activeTab === item.id;
 
             return (
               <Link
                 key={item.id}
                 href={item.href}
-                className={cn(
-                  "flex items-center gap-4 px-4 py-4 rounded-2xl transition-all group relative",
-                  isActive 
-                    ? "bg-primary/5 text-primary" 
-                    : "text-neutral-400 hover:bg-neutral-50 hover:text-neutral-600"
-                )}
+                className="relative flex flex-col items-center justify-center w-12 h-full"
               >
-                <div className="w-6 h-6 flex items-center justify-center">
-                  <Icon className={cn("w-6 h-6 transition-transform group-active:scale-90", isActive ? "stroke-[2.5]" : "stroke-[2]")} />
-                </div>
-                <span className={cn(
-                  "hidden lg:block text-sm font-black uppercase tracking-widest",
-                  isActive ? "opacity-100" : "opacity-60"
-                )}>
-                  {item.label}
-                </span>
-                {isActive && (
-                  <motion.div 
-                    layoutId="activeNavTabDesktop" 
-                    className="absolute left-0 w-1 h-6 bg-primary rounded-r-full" 
+                <div className="relative">
+                  <Icon 
+                    className={cn(
+                      "w-5 h-5 transition-all duration-300",
+                      isActive ? "scale-110" : "opacity-40 grayscale-[50%]"
+                    )} 
+                    strokeWidth={isActive ? 2.5 : 2}
                   />
-                )}
+                  {isActive && (
+                    <motion.div 
+                      layoutId="navIndicatorMobile"
+                      className={cn(
+                        "absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full",
+                        isFeedMode ? "bg-white" : "bg-primary"
+                      )}
+                    />
+                  )}
+                </div>
               </Link>
             );
           })}
         </nav>
+      </div>
 
-        <div className="px-4 mt-auto">
-          <div className="p-4 bg-gradient-to-br from-neutral-50 to-neutral-100 rounded-2xl border border-neutral-200/50 hidden lg:block">
-            <p className="text-[10px] font-black uppercase text-neutral-400 tracking-[0.2em] mb-2">Challenge</p>
-            <p className="text-xs font-bold text-neutral-900 leading-tight">Remporte le ZAP d'Or de la semaine !</p>
-            <button className="mt-3 w-full py-2 bg-white border border-neutral-200 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-primary hover:text-white hover:border-primary transition-all">
-              Participer
-            </button>
+      {/* =========================================================
+          DESKTOP: FLOATING COMMAND PILLAR
+          ========================================================= */}
+      <aside className="hidden md:flex fixed left-8 top-1/2 -translate-y-1/2 z-[100] h-[85vh] flex-col items-center pointer-events-none">
+        <div className="pointer-events-auto flex flex-col h-full w-20 lg:w-[280px] bg-white/70 backdrop-blur-3xl border border-neutral-200/50 rounded-[2.5rem] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.1)] py-8 px-4 transition-all duration-700">
+          
+          {/* Logo Branding */}
+          <div className="flex items-center gap-4 px-2 mb-12">
+            <div className="w-12 h-12 bg-neutral-900 rounded-2xl flex items-center justify-center shadow-xl shrink-0 group hover:rotate-6 transition-transform">
+              <Logo className="w-7 h-7 text-white" />
+            </div>
+            <div className="hidden lg:block overflow-hidden">
+              <motion.h1 
+                initial={{ x: -20, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                className="text-2xl font-[1000] tracking-tighter text-neutral-950 italic"
+              >
+                ZAP<span className="text-primary">!</span>
+              </motion.h1>
+              <p className="text-[9px] font-black uppercase tracking-widest text-neutral-400 opacity-60">Creative Studio</p>
+            </div>
+          </div>
+
+          {/* Navigation Links */}
+          <nav className="flex-1 space-y-3">
+            {navItems.map((item) => {
+              if (item.isCenter) return null; // Le bouton "Créer" est géré à part
+
+              const Icon = item.icon!;
+              const isActive = activeTab === item.id;
+
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center gap-4 p-4 rounded-[1.5rem] transition-all relative group overflow-hidden",
+                    isActive 
+                      ? "bg-neutral-900 text-white shadow-xl shadow-neutral-900/20" 
+                      : "text-neutral-400 hover:bg-neutral-50 hover:text-neutral-950"
+                  )}
+                >
+                  <div className="relative z-10 flex items-center justify-center">
+                    <Icon className={cn("w-6 h-6 transition-all", isActive ? "scale-100" : "scale-90 opacity-60")} strokeWidth={isActive ? 2.5 : 2} />
+                  </div>
+                  <span className={cn(
+                    "hidden lg:block text-xs font-black uppercase tracking-widest relative z-10",
+                    isActive ? "opacity-100" : "opacity-40"
+                  )}>
+                    {item.label}
+                  </span>
+                  {isActive && (
+                    <motion.div 
+                      layoutId="activeGlow"
+                      className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent opacity-50"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+
+            {/* Separator */}
+            <div className="h-px bg-neutral-100 mx-4 my-6 opacity-50" />
+
+            {/* Main Action: Create */}
+            <Link
+              href="/zap/studio"
+              className="flex items-center gap-4 p-4 rounded-[1.5rem] bg-primary text-white shadow-2xl shadow-primary/30 hover:scale-105 active:scale-95 transition-all group"
+            >
+              <div className="flex items-center justify-center">
+                <Plus className="w-6 h-6 stroke-[4]" />
+              </div>
+              <span className="hidden lg:block text-xs font-black uppercase tracking-widest">
+                Nouveau Projet
+              </span>
+            </Link>
+          </nav>
+
+          {/* Bottom Card - Challenge */}
+          <div className="mt-auto hidden lg:block">
+            <motion.div 
+              whileHover={{ y: -5 }}
+              className="p-5 bg-gradient-to-br from-neutral-50 to-neutral-100 border border-neutral-200/50 rounded-[2rem] relative overflow-hidden"
+            >
+              <div className="absolute -right-2 -top-2 opacity-5 text-neutral-900">
+                <Sparkles className="w-16 h-16" />
+              </div>
+              <p className="text-[9px] font-black uppercase text-primary tracking-widest mb-1.5">Challenge</p>
+              <p className="text-[11px] font-bold text-neutral-900 leading-tight">ZAP d'Or : Remporte 50k points de talent !</p>
+              <button className="mt-4 w-full py-3 bg-white border border-neutral-200 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-neutral-900 hover:text-white transition-all shadow-sm">
+                Participer
+              </button>
+            </motion.div>
           </div>
         </div>
       </aside>
