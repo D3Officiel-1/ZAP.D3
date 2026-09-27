@@ -115,18 +115,31 @@ export function ZapNavigation() {
           DESKTOP: FLOATING COMMAND PILLAR
           ========================================================= */}
       <aside className="hidden md:flex fixed left-8 top-1/2 -translate-y-1/2 z-[100] h-[85vh] flex-col items-center pointer-events-none">
-        <div className="pointer-events-auto flex flex-col h-full w-20 lg:w-[280px] bg-white/70 backdrop-blur-3xl border border-neutral-200/50 rounded-[2.5rem] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.1)] py-8 px-4 transition-all duration-700">
+        <div 
+          className={cn(
+            "pointer-events-auto flex flex-col h-full w-20 lg:w-[280px] rounded-[2.5rem] border transition-all duration-700 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.1)] py-8 px-4",
+            isFeedMode 
+              ? "bg-black/40 backdrop-blur-3xl border-white/10" 
+              : "bg-white/70 backdrop-blur-3xl border-neutral-200/50"
+          )}
+        >
           
           {/* Logo Branding */}
           <div className="flex items-center gap-4 px-2 mb-12">
-            <div className="w-12 h-12 bg-neutral-900 rounded-2xl flex items-center justify-center shadow-xl shrink-0 group hover:rotate-6 transition-transform">
-              <Logo className="w-7 h-7 text-white" />
+            <div className={cn(
+              "w-12 h-12 rounded-2xl flex items-center justify-center shadow-xl shrink-0 group hover:rotate-6 transition-transform",
+              isFeedMode ? "bg-white" : "bg-neutral-900"
+            )}>
+              <Logo className={cn("w-7 h-7", isFeedMode ? "text-neutral-900" : "text-white")} />
             </div>
             <div className="hidden lg:block overflow-hidden">
               <motion.h1 
                 initial={{ x: -20, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                className="text-2xl font-[1000] tracking-tighter text-neutral-950 italic"
+                className={cn(
+                  "text-2xl font-[1000] tracking-tighter italic transition-colors duration-500",
+                  isFeedMode ? "text-white" : "text-neutral-950"
+                )}
               >
                 ZAP<span className="text-primary">!</span>
               </motion.h1>
@@ -137,7 +150,7 @@ export function ZapNavigation() {
           {/* Navigation Links */}
           <nav className="flex-1 space-y-3">
             {navItems.map((item) => {
-              if (item.isCenter) return null; // Le bouton "Créer" est géré à part
+              if (item.isCenter) return null;
 
               const Icon = item.icon!;
               const isActive = activeTab === item.id;
@@ -149,8 +162,8 @@ export function ZapNavigation() {
                   className={cn(
                     "flex items-center gap-4 p-4 rounded-[1.5rem] transition-all relative group overflow-hidden",
                     isActive 
-                      ? "bg-neutral-900 text-white shadow-xl shadow-neutral-900/20" 
-                      : "text-neutral-400 hover:bg-neutral-50 hover:text-neutral-950"
+                      ? (isFeedMode ? "bg-white text-neutral-950 shadow-xl" : "bg-neutral-900 text-white shadow-xl shadow-neutral-900/20")
+                      : (isFeedMode ? "text-white/40 hover:bg-white/10 hover:text-white" : "text-neutral-400 hover:bg-neutral-50 hover:text-neutral-950")
                   )}
                 >
                   <div className="relative z-10 flex items-center justify-center">
@@ -162,7 +175,7 @@ export function ZapNavigation() {
                   )}>
                     {item.label}
                   </span>
-                  {isActive && (
+                  {isActive && !isFeedMode && (
                     <motion.div 
                       layoutId="activeGlow"
                       className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent opacity-50"
@@ -173,7 +186,10 @@ export function ZapNavigation() {
             })}
 
             {/* Separator */}
-            <div className="h-px bg-neutral-100 mx-4 my-6 opacity-50" />
+            <div className={cn(
+              "h-px mx-4 my-6 opacity-50 transition-colors",
+              isFeedMode ? "bg-white/10" : "bg-neutral-100"
+            )} />
 
             {/* Main Action: Create */}
             <Link
@@ -193,14 +209,30 @@ export function ZapNavigation() {
           <div className="mt-auto hidden lg:block">
             <motion.div 
               whileHover={{ y: -5 }}
-              className="p-5 bg-gradient-to-br from-neutral-50 to-neutral-100 border border-neutral-200/50 rounded-[2rem] relative overflow-hidden"
+              className={cn(
+                "p-5 border rounded-[2rem] relative overflow-hidden transition-all duration-500",
+                isFeedMode 
+                  ? "bg-white/5 border-white/10 text-white" 
+                  : "bg-gradient-to-br from-neutral-50 to-neutral-100 border-neutral-200/50 text-neutral-900"
+              )}
             >
-              <div className="absolute -right-2 -top-2 opacity-5 text-neutral-900">
+              <div className={cn(
+                "absolute -right-2 -top-2 opacity-5",
+                isFeedMode ? "text-white" : "text-neutral-900"
+              )}>
                 <Sparkles className="w-16 h-16" />
               </div>
               <p className="text-[9px] font-black uppercase text-primary tracking-widest mb-1.5">Challenge</p>
-              <p className="text-[11px] font-bold text-neutral-900 leading-tight">ZAP d'Or : Remporte 50k points de talent !</p>
-              <button className="mt-4 w-full py-3 bg-white border border-neutral-200 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-neutral-900 hover:text-white transition-all shadow-sm">
+              <p className={cn(
+                "text-[11px] font-bold leading-tight",
+                isFeedMode ? "text-white/90" : "text-neutral-900"
+              )}>ZAP d'Or : Remporte 50k points de talent !</p>
+              <button className={cn(
+                "mt-4 w-full py-3 border rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm",
+                isFeedMode 
+                  ? "bg-white/10 border-white/10 text-white hover:bg-white hover:text-neutral-900" 
+                  : "bg-white border-neutral-200 text-neutral-900 hover:bg-neutral-900 hover:text-white"
+              )}>
                 Participer
               </button>
             </motion.div>
