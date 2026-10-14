@@ -64,7 +64,7 @@ export default function MobileSavingsApp() {
   if (!isLoaded) return null;
 
   return (
-    <div className="flex flex-col min-h-screen text-neutral-900 pb-24 portrait:pb-32 landscape:pb-0 landscape:pr-20 selection:bg-orange-100 bg-neutral-50/50 safe-area-container transition-all duration-500 overflow-x-hidden">
+    <div className="flex flex-col min-h-screen text-neutral-900 pb-24 portrait:pb-32 landscape:pb-0 landscape:pr-24 selection:bg-orange-100 bg-neutral-50/50 safe-area-container transition-all duration-500 overflow-x-hidden">
       {/* Header Adaptatif */}
       <header className="px-6 relative transition-all duration-500 pt-8 pb-6 landscape:pt-4 landscape:pb-2">
         <div className="absolute top-0 right-0 w-80 h-80 bg-orange-400/5 blur-[120px] -z-10 rounded-full" />
@@ -211,18 +211,19 @@ export default function MobileSavingsApp() {
         </section>
       </main>
 
-      {/* Navigation Adaptative (Portrait: Basse | Paysage: Latérale Droite) */}
+      {/* Navigation Réinventée (Portrait: Dock Flottant | Paysage: Pill Verticale) */}
       <nav className={cn(
-        "fixed bg-white/80 backdrop-blur-[45px] border-white/60 shadow-[0_-20px_60px_rgba(0,0,0,0.08)] z-50 transition-all duration-500",
-        "portrait:bottom-0 portrait:inset-x-0 portrait:h-20 portrait:border-t portrait:px-8 portrait:safe-bottom",
-        "landscape:right-0 landscape:inset-y-0 landscape:w-20 landscape:border-l landscape:flex-col landscape:py-8 landscape:safe-area-container"
+        "fixed z-50 transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)]",
+        "bg-white/70 backdrop-blur-[50px] border border-white/50 shadow-[0_25px_60px_rgba(0,0,0,0.1)]",
+        "portrait:bottom-6 portrait:left-1/2 portrait:-translate-x-1/2 portrait:w-[92vw] portrait:h-20 portrait:rounded-[32px] portrait:px-8",
+        "landscape:right-6 landscape:top-1/2 landscape:-translate-y-1/2 landscape:w-20 landscape:h-[80vh] landscape:rounded-[32px] landscape:flex-col landscape:py-8 landscape:safe-area-container"
       )}>
         <div className={cn(
-          "flex items-center justify-between h-full max-w-2xl mx-auto transition-all",
+          "flex items-center justify-between h-full w-full mx-auto",
           "landscape:flex-col landscape:justify-start landscape:gap-10"
         )}>
           <div className={cn(
-            "flex items-center gap-6",
+            "flex items-center gap-4 portrait:flex-1 portrait:justify-start",
             "landscape:flex-col landscape:gap-8"
           )}>
             <NavButton active={activeTab === 'home'} icon={Home} label="Accueil" onClick={() => setActiveTab('home')} />
@@ -232,44 +233,44 @@ export default function MobileSavingsApp() {
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <motion.button 
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: 1.1, rotate: 90 }}
                 whileTap={{ scale: 0.9 }}
                 className={cn(
-                  "rounded-[18px] portrait:rounded-[26px] orange-gradient text-white shadow-[0_20px_40px_rgba(255,149,0,0.4)] flex items-center justify-center border-neutral-50 active:scale-90 transition-all z-20",
-                  "portrait:h-16 portrait:w-16 portrait:-mt-16 portrait:border-[6px]",
-                  "landscape:h-14 landscape:w-14 landscape:border-[4px] landscape:my-4"
+                  "rounded-[24px] orange-gradient text-white shadow-[0_15px_30px_rgba(255,149,0,0.4)] flex items-center justify-center border-2 border-white/50 active:scale-90 transition-all z-20",
+                  "portrait:h-14 portrait:w-14",
+                  "landscape:h-14 landscape:w-14 landscape:my-4"
                 )}
               >
-                <Plus className="h-6 w-6 portrait:h-8 portrait:w-8 stroke-[3]" />
+                <Plus className="h-6 w-6 portrait:h-7 portrait:w-7 stroke-[3]" />
               </motion.button>
             </DialogTrigger>
-            <DialogContent className="rounded-[32px] portrait:rounded-[48px] border-none bg-white/95 backdrop-blur-3xl p-6 portrait:p-10 max-w-[92vw] sm:max-w-md shadow-2xl">
+            <DialogContent className="rounded-[40px] border-none bg-white/95 backdrop-blur-3xl p-8 max-w-[92vw] sm:max-w-md shadow-2xl">
               <DialogHeader>
-                <DialogTitle className="text-2xl portrait:text-3xl font-[900] tracking-tighter">Nouveau Projet</DialogTitle>
+                <DialogTitle className="text-3xl font-[900] tracking-tighter">Nouveau Projet</DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleAddGoal} className="space-y-6 portrait:space-y-8 pt-4 portrait:pt-6">
+              <form onSubmit={handleAddGoal} className="space-y-6 pt-6">
                 <div className="space-y-2">
-                  <Label className="font-black text-[10px] portrait:text-[11px] tracking-[0.2em] text-neutral-400 uppercase ml-3">Quel est ton projet ?</Label>
+                  <Label className="font-black text-[11px] tracking-[0.2em] text-neutral-400 uppercase ml-3">Quel est ton projet ?</Label>
                   <Input 
-                    placeholder="ex: Maison à Cocody, Dot, Business..."
+                    placeholder="ex: Maison à Cocody, Dot..."
                     value={newGoal.name}
                     onChange={e => setNewGoal({...newGoal, name: e.target.value})}
                     required
-                    className="rounded-[22px] portrait:rounded-[28px] bg-neutral-50/50 border-neutral-100 h-14 portrait:h-16 px-6 portrait:px-7 focus:ring-orange-500/20"
+                    className="rounded-[24px] bg-neutral-50/50 h-16 px-7"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-black text-[10px] portrait:text-[11px] tracking-[0.2em] text-neutral-400 uppercase ml-3">Montant cible (FCFA)</Label>
+                  <Label className="font-black text-[11px] tracking-[0.2em] text-neutral-400 uppercase ml-3">Montant cible (FCFA)</Label>
                   <Input 
                     type="number"
                     placeholder="5.000.000"
                     value={newGoal.target}
                     onChange={e => setNewGoal({...newGoal, target: e.target.value})}
                     required
-                    className="rounded-[22px] portrait:rounded-[28px] bg-neutral-50/50 border-neutral-100 h-14 portrait:h-16 px-6 portrait:px-7 focus:ring-orange-500/20"
+                    className="rounded-[24px] bg-neutral-50/50 h-16 px-7"
                   />
                 </div>
-                <Button type="submit" className="w-full h-14 portrait:h-16 rounded-[22px] portrait:rounded-[28px] text-base portrait:text-lg font-black shadow-2xl transition-all active:scale-95">
+                <Button type="submit" className="w-full h-16 rounded-[24px] text-lg font-black shadow-2xl">
                   Lancer le projet 🇨🇮
                 </Button>
               </form>
@@ -277,7 +278,7 @@ export default function MobileSavingsApp() {
           </Dialog>
 
           <div className={cn(
-            "flex items-center gap-6",
+            "flex items-center gap-4 portrait:flex-1 portrait:justify-end",
             "landscape:flex-col landscape:gap-8"
           )}>
             <NavButton active={activeTab === 'stats'} icon={LayoutGrid} label="Stats" onClick={() => setActiveTab('stats')} />
@@ -291,15 +292,30 @@ export default function MobileSavingsApp() {
 
 function NavButton({ icon: Icon, label, active, onClick }: { icon: any, label: string, active: boolean, onClick: () => void }) {
   return (
-    <button onClick={onClick} className={cn(
-      "flex flex-col items-center gap-1 transition-all duration-500 py-1 min-w-[60px] landscape:min-w-0 landscape:w-full",
-      active ? "text-orange-500 scale-110" : "text-neutral-300 hover:text-neutral-400"
-    )}>
-      <Icon className={cn("h-6 w-6", active && "stroke-[2.5]")} />
+    <button onClick={onClick} className="relative flex flex-col items-center justify-center py-2 px-3 transition-all duration-300 active:scale-90 group">
+      <div className={cn(
+        "relative z-10 p-2 rounded-xl transition-all duration-500",
+        active ? "bg-orange-500/10 text-orange-500 scale-110" : "text-neutral-400 group-hover:text-neutral-600"
+      )}>
+        <Icon className={cn("h-6 w-6", active && "stroke-[2.5]")} />
+      </div>
       <span className={cn(
-        "text-[8px] font-black uppercase tracking-[0.2em]",
-        "landscape:hidden" // Masquer le texte en paysage pour gagner de la place
+        "text-[8px] font-black uppercase tracking-[0.15em] mt-1 transition-all duration-300 landscape:hidden",
+        active ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1"
       )}>{label}</span>
+      
+      {active && (
+        <motion.div 
+          layoutId="nav-indicator"
+          className="absolute -bottom-1 w-1 h-1 bg-orange-500 rounded-full portrait:block landscape:hidden"
+        />
+      )}
+      {active && (
+        <motion.div 
+          layoutId="nav-glow"
+          className="absolute inset-0 bg-orange-500/5 blur-xl rounded-full -z-10"
+        />
+      )}
     </button>
   );
 }
