@@ -1,17 +1,16 @@
-
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import React from 'react';
 
 export const metadata: Metadata = {
-  title: 'SavingsGoals - Visualisez votre épargne',
-  description: 'Un outil simple et local pour suivre vos objectifs financiers.',
+  title: 'Mes Objectifs - Côte d\'Ivoire',
+  description: 'Suivi personnel d\'épargne en Franc CFA.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'SavingsGoals',
+    title: 'Mes Objectifs',
   },
   formatDetection: {
     telephone: false,
@@ -24,7 +23,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  themeColor: '#10b981',
+  themeColor: '#047857',
 };
 
 export default function RootLayout({
