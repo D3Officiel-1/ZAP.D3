@@ -13,10 +13,7 @@ import {
   History,
   Home,
   ChevronRight,
-  CreditCard,
-  MapPin,
   Sparkles,
-  Bell,
   LayoutGrid
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -71,7 +68,7 @@ export default function MobileSavingsApp() {
 
   return (
     <div className="flex flex-col min-h-screen text-neutral-900 pb-32 selection:bg-orange-100 bg-neutral-50/50 safe-area-container">
-      {/* Header compact et stylé */}
+      {/* Header ultra-moderne */}
       <header className="px-6 pt-8 pb-6 relative">
         <div className="absolute top-0 right-0 w-80 h-80 bg-orange-400/5 blur-[120px] -z-10 rounded-full" />
         
@@ -96,7 +93,7 @@ export default function MobileSavingsApp() {
       </header>
 
       <main className="flex-1 px-6 space-y-10">
-        {/* Main Wallet Card - Reinvented Liquid Glass */}
+        {/* Main Wallet Card - Liquid Glass Style */}
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -155,15 +152,6 @@ export default function MobileSavingsApp() {
             {/* Liquid Shine Overlay */}
             <div className="absolute inset-0 bg-gradient-to-tr from-white/10 via-transparent to-transparent pointer-events-none" />
           </div>
-
-          {/* Exterior Floating Elements */}
-          <motion.div 
-            animate={{ y: [0, -12, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -top-4 -right-2 h-14 w-14 bg-white/80 backdrop-blur-xl rounded-[24px] shadow-xl border border-white flex items-center justify-center z-30"
-          >
-            <Sparkles className="h-7 w-7 text-orange-500" />
-          </motion.div>
         </motion.div>
 
         {/* Quick Stats Grid */}
@@ -224,7 +212,7 @@ export default function MobileSavingsApp() {
         </section>
       </main>
 
-      {/* Apple-Style Glass Bottom Nav - Integrated Safe Areas */}
+      {/* Apple-Style Glass Bottom Nav */}
       <nav className="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-[45px] border-t border-white/60 shadow-[0_-20px_60px_rgba(0,0,0,0.08)] px-8 z-50 safe-bottom">
         <div className="flex items-center justify-between h-20 max-w-md mx-auto">
           <div className="flex items-center gap-6">
