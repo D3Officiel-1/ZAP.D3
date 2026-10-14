@@ -162,7 +162,7 @@ export default function MobileSavingsApp() {
         </div>
 
         {/* Section Droite : Goals List */}
-        <section className="space-y-6 pt-2 portrait:pb-0 landscape:flex-1 landscape:max-h-[calc(100vh-120px)] landscape:overflow-y-auto landscape:hide-scrollbar landscape:pr-4">
+        <section className="space-y-6 pt-2 portrait:pb-0 landscape:flex-1">
           <div className="space-y-5">
             <AnimatePresence mode="popLayout">
               {goals.length === 0 ? (
