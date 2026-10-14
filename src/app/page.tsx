@@ -82,18 +82,7 @@ export default function MobileSavingsApp() {
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-1.5"
           >
-            {/* Côte d'Ivoire Premium Badge */}
-            <div className="flex items-center gap-2 mb-3">
-              <div className="relative">
-                <div className="absolute inset-0 bg-orange-500 blur-sm opacity-20 animate-pulse" />
-                <div className="relative flex items-center gap-1.5 bg-white/40 backdrop-blur-md px-3 py-1 rounded-full border border-orange-500/20 shadow-sm">
-                  <div className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-fluid" />
-                  <span className="text-[10px] font-black text-orange-600 uppercase tracking-[0.2em]">Côte d'Ivoire</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-0.5">
+            <div className="space-y-0.5 pt-4">
               <p className="text-neutral-400 text-sm font-medium tracking-tight ml-0.5">{greeting},</p>
               <h1 className="text-4xl font-[900] tracking-tighter text-neutral-900 leading-none">
                 Mon Épargne
@@ -196,7 +185,7 @@ export default function MobileSavingsApp() {
                   <div className="h-16 w-16 bg-orange-50 rounded-[28px] flex items-center justify-center mx-auto mb-5">
                     <PiggyBank className="h-8 w-8 text-orange-200" />
                   </div>
-                  <p className="text-neutral-400 font-bold text-sm px-12 leading-relaxed">Commence à épargner pour tes rêves en Côte d'Ivoire. 🇨🇮</p>
+                  <p className="text-neutral-400 font-bold text-sm px-12 leading-relaxed">Commence à épargner pour tes rêves. 🇨🇮</p>
                 </motion.div>
               ) : (
                 goals.map((goal) => (
