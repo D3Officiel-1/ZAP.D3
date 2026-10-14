@@ -16,7 +16,8 @@ import {
   CreditCard,
   MapPin,
   Sparkles,
-  Bell
+  Bell,
+  LayoutGrid
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -70,36 +71,34 @@ export default function MobileSavingsApp() {
 
   return (
     <div className="flex flex-col min-h-screen text-neutral-900 pb-28 selection:bg-orange-100 bg-neutral-50/50">
-      {/* Radical Header Reinvention */}
-      <header className="px-6 pt-14 pb-8 relative overflow-hidden">
-        {/* Subtle background glow for the header */}
-        <div className="absolute top-0 left-1/4 w-64 h-64 bg-orange-400/5 blur-[100px] -z-10 rounded-full" />
+      {/* Reinvented Minimalist Header */}
+      <header className="px-6 pt-16 pb-6 relative">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-orange-400/5 blur-[120px] -z-10 rounded-full" />
         
-        <div className="flex justify-between items-start">
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-1.5"
-          >
-            <div className="space-y-0.5 pt-4">
-              <p className="text-neutral-400 text-sm font-medium tracking-tight ml-0.5">{greeting},</p>
-              <h1 className="text-4xl font-[900] tracking-tighter text-neutral-900 leading-none">
-                Mon Épargne
-              </h1>
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex justify-between items-center"
+        >
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-orange-500/60 bg-orange-500/5 px-2.5 py-1 rounded-md border border-orange-500/10">
+                Live 🇨🇮
+              </span>
+              <p className="text-neutral-400 text-xs font-bold tracking-tight">{greeting},</p>
             </div>
-          </motion.div>
-
-          <motion.button 
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            whileTap={{ scale: 0.9 }}
-            className="h-14 w-14 rounded-[24px] bg-white/60 backdrop-blur-2xl border border-white shadow-[0_8px_20px_rgba(0,0,0,0.04)] flex items-center justify-center relative group"
-          >
-            <Settings className="h-6 w-6 text-neutral-400 group-hover:text-orange-500 transition-colors" />
-            <div className="absolute top-0 right-0 h-3 w-3 bg-orange-500 border-2 border-white rounded-full translate-x-1/4 -translate-y-1/4" />
-          </motion.button>
-        </div>
+            <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none py-1">
+              Mon Épargne
+            </h1>
+          </div>
+          
+          <div className="flex flex-col items-end gap-1">
+            <span className="text-[20px] font-black text-neutral-900 tracking-tighter">
+              {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+            </span>
+            <div className="h-1 w-8 bg-orange-500 rounded-full" />
+          </div>
+        </motion.div>
       </header>
 
       <main className="flex-1 px-6 space-y-10">
@@ -203,8 +202,11 @@ export default function MobileSavingsApp() {
       </main>
 
       {/* Apple-Style Glass Bottom Nav */}
-      <nav className="fixed bottom-8 inset-x-8 h-22 bg-white/70 backdrop-blur-[40px] border border-white/80 rounded-[40px] shadow-[0_30px_60px_rgba(0,0,0,0.12)] flex items-center justify-around px-10 z-50">
-        <NavButton active={activeTab === 'home'} icon={Home} label="Home" onClick={() => setActiveTab('home')} />
+      <nav className="fixed bottom-8 inset-x-8 h-22 bg-white/80 backdrop-blur-[45px] border border-white/60 rounded-[44px] shadow-[0_40px_80px_rgba(0,0,0,0.15)] flex items-center justify-between px-8 z-50">
+        <div className="flex items-center gap-6">
+          <NavButton active={activeTab === 'home'} icon={Home} label="Accueil" onClick={() => setActiveTab('home')} />
+          <NavButton active={activeTab === 'history'} icon={History} label="Archives" onClick={() => setActiveTab('history')} />
+        </div>
         
         {/* Floating Action Button */}
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
@@ -250,7 +252,10 @@ export default function MobileSavingsApp() {
           </DialogContent>
         </Dialog>
 
-        <NavButton active={activeTab === 'history'} icon={History} label="Archives" onClick={() => setActiveTab('history')} />
+        <div className="flex items-center gap-6">
+          <NavButton active={activeTab === 'stats'} icon={LayoutGrid} label="Stats" onClick={() => setActiveTab('stats')} />
+          <NavButton active={activeTab === 'settings'} icon={Settings} label="Réglages" onClick={() => setActiveTab('settings')} />
+        </div>
       </nav>
     </div>
   );
@@ -259,11 +264,11 @@ export default function MobileSavingsApp() {
 function NavButton({ icon: Icon, label, active, onClick }: { icon: any, label: string, active: boolean, onClick: () => void }) {
   return (
     <button onClick={onClick} className={cn(
-      "flex flex-col items-center gap-1.5 transition-all duration-500",
+      "flex flex-col items-center gap-1.5 transition-all duration-500 py-2",
       active ? "text-orange-500 scale-110" : "text-neutral-300 hover:text-neutral-400"
     )}>
-      <Icon className={cn("h-7 w-7", active && "stroke-[2.5]")} />
-      <span className="text-[10px] font-black uppercase tracking-[0.2em]">{label}</span>
+      <Icon className={cn("h-6 w-6", active && "stroke-[2.5]")} />
+      <span className="text-[8px] font-black uppercase tracking-[0.2em]">{label}</span>
     </button>
   );
 }
