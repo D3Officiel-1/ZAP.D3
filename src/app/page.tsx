@@ -71,7 +71,7 @@ export default function MobileSavingsApp() {
 
   return (
     <div className="flex flex-col min-h-screen text-neutral-900 pb-28 selection:bg-orange-100 bg-neutral-50/50">
-      {/* Reinvented Minimalist Header */}
+      {/* Header compact et stylé */}
       <header className="px-6 pt-8 pb-6 relative">
         <div className="absolute top-0 right-0 w-80 h-80 bg-orange-400/5 blur-[120px] -z-10 rounded-full" />
         
@@ -96,45 +96,74 @@ export default function MobileSavingsApp() {
       </header>
 
       <main className="flex-1 px-6 space-y-10">
-        {/* Main Wallet Card - Liquid Glass & Orange */}
+        {/* Main Wallet Card - Reinvented Liquid Glass */}
         <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="relative group"
+          className="relative"
         >
-          <div className="orange-gradient rounded-[42px] p-9 text-white shadow-[0_30px_60px_rgba(255,149,0,0.3)] overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-1000">
-              <Sparkles size={160} />
-            </div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="h-2 w-2 rounded-full bg-white animate-pulse" />
-                <span className="text-white/80 text-[11px] font-bold uppercase tracking-[0.2em]">Total Économisé</span>
-              </div>
-              <h2 className="text-5xl font-black mb-10 tabular-nums tracking-tighter leading-none">
-                {totalSaved.toLocaleString()} <span className="text-2xl font-medium opacity-60 ml-1">F</span>
-              </h2>
-              <div className="space-y-5">
-                <div className="flex justify-between text-[11px] font-bold uppercase tracking-widest text-white/90">
-                  <span>Progression Globale</span>
-                  <span>{Math.round(overallProgress)}%</span>
+          {/* Main Orange Background with Liquid Effect */}
+          <div className="orange-gradient rounded-[48px] p-8 text-white shadow-[0_40px_80px_rgba(255,149,0,0.25)] overflow-hidden relative min-h-[280px] flex flex-col justify-between">
+            
+            {/* Abstract Background Shapes */}
+            <div className="absolute -top-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-3xl animate-pulse" />
+            <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-black/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+
+            {/* Header Content */}
+            <div className="relative z-20">
+              <div className="flex justify-between items-start">
+                <div className="space-y-1">
+                  <p className="text-[10px] font-black uppercase tracking-[0.25em] text-white/60 mb-2">Solde Total Économisé</p>
+                  <div className="flex items-baseline gap-2">
+                    <h2 className="text-6xl font-[1000] tracking-tighter tabular-nums leading-none">
+                      {totalSaved.toLocaleString()}
+                    </h2>
+                    <span className="text-xl font-black text-white/40">FCFA</span>
+                  </div>
                 </div>
-                <div className="relative h-4 w-full bg-black/10 rounded-full border border-white/10 overflow-hidden">
-                   <motion.div 
-                    initial={{ width: 0 }}
-                    animate={{ width: `${overallProgress}%` }}
-                    transition={{ duration: 1.5, ease: "easeOut" }}
-                    className="h-full bg-white shadow-[0_0_20px_rgba(255,255,255,0.5)] relative"
-                   >
-                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-fluid" />
-                   </motion.div>
+                <div className="bg-white/10 backdrop-blur-md p-3 rounded-[22px] border border-white/20 shadow-lg">
+                  <Wallet className="h-6 w-6" />
                 </div>
               </div>
             </div>
-            {/* Liquid Glass Highlight */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent pointer-events-none" />
+
+            {/* Glass Box for Progress */}
+            <div className="relative z-20 bg-white/10 backdrop-blur-2xl rounded-[36px] p-6 border border-white/20 shadow-2xl mt-8">
+              <div className="flex justify-between items-end mb-4">
+                <div>
+                  <p className="text-[9px] font-black uppercase tracking-widest text-white/50 mb-1">Objectif Global</p>
+                  <p className="text-lg font-black tracking-tighter leading-none">{totalTarget.toLocaleString()} F</p>
+                </div>
+                <div className="text-right">
+                  <span className="text-3xl font-[1000] tracking-tighter leading-none">{Math.round(overallProgress)}%</span>
+                </div>
+              </div>
+              
+              <div className="relative h-3 w-full bg-white/10 rounded-full overflow-hidden border border-white/5">
+                <motion.div 
+                  initial={{ width: 0 }}
+                  animate={{ width: `${Math.min(100, overallProgress)}%` }}
+                  transition={{ duration: 1.5, ease: "easeOut" }}
+                  className="h-full bg-white shadow-[0_0_15px_rgba(255,255,255,0.8)] relative"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-fluid" />
+                </motion.div>
+              </div>
+            </div>
+
+            {/* Liquid Shine Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-tr from-white/10 via-transparent to-transparent pointer-events-none" />
           </div>
+
+          {/* Exterior Floating Elements */}
+          <motion.div 
+            animate={{ y: [0, -12, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -top-4 -right-2 h-14 w-14 bg-white/80 backdrop-blur-xl rounded-[24px] shadow-xl border border-white flex items-center justify-center z-30"
+          >
+            <Sparkles className="h-7 w-7 text-orange-500" />
+          </motion.div>
         </motion.div>
 
         {/* Quick Stats Grid */}
