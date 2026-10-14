@@ -82,9 +82,6 @@ export default function MobileSavingsApp() {
         >
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-orange-500/60 bg-orange-500/5 px-2.5 py-1 rounded-md border border-orange-500/10">
-                Live 🇨🇮
-              </span>
               <p className="text-neutral-400 text-xs font-bold tracking-tight">{greeting},</p>
             </div>
             <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none py-1">
@@ -96,7 +93,7 @@ export default function MobileSavingsApp() {
             <span className="text-[20px] font-black text-neutral-900 tracking-tighter">
               {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
             </span>
-            <div className="h-1 w-8 bg-orange-500 rounded-full" />
+            <div className="h-1 w-8 bg-orange-50 rounded-full" />
           </div>
         </motion.div>
       </header>
