@@ -32,7 +32,7 @@
     --input: 220 13% 91%;
     --ring: 160 84% 39%;
 
-    --radius: 1rem;
+    --radius: 1.5rem;
   }
 
   .dark {
@@ -71,11 +71,28 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-neutral-50 text-foreground antialiased overflow-x-hidden;
     font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
-.glass-morphism {
-  @apply bg-white/70 backdrop-blur-lg border border-white/20 shadow-xl;
+.glass-card {
+  @apply bg-white/80 backdrop-blur-xl border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.05)];
+}
+
+.premium-gradient {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

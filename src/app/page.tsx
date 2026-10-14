@@ -11,10 +11,14 @@ import {
   Trash2, 
   ArrowUpRight,
   TrendingDown,
-  Calendar,
-  Layers
+  LayoutGrid,
+  Settings,
+  History,
+  Home,
+  ChevronRight,
+  CreditCard
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { 
@@ -29,26 +33,22 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSavingsGoals, SavingsGoal } from '@/lib/savings-store';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
-export default function SavingsDashboard() {
+export default function MobileSavingsApp() {
   const { goals, addGoal, updateAmount, deleteGoal, totalSaved, totalTarget, isLoaded } = useSavingsGoals();
-  const [newGoalName, setNewGoalName] = useState('');
-  const [newGoalTarget, setNewGoalTarget] = useState('');
-  const [newGoalCategory, setNewGoalCategory] = useState('Général');
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('home');
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [newGoal, setNewGoal] = useState({ name: '', target: '', category: 'Général' });
   const { toast } = useToast();
 
   const handleAddGoal = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newGoalName || !newGoalTarget) return;
-    addGoal(newGoalName, parseFloat(newGoalTarget), newGoalCategory);
-    setNewGoalName('');
-    setNewGoalTarget('');
-    setIsDialogOpen(false);
-    toast({
-      title: "Objectif créé !",
-      description: `Bonne chance pour votre épargne "${newGoalName}"`,
-    });
+    if (!newGoal.name || !newGoal.target) return;
+    addGoal(newGoal.name, parseFloat(newGoal.target), newGoal.category);
+    setNewGoal({ name: '', target: '', category: 'Général' });
+    setIsAddDialogOpen(false);
+    toast({ title: "Objectif ajouté 🚀" });
   };
 
   const overallProgress = totalTarget > 0 ? (totalSaved / totalTarget) * 100 : 0;
@@ -56,268 +56,292 @@ export default function SavingsDashboard() {
   if (!isLoaded) return null;
 
   return (
-    <div className="min-h-screen bg-neutral-50 p-4 md:p-8 pb-24 lg:pb-8">
-      <div className="mx-auto max-w-6xl space-y-8">
-        {/* Header Section */}
-        <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-neutral-900">
-              Mes Objectifs <span className="text-primary italic">D'Épargne</span>
-            </h1>
-            <p className="text-neutral-500 font-medium">Suivez votre progression financière en toute confidentialité.</p>
+    <div className="flex flex-col min-h-screen bg-[#F8F9FB] text-neutral-900 pb-28">
+      {/* Header Mobile */}
+      <header className="px-6 pt-8 pb-4 flex justify-between items-center">
+        <div>
+          <p className="text-neutral-400 text-sm font-bold uppercase tracking-widest">Bienvenue</p>
+          <h1 className="text-2xl font-black">Mon Épargne</h1>
+        </div>
+        <div className="h-12 w-12 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-neutral-100">
+          <Settings className="h-5 w-5 text-neutral-400" />
+        </div>
+      </header>
+
+      <main className="flex-1 px-6 space-y-8">
+        {/* Main Wallet Card */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative"
+        >
+          <div className="premium-gradient rounded-[32px] p-8 text-white shadow-[0_20px_40px_rgba(16,185,129,0.3)] overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-8 opacity-10">
+              <CreditCard size={120} />
+            </div>
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="h-2 w-2 rounded-full bg-emerald-300 animate-pulse" />
+                <span className="text-emerald-100 text-xs font-bold uppercase tracking-widest">Solde Total Épargné</span>
+              </div>
+              <h2 className="text-4xl font-black mb-6 tabular-nums">{totalSaved.toLocaleString()} €</h2>
+              <div className="space-y-3">
+                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-emerald-100">
+                  <span>Progression Globale</span>
+                  <span>{Math.round(overallProgress)}%</span>
+                </div>
+                <Progress value={overallProgress} className="h-2.5 bg-white/20" />
+              </div>
+            </div>
           </div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="rounded-full shadow-lg h-12 px-6">
-                <Plus className="mr-2 h-5 w-5" /> Nouvel Objectif
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Créer un objectif d'épargne</DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleAddGoal} className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Nom de l'objectif</Label>
-                  <Input 
-                    id="name" 
-                    placeholder="ex: Voyage au Japon, Nouvelle voiture..." 
-                    value={newGoalName}
-                    onChange={(e) => setNewGoalName(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="target">Montant cible (€)</Label>
-                  <Input 
-                    id="target" 
-                    type="number" 
-                    placeholder="2500" 
-                    value={newGoalTarget}
-                    onChange={(e) => setNewGoalTarget(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="category">Catégorie</Label>
-                  <select 
-                    id="category"
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    value={newGoalCategory}
-                    onChange={(e) => setNewGoalCategory(e.target.value)}
-                  >
-                    <option>Général</option>
-                    <option>Voyage</option>
-                    <option>Électronique</option>
-                    <option>Santé</option>
-                    <option>Logement</option>
-                    <option>Loisirs</option>
-                  </select>
-                </div>
-                <DialogFooter>
-                  <Button type="submit" className="w-full">Enregistrer l'objectif</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-        </header>
+        </motion.div>
 
-        {/* Overview Stats */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Card className="border-none shadow-md bg-white overflow-hidden">
-            <CardContent className="pt-6 relative">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-bold text-neutral-500 uppercase tracking-wider">Total Épargné</p>
-                <div className="bg-emerald-100 p-2 rounded-xl text-emerald-600">
-                  <Wallet className="h-5 w-5" />
-                </div>
-              </div>
-              <h2 className="text-4xl font-black">{totalSaved.toLocaleString()} €</h2>
-              <div className="mt-4 flex items-center text-emerald-600 text-sm font-bold">
-                <ArrowUpRight className="h-4 w-4 mr-1" />
-                <span>En progression</span>
-              </div>
-              <div className="absolute bottom-0 left-0 h-1 bg-emerald-500 w-full opacity-20" />
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-md bg-white overflow-hidden">
-            <CardContent className="pt-6 relative">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-bold text-neutral-500 uppercase tracking-wider">Objectif Global</p>
-                <div className="bg-blue-100 p-2 rounded-xl text-blue-600">
-                  <Target className="h-5 w-5" />
-                </div>
-              </div>
-              <h2 className="text-4xl font-black">{totalTarget.toLocaleString()} €</h2>
-              <div className="mt-4 flex items-center text-blue-600 text-sm font-bold">
-                <TrendingUp className="h-4 w-4 mr-1" />
-                <span>Cible totale</span>
-              </div>
-              <div className="absolute bottom-0 left-0 h-1 bg-blue-500 w-full opacity-20" />
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-md bg-white overflow-hidden sm:col-span-2 lg:col-span-1">
-            <CardContent className="pt-6 relative">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-bold text-neutral-500 uppercase tracking-wider">Progression Globale</p>
-                <div className="bg-primary/10 p-2 rounded-xl text-primary">
-                  <Layers className="h-5 w-5" />
-                </div>
-              </div>
-              <h2 className="text-4xl font-black">{Math.round(overallProgress)}%</h2>
-              <div className="mt-4 space-y-2">
-                <Progress value={overallProgress} className="h-2 bg-neutral-100" />
-              </div>
-            </CardContent>
-          </Card>
+        {/* Stats Row */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-white rounded-[24px] p-5 shadow-sm border border-neutral-100/50">
+            <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center mb-3">
+              <Target className="h-5 w-5" />
+            </div>
+            <p className="text-xs font-bold text-neutral-400 uppercase tracking-widest mb-1">Cible</p>
+            <p className="text-lg font-black">{totalTarget.toLocaleString()} €</p>
+          </div>
+          <div className="bg-white rounded-[24px] p-5 shadow-sm border border-neutral-100/50">
+            <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center mb-3">
+              <ArrowUpRight className="h-5 w-5" />
+            </div>
+            <p className="text-xs font-bold text-neutral-400 uppercase tracking-widest mb-1">Restant</p>
+            <p className="text-lg font-black">{Math.max(0, totalTarget - totalSaved).toLocaleString()} €</p>
+          </div>
         </div>
 
-        {/* Goals Grid */}
-        <div className="space-y-4">
-          <h3 className="text-xl font-bold flex items-center gap-2">
-            <TrendingUp className="text-primary h-6 w-6" /> Mes Projets
-          </h3>
-          
-          <div className="grid gap-6 md:grid-cols-2">
-            <AnimatePresence>
+        {/* Goals List */}
+        <section className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h3 className="text-xl font-black">Objectifs Actifs</h3>
+            <Button variant="ghost" size="sm" className="text-primary font-bold">Voir tout</Button>
+          </div>
+
+          <div className="space-y-4">
+            <AnimatePresence mode="popLayout">
               {goals.length === 0 ? (
                 <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="md:col-span-2 py-20 text-center bg-white rounded-3xl border border-dashed border-neutral-300"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="py-12 text-center bg-white rounded-[32px] border-2 border-dashed border-neutral-200"
                 >
-                  <div className="flex justify-center mb-4">
-                    <PiggyBank className="h-16 w-16 text-neutral-300" />
-                  </div>
-                  <h4 className="text-lg font-bold text-neutral-900">Aucun objectif pour le moment</h4>
-                  <p className="text-neutral-500">Commencez par ajouter votre premier rêve financier.</p>
+                  <PiggyBank className="h-12 w-12 text-neutral-200 mx-auto mb-3" />
+                  <p className="text-neutral-400 font-bold uppercase text-xs tracking-widest">Aucun projet</p>
                 </motion.div>
               ) : (
                 goals.map((goal) => (
-                  <GoalCard 
+                  <GoalListItem 
                     key={goal.id} 
                     goal={goal} 
-                    onUpdate={(amt) => updateAmount(goal.id, amt)}
-                    onDelete={() => deleteGoal(goal.id)}
+                    onUpdate={updateAmount}
+                    onDelete={deleteGoal}
                   />
                 ))
               )}
             </AnimatePresence>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
+
+      {/* Fixed Bottom Navigation */}
+      <nav className="fixed bottom-0 inset-x-0 h-24 bg-white/80 backdrop-blur-2xl border-t border-neutral-100 flex items-center justify-around px-6 safe-bottom z-50">
+        <NavButton active={activeTab === 'home'} icon={Home} label="Home" onClick={() => setActiveTab('home')} />
+        
+        {/* Floating Add Button */}
+        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <DialogTrigger asChild>
+            <motion.button 
+              whileTap={{ scale: 0.9 }}
+              className="h-14 w-14 rounded-2xl premium-gradient text-white shadow-[0_10px_30px_rgba(16,185,129,0.4)] flex items-center justify-center -mt-12 border-4 border-white"
+            >
+              <Plus className="h-8 w-8" />
+            </motion.button>
+          </DialogTrigger>
+          <DialogContent className="rounded-t-[32px] sm:rounded-[32px] border-none">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-black">Nouvel Objectif</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleAddGoal} className="space-y-6 pt-4">
+              <div className="space-y-2">
+                <Label className="font-bold uppercase text-[10px] tracking-widest text-neutral-400">Nom du projet</Label>
+                <Input 
+                  className="rounded-2xl h-14 bg-neutral-50 border-none"
+                  placeholder="ex: iPhone 16 Pro"
+                  value={newGoal.name}
+                  onChange={e => setNewGoal({...newGoal, name: e.target.value})}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="font-bold uppercase text-[10px] tracking-widest text-neutral-400">Montant Cible (€)</Label>
+                <Input 
+                  type="number"
+                  className="rounded-2xl h-14 bg-neutral-50 border-none"
+                  placeholder="1200"
+                  value={newGoal.target}
+                  onChange={e => setNewGoal({...newGoal, target: e.target.value})}
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full h-14 rounded-2xl text-lg font-bold">Créer l'objectif</Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        <NavButton active={activeTab === 'history'} icon={History} label="Historique" onClick={() => setActiveTab('history')} />
+      </nav>
     </div>
   );
 }
 
-function GoalCard({ 
+function NavButton({ icon: Icon, label, active, onClick }: { icon: any, label: string, active: boolean, onClick: () => void }) {
+  return (
+    <button onClick={onClick} className={cn(
+      "flex flex-col items-center gap-1 transition-all",
+      active ? "text-primary" : "text-neutral-300"
+    )}>
+      <Icon className={cn("h-6 w-6 transition-all", active && "scale-110")} />
+      <span className="text-[10px] font-bold uppercase tracking-widest">{label}</span>
+    </button>
+  );
+}
+
+function GoalListItem({ 
   goal, 
   onUpdate, 
   onDelete 
 }: { 
   goal: SavingsGoal; 
-  onUpdate: (amt: number) => void;
-  onDelete: () => void;
+  onUpdate: (id: string, amt: number) => void;
+  onDelete: (id: string) => void;
 }) {
-  const [amountInput, setAmountInput] = useState('');
+  const [showActions, setShowActions] = useState(false);
+  const [updateVal, setUpdateVal] = useState('');
   const progress = (goal.currentAmount / goal.targetAmount) * 100;
-  const remaining = goal.targetAmount - goal.currentAmount;
 
-  const handleUpdate = (type: 'plus' | 'minus') => {
-    const val = parseFloat(amountInput);
-    if (isNaN(val) || val <= 0) return;
-    onUpdate(type === 'plus' ? val : -val);
-    setAmountInput('');
+  const handleQuickAdd = (amt: number) => {
+    onUpdate(goal.id, amt);
+    toast({ title: `+${amt}€ ajouté !` });
   };
 
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.3 }}
+      className="bg-white rounded-[28px] p-5 shadow-sm border border-neutral-100 group relative overflow-hidden"
     >
-      <Card className="group border-none shadow-lg bg-white overflow-hidden relative">
-        <CardHeader className="pb-2">
-          <div className="flex justify-between items-start">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest bg-primary/10 text-primary px-2 py-0.5 rounded-full">
-                  {goal.category}
-                </span>
-                <span className="text-xs text-neutral-400 font-medium">
-                  Créé le {new Date(goal.createdAt).toLocaleDateString()}
-                </span>
+      <div className="flex justify-between items-start mb-4">
+        <div className="flex gap-4 items-center">
+          <div className="h-12 w-12 rounded-2xl bg-neutral-50 flex items-center justify-center">
+            <PiggyBank className="h-6 w-6 text-primary" />
+          </div>
+          <div>
+            <h4 className="font-black text-lg leading-tight">{goal.name}</h4>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 bg-neutral-100 px-2 py-0.5 rounded-full">
+              {goal.category}
+            </span>
+          </div>
+        </div>
+        <div className="text-right">
+          <p className="text-lg font-black leading-none">{goal.currentAmount.toLocaleString()} €</p>
+          <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mt-1">sur {goal.targetAmount.toLocaleString()}</p>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <Progress value={progress} className="h-2 bg-neutral-50" />
+        <div className="flex justify-between items-center pt-2">
+          <div className="flex gap-2">
+            {[10, 50].map(amt => (
+              <Button 
+                key={amt}
+                variant="outline" 
+                size="sm" 
+                onClick={() => handleQuickAdd(amt)}
+                className="h-8 rounded-xl text-[10px] font-bold border-neutral-100 hover:bg-neutral-50"
+              >
+                +{amt}€
+              </Button>
+            ))}
+          </div>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="ghost" className="h-8 w-8 rounded-full p-0">
+                <ChevronRight className="h-5 w-5 text-neutral-300" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-t-[32px] sm:rounded-[32px] border-none">
+              <DialogHeader>
+                <DialogTitle className="text-xl font-black">Gérer : {goal.name}</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-6 py-4">
+                <div className="flex justify-center gap-4">
+                   <div className="text-center">
+                      <p className="text-2xl font-black">{goal.currentAmount} €</p>
+                      <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Actuel</p>
+                   </div>
+                   <div className="h-10 w-px bg-neutral-100" />
+                   <div className="text-center">
+                      <p className="text-2xl font-black">{goal.targetAmount} €</p>
+                      <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Cible</p>
+                   </div>
+                </div>
+                
+                <div className="space-y-3">
+                  <Input 
+                    type="number" 
+                    placeholder="Montant à ajouter/retirer" 
+                    value={updateVal}
+                    onChange={e => setUpdateVal(e.target.value)}
+                    className="h-14 rounded-2xl bg-neutral-50 border-none"
+                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button 
+                      className="h-14 rounded-2xl font-bold bg-emerald-500 hover:bg-emerald-600"
+                      onClick={() => {
+                        onUpdate(goal.id, parseFloat(updateVal));
+                        setUpdateVal('');
+                      }}
+                    >
+                      Ajouter
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      className="h-14 rounded-2xl font-bold border-neutral-200"
+                      onClick={() => {
+                        onUpdate(goal.id, -parseFloat(updateVal));
+                        setUpdateVal('');
+                      }}
+                    >
+                      Retirer
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-neutral-100">
+                  <Button 
+                    variant="ghost" 
+                    className="w-full text-destructive hover:text-destructive hover:bg-destructive/5 font-bold h-12 rounded-xl"
+                    onClick={() => onDelete(goal.id)}
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" /> Supprimer l'objectif
+                  </Button>
+                </div>
               </div>
-              <CardTitle className="text-2xl font-black tracking-tight">{goal.name}</CardTitle>
-            </div>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={onDelete}
-              className="opacity-0 group-hover:opacity-100 transition-opacity text-neutral-300 hover:text-destructive hover:bg-destructive/10 rounded-full"
-            >
-              <Trash2 className="h-5 w-5" />
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex justify-between items-end">
-            <div>
-              <p className="text-3xl font-black text-neutral-900">
-                {goal.currentAmount.toLocaleString()} <span className="text-lg text-neutral-400 font-bold">/ {goal.targetAmount.toLocaleString()} €</span>
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm font-bold text-neutral-500 uppercase tracking-wider">Restant</p>
-              <p className="text-lg font-bold text-primary">{Math.max(0, remaining).toLocaleString()} €</p>
-            </div>
-          </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
 
-          <div className="space-y-2">
-            <div className="flex justify-between text-xs font-black uppercase tracking-widest">
-              <span className="text-neutral-500">{Math.round(progress)}% complété</span>
-            </div>
-            <Progress value={progress} className="h-3 bg-neutral-100" />
-          </div>
-
-          <div className="flex gap-2 pt-2">
-            <div className="relative flex-1">
-              <Input
-                type="number"
-                placeholder="Montant..."
-                value={amountInput}
-                onChange={(e) => setAmountInput(e.target.value)}
-                className="pr-10 h-11 rounded-xl"
-              />
-              <PiggyBank className="absolute right-3 top-3 h-5 w-5 text-neutral-300" />
-            </div>
-            <Button 
-              onClick={() => handleUpdate('plus')}
-              className="h-11 px-4 bg-emerald-600 hover:bg-emerald-700 rounded-xl"
-            >
-              <Plus className="h-5 w-5" />
-            </Button>
-            <Button 
-              onClick={() => handleUpdate('minus')}
-              variant="outline"
-              className="h-11 px-4 border-neutral-200 hover:bg-neutral-50 rounded-xl"
-            >
-              <TrendingDown className="h-5 w-5 text-neutral-400" />
-            </Button>
-          </div>
-        </CardContent>
-        {progress >= 100 && (
-          <div className="absolute top-0 right-0 p-2">
-            <div className="bg-emerald-500 text-white text-[10px] font-black px-3 py-1 rounded-bl-xl rounded-tr-xl shadow-lg">
-              COMPLÉTÉ 🎉
-            </div>
-          </div>
-        )}
-      </Card>
+      {progress >= 100 && (
+        <div className="absolute top-0 left-0 h-full w-1 bg-emerald-500" />
+      )}
     </motion.div>
   );
 }
