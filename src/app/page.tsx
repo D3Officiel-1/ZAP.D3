@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   PiggyBank, 
@@ -15,7 +15,8 @@ import {
   ChevronRight,
   CreditCard,
   MapPin,
-  Sparkles
+  Sparkles,
+  Bell
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -39,106 +40,149 @@ export default function MobileSavingsApp() {
   const [activeTab, setActiveTab] = useState('home');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [newGoal, setNewGoal] = useState({ name: '', target: '', category: 'Personnel' });
+  const [greeting, setGreeting] = useState('Bonjour');
   const { toast } = useToast();
 
-  const handleAddGoal = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newGoal.name || !newGoal.target) return;
-    addGoal(newGoal.name, parseFloat(newGoal.target), newGoal.category);
-    setNewGoal({ name: '', target: '', category: 'Personnel' });
-    setIsAddDialogOpen(false);
-    toast({ title: "Objectif créé ! 🇨🇮" });
-  };
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) setGreeting('Bonjour');
+    else if (hour < 18) setGreeting('Bon après-midi');
+    else setGreeting('Bonsoir');
+  }, []);
 
   const overallProgress = totalTarget > 0 ? (totalSaved / totalTarget) * 100 : 0;
 
   if (!isLoaded) return null;
 
   return (
-    <div className="flex flex-col min-h-screen text-neutral-900 pb-28 selection:bg-orange-100">
-      {/* Header Liquid Style */}
-      <header className="px-6 pt-10 pb-6 flex justify-between items-end">
-        <div>
-          <div className="flex items-center gap-1.5 mb-1 bg-orange-50 w-fit px-2 py-0.5 rounded-full border border-orange-100">
-            <MapPin className="h-3 w-3 text-orange-500" />
-            <p className="text-orange-600 text-[9px] font-bold uppercase tracking-[0.2em]">CÔTE D'IVOIRE</p>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">Mon Épargne</h1>
-        </div>
-        <div className="h-12 w-12 rounded-[20px] bg-white/50 backdrop-blur-xl shadow-sm flex items-center justify-center border border-white">
-          <Settings className="h-5 w-5 text-neutral-400" />
+    <div className="flex flex-col min-h-screen text-neutral-900 pb-28 selection:bg-orange-100 bg-neutral-50/50">
+      {/* Radical Header Reinvention */}
+      <header className="px-6 pt-14 pb-8 relative overflow-hidden">
+        {/* Subtle background glow for the header */}
+        <div className="absolute top-0 left-1/4 w-64 h-64 bg-orange-400/5 blur-[100px] -z-10 rounded-full" />
+        
+        <div className="flex justify-between items-start">
+          <motion.div 
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-1.5"
+          >
+            {/* Côte d'Ivoire Premium Badge */}
+            <div className="flex items-center gap-2 mb-3">
+              <div className="relative">
+                <div className="absolute inset-0 bg-orange-500 blur-sm opacity-20 animate-pulse" />
+                <div className="relative flex items-center gap-1.5 bg-white/40 backdrop-blur-md px-3 py-1 rounded-full border border-orange-500/20 shadow-sm">
+                  <div className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-fluid" />
+                  <span className="text-[10px] font-black text-orange-600 uppercase tracking-[0.2em]">Côte d'Ivoire</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-0.5">
+              <p className="text-neutral-400 text-sm font-medium tracking-tight ml-0.5">{greeting},</p>
+              <h1 className="text-4xl font-[900] tracking-tighter text-neutral-900 leading-none">
+                Mon Épargne
+              </h1>
+            </div>
+          </motion.div>
+
+          <motion.button 
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            whileTap={{ scale: 0.9 }}
+            className="h-14 w-14 rounded-[24px] bg-white/60 backdrop-blur-2xl border border-white shadow-[0_8px_20px_rgba(0,0,0,0.04)] flex items-center justify-center relative group"
+          >
+            <Settings className="h-6 w-6 text-neutral-400 group-hover:text-orange-500 transition-colors" />
+            <div className="absolute top-0 right-0 h-3 w-3 bg-orange-500 border-2 border-white rounded-full translate-x-1/4 -translate-y-1/4" />
+          </motion.button>
         </div>
       </header>
 
-      <main className="flex-1 px-6 space-y-8">
+      <main className="flex-1 px-6 space-y-10">
         {/* Main Wallet Card - Liquid Glass & Orange */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           className="relative group"
         >
-          <div className="orange-gradient rounded-[36px] p-8 text-white shadow-[0_25px_50px_rgba(255,149,0,0.25)] overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-700">
-              <Sparkles size={140} />
+          <div className="orange-gradient rounded-[42px] p-9 text-white shadow-[0_30px_60px_rgba(255,149,0,0.3)] overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-1000">
+              <Sparkles size={160} />
             </div>
             <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2 mb-3">
                 <div className="h-2 w-2 rounded-full bg-white animate-pulse" />
-                <span className="text-white/80 text-[10px] font-bold uppercase tracking-[0.15em]">Économies Totales</span>
+                <span className="text-white/80 text-[11px] font-bold uppercase tracking-[0.2em]">Total Économisé</span>
               </div>
-              <h2 className="text-4xl font-bold mb-8 tabular-nums tracking-tighter">
-                {totalSaved.toLocaleString()} <span className="text-xl font-medium opacity-60">FCFA</span>
+              <h2 className="text-5xl font-black mb-10 tabular-nums tracking-tighter leading-none">
+                {totalSaved.toLocaleString()} <span className="text-2xl font-medium opacity-60 ml-1">F</span>
               </h2>
-              <div className="space-y-4">
-                <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/80">
+              <div className="space-y-5">
+                <div className="flex justify-between text-[11px] font-bold uppercase tracking-widest text-white/90">
                   <span>Progression Globale</span>
                   <span>{Math.round(overallProgress)}%</span>
                 </div>
-                <Progress value={overallProgress} className="h-3 bg-black/10 border border-white/10" />
+                <div className="relative h-4 w-full bg-black/10 rounded-full border border-white/10 overflow-hidden">
+                   <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: `${overallProgress}%` }}
+                    transition={{ duration: 1.5, ease: "easeOut" }}
+                    className="h-full bg-white shadow-[0_0_20px_rgba(255,255,255,0.5)] relative"
+                   >
+                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-fluid" />
+                   </motion.div>
+                </div>
               </div>
             </div>
-            {/* Effet de reflet Liquid Glass */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent pointer-events-none" />
+            {/* Liquid Glass Highlight */}
+            <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent pointer-events-none" />
           </div>
         </motion.div>
 
         {/* Quick Stats Grid */}
-        <div className="grid grid-cols-2 gap-4">
-          <Card variant="glass" className="p-6">
-            <div className="h-10 w-10 rounded-[16px] bg-orange-500/10 text-orange-500 flex items-center justify-center mb-4">
-              <Target className="h-5 w-5" />
+        <div className="grid grid-cols-2 gap-5">
+          <Card variant="premium" className="p-7">
+            <div className="h-12 w-12 rounded-[20px] bg-orange-500/10 text-orange-500 flex items-center justify-center mb-5">
+              <Target className="h-6 w-6" />
             </div>
-            <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest mb-1">CIBLE TOTALE</p>
-            <p className="text-base font-bold tracking-tight">{totalTarget.toLocaleString()} <span className="text-[10px] font-medium opacity-40">F</span></p>
+            <p className="text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] mb-1.5">Cible Totale</p>
+            <p className="text-xl font-black tracking-tighter">{totalTarget.toLocaleString()} <span className="text-xs font-medium opacity-30 ml-0.5">F</span></p>
           </Card>
-          <Card variant="glass" className="p-6">
-            <div className="h-10 w-10 rounded-[16px] bg-orange-500/10 text-orange-500 flex items-center justify-center mb-4">
-              <ArrowUpRight className="h-5 w-5" />
+          <Card variant="premium" className="p-7">
+            <div className="h-12 w-12 rounded-[20px] bg-orange-500/10 text-orange-500 flex items-center justify-center mb-5">
+              <ArrowUpRight className="h-6 w-6" />
             </div>
-            <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest mb-1">RESTANT</p>
-            <p className="text-base font-bold tracking-tight">{Math.max(0, totalTarget - totalSaved).toLocaleString()} <span className="text-[10px] font-medium opacity-40">F</span></p>
+            <p className="text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] mb-1.5">Restant</p>
+            <p className="text-xl font-black tracking-tighter">{Math.max(0, totalTarget - totalSaved).toLocaleString()} <span className="text-xs font-medium opacity-30 ml-0.5">F</span></p>
           </Card>
         </div>
 
         {/* Goals List Section */}
-        <section className="space-y-5">
-          <div className="flex justify-between items-center">
-            <h3 className="text-xl font-bold tracking-tight">Mes Projets</h3>
-            <span className="text-[10px] font-bold text-orange-500 bg-orange-50 px-3 py-1 rounded-full border border-orange-100 uppercase tracking-widest">
-              {goals.length} Projets
+        <section className="space-y-6 pt-2">
+          <div className="flex justify-between items-end">
+            <div>
+              <h3 className="text-2xl font-black tracking-tighter">Mes Projets</h3>
+              <p className="text-xs text-neutral-400 font-medium">Tes rêves prennent vie ici.</p>
+            </div>
+            <span className="text-[11px] font-black text-orange-500 bg-orange-50 px-4 py-1.5 rounded-full border border-orange-100 uppercase tracking-widest shadow-sm">
+              {goals.length} Actifs
             </span>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-5">
             <AnimatePresence mode="popLayout">
               {goals.length === 0 ? (
                 <motion.div 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="py-16 text-center bg-white/50 rounded-[40px] border-2 border-dashed border-neutral-200"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="py-20 text-center bg-white/40 backdrop-blur-xl rounded-[48px] border-2 border-dashed border-neutral-200"
                 >
-                  <PiggyBank className="h-12 w-12 text-neutral-200 mx-auto mb-4" />
-                  <p className="text-neutral-400 font-medium text-sm px-10">Commence à épargner pour tes rêves ici, au pays. 🇨🇮</p>
+                  <div className="h-16 w-16 bg-orange-50 rounded-[28px] flex items-center justify-center mx-auto mb-5">
+                    <PiggyBank className="h-8 w-8 text-orange-200" />
+                  </div>
+                  <p className="text-neutral-400 font-bold text-sm px-12 leading-relaxed">Commence à épargner pour tes rêves en Côte d'Ivoire. 🇨🇮</p>
                 </motion.div>
               ) : (
                 goals.map((goal) => (
@@ -156,45 +200,48 @@ export default function MobileSavingsApp() {
       </main>
 
       {/* Apple-Style Glass Bottom Nav */}
-      <nav className="fixed bottom-6 inset-x-6 h-20 bg-white/60 backdrop-blur-[30px] border border-white/80 rounded-[32px] shadow-[0_20px_40px_rgba(0,0,0,0.08)] flex items-center justify-around px-8 z-50">
-        <NavButton active={activeTab === 'home'} icon={Home} label="Accueil" onClick={() => setActiveTab('home')} />
+      <nav className="fixed bottom-8 inset-x-8 h-22 bg-white/70 backdrop-blur-[40px] border border-white/80 rounded-[40px] shadow-[0_30px_60px_rgba(0,0,0,0.12)] flex items-center justify-around px-10 z-50">
+        <NavButton active={activeTab === 'home'} icon={Home} label="Home" onClick={() => setActiveTab('home')} />
         
         {/* Floating Action Button */}
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>
             <motion.button 
+              whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.9 }}
-              className="h-14 w-14 rounded-[22px] orange-gradient text-white shadow-[0_12px_30px_rgba(255,149,0,0.4)] flex items-center justify-center -mt-20 border-4 border-white active:scale-90 transition-all"
+              className="h-16 w-16 rounded-[26px] orange-gradient text-white shadow-[0_20px_40px_rgba(255,149,0,0.4)] flex items-center justify-center -mt-24 border-[6px] border-white active:scale-90 transition-all z-20"
             >
-              <Plus className="h-7 w-7" />
+              <Plus className="h-8 w-8 stroke-[3]" />
             </motion.button>
           </DialogTrigger>
-          <DialogContent className="rounded-[40px] border-none bg-white/90 backdrop-blur-2xl p-8 max-w-[90vw] sm:max-w-md">
+          <DialogContent className="rounded-[48px] border-none bg-white/95 backdrop-blur-3xl p-10 max-w-[92vw] sm:max-w-md shadow-2xl">
             <DialogHeader>
-              <DialogTitle className="text-3xl font-bold tracking-tight">Nouveau Projet</DialogTitle>
+              <DialogTitle className="text-3xl font-[900] tracking-tighter">Nouveau Projet</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleAddGoal} className="space-y-6 pt-4">
-              <div className="space-y-2">
-                <Label className="font-bold text-[10px] tracking-widest text-neutral-400 uppercase ml-2">QUOI ÉPARGNER ?</Label>
+            <form onSubmit={handleAddGoal} className="space-y-8 pt-6">
+              <div className="space-y-3">
+                <Label className="font-black text-[11px] tracking-[0.2em] text-neutral-400 uppercase ml-3">Quel est ton projet ?</Label>
                 <Input 
-                  placeholder="ex: Terrain à Assinie, Voyage, Dot..."
+                  placeholder="ex: Maison à Cocody, Dot, Business..."
                   value={newGoal.name}
                   onChange={e => setNewGoal({...newGoal, name: e.target.value})}
                   required
+                  className="rounded-[28px] bg-neutral-50/50 border-neutral-100 h-16 px-7 focus:ring-orange-500/20"
                 />
               </div>
-              <div className="space-y-2">
-                <Label className="font-bold text-[10px] tracking-widest text-neutral-400 uppercase ml-2">MONTANT CIBLE (FCFA)</Label>
+              <div className="space-y-3">
+                <Label className="font-black text-[11px] tracking-[0.2em] text-neutral-400 uppercase ml-3">Montant cible (FCFA)</Label>
                 <Input 
                   type="number"
-                  placeholder="1.000.000"
+                  placeholder="5.000.000"
                   value={newGoal.target}
                   onChange={e => setNewGoal({...newGoal, target: e.target.value})}
                   required
+                  className="rounded-[28px] bg-neutral-50/50 border-neutral-100 h-16 px-7 focus:ring-orange-500/20"
                 />
               </div>
-              <Button type="submit" className="w-full h-15 rounded-[22px] text-lg font-bold shadow-xl">
-                C'est parti !
+              <Button type="submit" className="w-full h-16 rounded-[28px] text-lg font-black shadow-2xl transition-all active:scale-95">
+                Lancer le projet 🇨🇮
               </Button>
             </form>
           </DialogContent>
@@ -209,11 +256,11 @@ export default function MobileSavingsApp() {
 function NavButton({ icon: Icon, label, active, onClick }: { icon: any, label: string, active: boolean, onClick: () => void }) {
   return (
     <button onClick={onClick} className={cn(
-      "flex flex-col items-center gap-1.5 transition-all duration-300",
-      active ? "text-orange-500 scale-110" : "text-neutral-300"
+      "flex flex-col items-center gap-1.5 transition-all duration-500",
+      active ? "text-orange-500 scale-110" : "text-neutral-300 hover:text-neutral-400"
     )}>
-      <Icon className={cn("h-6 w-6")} />
-      <span className="text-[9px] font-bold uppercase tracking-widest">{label}</span>
+      <Icon className={cn("h-7 w-7", active && "stroke-[2.5]")} />
+      <span className="text-[10px] font-black uppercase tracking-[0.2em]">{label}</span>
     </button>
   );
 }
@@ -233,7 +280,7 @@ function GoalListItem({
 
   const handleQuickAdd = (amt: number) => {
     onUpdate(goal.id, amt);
-    toast({ title: `+${amt.toLocaleString()} FCFA` });
+    toast({ title: `+${amt.toLocaleString()} FCFA versés !` });
   };
 
   return (
@@ -242,74 +289,85 @@ function GoalListItem({
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
-      className="bg-white/80 backdrop-blur-xl rounded-[36px] p-6 border border-white shadow-[0_8px_32px_rgba(0,0,0,0.03)] relative overflow-hidden"
+      className="bg-white/90 backdrop-blur-2xl rounded-[42px] p-7 border border-white/80 shadow-[0_12px_40px_rgba(0,0,0,0.04)] relative overflow-hidden group"
     >
-      <div className="flex justify-between items-start mb-6">
-        <div className="flex gap-4 items-center">
-          <div className="h-14 w-14 rounded-[22px] bg-orange-50 flex items-center justify-center border border-orange-100">
-            <PiggyBank className="h-7 w-7 text-orange-500" />
+      <div className="flex justify-between items-start mb-8">
+        <div className="flex gap-5 items-center">
+          <div className="h-16 w-16 rounded-[28px] bg-orange-50/50 flex items-center justify-center border border-orange-100/50 group-hover:scale-105 transition-transform duration-500">
+            <PiggyBank className="h-8 w-8 text-orange-500" />
           </div>
-          <div>
-            <h4 className="font-bold text-xl leading-tight tracking-tight">{goal.name}</h4>
-            <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-orange-500 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-100">
-              {goal.category}
-            </span>
+          <div className="space-y-1">
+            <h4 className="font-black text-2xl tracking-tighter text-neutral-900 leading-tight">{goal.name}</h4>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-[0.15em] text-orange-500 bg-orange-50 px-3 py-1 rounded-full">
+                {goal.category}
+              </span>
+            </div>
           </div>
         </div>
-        <div className="text-right">
-          <p className="text-xl font-bold leading-none tracking-tight">{goal.currentAmount.toLocaleString()} <span className="text-xs font-medium opacity-30">F</span></p>
-          <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest mt-2">OBJ: {goal.targetAmount.toLocaleString()}</p>
+        <div className="text-right space-y-1">
+          <p className="text-2xl font-black tracking-tighter leading-none">{goal.currentAmount.toLocaleString()} <span className="text-sm font-medium opacity-20">F</span></p>
+          <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest pt-1">sur {goal.targetAmount.toLocaleString()}</p>
         </div>
       </div>
 
-      <div className="space-y-4">
-        <Progress value={progress} className="h-3 bg-neutral-100" />
-        <div className="flex justify-between items-center pt-2">
-          <div className="flex gap-2">
-            {[10000, 50000].map(amt => (
+      <div className="space-y-6">
+        <div className="relative h-3 w-full bg-neutral-50 rounded-full overflow-hidden">
+           <motion.div 
+            initial={{ width: 0 }}
+            animate={{ width: `${Math.min(100, progress)}%` }}
+            className="h-full bg-orange-500 rounded-full"
+           />
+        </div>
+
+        <div className="flex justify-between items-center gap-3">
+          <div className="flex gap-3">
+            {[25000, 100000].map(amt => (
               <Button 
                 key={amt}
                 variant="outline" 
                 size="sm" 
                 onClick={() => handleQuickAdd(amt)}
-                className="h-9 rounded-[14px] text-[10px] font-bold bg-white/50"
+                className="h-11 rounded-[20px] text-[11px] font-black px-5 bg-white border-neutral-100 hover:bg-orange-50 hover:border-orange-200 transition-all active:scale-90"
               >
                 +{amt.toLocaleString()} F
               </Button>
             ))}
           </div>
+          
           <Dialog>
             <DialogTrigger asChild>
-              <Button size="icon" variant="ghost" className="rounded-full bg-neutral-50 border border-neutral-100">
-                <ChevronRight className="h-5 w-5 text-neutral-400" />
+              <Button size="icon" variant="ghost" className="h-12 w-12 rounded-[22px] bg-neutral-50/80 border border-neutral-100/50 hover:bg-orange-50 transition-colors">
+                <ChevronRight className="h-6 w-6 text-neutral-400" />
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[40px] border-none bg-white/95 backdrop-blur-3xl p-8 max-w-[90vw] sm:max-w-md">
+            <DialogContent className="rounded-[48px] border-none bg-white/95 backdrop-blur-3xl p-10 max-w-[92vw] sm:max-w-md shadow-2xl">
               <DialogHeader>
-                <DialogTitle className="text-2xl font-bold tracking-tight">Gestion: {goal.name}</DialogTitle>
+                <DialogTitle className="text-3xl font-[900] tracking-tighter">Gérer: {goal.name}</DialogTitle>
               </DialogHeader>
-              <div className="space-y-8 py-4">
+              <div className="space-y-10 py-6">
                 <div className="grid grid-cols-2 gap-6">
-                   <div className="bg-neutral-50 p-4 rounded-[22px] border border-neutral-100">
-                      <p className="text-xl font-bold tracking-tight">{goal.currentAmount.toLocaleString()} F</p>
-                      <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest mt-1">Actuel</p>
+                   <div className="bg-neutral-50 p-6 rounded-[32px] border border-neutral-100 shadow-inner">
+                      <p className="text-2xl font-black tracking-tighter">{goal.currentAmount.toLocaleString()} F</p>
+                      <p className="text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] mt-1.5">Actuel</p>
                    </div>
-                   <div className="bg-neutral-50 p-4 rounded-[22px] border border-neutral-100">
-                      <p className="text-xl font-bold tracking-tight">{goal.targetAmount.toLocaleString()} F</p>
-                      <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest mt-1">Objectif</p>
+                   <div className="bg-neutral-50 p-6 rounded-[32px] border border-neutral-100 shadow-inner">
+                      <p className="text-2xl font-black tracking-tighter">{goal.targetAmount.toLocaleString()} F</p>
+                      <p className="text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] mt-1.5">Cible</p>
                    </div>
                 </div>
                 
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <Input 
                     type="number" 
-                    placeholder="Montant (FCFA)" 
+                    placeholder="Montant du versement (FCFA)" 
                     value={updateVal}
                     onChange={e => setUpdateVal(e.target.value)}
+                    className="rounded-[28px] h-16 px-7 text-lg font-bold"
                   />
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-5">
                     <Button 
-                      className="rounded-[20px] font-bold h-14"
+                      className="rounded-[28px] font-black h-16 text-lg shadow-xl"
                       onClick={() => {
                         onUpdate(goal.id, parseFloat(updateVal));
                         setUpdateVal('');
@@ -319,7 +377,7 @@ function GoalListItem({
                     </Button>
                     <Button 
                       variant="outline"
-                      className="rounded-[20px] font-bold h-14"
+                      className="rounded-[28px] font-black h-16 text-lg border-neutral-100 bg-neutral-50/50"
                       onClick={() => {
                         onUpdate(goal.id, -parseFloat(updateVal));
                         setUpdateVal('');
@@ -332,10 +390,10 @@ function GoalListItem({
 
                 <Button 
                   variant="ghost" 
-                  className="w-full text-destructive hover:bg-destructive/5 font-bold h-12 rounded-[18px]"
+                  className="w-full text-destructive hover:bg-destructive/5 font-black h-16 rounded-[28px] border-2 border-dashed border-destructive/10"
                   onClick={() => onDelete(goal.id)}
                 >
-                  <Trash2 className="h-4 w-4 mr-2" /> Supprimer le projet
+                  <Trash2 className="h-5 w-5 mr-3" /> Supprimer le projet
                 </Button>
               </div>
             </DialogContent>
@@ -344,7 +402,13 @@ function GoalListItem({
       </div>
 
       {progress >= 100 && (
-        <div className="absolute top-0 right-0 h-1.5 w-full bg-orange-400" />
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="absolute inset-0 bg-orange-500/5 pointer-events-none"
+        >
+           <div className="absolute top-0 right-0 h-2 w-full bg-orange-500 shadow-[0_4px_10px_rgba(255,149,0,0.3)]" />
+        </motion.div>
       )}
     </motion.div>
   );
