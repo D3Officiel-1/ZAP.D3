@@ -223,7 +223,7 @@ export default function MobileSavingsApp() {
           "landscape:flex-col landscape:justify-start landscape:gap-10"
         )}>
           <div className={cn(
-            "flex items-center portrait:flex-1 portrait:justify-around",
+            "flex items-center portrait:flex-1 portrait:justify-center portrait:gap-x-2",
             "landscape:flex-col landscape:gap-8"
           )}>
             <NavButton active={activeTab === 'home'} icon={Home} label="Accueil" onClick={() => setActiveTab('home')} />
@@ -278,7 +278,7 @@ export default function MobileSavingsApp() {
           </Dialog>
 
           <div className={cn(
-            "flex items-center portrait:flex-1 portrait:justify-around",
+            "flex items-center portrait:flex-1 portrait:justify-center portrait:gap-x-2",
             "landscape:flex-col landscape:gap-8"
           )}>
             <NavButton active={activeTab === 'stats'} icon={LayoutGrid} label="Stats" onClick={() => setActiveTab('stats')} />
@@ -294,7 +294,7 @@ function NavButton({ icon: Icon, label, active, onClick }: { icon: any, label: s
   return (
     <button 
       onClick={onClick} 
-      className="relative flex flex-col items-center justify-center py-2 px-3 transition-all duration-300 active:scale-90 group portrait:flex-1"
+      className="relative flex flex-col items-center justify-center py-2 px-2 transition-all duration-300 active:scale-90 group portrait:flex-1"
     >
       <div className={cn(
         "relative z-10 p-2 rounded-xl transition-all duration-500",
