@@ -78,10 +78,6 @@ export default function MobileSavingsApp() {
             <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none py-1">
               {greeting},
             </h1>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400">Suivi d'épargne</span>
-            </div>
           </div>
           
           <div className="flex items-center gap-4 landscape:mt-0 mt-4">
