@@ -151,16 +151,10 @@ export default function MobileSavingsApp() {
           {/* Quick Stats Grid */}
           <div className="grid grid-cols-2 gap-4 portrait:gap-5">
             <Card variant="premium" className="p-5 portrait:p-7 group hover:bg-white transition-all duration-300">
-              <div className="h-10 w-10 portrait:h-12 portrait:w-12 rounded-[18px] portrait:rounded-[20px] bg-orange-500/10 text-orange-500 flex items-center justify-center mb-4 portrait:mb-5 group-hover:scale-110 transition-transform">
-                <Target className="h-5 w-5 portrait:h-6 portrait:w-6" />
-              </div>
               <p className="text-[9px] portrait:text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] mb-1.5">Cible Totale</p>
               <p className="text-lg portrait:text-xl font-black tracking-tighter">{totalTarget.toLocaleString()} <span className="text-[10px] font-medium opacity-30">F</span></p>
             </Card>
             <Card variant="premium" className="p-5 portrait:p-7 group hover:bg-white transition-all duration-300">
-              <div className="h-10 w-10 portrait:h-12 portrait:w-12 rounded-[18px] portrait:rounded-[20px] bg-orange-500/10 text-orange-500 flex items-center justify-center mb-4 portrait:mb-5 group-hover:scale-110 transition-transform">
-                <ArrowUpRight className="h-5 w-5 portrait:h-6 portrait:w-6" />
-              </div>
               <p className="text-[9px] portrait:text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] mb-1.5">Restant</p>
               <p className="text-lg portrait:text-xl font-black tracking-tighter">{Math.max(0, totalTarget - totalSaved).toLocaleString()} <span className="text-[10px] font-medium opacity-30">F</span></p>
             </Card>
