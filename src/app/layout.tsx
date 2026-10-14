@@ -1,47 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import { FirebaseClientProvider } from '@/firebase/client-provider';
 import React from 'react';
 
 export const metadata: Metadata = {
-  title: 'ZAP !',
-  description:
-    'Plateforme vidéo scolaire moderne et créative pour les talents de demain.',
-
-  manifest: '/manifest.json',
-
-  appleWebApp: {
-    capable: true,
-    title: 'ZAP',
-    statusBarStyle: 'black-translucent',
-  },
-
-  icons: {
-    icon: [
-      {
-        url: '/icons/icon-192.png',
-        sizes: '192x192',
-        type: 'image/png',
-      },
-      {
-        url: '/icons/icon-512.png',
-        sizes: '512x512',
-        type: 'image/png',
-      },
-    ],
-    apple: [
-      {
-        url: '/icons/icon-192.png',
-        sizes: '192x192',
-        type: 'image/png',
-      },
-    ],
-  },
-
-  formatDetection: {
-    telephone: false,
-  },
+  title: 'SavingsGoals - Visualisez votre épargne',
+  description: 'Un outil simple et local pour suivre vos objectifs financiers.',
 };
 
 export const viewport: Viewport = {
@@ -50,7 +14,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  themeColor: '#FF2700',
+  themeColor: '#10b981',
 };
 
 export default function RootLayout({
@@ -60,11 +24,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" className="h-full">
-      <body className="h-full antialiased font-sans">
-        <FirebaseClientProvider>
-          {children}
-        </FirebaseClientProvider>
-
+      <body className="h-full antialiased font-sans bg-neutral-50">
+        {children}
         <Toaster />
       </body>
     </html>

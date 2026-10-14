@@ -2,268 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
-/* =========================================================
-   ZAP — GLOBAL DESIGN SYSTEM
-   ========================================================= */
-
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --foreground: 224 71% 4%;
 
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 224 71% 4%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
+    --popover-foreground: 224 71% 4%;
 
-    --primary: 9 100% 50%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 160 84% 39%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
+    --secondary: 160 20% 96%;
+    --secondary-foreground: 160 84% 39%;
 
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
 
-    --accent: 0 0% 9%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 160 84% 39%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 9 100% 50%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 160 84% 39%;
 
-    --radius: 1.5rem;
+    --radius: 1rem;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    --background: 224 71% 4%;
+    --foreground: 210 40% 98%;
 
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
+    --card: 224 71% 4%;
+    --card-foreground: 210 40% 98%;
 
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 224 71% 4%;
+    --popover-foreground: 210 40% 98%;
 
-    --primary: 9 100% 50%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 160 84% 39%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 215 28% 17%;
+    --secondary-foreground: 210 40% 98%;
 
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 215 28% 17%;
+    --muted-foreground: 215 20% 65%;
 
-    --accent: 0 0% 98%;
-    --accent-foreground: 0 0% 9%;
+    --accent: 215 28% 17%;
+    --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-
-    --ring: 9 100% 50%;
-  }
-
-  /* =======================================================
-     RESET
-     ======================================================= */
-
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html {
-    width: 100%;
-    height: 100%;
-    overflow-x: hidden;
-    background: #000;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-    overscroll-behavior-x: none;
-  }
-
-  body {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    background: #F9F9FC;
-    @apply antialiased font-sans;
-    overscroll-behavior-x: none;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  button,
-  input,
-  textarea,
-  select {
-    font: inherit;
-  }
-
-  button {
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-  }
-
-  img,
-  video,
-  canvas,
-  svg {
-    display: block;
-    max-width: 100%;
-  }
-
-  video {
-    background: #000;
+    --border: 215 28% 17%;
+    --input: 215 28% 17%;
+    --ring: 160 84% 39%;
   }
 }
 
-/* =========================================================
-   ZAP APP
-   ========================================================= */
-
-@layer utilities {
-
-  /*
-   * Application plein écran.
-   */
-  .zap-app {
-    position: relative;
-    width: 100%;
-    height: 100dvh;
-    overflow: hidden;
+@layer base {
+  * {
+    @apply border-border;
   }
-
-  /*
-   * Feed vertical TikTok.
-   */
-  .zap-feed {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scroll-snap-type: y mandatory;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .zap-feed::-webkit-scrollbar {
-    display: none;
-  }
-
-  /*
-   * Une vidéo = un écran.
-   */
-  .zap-video {
-    position: relative;
-    width: 100%;
-    height: 100dvh;
-    flex-shrink: 0;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-    overflow: hidden;
-    background: #000;
-  }
-
-  /*
-   * Vidéo plein écran.
-   */
-  .zap-video video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    background: #000;
-  }
-
-  /*
-   * Overlay au-dessus de la vidéo.
-   */
-  .zap-overlay {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .zap-overlay > * {
-    pointer-events: auto;
-  }
-
-  /* =======================================================
-     SAFE AREAS
-     ======================================================= */
-
-  .safe-top {
-    padding-top: env(safe-area-inset-top, 0px);
-  }
-
-  .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-
-  /* =======================================================
-     NAVIGATION
-     ======================================================= */
-
-  .zap-bottom-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    z-index: 50;
-  }
-
-  /* =======================================================
-     SCROLLBAR
-     ====================================================== */
-
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* =======================================================
-     PERFORMANCE
-     ======================================================= */
-
-  .gpu {
-    transform: translateZ(0);
-    will-change: transform;
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
 
-/* =========================================================
-   MOBILE
-   ========================================================= */
-
-@media (max-width: 768px) {
-  body {
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  input,
-  textarea,
-  select {
-    user-select: text;
-    -webkit-user-select: text;
-  }
+.glass-morphism {
+  @apply bg-white/70 backdrop-blur-lg border border-white/20 shadow-xl;
 }
