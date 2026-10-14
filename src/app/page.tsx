@@ -72,7 +72,7 @@ export default function MobileSavingsApp() {
   return (
     <div className="flex flex-col min-h-screen text-neutral-900 pb-28 selection:bg-orange-100 bg-neutral-50/50">
       {/* Reinvented Minimalist Header */}
-      <header className="px-6 pt-16 pb-6 relative">
+      <header className="px-6 pt-8 pb-6 relative">
         <div className="absolute top-0 right-0 w-80 h-80 bg-orange-400/5 blur-[120px] -z-10 rounded-full" />
         
         <motion.div 
