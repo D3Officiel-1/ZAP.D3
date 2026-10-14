@@ -163,16 +163,6 @@ export default function MobileSavingsApp() {
 
         {/* Section Droite : Goals List */}
         <section className="space-y-6 pt-2 portrait:pb-0 landscape:flex-1 landscape:max-h-[calc(100vh-120px)] landscape:overflow-y-auto landscape:hide-scrollbar landscape:pr-4">
-          <div className="flex justify-between items-end landscape:sticky landscape:top-0 landscape:bg-neutral-50/95 landscape:backdrop-blur-md landscape:z-10 landscape:pb-4">
-            <div>
-              <h3 className="text-xl portrait:text-2xl font-black tracking-tighter">Mes Projets</h3>
-              <p className="text-[10px] portrait:text-xs text-neutral-400 font-medium">Tes rêves prennent vie ici. 🇨🇮</p>
-            </div>
-            <span className="text-[9px] portrait:text-[11px] font-black text-orange-500 bg-orange-50 px-3 portrait:px-4 py-1 portrait:py-1.5 rounded-full border border-orange-100 uppercase tracking-widest shadow-sm">
-              {goals.length} Actifs
-            </span>
-          </div>
-
           <div className="space-y-5">
             <AnimatePresence mode="popLayout">
               {goals.length === 0 ? (
