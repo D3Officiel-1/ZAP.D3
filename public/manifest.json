@@ -1,96 +1,25 @@
-{
-  "name": "ZAP !",
-  "short_name": "ZAP !",
-  "description": "Plateforme vidéo scolaire moderne et créative pour les talents de demain.",
-  "id": "/",
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "portrait",
-  "background_color": "#F9F9FC",
-  "theme_color": "#FF2700",
-  "lang": "fr-CI",
-  "dir": "ltr",
 
+{
+  "name": "SavingsGoals - Mon Épargne",
+  "short_name": "Savings",
+  "description": "Suivez vos objectifs financiers en toute confidentialité.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#10b981",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "https://picsum.photos/seed/savings1/192/192",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "/icons/icon-192-maskable.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/icons/icon-512.png",
+      "src": "https://picsum.photos/seed/savings1/512/512",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
-  ],
-
-  "shortcuts": [
-    {
-      "name": "Accueil",
-      "short_name": "Accueil",
-      "description": "Voir les dernières vidéos",
-      "url": "/",
-      "icons": [
-        {
-          "src": "/icons/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Créer une vidéo",
-      "short_name": "Créer",
-      "description": "Publier une nouvelle vidéo",
-      "url": "/create",
-      "icons": [
-        {
-          "src": "/icons/create-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Profil",
-      "short_name": "Profil",
-      "description": "Ouvrir mon profil",
-      "url": "/profile",
-      "icons": [
-        {
-          "src": "/icons/profile-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    }
-  ],
-
-  "categories": [
-    "education",
-    "social",
-    "entertainment"
-  ],
-
-  "prefer_related_applications": false
+  ]
 }
