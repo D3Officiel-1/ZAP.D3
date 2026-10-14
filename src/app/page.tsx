@@ -81,12 +81,12 @@ export default function MobileSavingsApp() {
           className="flex justify-between items-center"
         >
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <p className="text-neutral-400 text-xs font-bold tracking-tight">{greeting},</p>
-            </div>
             <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none py-1">
               Mon Épargne
             </h1>
+            <div className="flex items-center gap-2">
+              <p className="text-neutral-400 text-xs font-bold tracking-tight">{greeting},</p>
+            </div>
           </div>
           
           <div className="flex flex-col items-end gap-1">
