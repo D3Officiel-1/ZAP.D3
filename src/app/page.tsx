@@ -223,7 +223,7 @@ export default function MobileSavingsApp() {
           "landscape:flex-col landscape:justify-start landscape:gap-10"
         )}>
           <div className={cn(
-            "flex items-center gap-4 portrait:flex-1 portrait:justify-start",
+            "flex items-center portrait:flex-1 portrait:justify-around",
             "landscape:flex-col landscape:gap-8"
           )}>
             <NavButton active={activeTab === 'home'} icon={Home} label="Accueil" onClick={() => setActiveTab('home')} />
@@ -236,7 +236,7 @@ export default function MobileSavingsApp() {
                 whileHover={{ scale: 1.1, rotate: 90 }}
                 whileTap={{ scale: 0.9 }}
                 className={cn(
-                  "rounded-[24px] orange-gradient text-white shadow-[0_15px_30px_rgba(255,149,0,0.4)] flex items-center justify-center border-2 border-white/50 active:scale-90 transition-all z-20",
+                  "rounded-[24px] orange-gradient text-white shadow-[0_15px_30px_rgba(255,149,0,0.4)] flex items-center justify-center border-2 border-white/50 active:scale-90 transition-all z-20 shrink-0 mx-2",
                   "portrait:h-14 portrait:w-14",
                   "landscape:h-14 landscape:w-14 landscape:my-4"
                 )}
@@ -278,7 +278,7 @@ export default function MobileSavingsApp() {
           </Dialog>
 
           <div className={cn(
-            "flex items-center gap-4 portrait:flex-1 portrait:justify-end",
+            "flex items-center portrait:flex-1 portrait:justify-around",
             "landscape:flex-col landscape:gap-8"
           )}>
             <NavButton active={activeTab === 'stats'} icon={LayoutGrid} label="Stats" onClick={() => setActiveTab('stats')} />
@@ -292,7 +292,10 @@ export default function MobileSavingsApp() {
 
 function NavButton({ icon: Icon, label, active, onClick }: { icon: any, label: string, active: boolean, onClick: () => void }) {
   return (
-    <button onClick={onClick} className="relative flex flex-col items-center justify-center py-2 px-3 transition-all duration-300 active:scale-90 group">
+    <button 
+      onClick={onClick} 
+      className="relative flex flex-col items-center justify-center py-2 px-3 transition-all duration-300 active:scale-90 group portrait:flex-1"
+    >
       <div className={cn(
         "relative z-10 p-2 rounded-xl transition-all duration-500",
         active ? "bg-orange-500/10 text-orange-500 scale-110" : "text-neutral-400 group-hover:text-neutral-600"
