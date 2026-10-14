@@ -64,28 +64,30 @@ export default function MobileSavingsApp() {
   if (!isLoaded) return null;
 
   return (
-    <div className="flex flex-col min-h-screen text-neutral-900 pb-24 portrait:pb-32 selection:bg-orange-100 bg-neutral-50/50 safe-area-container transition-all duration-500 overflow-x-hidden">
+    <div className="flex flex-col min-h-screen text-neutral-900 pb-24 portrait:pb-32 landscape:pb-0 landscape:pl-20 selection:bg-orange-100 bg-neutral-50/50 safe-area-container transition-all duration-500 overflow-x-hidden">
       {/* Header Adaptatif */}
-      <header className="px-6 relative transition-all duration-500 portrait:pt-8 portrait:pb-6 landscape:pt-4 landscape:pb-2">
+      <header className="px-6 relative transition-all duration-500 pt-8 pb-6 landscape:pt-4 landscape:pb-2">
         <div className="absolute top-0 right-0 w-80 h-80 bg-orange-400/5 blur-[120px] -z-10 rounded-full" />
         
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex justify-between items-center w-full"
+          className="flex flex-col space-y-1 landscape:flex-row landscape:items-center landscape:justify-between w-full"
         >
-          <div className="flex flex-col portrait:space-y-1 landscape:flex-row landscape:items-baseline landscape:gap-3">
-            <h1 className="font-[1000] tracking-tighter text-neutral-900 leading-none py-1 portrait:text-4xl landscape:text-2xl">
+          <div className="flex flex-col">
+            <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none py-1">
               {greeting},
             </h1>
-            <p className="hidden landscape:block text-[10px] font-black text-orange-500 uppercase tracking-[0.2em] opacity-60">Gestionnaire d'Épargne</p>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse" />
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400">Suivi d'épargne</span>
+            </div>
           </div>
           
-          <div className="flex flex-col items-end gap-1 landscape:flex-row landscape:items-center landscape:gap-4">
-            <span className="font-black text-neutral-900 tracking-tighter portrait:text-[20px] landscape:text-sm">
+          <div className="flex items-center gap-4 landscape:mt-0 mt-4">
+            <span className="font-black text-neutral-900 tracking-tighter text-[20px] landscape:text-sm">
               {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
             </span>
-            <div className="portrait:h-1 portrait:w-8 portrait:bg-orange-50 rounded-full landscape:h-4 landscape:w-[2px] landscape:bg-neutral-200" />
           </div>
         </motion.div>
       </header>
@@ -209,10 +211,20 @@ export default function MobileSavingsApp() {
         </section>
       </main>
 
-      {/* Navigation Basse */}
-      <nav className="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-[45px] border-t border-white/60 shadow-[0_-20px_60px_rgba(0,0,0,0.08)] px-4 portrait:px-8 z-50 safe-bottom">
-        <div className="flex items-center justify-between h-16 portrait:h-20 max-w-2xl mx-auto">
-          <div className="flex items-center gap-4 portrait:gap-6">
+      {/* Navigation Adaptative (Portrait: Basse | Paysage: Latérale) */}
+      <nav className={cn(
+        "fixed bg-white/80 backdrop-blur-[45px] border-white/60 shadow-[0_-20px_60px_rgba(0,0,0,0.08)] z-50 transition-all duration-500",
+        "portrait:bottom-0 portrait:inset-x-0 portrait:h-20 portrait:border-t portrait:px-8 portrait:safe-bottom",
+        "landscape:left-0 landscape:inset-y-0 landscape:w-20 landscape:border-r landscape:flex-col landscape:py-8 landscape:safe-area-container"
+      )}>
+        <div className={cn(
+          "flex items-center justify-between h-full max-w-2xl mx-auto transition-all",
+          "landscape:flex-col landscape:justify-start landscape:gap-10"
+        )}>
+          <div className={cn(
+            "flex items-center gap-6",
+            "landscape:flex-col landscape:gap-8"
+          )}>
             <NavButton active={activeTab === 'home'} icon={Home} label="Accueil" onClick={() => setActiveTab('home')} />
             <NavButton active={activeTab === 'history'} icon={History} label="Archives" onClick={() => setActiveTab('history')} />
           </div>
@@ -222,7 +234,11 @@ export default function MobileSavingsApp() {
               <motion.button 
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.9 }}
-                className="h-12 w-12 portrait:h-16 portrait:w-16 rounded-[18px] portrait:rounded-[26px] orange-gradient text-white shadow-[0_20px_40px_rgba(255,149,0,0.4)] flex items-center justify-center -mt-10 portrait:-mt-16 border-[4px] portrait:border-[6px] border-neutral-50 active:scale-90 transition-all z-20"
+                className={cn(
+                  "rounded-[18px] portrait:rounded-[26px] orange-gradient text-white shadow-[0_20px_40px_rgba(255,149,0,0.4)] flex items-center justify-center border-neutral-50 active:scale-90 transition-all z-20",
+                  "portrait:h-16 portrait:w-16 portrait:-mt-16 portrait:border-[6px]",
+                  "landscape:h-14 landscape:w-14 landscape:border-[4px] landscape:my-4"
+                )}
               >
                 <Plus className="h-6 w-6 portrait:h-8 portrait:w-8 stroke-[3]" />
               </motion.button>
@@ -260,7 +276,10 @@ export default function MobileSavingsApp() {
             </DialogContent>
           </Dialog>
 
-          <div className="flex items-center gap-4 portrait:gap-6">
+          <div className={cn(
+            "flex items-center gap-6",
+            "landscape:flex-col landscape:gap-8"
+          )}>
             <NavButton active={activeTab === 'stats'} icon={LayoutGrid} label="Stats" onClick={() => setActiveTab('stats')} />
             <NavButton active={activeTab === 'settings'} icon={Settings} label="Réglages" onClick={() => setActiveTab('settings')} />
           </div>
@@ -273,11 +292,14 @@ export default function MobileSavingsApp() {
 function NavButton({ icon: Icon, label, active, onClick }: { icon: any, label: string, active: boolean, onClick: () => void }) {
   return (
     <button onClick={onClick} className={cn(
-      "flex flex-col items-center gap-1 transition-all duration-500 py-1 min-w-[50px] portrait:min-w-[60px]",
+      "flex flex-col items-center gap-1 transition-all duration-500 py-1 min-w-[60px] landscape:min-w-0 landscape:w-full",
       active ? "text-orange-500 scale-110" : "text-neutral-300 hover:text-neutral-400"
     )}>
-      <Icon className={cn("h-5 w-5 portrait:h-6 portrait:w-6", active && "stroke-[2.5]")} />
-      <span className="text-[7px] portrait:text-[8px] font-black uppercase tracking-[0.2em]">{label}</span>
+      <Icon className={cn("h-6 w-6", active && "stroke-[2.5]")} />
+      <span className={cn(
+        "text-[8px] font-black uppercase tracking-[0.2em]",
+        "landscape:hidden" // Masquer le texte en paysage pour gagner de la place
+      )}>{label}</span>
     </button>
   );
 }
