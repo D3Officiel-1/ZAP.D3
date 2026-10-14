@@ -65,7 +65,7 @@ export default function MobileSavingsApp() {
 
   return (
     <div className="flex flex-col min-h-screen text-neutral-900 pb-24 portrait:pb-32 selection:bg-orange-100 bg-neutral-50/50 safe-area-container transition-all duration-500 overflow-x-hidden">
-      {/* Header Adaptatif Portrait / Paysage */}
+      {/* Header Adaptatif */}
       <header className="px-6 relative transition-all duration-500 portrait:pt-8 portrait:pb-6 landscape:pt-4 landscape:pb-2">
         <div className="absolute top-0 right-0 w-80 h-80 bg-orange-400/5 blur-[120px] -z-10 rounded-full" />
         
@@ -90,19 +90,19 @@ export default function MobileSavingsApp() {
         </motion.div>
       </header>
 
-      {/* Main Content Adaptatif Portrait / Paysage */}
+      {/* Main Content Adaptatif */}
       <main className="flex-1 px-6 space-y-10 portrait:space-y-10 landscape:flex landscape:flex-row landscape:space-y-0 landscape:gap-10 landscape:px-10 landscape:items-start transition-all duration-500">
         
-        {/* Section Gauche (Fixe en paysage) : Wallet & Stats */}
+        {/* Section Gauche : Wallet & Stats */}
         <div className="portrait:space-y-10 landscape:w-[42%] landscape:space-y-6 landscape:sticky landscape:top-4">
-          {/* Main Wallet Card - Liquid Glass Style */}
+          {/* Main Wallet Card */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="relative"
           >
-            <div className="orange-gradient rounded-[32px] portrait:rounded-[48px] p-6 portrait:p-8 text-white shadow-[0_40px_80px_rgba(255,149,0,0.25)] overflow-hidden relative min-h-[220px] portrait:min-h-[280px] flex flex-col justify-between">
+            <div className="orange-gradient rounded-[32px] portrait:rounded-[48px] p-6 portrait:p-8 text-white shadow-[0_40px_80px_rgba(255,149,0,0.25)] overflow-hidden relative min-h-[200px] portrait:min-h-[280px] flex flex-col justify-between transition-all duration-700">
               
               <div className="absolute -top-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-3xl animate-pulse" />
               <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-black/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
@@ -152,15 +152,15 @@ export default function MobileSavingsApp() {
 
           {/* Quick Stats Grid */}
           <div className="grid grid-cols-2 gap-4 portrait:gap-5">
-            <Card variant="premium" className="p-5 portrait:p-7">
-              <div className="h-10 w-10 portrait:h-12 portrait:w-12 rounded-[18px] portrait:rounded-[20px] bg-orange-500/10 text-orange-500 flex items-center justify-center mb-4 portrait:mb-5">
+            <Card variant="premium" className="p-5 portrait:p-7 group hover:bg-white transition-all duration-300">
+              <div className="h-10 w-10 portrait:h-12 portrait:w-12 rounded-[18px] portrait:rounded-[20px] bg-orange-500/10 text-orange-500 flex items-center justify-center mb-4 portrait:mb-5 group-hover:scale-110 transition-transform">
                 <Target className="h-5 w-5 portrait:h-6 portrait:w-6" />
               </div>
               <p className="text-[9px] portrait:text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] mb-1.5">Cible Totale</p>
               <p className="text-lg portrait:text-xl font-black tracking-tighter">{totalTarget.toLocaleString()} <span className="text-[10px] font-medium opacity-30">F</span></p>
             </Card>
-            <Card variant="premium" className="p-5 portrait:p-7">
-              <div className="h-10 w-10 portrait:h-12 portrait:w-12 rounded-[18px] portrait:rounded-[20px] bg-orange-500/10 text-orange-500 flex items-center justify-center mb-4 portrait:mb-5">
+            <Card variant="premium" className="p-5 portrait:p-7 group hover:bg-white transition-all duration-300">
+              <div className="h-10 w-10 portrait:h-12 portrait:w-12 rounded-[18px] portrait:rounded-[20px] bg-orange-500/10 text-orange-500 flex items-center justify-center mb-4 portrait:mb-5 group-hover:scale-110 transition-transform">
                 <ArrowUpRight className="h-5 w-5 portrait:h-6 portrait:w-6" />
               </div>
               <p className="text-[9px] portrait:text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] mb-1.5">Restant</p>
@@ -169,7 +169,7 @@ export default function MobileSavingsApp() {
           </div>
         </div>
 
-        {/* Section Droite (Scrollable en paysage) : Goals List */}
+        {/* Section Droite : Goals List */}
         <section className="space-y-6 pt-2 portrait:pb-0 landscape:flex-1 landscape:max-h-[calc(100vh-120px)] landscape:overflow-y-auto landscape:hide-scrollbar landscape:pr-4">
           <div className="flex justify-between items-end landscape:sticky landscape:top-0 landscape:bg-neutral-50/95 landscape:backdrop-blur-md landscape:z-10 landscape:pb-4">
             <div>
@@ -209,7 +209,7 @@ export default function MobileSavingsApp() {
         </section>
       </main>
 
-      {/* Navigation Basse Adaptative */}
+      {/* Navigation Basse */}
       <nav className="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-[45px] border-t border-white/60 shadow-[0_-20px_60px_rgba(0,0,0,0.08)] px-4 portrait:px-8 z-50 safe-bottom">
         <div className="flex items-center justify-between h-16 portrait:h-20 max-w-2xl mx-auto">
           <div className="flex items-center gap-4 portrait:gap-6">
