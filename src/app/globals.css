@@ -81,7 +81,6 @@
   }
 }
 
-/* Effet Liquid Glass Apple Style */
 .liquid-glass {
   @apply bg-white/40 backdrop-blur-[25px] border border-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.04)];
   position: relative;
@@ -103,6 +102,11 @@
   background: linear-gradient(135deg, #FF9500 0%, #FF5E00 100%);
 }
 
+.safe-area-container {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -115,7 +119,6 @@
   scrollbar-width: none;
 }
 
-/* Animations organiques */
 @keyframes fluid {
   0% { transform: scale(1); }
   50% { transform: scale(1.05); }

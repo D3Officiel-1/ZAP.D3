@@ -70,7 +70,7 @@ export default function MobileSavingsApp() {
   if (!isLoaded) return null;
 
   return (
-    <div className="flex flex-col min-h-screen text-neutral-900 pb-28 selection:bg-orange-100 bg-neutral-50/50">
+    <div className="flex flex-col min-h-screen text-neutral-900 pb-32 selection:bg-orange-100 bg-neutral-50/50 safe-area-container">
       {/* Header compact et stylé */}
       <header className="px-6 pt-8 pb-6 relative">
         <div className="absolute top-0 right-0 w-80 h-80 bg-orange-400/5 blur-[120px] -z-10 rounded-full" />
@@ -224,60 +224,62 @@ export default function MobileSavingsApp() {
         </section>
       </main>
 
-      {/* Apple-Style Glass Bottom Nav */}
-      <nav className="fixed bottom-8 inset-x-8 h-22 bg-white/80 backdrop-blur-[45px] border border-white/60 rounded-[44px] shadow-[0_40px_80px_rgba(0,0,0,0.15)] flex items-center justify-between px-8 z-50">
-        <div className="flex items-center gap-6">
-          <NavButton active={activeTab === 'home'} icon={Home} label="Accueil" onClick={() => setActiveTab('home')} />
-          <NavButton active={activeTab === 'history'} icon={History} label="Archives" onClick={() => setActiveTab('history')} />
-        </div>
-        
-        {/* Floating Action Button */}
-        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogTrigger asChild>
-            <motion.button 
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.9 }}
-              className="h-16 w-16 rounded-[26px] orange-gradient text-white shadow-[0_20px_40px_rgba(255,149,0,0.4)] flex items-center justify-center -mt-24 border-[6px] border-white active:scale-90 transition-all z-20"
-            >
-              <Plus className="h-8 w-8 stroke-[3]" />
-            </motion.button>
-          </DialogTrigger>
-          <DialogContent className="rounded-[48px] border-none bg-white/95 backdrop-blur-3xl p-10 max-w-[92vw] sm:max-w-md shadow-2xl">
-            <DialogHeader>
-              <DialogTitle className="text-3xl font-[900] tracking-tighter">Nouveau Projet</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleAddGoal} className="space-y-8 pt-6">
-              <div className="space-y-3">
-                <Label className="font-black text-[11px] tracking-[0.2em] text-neutral-400 uppercase ml-3">Quel est ton projet ?</Label>
-                <Input 
-                  placeholder="ex: Maison à Cocody, Dot, Business..."
-                  value={newGoal.name}
-                  onChange={e => setNewGoal({...newGoal, name: e.target.value})}
-                  required
-                  className="rounded-[28px] bg-neutral-50/50 border-neutral-100 h-16 px-7 focus:ring-orange-500/20"
-                />
-              </div>
-              <div className="space-y-3">
-                <Label className="font-black text-[11px] tracking-[0.2em] text-neutral-400 uppercase ml-3">Montant cible (FCFA)</Label>
-                <Input 
-                  type="number"
-                  placeholder="5.000.000"
-                  value={newGoal.target}
-                  onChange={e => setNewGoal({...newGoal, target: e.target.value})}
-                  required
-                  className="rounded-[28px] bg-neutral-50/50 border-neutral-100 h-16 px-7 focus:ring-orange-500/20"
-                />
-              </div>
-              <Button type="submit" className="w-full h-16 rounded-[28px] text-lg font-black shadow-2xl transition-all active:scale-95">
-                Lancer le projet 🇨🇮
-              </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
+      {/* Apple-Style Glass Bottom Nav - Integrated Safe Areas */}
+      <nav className="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-[45px] border-t border-white/60 shadow-[0_-20px_60px_rgba(0,0,0,0.08)] px-8 z-50 safe-bottom">
+        <div className="flex items-center justify-between h-20 max-w-md mx-auto">
+          <div className="flex items-center gap-6">
+            <NavButton active={activeTab === 'home'} icon={Home} label="Accueil" onClick={() => setActiveTab('home')} />
+            <NavButton active={activeTab === 'history'} icon={History} label="Archives" onClick={() => setActiveTab('history')} />
+          </div>
+          
+          {/* Floating Action Button */}
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogTrigger asChild>
+              <motion.button 
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.9 }}
+                className="h-16 w-16 rounded-[26px] orange-gradient text-white shadow-[0_20px_40px_rgba(255,149,0,0.4)] flex items-center justify-center -mt-16 border-[6px] border-neutral-50 active:scale-90 transition-all z-20"
+              >
+                <Plus className="h-8 w-8 stroke-[3]" />
+              </motion.button>
+            </DialogTrigger>
+            <DialogContent className="rounded-[48px] border-none bg-white/95 backdrop-blur-3xl p-10 max-w-[92vw] sm:max-w-md shadow-2xl">
+              <DialogHeader>
+                <DialogTitle className="text-3xl font-[900] tracking-tighter">Nouveau Projet</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleAddGoal} className="space-y-8 pt-6">
+                <div className="space-y-3">
+                  <Label className="font-black text-[11px] tracking-[0.2em] text-neutral-400 uppercase ml-3">Quel est ton projet ?</Label>
+                  <Input 
+                    placeholder="ex: Maison à Cocody, Dot, Business..."
+                    value={newGoal.name}
+                    onChange={e => setNewGoal({...newGoal, name: e.target.value})}
+                    required
+                    className="rounded-[28px] bg-neutral-50/50 border-neutral-100 h-16 px-7 focus:ring-orange-500/20"
+                  />
+                </div>
+                <div className="space-y-3">
+                  <Label className="font-black text-[11px] tracking-[0.2em] text-neutral-400 uppercase ml-3">Montant cible (FCFA)</Label>
+                  <Input 
+                    type="number"
+                    placeholder="5.000.000"
+                    value={newGoal.target}
+                    onChange={e => setNewGoal({...newGoal, target: e.target.value})}
+                    required
+                    className="rounded-[28px] bg-neutral-50/50 border-neutral-100 h-16 px-7 focus:ring-orange-500/20"
+                  />
+                </div>
+                <Button type="submit" className="w-full h-16 rounded-[28px] text-lg font-black shadow-2xl transition-all active:scale-95">
+                  Lancer le projet 🇨🇮
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
 
-        <div className="flex items-center gap-6">
-          <NavButton active={activeTab === 'stats'} icon={LayoutGrid} label="Stats" onClick={() => setActiveTab('stats')} />
-          <NavButton active={activeTab === 'settings'} icon={Settings} label="Réglages" onClick={() => setActiveTab('settings')} />
+          <div className="flex items-center gap-6">
+            <NavButton active={activeTab === 'stats'} icon={LayoutGrid} label="Stats" onClick={() => setActiveTab('stats')} />
+            <NavButton active={activeTab === 'settings'} icon={Settings} label="Réglages" onClick={() => setActiveTab('settings')} />
+          </div>
         </div>
       </nav>
     </div>
@@ -287,7 +289,7 @@ export default function MobileSavingsApp() {
 function NavButton({ icon: Icon, label, active, onClick }: { icon: any, label: string, active: boolean, onClick: () => void }) {
   return (
     <button onClick={onClick} className={cn(
-      "flex flex-col items-center gap-1.5 transition-all duration-500 py-2",
+      "flex flex-col items-center gap-1.5 transition-all duration-500 py-2 min-w-[60px]",
       active ? "text-orange-500 scale-110" : "text-neutral-300 hover:text-neutral-400"
     )}>
       <Icon className={cn("h-6 w-6", active && "stroke-[2.5]")} />
