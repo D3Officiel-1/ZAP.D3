@@ -52,6 +52,20 @@ export default function MobileSavingsApp() {
 
   const overallProgress = totalTarget > 0 ? (totalSaved / totalTarget) * 100 : 0;
 
+  const handleAddGoal = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newGoal.name || !newGoal.target) return;
+    
+    addGoal(newGoal.name, parseFloat(newGoal.target), newGoal.category);
+    setNewGoal({ name: '', target: '', category: 'Personnel' });
+    setIsAddDialogOpen(false);
+    
+    toast({
+      title: "Projet lancé ! 🇨🇮",
+      description: `L'objectif "${newGoal.name}" a été créé avec succès.`,
+    });
+  };
+
   if (!isLoaded) return null;
 
   return (
