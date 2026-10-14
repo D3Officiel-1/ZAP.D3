@@ -64,7 +64,7 @@ export default function MobileSavingsApp() {
   if (!isLoaded) return null;
 
   return (
-    <div className="flex flex-col min-h-screen text-neutral-900 pb-24 portrait:pb-32 landscape:pb-0 landscape:pl-20 selection:bg-orange-100 bg-neutral-50/50 safe-area-container transition-all duration-500 overflow-x-hidden">
+    <div className="flex flex-col min-h-screen text-neutral-900 pb-24 portrait:pb-32 landscape:pb-0 landscape:pr-20 selection:bg-orange-100 bg-neutral-50/50 safe-area-container transition-all duration-500 overflow-x-hidden">
       {/* Header Adaptatif */}
       <header className="px-6 relative transition-all duration-500 pt-8 pb-6 landscape:pt-4 landscape:pb-2">
         <div className="absolute top-0 right-0 w-80 h-80 bg-orange-400/5 blur-[120px] -z-10 rounded-full" />
@@ -211,11 +211,11 @@ export default function MobileSavingsApp() {
         </section>
       </main>
 
-      {/* Navigation Adaptative (Portrait: Basse | Paysage: Latérale) */}
+      {/* Navigation Adaptative (Portrait: Basse | Paysage: Latérale Droite) */}
       <nav className={cn(
         "fixed bg-white/80 backdrop-blur-[45px] border-white/60 shadow-[0_-20px_60px_rgba(0,0,0,0.08)] z-50 transition-all duration-500",
         "portrait:bottom-0 portrait:inset-x-0 portrait:h-20 portrait:border-t portrait:px-8 portrait:safe-bottom",
-        "landscape:left-0 landscape:inset-y-0 landscape:w-20 landscape:border-r landscape:flex-col landscape:py-8 landscape:safe-area-container"
+        "landscape:right-0 landscape:inset-y-0 landscape:w-20 landscape:border-l landscape:flex-col landscape:py-8 landscape:safe-area-container"
       )}>
         <div className={cn(
           "flex items-center justify-between h-full max-w-2xl mx-auto transition-all",
