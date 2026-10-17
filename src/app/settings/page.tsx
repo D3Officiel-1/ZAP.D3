@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { 
   Bell, 
   ChevronRight, 
-  Globe, 
+  EyeOff, 
   Trash2, 
   Info, 
   Mail, 
@@ -35,6 +35,7 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const [notifications, setNotifications] = useState(true);
   const [biometrics, setBiometrics] = useState(true);
+  const [privacyMode, setPrivacyMode] = useState(false);
 
   const handleResetData = () => {
     localStorage.clear();
@@ -79,16 +80,16 @@ export default function SettingsPage() {
               right={<Switch checked={notifications} onCheckedChange={setNotifications} />}
             />
             <SettingsItem 
+              icon={EyeOff} 
+              label="Mode Discret" 
+              description="Masquer les soldes sur l'accueil"
+              right={<Switch checked={privacyMode} onCheckedChange={setPrivacyMode} />}
+            />
+            <SettingsItem 
               icon={Wallet} 
               label="Devise par défaut" 
               description="Franc CFA (XOF)"
               right={<span className="text-[10px] font-black text-orange-500 bg-orange-50 px-2.5 py-1 rounded-lg">FCFA</span>}
-            />
-            <SettingsItem 
-              icon={Globe} 
-              label="Langue" 
-              description="Français (Côte d'Ivoire)"
-              right={<ChevronRight className="h-4 w-4 text-neutral-300" />}
             />
           </div>
         </section>
