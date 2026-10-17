@@ -20,7 +20,10 @@ export function AppShell({ children }: AppShellProps) {
       isGoalPage ? "bg-white" : "safe-area-all bg-transparent portrait:pb-28 landscape:pr-28"
     )}>
       <Header />
-      <main className="flex-1 px-5 pb-4 overflow-y-auto hide-scrollbar">
+      <main className={cn(
+        "flex-1 px-5 pb-4 overflow-y-auto hide-scrollbar",
+        isGoalPage && "safe-area-container landscape:max-w-5xl landscape:mx-auto landscape:px-16"
+      )}>
         {children}
       </main>
       <NavigationDock />
