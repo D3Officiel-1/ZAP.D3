@@ -138,14 +138,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
         </div>
       </motion.div>
 
-      {/* BACK BUTTON (Floating) */}
-      <button 
-        onClick={() => router.push('/')}
-        className="fixed top-6 left-6 z-[60] h-10 w-10 rounded-full bg-white/80 backdrop-blur-md border border-neutral-100 flex items-center justify-center shadow-sm active:scale-90 transition-transform"
-      >
-        <ChevronLeft className="h-5 w-5 text-neutral-900" />
-      </button>
-
       <div className="flex flex-col landscape:flex-row h-full w-full overflow-hidden">
         
         {/* LANDSCAPE SIDEBAR */}
