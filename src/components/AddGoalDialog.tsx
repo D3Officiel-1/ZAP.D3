@@ -70,22 +70,22 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
         </motion.button>
       </DialogTrigger>
       
-      <DialogContent className="p-0 border-none bg-white max-w-none w-screen h-[100dvh] flex flex-col rounded-none overflow-hidden">
+      {/* [&>button]:hidden masque le bouton X par défaut du DialogContent */}
+      <DialogContent className="p-0 border-none bg-white max-w-none w-screen h-[100dvh] flex flex-col rounded-none overflow-hidden [&>button]:hidden">
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col p-6 safe-area-all">
-          {/* Header minimaliste */}
+          {/* Header aligné : Titre à gauche, bouton X à droite */}
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-lg font-[1000] tracking-tighter leading-none text-neutral-900">
               Nouveau Projet<span className="text-orange-500">.</span>
             </h2>
             <DialogClose asChild>
-              <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 bg-neutral-100 hover:bg-neutral-200 border-none">
+              <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 bg-neutral-100 hover:bg-neutral-200 border-none shrink-0">
                 <X className="h-4 w-4 text-neutral-500" />
               </Button>
             </DialogClose>
           </div>
 
           <div className="space-y-4 flex-1">
-            {/* Input plus compacts pour iPhone 12 */}
             <Input 
               placeholder="Nom du projet (ex: iPhone 16 Pro)"
               value={name}
@@ -103,7 +103,6 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
               className="h-12 text-xl font-[1000] tracking-tighter bg-neutral-50 border-none shadow-none rounded-2xl px-5 tabular-nums focus-visible:ring-orange-500/10"
             />
 
-            {/* Section Catégorie réinventée : Bulles magnétiques */}
             <div className="space-y-4 pt-4">
               <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">
                 Catégorie
