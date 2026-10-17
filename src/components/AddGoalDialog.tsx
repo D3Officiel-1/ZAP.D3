@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
   Plus, 
   X, 
-  Target, 
   Sparkles, 
   Briefcase, 
   Heart, 
@@ -71,26 +70,23 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
         </motion.button>
       </DialogTrigger>
       
-      <DialogContent className="p-0 border-none bg-neutral-50/98 backdrop-blur-3xl max-w-none w-screen h-[100dvh] flex flex-col rounded-none overflow-hidden">
+      <DialogContent className="p-0 border-none bg-white max-w-none w-screen h-[100dvh] flex flex-col rounded-none overflow-hidden">
         <div className="absolute top-0 right-0 p-4 z-50">
           <DialogClose asChild>
-            <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 ios-glass border-white/20">
-              <X className="h-5 w-5" />
+            <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 bg-neutral-100 hover:bg-neutral-200 border-none">
+              <X className="h-5 w-5 text-neutral-500" />
             </Button>
           </DialogClose>
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col p-6 pt-16 safe-area-all">
           <motion.div 
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="space-y-1 mb-8"
+            className="mb-8"
           >
-            <div className="h-10 w-10 rounded-xl orange-gradient flex items-center justify-center mb-3 shadow-md">
-              <Target className="h-5 w-5" />
-            </div>
-            <h2 className="text-3xl font-[1000] tracking-tighter leading-none text-neutral-900">
-              Nouveau<br /><span className="text-orange-500">Projet.</span>
+            <h2 className="text-2xl font-[1000] tracking-tighter leading-none text-neutral-900">
+              Nouveau Projet <span className="text-orange-500">.</span>
             </h2>
           </motion.div>
 
@@ -104,7 +100,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
                 value={name}
                 onChange={e => setName(e.target.value)}
                 required
-                className="h-14 text-lg font-bold bg-white border-none shadow-sm rounded-2xl px-5 focus-visible:ring-orange-500/10"
+                className="h-14 text-lg font-bold bg-neutral-50 border-none shadow-none rounded-2xl px-5 focus-visible:ring-orange-500/10"
               />
             </div>
 
@@ -118,7 +114,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
                 value={target}
                 onChange={e => setTarget(e.target.value)}
                 required
-                className="h-14 text-2xl font-[1000] tracking-tighter bg-white border-none shadow-sm rounded-2xl px-5 tabular-nums focus-visible:ring-orange-500/10"
+                className="h-14 text-2xl font-[1000] tracking-tighter bg-neutral-50 border-none shadow-none rounded-2xl px-5 tabular-nums focus-visible:ring-orange-500/10"
               />
             </div>
 
@@ -137,7 +133,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
                       onClick={() => setCategory(cat.id)}
                       className={cn(
                         "flex-shrink-0 flex flex-col items-center gap-1.5 p-3 rounded-2xl transition-all duration-300 min-w-[80px]",
-                        isActive ? "bg-orange-500 text-white shadow-lg scale-105" : "bg-white text-neutral-400"
+                        isActive ? "bg-orange-500 text-white shadow-lg scale-105" : "bg-neutral-50 text-neutral-400"
                       )}
                     >
                       <div className={cn(
