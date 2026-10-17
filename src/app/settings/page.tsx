@@ -5,13 +5,8 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Bell, 
-  ShieldCheck, 
   ChevronRight, 
-  User, 
   Globe, 
-  Moon, 
-  Database, 
-  LogOut, 
   Trash2, 
   Info, 
   Mail, 
@@ -70,30 +65,8 @@ export default function SettingsPage() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-      className="space-y-8 pb-32"
+      className="space-y-8 pb-32 pt-4"
     >
-      {/* Profile Header */}
-      <section className="flex flex-col items-center text-center space-y-4 px-1 pt-4">
-        <div className="relative">
-          <div className="h-24 w-24 rounded-[32px] orange-gradient p-1 shadow-2xl">
-            <div className="h-full w-full rounded-[28px] bg-white flex items-center justify-center">
-              <User className="h-10 w-10 text-orange-500" />
-            </div>
-          </div>
-          <motion.div 
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full bg-emerald-500 border-4 border-neutral-50 flex items-center justify-center"
-          >
-            <ShieldCheck className="h-4 w-4 text-white" />
-          </motion.div>
-        </div>
-        <div>
-          <h2 className="text-2xl font-[1000] tracking-tighter">Épargnant Ivoirien</h2>
-          <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest mt-1">Membre Premium • Abidjan, CI</p>
-        </div>
-      </section>
-
       {/* App Configuration */}
       <div className="space-y-6">
         <section className="space-y-2">
@@ -232,4 +205,3 @@ function SettingsItem({ icon: Icon, label, description, right, onClick }: any) {
     </div>
   );
 }
-
