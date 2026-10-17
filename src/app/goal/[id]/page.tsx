@@ -1,4 +1,4 @@
-#'use client';
+'use client';
 
 import React, { use } from 'react';
 import { useRouter } from 'next/navigation';
@@ -46,7 +46,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   }
 
   const progress = (goal.currentAmount / goal.targetAmount) * 100;
-  const remaining = Math.max(0, goal.targetAmount - goal.currentAmount);
   
   const daysLeft = goal.targetDate 
     ? differenceInDays(new Date(goal.targetDate), new Date()) 
@@ -70,7 +69,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
         >
           <div className="space-y-5 flex flex-col items-center landscape:items-start max-w-sm mx-auto landscape:mx-0">
             <div className="space-y-0.5 text-center landscape:text-left">
-              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300">Mon Objectif</p>
               <h1 className="text-3xl landscape:text-5xl font-[1000] tracking-tighter leading-none text-neutral-900 break-words">
                 {goal.name}
               </h1>
@@ -123,7 +121,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
         </motion.div>
 
         {/* SECTION DROITE / CONTENU & HISTORIQUE */}
-        <div className="flex-1 p-6 landscape:p-10 overflow-y-auto overscroll-contain hide-scrollbar bg-neutral-50/20">
+        <div className="flex-1 p-6 landscape:p-10 overflow-y-auto overscroll-contain hide-scrollbar bg-white">
           <div className="max-w-xl mx-auto space-y-10 pb-12">
             
             {/* Bento-style Info Cards */}
