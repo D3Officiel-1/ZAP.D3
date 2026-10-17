@@ -21,8 +21,10 @@ export function AppShell({ children }: AppShellProps) {
     )}>
       <Header />
       <main className={cn(
-        "flex-1 px-5 pb-4 overflow-y-auto hide-scrollbar",
-        isGoalPage && "safe-area-container landscape:max-w-none landscape:mx-0 landscape:px-0"
+        "flex-1 hide-scrollbar",
+        isGoalPage 
+          ? "overflow-hidden h-dvh" // On bloque le scroll ici pour laisser la page gérer le sien
+          : "px-5 pb-4 overflow-y-auto"
       )}>
         {children}
       </main>

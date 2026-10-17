@@ -33,7 +33,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     isLoaded 
   } = useSavingsGoals();
 
-  // Scroll animations
+  // Scroll animations linked to the container
   const { scrollY } = useScroll({
     container: containerRef,
   });
@@ -59,13 +59,13 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     );
   }
 
-  const progress = (goal.currentAmount / goal.targetAmount) * 100;
+  const progress = goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : 0;
   const clampedProgress = Math.min(100, Math.max(0, progress));
   const daysLeft = goal.targetDate 
     ? differenceInDays(new Date(goal.targetDate), new Date()) 
     : null;
 
-  // SVG Circle Constants (circumference for r=45 is ~282.7)
+  // SVG Circle Constants for a real functional progress ring
   const radius = 45;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (clampedProgress / 100) * circumference;
@@ -85,15 +85,17 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
         className="fixed top-0 left-0 right-0 z-50 h-16 bg-white/80 backdrop-blur-xl border-b border-neutral-100 flex items-center px-5 landscape:hidden pointer-events-none"
       >
         <div className="flex-1 text-center">
-          <p className="text-[10px] font-black uppercase tracking-widest text-neutral-900">{goal.name}</p>
-          <div className="flex items-center justify-center gap-2">
-            <div className="h-1 w-20 bg-neutral-100 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-orange-500 transition-all duration-1000" 
-                style={{ width: `${clampedProgress}%` }} 
+          <p className="text-[10px] font-[1000] uppercase tracking-widest text-neutral-900">{goal.name}</p>
+          <div className="flex items-center justify-center gap-2 mt-1">
+            <div className="h-1 w-24 bg-neutral-100 rounded-full overflow-hidden">
+              <motion.div 
+                initial={{ width: 0 }}
+                animate={{ width: `${clampedProgress}%` }}
+                className="h-full bg-orange-500" 
+                transition={{ duration: 1 }}
               />
             </div>
-            <span className="text-[8px] font-black text-orange-500">{Math.round(progress)}%</span>
+            <span className="text-[9px] font-black text-orange-500">{Math.round(progress)}%</span>
           </div>
         </div>
       </motion.div>
@@ -111,14 +113,14 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   cx="50" cy="50" r={radius} 
                   fill="transparent" 
                   stroke="currentColor" 
-                  strokeWidth="2" 
+                  strokeWidth="2.5" 
                   className="text-neutral-50" 
                 />
                 <motion.circle 
                   cx="50" cy="50" r={radius} 
                   fill="transparent" 
                   stroke="currentColor" 
-                  strokeWidth="3" 
+                  strokeWidth="3.5" 
                   className="text-orange-500"
                   strokeDasharray={circumference}
                   initial={{ strokeDashoffset: circumference }}
@@ -128,7 +130,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 />
               </svg>
               <div className="flex flex-col items-center">
-                <span className="text-5xl font-[1000] text-neutral-900 tracking-tighter">
+                <span className="text-4xl font-[1000] text-neutral-900 tracking-tighter">
                   {Math.round(progress)}<span className="text-xl opacity-20">%</span>
                 </span>
               </div>
@@ -139,7 +141,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
                 <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest leading-none">FCFA</span>
               </div>
-              <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest opacity-80">Cible: {goal.targetAmount.toLocaleString()} F</p>
+              <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest opacity-80">Objectif: {goal.targetAmount.toLocaleString()} F</p>
             </div>
           </div>
         </div>
@@ -162,14 +164,14 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   cx="50" cy="50" r={radius} 
                   fill="transparent" 
                   stroke="currentColor" 
-                  strokeWidth="1.5" 
+                  strokeWidth="2" 
                   className="text-neutral-50" 
                 />
                 <motion.circle 
                   cx="50" cy="50" r={radius} 
                   fill="transparent" 
                   stroke="currentColor" 
-                  strokeWidth="2.5" 
+                  strokeWidth="3" 
                   className="text-orange-500"
                   strokeDasharray={circumference}
                   initial={{ strokeDashoffset: circumference }}
@@ -190,17 +192,17 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
                 <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">FCFA</span>
               </div>
-              <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {goal.targetAmount.toLocaleString()} F</p>
+              <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Cible: {goal.targetAmount.toLocaleString()} F</p>
             </div>
           </motion.div>
 
           {/* MAIN CONTENT AREA */}
-          <div className="max-w-xl mx-auto portrait:px-6 portrait:pb-24 landscape:p-12 space-y-12">
+          <div className="max-w-xl mx-auto portrait:px-6 portrait:pb-24 landscape:p-12 space-y-10">
             
             {/* Quick Stats (Bento) */}
             <div className="grid grid-cols-2 gap-4">
               <motion.div 
-                whileHover={{ y: -4, scale: 1.02 }}
+                whileHover={{ y: -4 }}
                 className="relative overflow-hidden ios-glass p-6 rounded-[32px] border-white/60 shadow-lg space-y-3 group cursor-default"
               >
                 <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
@@ -225,7 +227,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               </motion.div>
 
               <motion.div 
-                whileHover={{ y: -4, scale: 1.02 }}
+                whileHover={{ y: -4 }}
                 className="relative overflow-hidden ios-glass p-6 rounded-[32px] border-white/60 shadow-lg space-y-3 group cursor-default"
               >
                 <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
@@ -251,7 +253,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               <div className="absolute -top-10 -right-10 w-32 h-32 bg-orange-500/5 blur-3xl rounded-full" />
               
               <div className="text-center space-y-2 relative z-10">
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400">Transaction Rapide</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400">Montant</p>
                 <div className="flex items-baseline justify-center gap-2">
                   <Input 
                     type="number" 
