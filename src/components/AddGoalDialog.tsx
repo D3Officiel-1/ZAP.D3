@@ -71,24 +71,18 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
       </DialogTrigger>
       
       <DialogContent className="p-0 border-none bg-white max-w-none w-screen h-[100dvh] flex flex-col rounded-none overflow-hidden">
-        <div className="absolute top-0 right-0 p-4 z-50">
-          <DialogClose asChild>
-            <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 bg-neutral-100 hover:bg-neutral-200 border-none">
-              <X className="h-5 w-5 text-neutral-500" />
-            </Button>
-          </DialogClose>
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col p-6 pt-16 safe-area-all">
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <h2 className="text-2xl font-[1000] tracking-tighter leading-none text-neutral-900">
-              Nouveau Projet <span className="text-orange-500">.</span>
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col p-6 safe-area-all">
+          {/* Header with Title and Close button on the same line */}
+          <div className="flex justify-between items-center mb-8">
+            <h2 className="text-xl font-[1000] tracking-tighter leading-none text-neutral-900">
+              Nouveau Projet<span className="text-orange-500">.</span>
             </h2>
-          </motion.div>
+            <DialogClose asChild>
+              <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 bg-neutral-100 hover:bg-neutral-200 border-none">
+                <X className="h-5 w-5 text-neutral-500" />
+              </Button>
+            </DialogClose>
+          </div>
 
           <div className="space-y-6 flex-1">
             <div className="space-y-2">
