@@ -160,26 +160,53 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           {/* MAIN CONTENT AREA */}
           <div className="max-w-xl mx-auto portrait:px-6 portrait:pb-24 landscape:p-12 space-y-12">
             
-            {/* Quick Stats (Bento) */}
+            {/* Quick Stats (Bento) - Reinvented */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-neutral-50 p-6 rounded-[32px] border border-neutral-100 shadow-sm space-y-1 group hover:bg-white hover:shadow-xl transition-all duration-500 cursor-default">
-                <div className="flex items-center gap-2 text-neutral-400">
-                  <Clock className="h-4 w-4" />
-                  <span className="text-[9px] font-black uppercase tracking-widest">Échéance</span>
+              <motion.div 
+                whileHover={{ y: -4, scale: 1.02 }}
+                className="relative overflow-hidden ios-glass p-6 rounded-[32px] border-white/60 shadow-lg space-y-3 group cursor-default"
+              >
+                <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                  <Clock className="h-12 w-12 text-orange-500" />
                 </div>
-                <p className="text-xl font-[1000] tracking-tight text-neutral-900">
-                  {daysLeft !== null 
-                    ? (daysLeft > 0 ? `${daysLeft} j.` : 'Terminé')
-                    : 'Libre'}
-                </p>
-              </div>
-              <div className="bg-neutral-50 p-6 rounded-[32px] border border-neutral-100 shadow-sm space-y-1 group hover:bg-white hover:shadow-xl transition-all duration-500 cursor-default">
-                <div className="flex items-center gap-2 text-neutral-400">
-                  <TrendingUp className="h-4 w-4" />
-                  <span className="text-[9px] font-black uppercase tracking-widest">Mouvements</span>
+                <div className="space-y-1 relative z-10">
+                  <div className="flex items-center gap-2 text-orange-500">
+                    <Clock className="h-3.5 w-3.5 stroke-[3]" />
+                    <span className="text-[8px] font-black uppercase tracking-[0.2em]">Échéance</span>
+                  </div>
+                  <div className="flex items-baseline gap-1">
+                    <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">
+                      {daysLeft !== null 
+                        ? (daysLeft > 0 ? daysLeft : '0')
+                        : '∞'}
+                    </p>
+                    <span className="text-[9px] font-black text-neutral-400 uppercase tracking-widest">
+                      {daysLeft !== null && daysLeft > 0 ? 'jours' : (daysLeft === null ? '' : 'fini')}
+                    </span>
+                  </div>
                 </div>
-                <p className="text-xl font-[1000] tracking-tight text-neutral-900">{goalTransactions.length} étapes</p>
-              </div>
+              </motion.div>
+
+              <motion.div 
+                whileHover={{ y: -4, scale: 1.02 }}
+                className="relative overflow-hidden ios-glass p-6 rounded-[32px] border-white/60 shadow-lg space-y-3 group cursor-default"
+              >
+                <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                  <TrendingUp className="h-12 w-12 text-emerald-500" />
+                </div>
+                <div className="space-y-1 relative z-10">
+                  <div className="flex items-center gap-2 text-emerald-500">
+                    <TrendingUp className="h-3.5 w-3.5 stroke-[3]" />
+                    <span className="text-[8px] font-black uppercase tracking-[0.2em]">Activité</span>
+                  </div>
+                  <div className="flex items-baseline gap-1">
+                    <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">
+                      {goalTransactions.length}
+                    </p>
+                    <span className="text-[9px] font-black text-neutral-400 uppercase tracking-widest">étapes</span>
+                  </div>
+                </div>
+              </motion.div>
             </div>
 
             {/* Quick Actions */}
