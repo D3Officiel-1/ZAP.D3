@@ -331,9 +331,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                         <motion.div
                           drag="x"
                           dragConstraints={{ left: -100, right: 0 }}
-                          dragElastic={0.05}
+                          dragSnapToOrigin
+                          dragElastic={0.1}
                           onDragEnd={(_, info) => {
-                            if (info.offset.x < -60) {
+                            if (info.offset.x < -70) {
                               removeTransaction(t.id);
                             }
                           }}
