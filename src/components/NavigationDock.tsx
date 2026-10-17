@@ -43,7 +43,9 @@ export function NavigationDock() {
         <NavIcon active={pathname === '/history'} icon={History} label="Archives" onClick={() => handleTabChange('history')} />
       </div>
       
-      <AddGoalDialog onAddGoal={addGoal} />
+      <div className="flex items-center justify-center shrink-0">
+        <AddGoalDialog onAddGoal={addGoal} />
+      </div>
 
       <div className={cn(
         "flex items-center flex-1 justify-around",
@@ -79,12 +81,6 @@ function NavIcon({
           "h-6 w-6 transition-all duration-500", 
           active ? "text-orange-500 stroke-[3] scale-110" : "text-neutral-400 group-hover:text-neutral-600"
         )} />
-        {active && (
-          <motion.div 
-            layoutId="nav-glow" 
-            className="absolute -inset-4 bg-orange-500/20 blur-xl rounded-full -z-10" 
-          />
-        )}
       </div>
     </button>
   );
