@@ -42,19 +42,28 @@ export default function SettingsPage() {
   const [animations, setAnimations] = useState(true);
 
   const handleResetData = () => {
+    // Nettoyage complet du stockage local
     localStorage.clear();
+    
+    // Notification de succès
     toast({
       variant: "destructive",
-      title: "Données réinitialisées",
-      description: "Toutes vos données locales ont été effacées."
+      title: "Application réinitialisée 🇨🇮",
+      description: "Toutes vos données ont été effacées avec succès."
     });
-    setTimeout(() => window.location.reload(), 1000);
+    
+    // Redémarrage de l'application après un court délai pour laisser le toast s'afficher
+    setTimeout(() => {
+      window.location.href = '/';
+    }, 1500);
   };
 
   const handleExport = () => {
     const data = {
       goals: localStorage.getItem('savings-goals-local'),
-      history: localStorage.getItem('savings-history-local')
+      history: localStorage.getItem('savings-history-local'),
+      version: '3.1.0',
+      exportedAt: new Date().toISOString()
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -83,22 +92,20 @@ export default function SettingsPage() {
         if (data.history) localStorage.setItem('savings-history-local', data.history);
         
         toast({ 
-          title: "Importation réussie", 
-          description: "Vos données ont été restaurées avec succès." 
+          title: "Importation réussie 🇨🇮", 
+          description: "Vos projets et votre historique ont été restaurés." 
         });
         
-        // Refresh the app state
         setTimeout(() => window.location.reload(), 1000);
       } catch (error) {
         toast({
           variant: "destructive",
           title: "Erreur d'importation",
-          description: "Le fichier sélectionné est invalide."
+          description: "Le fichier JSON est invalide ou corrompu."
         });
       }
     };
     reader.readAsText(file);
-    // Reset input
     event.target.value = '';
   };
 
@@ -109,7 +116,6 @@ export default function SettingsPage() {
       transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
       className="space-y-8 pb-32 pt-4"
     >
-      {/* Hidden File Input for Import */}
       <input 
         type="file" 
         ref={fileInputRef} 
@@ -118,7 +124,6 @@ export default function SettingsPage() {
         className="hidden" 
       />
 
-      {/* App Configuration */}
       <div className="space-y-6">
         <section className="space-y-2">
           <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-400 px-5">Préférences</p>
@@ -173,7 +178,7 @@ export default function SettingsPage() {
             />
             <SettingsItem 
               icon={Sparkles} 
-              label="Effets Avancés" 
+              label="Effets Visuels" 
               description="Animations et flous dynamiques"
               right={<Switch checked={animations} onCheckedChange={setAnimations} />}
             />
@@ -186,15 +191,16 @@ export default function SettingsPage() {
             <SettingsItem 
               icon={Download} 
               label="Exporter mes données" 
-              description="Télécharger au format JSON"
+              description="Sauvegarder au format JSON"
               onClick={handleExport}
             />
             <SettingsItem 
               icon={Upload} 
               label="Importer des données" 
-              description="Restaurer depuis un fichier JSON"
+              description="Restaurer depuis une sauvegarde"
               onClick={handleImportClick}
             />
+            
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <div className="flex items-center justify-between px-6 py-4 active:bg-neutral-50/50 transition-colors cursor-pointer group">
@@ -204,23 +210,31 @@ export default function SettingsPage() {
                     </div>
                     <div className="space-y-0.5">
                       <span className="text-sm font-bold tracking-tight text-rose-500">Réinitialiser l'application</span>
-                      <p className="text-[10px] text-rose-400/70 font-medium">Effacer tous les projets et l'historique</p>
+                      <p className="text-[10px] text-rose-400/70 font-medium">Supprimer tous les projets et l'historique</p>
                     </div>
                   </div>
                 </div>
               </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-[40px] border-none p-8">
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="text-2xl font-[1000] tracking-tighter">Effacement total ?</AlertDialogTitle>
-                  <AlertDialogDescription className="text-sm font-medium leading-relaxed">
-                    Cette action supprimera définitivement tous tes projets et ton historique. C'est irréversible.
+              <AlertDialogContent className="rounded-[40px] border-none p-8 max-w-[90vw] mx-auto bg-white/95 backdrop-blur-2xl shadow-3xl">
+                <AlertDialogHeader className="space-y-3">
+                  <div className="h-16 w-16 bg-rose-50 rounded-[24px] flex items-center justify-center mx-auto mb-2">
+                    <Trash2 className="h-8 w-8 text-rose-500" />
+                  </div>
+                  <AlertDialogTitle className="text-2xl font-[1000] tracking-tighter text-center">Effacement total ?</AlertDialogTitle>
+                  <AlertDialogDescription className="text-sm font-medium leading-relaxed text-center text-neutral-500">
+                    Cette action est irréversible. Tous vos projets d'épargne et votre historique de transactions seront définitivement supprimés.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
-                <AlertDialogFooter className="mt-6">
-                  <AlertDialogCancel className="rounded-2xl border-none bg-neutral-100 font-bold">Annuler</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleResetData} className="rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold border-none">
-                    Tout supprimer
+                <AlertDialogFooter className="mt-8 flex flex-col gap-3 sm:flex-col">
+                  <AlertDialogAction 
+                    onClick={handleResetData} 
+                    className="w-full rounded-[20px] bg-rose-500 hover:bg-rose-600 text-white font-black h-14 border-none shadow-xl shadow-rose-500/20 text-sm uppercase tracking-widest"
+                  >
+                    Confirmer la suppression
                   </AlertDialogAction>
+                  <AlertDialogCancel className="w-full rounded-[20px] border-none bg-neutral-100 font-bold h-12 text-[10px] uppercase tracking-widest text-neutral-500">
+                    Annuler
+                  </AlertDialogCancel>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
