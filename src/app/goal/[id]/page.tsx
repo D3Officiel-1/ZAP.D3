@@ -73,7 +73,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="h-dvh w-full bg-white overflow-hidden select-none font-sans relative">
       
-      {/* PORTRAIT: STICKY COMPACT HEADER (Native feel) */}
+      {/* PORTRAIT: STICKY COMPACT HEADER */}
       <motion.div 
         style={{ opacity: compactHeaderOpacity, y: compactHeaderY }}
         className="fixed top-0 left-0 right-0 z-50 h-16 bg-white/80 backdrop-blur-xl border-b border-neutral-100 flex items-center px-5 landscape:hidden pointer-events-none"
@@ -91,7 +91,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
       <div className="flex flex-col landscape:flex-row h-full w-full overflow-hidden">
         
-        {/* LANDSCAPE SIDEBAR (Fixed) */}
+        {/* LANDSCAPE SIDEBAR */}
         <div className="hidden landscape:flex w-[35%] h-full bg-white border-r border-neutral-100 z-10 flex-col justify-center items-center p-8 shrink-0">
           <div className="space-y-6 max-w-sm w-full text-center">
             <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-[0.9]">{goal.name}</h1>
@@ -121,12 +121,12 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           </div>
         </div>
 
-        {/* UNIQUE SCROLLABLE CONTAINER (Portrait & Landscape Right side) */}
+        {/* UNIQUE SCROLLABLE CONTAINER */}
         <div 
           ref={containerRef}
           className="flex-1 overflow-y-auto overscroll-none hide-scrollbar bg-white h-full"
         >
-          {/* Portrait Hero: INSIDE THE SCROLLABLE FLOW */}
+          {/* Portrait Hero */}
           <motion.div 
             style={{ opacity: headerOpacity, scale: headerScale }}
             className="portrait:pt-16 portrait:pb-12 portrait:px-6 landscape:hidden flex flex-col items-center text-center"
@@ -160,7 +160,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           {/* MAIN CONTENT AREA */}
           <div className="max-w-xl mx-auto portrait:px-6 portrait:pb-24 landscape:p-12 space-y-12">
             
-            {/* Quick Stats (Bento) - Reinvented */}
+            {/* Quick Stats (Bento) */}
             <div className="grid grid-cols-2 gap-4">
               <motion.div 
                 whileHover={{ y: -4, scale: 1.02 }}
@@ -209,46 +209,63 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               </motion.div>
             </div>
 
-            {/* Quick Actions */}
-            <div className="space-y-6">
-              <div className="space-y-3">
-                <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 text-center">Verser ou Retirer</p>
-                <div className="flex gap-3">
+            {/* ACTION CENTER - Radically Reinvented */}
+            <div className="ios-glass p-8 rounded-[40px] border-white/60 shadow-2xl space-y-8 relative overflow-hidden group">
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-orange-500/5 blur-3xl rounded-full" />
+              
+              <div className="text-center space-y-2 relative z-10">
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400">Transaction Rapide</p>
+                <div className="flex items-baseline justify-center gap-2">
                   <Input 
                     type="number" 
-                    placeholder="Montant FCFA" 
+                    placeholder="0" 
                     value={updateVal}
                     onChange={e => setUpdateVal(e.target.value)}
-                    className="flex-1 rounded-[24px] h-14 px-6 text-base font-black bg-neutral-50 border-none shadow-inner focus-visible:ring-orange-500/20 tabular-nums"
+                    className="w-full max-w-[200px] bg-transparent border-none text-5xl font-[1000] tracking-tighter text-center focus-visible:ring-0 placeholder:text-neutral-100 tabular-nums h-auto p-0"
                   />
+                  <span className="text-xs font-black text-neutral-300 uppercase tracking-widest">FCFA</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3 relative z-10">
+                {[5000, 10000, 25000].map(amt => (
                   <Button 
-                    onClick={() => {
-                      if (!updateVal) return;
-                      const val = parseFloat(updateVal);
-                      updateAmount(goal.id, val);
-                      toast({ title: `+${val.toLocaleString()} F` });
-                      setUpdateVal('');
-                    }}
-                    className="h-14 w-14 rounded-[24px] orange-gradient shadow-lg"
+                    key={amt}
+                    onClick={() => setUpdateVal(amt.toString())}
+                    variant="outline"
+                    className="h-12 rounded-2xl bg-white/50 border-neutral-100 hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-all text-[10px] font-black uppercase tracking-widest shadow-sm"
                   >
-                    <ArrowUpRight className="h-5 w-5" />
+                    +{amt/1000}k
                   </Button>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[2000, 5000, 10000].map(amt => (
-                    <Button 
-                      key={amt}
-                      onClick={() => {
-                        updateAmount(goal.id, amt);
-                        toast({ title: `+${amt.toLocaleString()} F` });
-                      }}
-                      variant="outline"
-                      className="h-14 rounded-[20px] bg-neutral-50 border-neutral-100 hover:bg-orange-500 hover:text-white transition-all text-xs font-[1000]"
-                    >
-                      +{amt/1000}k
-                    </Button>
-                  ))}
-                </div>
+                ))}
+              </div>
+
+              <div className="flex gap-4 relative z-10">
+                <Button 
+                  onClick={() => {
+                    if (!updateVal) return;
+                    const val = parseFloat(updateVal);
+                    updateAmount(goal.id, val);
+                    toast({ title: `Versement de ${val.toLocaleString()} F` });
+                    setUpdateVal('');
+                  }}
+                  className="flex-1 h-16 rounded-[28px] orange-gradient shadow-xl shadow-orange-500/20 text-xs font-black uppercase tracking-[0.2em]"
+                >
+                  <ArrowUpRight className="mr-2 h-5 w-5" /> Verser
+                </Button>
+                <Button 
+                  variant="outline"
+                  onClick={() => {
+                    if (!updateVal) return;
+                    const val = parseFloat(updateVal);
+                    updateAmount(goal.id, -val);
+                    toast({ title: `Retrait de ${val.toLocaleString()} F` });
+                    setUpdateVal('');
+                  }}
+                  className="h-16 w-16 rounded-[28px] border-neutral-100 bg-white hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 transition-all flex items-center justify-center shadow-sm"
+                >
+                  <ArrowDownLeft className="h-6 w-6" />
+                </Button>
               </div>
             </div>
 
