@@ -18,6 +18,9 @@ export function NavigationDock() {
   const router = useRouter();
   const { addGoal } = useSavingsGoals();
 
+  // Ne pas afficher sur les pages de détails d'objectifs
+  if (pathname?.startsWith('/goal/')) return null;
+
   const handleTabChange = (tab: string) => {
     switch (tab) {
       case 'home': router.push('/'); break;

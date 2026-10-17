@@ -38,6 +38,9 @@ export function Header() {
     return () => clearInterval(interval);
   }, []);
 
+  // Ne pas afficher sur les pages de détails d'objectifs
+  if (pathname?.startsWith('/goal/')) return null;
+
   const getTitle = () => {
     switch (pathname) {
       case '/': return `${greeting}.`;
