@@ -1,4 +1,4 @@
-'use client';
+#'use client';
 
 import React, { use } from 'react';
 import { useRouter } from 'next/navigation';
@@ -62,21 +62,21 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     <div className="h-dvh w-full bg-white overflow-hidden overscroll-none select-none">
       <div className="flex flex-col landscape:flex-row h-full w-full overflow-hidden">
         
-        {/* SECTION GAUCHE / HERO APPLE MINIMALISTE */}
+        {/* SECTION GAUCHE / HERO COMPACT */}
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full landscape:w-[40%] p-8 landscape:p-12 flex flex-col justify-center bg-white relative shrink-0"
+          className="w-full landscape:w-[35%] p-6 landscape:p-10 flex flex-col justify-center bg-white relative shrink-0 border-b landscape:border-b-0 landscape:border-r border-neutral-100"
         >
-          <div className="space-y-8 flex flex-col items-center landscape:items-start max-w-sm mx-auto landscape:mx-0">
-            <div className="space-y-1 text-center landscape:text-left">
-              <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-300">Mon Objectif</p>
-              <h1 className="text-4xl landscape:text-6xl font-[1000] tracking-tighter leading-none text-neutral-900 break-words">
+          <div className="space-y-5 flex flex-col items-center landscape:items-start max-w-sm mx-auto landscape:mx-0">
+            <div className="space-y-0.5 text-center landscape:text-left">
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300">Mon Objectif</p>
+              <h1 className="text-3xl landscape:text-5xl font-[1000] tracking-tighter leading-none text-neutral-900 break-words">
                 {goal.name}
               </h1>
             </div>
 
-            <div className="relative h-48 w-48 landscape:h-64 landscape:w-64 flex items-center justify-center">
+            <div className="relative h-40 w-40 landscape:h-52 landscape:w-52 flex items-center justify-center">
               <svg className="absolute inset-0 h-full w-full -rotate-90">
                 <circle
                   cx="50%"
@@ -84,7 +84,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   r="46%"
                   fill="transparent"
                   stroke="currentColor"
-                  strokeWidth="3"
+                  strokeWidth="2.5"
                   className="text-neutral-50"
                 />
                 <circle
@@ -93,7 +93,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   r="46%"
                   fill="transparent"
                   stroke="currentColor"
-                  strokeWidth="3"
+                  strokeWidth="2.5"
                   className="text-orange-500"
                   strokeDasharray="289"
                   strokeDashoffset={289 - (289 * Math.min(100, progress)) / 100}
@@ -102,55 +102,55 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 />
               </svg>
               <div className="flex flex-col items-center">
-                <span className="text-5xl landscape:text-7xl font-[1000] text-neutral-900 tracking-tighter">
-                  {Math.round(progress)}<span className="text-2xl landscape:text-3xl opacity-20">%</span>
+                <span className="text-4xl landscape:text-6xl font-[1000] text-neutral-900 tracking-tighter">
+                  {Math.round(progress)}<span className="text-xl landscape:text-2xl opacity-20">%</span>
                 </span>
               </div>
             </div>
 
-            <div className="w-full space-y-2 text-center landscape:text-left">
+            <div className="w-full space-y-1 text-center landscape:text-left">
               <div className="flex items-baseline justify-center landscape:justify-start gap-1.5">
-                <span className="text-3xl landscape:text-4xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
+                <span className="text-2xl landscape:text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
                   {goal.currentAmount.toLocaleString()}
                 </span>
-                <span className="text-[10px] font-black text-neutral-300 uppercase tracking-widest">FCFA</span>
+                <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">FCFA</span>
               </div>
-              <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
-                sur une cible de {goal.targetAmount.toLocaleString()} F
+              <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">
+                Cible: {goal.targetAmount.toLocaleString()} F
               </p>
             </div>
           </div>
         </motion.div>
 
         {/* SECTION DROITE / CONTENU & HISTORIQUE */}
-        <div className="flex-1 p-8 landscape:p-12 overflow-y-auto overscroll-contain hide-scrollbar bg-neutral-50/20">
-          <div className="max-w-xl mx-auto space-y-12 pb-12">
+        <div className="flex-1 p-6 landscape:p-10 overflow-y-auto overscroll-contain hide-scrollbar bg-neutral-50/20">
+          <div className="max-w-xl mx-auto space-y-10 pb-12">
             
             {/* Bento-style Info Cards */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white p-6 rounded-[32px] border border-neutral-100/60 shadow-sm space-y-1">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-white p-5 rounded-[28px] border border-neutral-100/60 shadow-sm space-y-1">
                 <div className="flex items-center gap-2 text-neutral-400">
-                  <Clock className="h-4 w-4" />
-                  <span className="text-[9px] font-black uppercase tracking-widest">Échéance</span>
+                  <Clock className="h-3.5 w-3.5" />
+                  <span className="text-[8px] font-black uppercase tracking-widest">Échéance</span>
                 </div>
-                <p className="text-lg font-[1000] tracking-tight text-neutral-900">
+                <p className="text-base font-[1000] tracking-tight text-neutral-900">
                   {daysLeft !== null 
                     ? (daysLeft > 0 ? `${daysLeft} jours` : 'Terminé')
                     : 'Libre'}
                 </p>
               </div>
-              <div className="bg-white p-6 rounded-[32px] border border-neutral-100/60 shadow-sm space-y-1">
+              <div className="bg-white p-5 rounded-[28px] border border-neutral-100/60 shadow-sm space-y-1">
                 <div className="flex items-center gap-2 text-neutral-400">
-                  <TrendingUp className="h-4 w-4" />
-                  <span className="text-[9px] font-black uppercase tracking-widest">Progression</span>
+                  <TrendingUp className="h-3.5 w-3.5" />
+                  <span className="text-[8px] font-black uppercase tracking-widest">Progression</span>
                 </div>
-                <p className="text-lg font-[1000] tracking-tight text-neutral-900">{goalTransactions.length} étapes</p>
+                <p className="text-base font-[1000] tracking-tight text-neutral-900">{goalTransactions.length} étapes</p>
               </div>
             </div>
 
             {/* Quick Savings Actions */}
-            <div className="space-y-6">
-              <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Alimenter le projet</p>
+            <div className="space-y-5">
+              <p className="text-[9px] font-black uppercase tracking-widest text-neutral-400 px-1">Alimenter le projet</p>
               <div className="grid grid-cols-3 gap-3">
                 {[2000, 5000, 10000].map(amt => (
                   <Button 
@@ -160,53 +160,53 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                       toast({ title: `+${amt.toLocaleString()} F ajouté` });
                     }}
                     variant="outline"
-                    className="h-20 rounded-[28px] flex flex-col items-center justify-center gap-1 border-neutral-100 bg-white hover:bg-orange-500 hover:text-white hover:border-orange-500 group transition-all duration-500 shadow-sm"
+                    className="h-16 rounded-[24px] flex flex-col items-center justify-center gap-0.5 border-neutral-100 bg-white hover:bg-orange-500 hover:text-white hover:border-orange-500 group transition-all duration-500 shadow-sm"
                   >
-                    <span className="text-[10px] font-black opacity-30 group-hover:opacity-100 uppercase tracking-widest">AJOUTER</span>
-                    <span className="text-xl font-[1000] tracking-tighter">{amt/1000}k</span>
+                    <span className="text-[8px] font-black opacity-30 group-hover:opacity-100 uppercase tracking-widest">AJOUTER</span>
+                    <span className="text-lg font-[1000] tracking-tighter">{amt/1000}k</span>
                   </Button>
                 ))}
               </div>
             </div>
 
             {/* Transaction Timeline */}
-            <div className="space-y-6">
+            <div className="space-y-5">
               <div className="flex justify-between items-center px-1">
-                <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Historique</p>
+                <p className="text-[9px] font-black uppercase tracking-widest text-neutral-400">Historique</p>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {goalTransactions.length === 0 ? (
-                  <div className="py-20 text-center border-2 border-dashed border-neutral-100 rounded-[40px]">
-                    <p className="text-[10px] font-black text-neutral-300 uppercase tracking-[0.2em]">Aucun mouvement</p>
+                  <div className="py-16 text-center border-2 border-dashed border-neutral-100 rounded-[32px]">
+                    <p className="text-[9px] font-black text-neutral-300 uppercase tracking-[0.2em]">Aucun mouvement</p>
                   </div>
                 ) : (
                   goalTransactions.map((t) => (
                     <motion.div 
                       layout
                       key={t.id} 
-                      className="bg-white p-3 pr-5 rounded-[24px] border border-neutral-100/50 flex items-center justify-between group shadow-sm"
+                      className="bg-white p-3 pr-5 rounded-[20px] border border-neutral-100/50 flex items-center justify-between group shadow-sm"
                     >
-                      <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-3">
                         <div className={cn(
-                          "h-11 w-11 rounded-2xl flex items-center justify-center transition-colors",
+                          "h-10 w-10 rounded-xl flex items-center justify-center transition-colors",
                           t.amount > 0 ? 'bg-emerald-50 text-emerald-500' : 'bg-rose-50 text-rose-500'
                         )}>
-                          {t.amount > 0 ? <ArrowUpRight className="h-5 w-5" /> : <ArrowDownLeft className="h-5 w-5" />}
+                          {t.amount > 0 ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
                         </div>
                         <div className="space-y-0.5">
-                          <p className="text-xs font-[1000] text-neutral-900 uppercase tracking-tight">
+                          <p className="text-[11px] font-[1000] text-neutral-900 uppercase tracking-tight">
                             {t.amount > 0 ? 'Dépôt' : 'Retrait'}
                           </p>
-                          <p className="text-[9px] text-neutral-400 font-bold uppercase tracking-widest">
-                            {format(new Date(t.timestamp), 'dd MMMM • HH:mm', { locale: fr })}
+                          <p className="text-[8px] text-neutral-400 font-bold uppercase tracking-widest">
+                            {format(new Date(t.timestamp), 'dd MMM • HH:mm', { locale: fr })}
                           </p>
                         </div>
                       </div>
                       <p className={cn(
-                        "text-lg font-[1000] tracking-tighter",
+                        "text-base font-[1000] tracking-tighter",
                         t.amount > 0 ? 'text-emerald-600' : 'text-rose-600'
                       )}>
-                        {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">F</span>
+                        {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()} <span className="text-[9px] font-bold opacity-30">F</span>
                       </p>
                     </motion.div>
                   ))
@@ -215,13 +215,13 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             </div>
 
             {/* Danger Area */}
-            <div className="pt-10">
+            <div className="pt-8">
               <Button 
                 variant="ghost" 
                 onClick={handleDelete}
-                className="w-full text-rose-500 font-black h-16 rounded-[28px] hover:bg-rose-50 hover:text-rose-600 border border-transparent hover:border-rose-100 transition-all text-[10px] uppercase tracking-widest"
+                className="w-full text-rose-500 font-black h-14 rounded-[24px] hover:bg-rose-50 hover:text-rose-600 border border-transparent hover:border-rose-100 transition-all text-[9px] uppercase tracking-widest"
               >
-                <Trash2 className="h-4 w-4 mr-2" /> Supprimer ce projet
+                <Trash2 className="h-3.5 w-3.5 mr-2" /> Supprimer ce projet
               </Button>
             </div>
           </div>
