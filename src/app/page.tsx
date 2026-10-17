@@ -7,7 +7,8 @@ import {
   Wallet, 
   ChevronRight, 
   Trash2,
-  Target
+  Target,
+  Calendar as CalendarIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { 
@@ -20,6 +21,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { useSavingsGoals, SavingsGoal } from '@/lib/savings-store';
 import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 export default function HomePage() {
   const { 
@@ -116,9 +119,22 @@ function GoalCompactCard({
           </div>
           <div>
             <h4 className="font-black text-sm tracking-tight leading-none">{goal.name}</h4>
-            <span className="text-[7px] font-black uppercase tracking-widest text-neutral-400">
-              {goal.category}
-            </span>
+            <div className="flex items-center gap-1.5 mt-1">
+              <span className="text-[7px] font-black uppercase tracking-widest text-neutral-400">
+                {goal.category}
+              </span>
+              {goal.targetDate && (
+                <>
+                  <span className="h-0.5 w-0.5 rounded-full bg-neutral-300" />
+                  <div className="flex items-center gap-0.5">
+                    <CalendarIcon className="h-[7px] w-[7px] text-neutral-400" />
+                    <span className="text-[7px] font-black uppercase tracking-widest text-neutral-400">
+                      {format(new Date(goal.targetDate), 'd MMM yy', { locale: fr })}
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
         <div className="text-right">

@@ -9,7 +9,8 @@ import {
   Briefcase, 
   Heart, 
   Home, 
-  Plane 
+  Plane,
+  Calendar as CalendarIcon
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -21,17 +22,21 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 interface AddGoalDialogProps {
-  onAddGoal: (name: string, target: number, category: string) => void;
+  onAddGoal: (name: string, target: number, category: string, targetDate?: number) => void;
 }
 
 const CATEGORIES = [
-  { id: 'Personnel', icon: Heart, color: 'bg-pink-500' },
-  { id: 'Voyage', icon: Plane, color: 'bg-blue-500' },
-  { id: 'Maison', icon: Home, color: 'bg-orange-500' },
-  { id: 'Business', icon: Briefcase, color: 'bg-purple-500' },
-  { id: 'Autre', icon: Sparkles, color: 'bg-emerald-500' },
+  { id: 'Personnel', icon: Heart },
+  { id: 'Voyage', icon: Plane },
+  { id: 'Maison', icon: Home },
+  { id: 'Business', icon: Briefcase },
+  { id: 'Autre', icon: Sparkles },
 ];
 
 export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
@@ -39,13 +44,14 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   const [category, setCategory] = useState('Personnel');
+  const [date, setDate] = useState<Date | undefined>(undefined);
   const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !target) return;
     
-    onAddGoal(name, parseFloat(target), category);
+    onAddGoal(name, parseFloat(target), category, date?.getTime());
     
     toast({
       title: "C'est parti ! 🇨🇮",
@@ -56,6 +62,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
     setName('');
     setTarget('');
     setCategory('Personnel');
+    setDate(undefined);
     setIsOpen(false);
   };
 
@@ -101,6 +108,30 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
               className="h-12 text-xl font-[1000] tracking-tighter bg-neutral-50 border-none shadow-none rounded-2xl px-5 tabular-nums focus-visible:ring-orange-500/10"
             />
 
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    "flex h-12 w-full items-center gap-3 rounded-2xl bg-neutral-50 px-5 text-sm font-bold transition-all",
+                    !date ? "text-neutral-400" : "text-neutral-900"
+                  )}
+                >
+                  <CalendarIcon className="h-4 w-4 opacity-50" />
+                  {date ? format(date, 'PPP', { locale: fr }) : "Date cible (facultatif)"}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 rounded-3xl" align="start">
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  onSelect={setDate}
+                  initialFocus
+                  locale={fr}
+                />
+              </PopoverContent>
+            </Popover>
+
             <div className="space-y-4 pt-4">
               <div className="grid grid-cols-5 gap-2 px-1">
                 {CATEGORIES.map((cat) => {
@@ -111,30 +142,23 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
                       key={cat.id}
                       type="button"
                       onClick={() => setCategory(cat.id)}
-                      className="flex flex-col items-center gap-2 group outline-none"
+                      className="flex flex-col items-center gap-2 outline-none"
                     >
                       <motion.div
                         animate={{ 
                           scale: isActive ? 1.1 : 1,
                           backgroundColor: isActive ? 'rgb(255, 149, 0)' : 'rgb(248, 248, 248)' 
                         }}
-                        transition={{ type: "spring", stiffness: 400, damping: 25 }}
                         className={cn(
-                          "h-11 w-11 rounded-full flex items-center justify-center transition-shadow",
-                          isActive ? "shadow-lg shadow-orange-500/20" : "hover:bg-neutral-100"
+                          "h-11 w-11 rounded-full flex items-center justify-center",
+                          isActive && "shadow-lg shadow-orange-500/20"
                         )}
                       >
                         <Icon className={cn(
-                          "h-5 w-5 transition-colors duration-300",
+                          "h-5 w-5",
                           isActive ? "text-white" : "text-neutral-400"
                         )} />
                       </motion.div>
-                      <span className={cn(
-                        "text-[7px] font-[1000] uppercase tracking-tight text-center transition-colors duration-300",
-                        isActive ? "text-orange-500" : "text-neutral-300"
-                      )}>
-                        {cat.id}
-                      </span>
                     </button>
                   );
                 })}
@@ -145,7 +169,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
           <div className="pt-4 pb-2">
             <Button 
               type="submit" 
-              className="w-full h-13 rounded-[20px] text-sm font-black shadow-xl orange-gradient border border-white/20 active:scale-[0.96] transition-all"
+              className="w-full h-13 rounded-[20px] text-sm font-black shadow-xl orange-gradient border border-white/20"
             >
               Créer le projet
             </Button>

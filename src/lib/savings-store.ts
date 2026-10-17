@@ -17,6 +17,7 @@ export type SavingsGoal = {
   currentAmount: number;
   category: string;
   createdAt: number;
+  targetDate?: number; // Nouveau champ facultatif
 };
 
 const STORAGE_KEY = 'savings-goals-local';
@@ -54,7 +55,7 @@ export function useSavingsGoals() {
     }
   }, [goals, transactions, isLoaded]);
 
-  const addGoal = (name: string, targetAmount: number, category: string) => {
+  const addGoal = (name: string, targetAmount: number, category: string, targetDate?: number) => {
     const newGoal: SavingsGoal = {
       id: Math.random().toString(36).substring(2, 9),
       name,
@@ -62,6 +63,7 @@ export function useSavingsGoals() {
       currentAmount: 0,
       category,
       createdAt: Date.now(),
+      targetDate,
     };
     setGoals(prev => [newGoal, ...prev]);
   };
