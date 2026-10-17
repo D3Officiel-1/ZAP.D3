@@ -13,6 +13,7 @@ import {
   Download,
   Fingerprint,
   Wallet,
+  Lock,
   Smartphone
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,7 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const [notifications, setNotifications] = useState(true);
   const [biometrics, setBiometrics] = useState(true);
+  const [autoLock, setAutoLock] = useState(true);
   const [privacyMode, setPrivacyMode] = useState(false);
 
   const handleResetData = () => {
@@ -104,10 +106,10 @@ export default function SettingsPage() {
               right={<Switch checked={biometrics} onCheckedChange={setBiometrics} />}
             />
             <SettingsItem 
-              icon={Smartphone} 
-              label="Appareils" 
-              description="Gérer les sessions actives"
-              right={<ChevronRight className="h-4 w-4 text-neutral-300" />}
+              icon={Lock} 
+              label="Auto-Verrouillage" 
+              description="Verrouiller après 1 min d'inactivité"
+              right={<Switch checked={autoLock} onCheckedChange={setAutoLock} />}
             />
           </div>
         </section>
