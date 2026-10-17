@@ -68,6 +68,13 @@ export function useSavingsGoals() {
     setGoals(prev => [newGoal, ...prev]);
   };
 
+  const updateGoal = (id: string, updates: Partial<SavingsGoal>) => {
+    setGoals(prev => prev.map(g => g.id === id ? { ...g, ...updates } : g));
+    if (updates.name) {
+      setTransactions(prev => prev.map(t => t.goalId === id ? { ...t, goalName: updates.name! } : t));
+    }
+  };
+
   const updateAmount = (id: string, amountToAdd: number) => {
     const goal = goals.find(g => g.id === id);
     if (!goal) return;
@@ -113,6 +120,7 @@ export function useSavingsGoals() {
     goals, 
     transactions,
     addGoal, 
+    updateGoal,
     updateAmount, 
     deleteGoal,
     deleteTransaction,

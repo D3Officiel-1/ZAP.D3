@@ -13,7 +13,9 @@ import {
   Plane,
   Home,
   Briefcase,
-  Sparkles
+  Sparkles,
+  Trash2,
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { 
@@ -21,13 +23,15 @@ import {
   DialogContent, 
   DialogHeader, 
   DialogTitle, 
-  DialogTrigger
+  DialogTrigger,
+  DialogClose
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useSavingsGoals, SavingsGoal } from '@/lib/savings-store';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
 
 const CATEGORY_ICONS: Record<string, any> = {
   'Personnel': Heart,
@@ -37,10 +41,19 @@ const CATEGORY_ICONS: Record<string, any> = {
   'Autre': Sparkles,
 };
 
+const CATEGORIES = [
+  { id: 'Personnel', icon: Heart },
+  { id: 'Voyage', icon: Plane },
+  { id: 'Maison', icon: Home },
+  { id: 'Business', icon: Briefcase },
+  { id: 'Autre', icon: Sparkles },
+];
+
 export default function HomePage() {
   const { 
     goals, 
     updateAmount, 
+    updateGoal,
     deleteGoal, 
     totalSaved, 
     totalTarget, 
@@ -108,7 +121,9 @@ export default function HomePage() {
               <GoalCompactCard 
                 key={goal.id} 
                 goal={goal} 
-                onUpdate={updateAmount}
+                onUpdateAmount={updateAmount}
+                onUpdateGoal={updateGoal}
+                onDelete={deleteGoal}
               />
             ))}
           </div>
@@ -120,16 +135,43 @@ export default function HomePage() {
 
 function GoalCompactCard({ 
   goal, 
-  onUpdate 
+  onUpdateAmount,
+  onUpdateGoal,
+  onDelete 
 }: { 
   goal: SavingsGoal; 
-  onUpdate: (id: string, amt: number) => void;
+  onUpdateAmount: (id: string, amt: number) => void;
+  onUpdateGoal: (id: string, updates: Partial<SavingsGoal>) => void;
+  onDelete: (id: string) => void;
 }) {
   const router = useRouter();
-  const [updateVal, setUpdateVal] = useState('');
-  const progress = (goal.currentAmount / goal.targetAmount) * 100;
   const { toast } = useToast();
+  
+  const [editName, setEditName] = useState(goal.name);
+  const [editTarget, setEditTarget] = useState(goal.targetAmount.toString());
+  const [editDate, setEditDate] = useState(goal.targetDate ? format(new Date(goal.targetDate), 'yyyy-MM-dd') : '');
+  const [editCategory, setEditCategory] = useState(goal.category);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const progress = (goal.currentAmount / goal.targetAmount) * 100;
   const Icon = CATEGORY_ICONS[goal.category] || Target;
+
+  const handleSave = () => {
+    onUpdateGoal(goal.id, {
+      name: editName,
+      targetAmount: parseFloat(editTarget) || goal.targetAmount,
+      targetDate: editDate ? new Date(editDate).getTime() : undefined,
+      category: editCategory
+    });
+    setIsOpen(false);
+    toast({ title: "Projet mis à jour 🇨🇮" });
+  };
+
+  const handleDelete = () => {
+    onDelete(goal.id);
+    setIsOpen(false);
+    toast({ variant: "destructive", title: "Projet supprimé" });
+  };
 
   return (
     <motion.div
@@ -190,7 +232,7 @@ function GoalCompactCard({
                 key={amt}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onUpdate(goal.id, amt);
+                  onUpdateAmount(goal.id, amt);
                   toast({ title: `+${amt.toLocaleString()} F` });
                 }}
                 className="h-7 px-3 rounded-xl bg-orange-500 text-white text-[9px] font-black shadow-lg shadow-orange-500/20 active:scale-90 transition-transform"
@@ -200,63 +242,115 @@ function GoalCompactCard({
             ))}
           </div>
           
-          <Dialog>
+          <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
               <Button size="icon" variant="ghost" className="h-8 w-8 rounded-[12px] ios-glass border-neutral-100 active:scale-90 transition-transform">
                 <ChevronRight className="h-4 w-4 text-neutral-400" />
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[40px] p-8 max-w-[90vw] border-none shadow-3xl bg-white/95 backdrop-blur-2xl [&>button]:hidden">
+            <DialogContent className="rounded-[40px] p-8 max-w-[95vw] border-none shadow-3xl bg-white/95 backdrop-blur-2xl [&>button]:hidden flex flex-col max-h-[90vh] overflow-y-auto hide-scrollbar">
               <DialogHeader className="mb-6">
-                 <DialogTitle className="text-2xl font-[1000] tracking-tighter flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-[14px] bg-orange-500/10 flex items-center justify-center">
-                       <Icon className="h-5 w-5 text-orange-500" />
-                    </div>
-                    {goal.name}
-                 </DialogTitle>
+                 <div className="flex justify-between items-center w-full">
+                   <DialogTitle className="text-2xl font-[1000] tracking-tighter">Modifier Projet</DialogTitle>
+                   <DialogClose asChild>
+                     <Button variant="ghost" size="icon" className="rounded-full bg-neutral-100 h-8 w-8">
+                       <X className="h-4 w-4 text-neutral-500" />
+                     </Button>
+                   </DialogClose>
+                 </div>
               </DialogHeader>
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 text-center">Montant de la transaction</p>
-                  <Input 
-                    type="number" 
-                    placeholder="Somme en FCFA" 
-                    value={updateVal}
-                    onChange={e => setUpdateVal(e.target.value)}
-                    className="rounded-[22px] h-16 px-6 text-xl font-black text-center bg-neutral-50/50 border-none shadow-inner focus-visible:ring-orange-500/20 tabular-nums"
-                  />
+
+              <div className="space-y-6 flex-1">
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Nom du projet</p>
+                    <Input 
+                      value={editName}
+                      onChange={e => setEditName(e.target.value)}
+                      className="rounded-[20px] h-13 border-neutral-100 bg-neutral-50/50 shadow-none font-bold text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Objectif (FCFA)</p>
+                    <Input 
+                      type="number"
+                      value={editTarget}
+                      onChange={e => setEditTarget(e.target.value)}
+                      className="rounded-[20px] h-13 border-neutral-100 bg-neutral-50/50 shadow-none font-[1000] text-xl tracking-tighter"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Date d'échéance</p>
+                    <Input 
+                      type="date"
+                      value={editDate}
+                      onChange={e => setEditDate(e.target.value)}
+                      className="rounded-[20px] h-13 border-neutral-100 bg-neutral-50/50 shadow-none font-bold text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Catégorie</p>
+                    <div className="grid grid-cols-5 gap-2 px-1">
+                      {CATEGORIES.map((cat) => {
+                        const CatIcon = cat.icon;
+                        const isActive = editCategory === cat.id;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setEditCategory(cat.id)}
+                            className="flex flex-col items-center gap-2 outline-none"
+                          >
+                            <motion.div
+                              animate={{ 
+                                scale: isActive ? 1.1 : 1,
+                                backgroundColor: isActive ? 'rgb(255, 149, 0)' : 'rgb(248, 248, 248)' 
+                              }}
+                              className={cn(
+                                "h-11 w-11 rounded-full flex items-center justify-center transition-shadow",
+                                isActive && "shadow-lg shadow-orange-500/20"
+                              )}
+                            >
+                              <CatIcon className={cn(
+                                "h-5 w-5",
+                                isActive ? "text-white" : "text-neutral-400"
+                              )} />
+                            </motion.div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="pt-4 space-y-3">
                   <Button 
-                    className="rounded-[22px] font-black h-16 shadow-xl shadow-orange-500/20 text-md"
-                    onClick={() => {
-                      if (!updateVal) return;
-                      onUpdate(goal.id, parseFloat(updateVal));
-                      setUpdateVal('');
-                    }}
+                    className="w-full rounded-[22px] font-black h-14 shadow-xl shadow-orange-500/20 text-md orange-gradient"
+                    onClick={handleSave}
                   >
-                    Verser
+                    Enregistrer
                   </Button>
-                  <Button 
-                    variant="outline"
-                    className="rounded-[22px] font-black h-16 bg-neutral-50/50 border-none text-md"
-                    onClick={() => {
-                      if (!updateVal) return;
-                      onUpdate(goal.id, -parseFloat(updateVal));
-                      setUpdateVal('');
-                    }}
-                  >
-                    Retirer
-                  </Button>
+                  
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button 
+                      variant="ghost"
+                      className="rounded-[22px] font-black h-12 text-rose-500 hover:bg-rose-50/50 text-[10px] uppercase tracking-widest"
+                      onClick={handleDelete}
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" /> Supprimer
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      className="rounded-[22px] font-black h-12 text-orange-500 hover:bg-orange-50/50 text-[10px] uppercase tracking-widest"
+                      onClick={() => router.push(`/goal/${goal.id}`)}
+                    >
+                      Voir Détails
+                    </Button>
+                  </div>
                 </div>
-                <Button 
-                  variant="ghost" 
-                  className="w-full text-orange-500 font-black h-12 rounded-[18px] hover:bg-orange-50/50 transition-colors uppercase tracking-widest text-[10px]"
-                  onClick={() => router.push(`/goal/${goal.id}`)}
-                >
-                  Détails complets du projet
-                </Button>
               </div>
             </DialogContent>
           </Dialog>
