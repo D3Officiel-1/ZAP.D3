@@ -71,27 +71,17 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
       animate={{ opacity: 1 }}
       className="space-y-6 pb-20 bg-white min-h-full"
     >
-      {/* Super Header Radical - Sans Aura */}
-      <div className="relative pt-10 pb-6 overflow-hidden">
-        <div className="flex flex-col items-center text-center space-y-4">
-          <div className="space-y-1">
-            <motion.p 
-              initial={{ y: 10, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.1 }}
-              className="text-[10px] font-black uppercase tracking-[0.3em] text-orange-500/60"
-            >
-              {goal.category}
-            </motion.p>
-            <motion.h1 
-              initial={{ y: 10, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className="text-5xl font-[1000] tracking-tighter leading-tight text-neutral-900"
-            >
-              {goal.name}
-            </motion.h1>
-          </div>
+      {/* Header Minimaliste */}
+      <div className="relative pt-12 pb-6 overflow-hidden">
+        <div className="flex flex-col items-center text-center">
+          <motion.h1 
+            initial={{ y: 10, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="text-5xl font-[1000] tracking-tighter leading-tight text-neutral-900"
+          >
+            {goal.name}
+          </motion.h1>
         </div>
       </div>
 
@@ -169,7 +159,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
         </div>
       </div>
 
-      {/* Actions de versement Radical */}
+      {/* Actions de versement */}
       <div className="space-y-4">
         <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Alimenter le projet</p>
         <div className="grid grid-cols-3 gap-3">
