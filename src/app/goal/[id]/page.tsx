@@ -4,9 +4,7 @@ import React, { use } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
-  ChevronLeft, 
   Target, 
-  Calendar as CalendarIcon, 
   TrendingUp,
   Clock,
   ArrowUpRight,
@@ -25,14 +23,6 @@ import { fr } from 'date-fns/locale';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-
-const CATEGORY_ICONS: Record<string, any> = {
-  'Personnel': Heart,
-  'Voyage': Plane,
-  'Maison': Home,
-  'Business': Briefcase,
-  'Autre': Sparkles,
-};
 
 export default function GoalDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -103,16 +93,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             </motion.h1>
           </div>
         </div>
-
-        {/* Bouton retour flottant */}
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          onClick={() => router.back()}
-          className="absolute top-8 left-0 rounded-full h-10 w-10 bg-white/60 backdrop-blur-md border border-neutral-100 shadow-sm active:scale-90 transition-transform"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Button>
       </div>
 
       {/* Hero Card - Progress */}
