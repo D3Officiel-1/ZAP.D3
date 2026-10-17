@@ -22,7 +22,7 @@ export function AppShell({ children }: AppShellProps) {
       <Header />
       <main className={cn(
         "flex-1 px-5 pb-4 overflow-y-auto hide-scrollbar",
-        isGoalPage && "safe-area-container landscape:max-w-5xl landscape:mx-auto landscape:px-16"
+        isGoalPage && "safe-area-container landscape:max-w-none landscape:mx-0 landscape:px-0"
       )}>
         {children}
       </main>
