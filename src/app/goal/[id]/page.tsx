@@ -92,31 +92,31 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
       <div className="flex flex-col landscape:flex-row h-full w-full overflow-hidden">
         
         {/* LANDSCAPE SIDEBAR (Fixed) */}
-        <div className="hidden landscape:flex w-[40%] h-full bg-white border-r border-neutral-100 z-10 flex-col justify-center items-center p-12 shrink-0">
-          <div className="space-y-10 max-w-sm w-full">
-            <h1 className="text-6xl font-[1000] tracking-tighter text-neutral-900 leading-[0.9]">{goal.name}</h1>
+        <div className="hidden landscape:flex w-[35%] h-full bg-white border-r border-neutral-100 z-10 flex-col justify-center items-center p-8 shrink-0">
+          <div className="space-y-6 max-w-sm w-full text-center">
+            <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-[0.9]">{goal.name}</h1>
             
-            <div className="relative h-56 w-56 flex items-center justify-center">
+            <div className="relative h-40 w-40 flex items-center justify-center mx-auto">
               <svg className="absolute inset-0 h-full w-full -rotate-90">
-                <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="2" className="text-neutral-50" />
-                <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="2" className="text-orange-500"
-                  strokeDasharray="351" strokeDashoffset={351 - (351 * Math.min(100, progress)) / 100} strokeLinecap="round"
+                <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="1.5" className="text-neutral-50" />
+                <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="1.5" className="text-orange-500"
+                  strokeDasharray="251" strokeDashoffset={251 - (251 * Math.min(100, progress)) / 100} strokeLinecap="round"
                   style={{ transition: 'stroke-dashoffset 2s cubic-bezier(0.23, 1, 0.32, 1)' }}
                 />
               </svg>
               <div className="flex flex-col items-center">
-                <span className="text-7xl font-[1000] text-neutral-900 tracking-tighter">
-                  {Math.round(progress)}<span className="text-2xl opacity-20">%</span>
+                <span className="text-5xl font-[1000] text-neutral-900 tracking-tighter">
+                  {Math.round(progress)}<span className="text-xl opacity-20">%</span>
                 </span>
               </div>
             </div>
 
-            <div className="space-y-1">
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
-                <span className="text-[10px] font-black text-neutral-300 uppercase tracking-widest">FCFA</span>
+            <div className="space-y-0.5">
+              <div className="flex items-baseline justify-center gap-1.5">
+                <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
+                <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest leading-none">FCFA</span>
               </div>
-              <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-[0.2em]">CIBLE: {goal.targetAmount.toLocaleString()} F</p>
+              <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest opacity-80">Cible: {goal.targetAmount.toLocaleString()} F</p>
             </div>
           </div>
         </div>
