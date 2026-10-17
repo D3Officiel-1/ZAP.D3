@@ -22,7 +22,7 @@ export function NavigationDock({ activeTab, onTabChange, onAddGoal }: Navigation
     <nav className={cn(
       "fixed z-50 ios-glass-strong border-white/40 shadow-2xl transition-all duration-500 ease-in-out flex items-center overflow-visible",
       // Portrait: Dock flottant
-      "portrait:bottom-8 portrait:left-6 portrait:right-6 portrait:h-20 portrait:rounded-[32px] portrait:px-4",
+      "portrait:bottom-8 portrait:left-6 portrait:right-6 portrait:h-20 portrait:rounded-[32px] portrait:px-2",
       // Paysage: Pill latérale à droite
       "landscape:right-8 landscape:top-12 landscape:bottom-12 landscape:w-20 landscape:rounded-[32px] landscape:flex-col landscape:py-4"
     )}>
@@ -30,7 +30,7 @@ export function NavigationDock({ activeTab, onTabChange, onAddGoal }: Navigation
       {/* Premier Groupe */}
       <div className={cn(
         "flex items-center",
-        "portrait:flex-1 portrait:justify-center portrait:gap-6",
+        "portrait:flex-1 portrait:justify-around",
         "landscape:flex-col landscape:gap-10"
       )}>
         <NavIcon active={activeTab === 'home'} icon={Home} label="Accueil" onClick={() => onTabChange('home')} />
@@ -43,7 +43,7 @@ export function NavigationDock({ activeTab, onTabChange, onAddGoal }: Navigation
       {/* Second Groupe */}
       <div className={cn(
         "flex items-center",
-        "portrait:flex-1 portrait:justify-center portrait:gap-6",
+        "portrait:flex-1 portrait:justify-around",
         "landscape:flex-col landscape:gap-10"
       )}>
         <NavIcon active={activeTab === 'stats'} icon={LayoutGrid} label="Stats" onClick={() => onTabChange('stats')} />
@@ -65,7 +65,7 @@ function NavIcon({
   onClick: () => void 
 }) {
   return (
-    <button onClick={onClick} className="relative flex flex-col items-center gap-1 p-2 transition-all active:scale-75 group">
+    <button onClick={onClick} className="relative flex flex-col items-center gap-1 p-2 transition-all active:scale-75 group flex-1">
       <div className="relative">
         <Icon className={cn(
           "h-6 w-6 transition-all duration-500", 
