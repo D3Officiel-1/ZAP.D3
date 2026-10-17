@@ -128,9 +128,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           <div className="hidden landscape:flex flex-col h-full p-12 justify-center">
              <div className="space-y-10 max-w-sm mx-auto w-full">
                 <div className="space-y-2">
-                  <div className="h-10 w-10 bg-orange-500 rounded-2xl flex items-center justify-center text-white mb-6">
-                    <TrendingUp className="h-5 w-5" />
-                  </div>
                   <h1 className="text-6xl font-[1000] tracking-tighter text-neutral-900 leading-[0.9]">{goal.name}</h1>
                 </div>
 
@@ -269,4 +266,3 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     </div>
   );
 }
-
