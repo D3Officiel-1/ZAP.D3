@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import React from 'react';
-import { Header } from '@/components/Header';
-import { NavigationDock } from '@/components/NavigationDock';
+import { AppShell } from '@/components/AppShell';
 
 export const metadata: Metadata = {
   title: 'Mes Objectifs - Côte d\'Ivoire',
@@ -43,13 +42,9 @@ export default function RootLayout({
           <div className="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] bg-orange-400/10 blur-[70px] rounded-full animate-float" style={{ animationDelay: '2s' }} />
         </div>
 
-        <div className="flex flex-col min-h-screen text-neutral-900 portrait:pb-28 landscape:pr-28 safe-area-all bg-transparent">
-          <Header />
-          <main className="flex-1 px-5 pb-4 overflow-y-auto hide-scrollbar">
-            {children}
-          </main>
-          <NavigationDock />
-        </div>
+        <AppShell>
+          {children}
+        </AppShell>
 
         <Toaster />
         <ServiceWorkerRegister />

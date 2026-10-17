@@ -1,0 +1,29 @@
+'use client';
+
+import React from 'react';
+import { usePathname } from 'next/navigation';
+import { Header } from './Header';
+import { NavigationDock } from './NavigationDock';
+import { cn } from '@/lib/utils';
+
+interface AppShellProps {
+  children: React.ReactNode;
+}
+
+export function AppShell({ children }: AppShellProps) {
+  const pathname = usePathname();
+  const isGoalPage = pathname?.startsWith('/goal/');
+
+  return (
+    <div className={cn(
+      "flex flex-col min-h-screen text-neutral-900 safe-area-all bg-transparent transition-all duration-300",
+      !isGoalPage && "portrait:pb-28 landscape:pr-28"
+    )}>
+      <Header />
+      <main className="flex-1 px-5 pb-4 overflow-y-auto hide-scrollbar">
+        {children}
+      </main>
+      <NavigationDock />
+    </div>
+  );
+}
