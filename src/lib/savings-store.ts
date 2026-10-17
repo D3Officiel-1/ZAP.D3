@@ -2,6 +2,14 @@
 
 import { useState, useEffect } from 'react';
 
+export type Transaction = {
+  id: string;
+  goalId: string;
+  goalName: string;
+  amount: number;
+  timestamp: number;
+};
+
 export type SavingsGoal = {
   id: string;
   name: string;
@@ -12,18 +20,28 @@ export type SavingsGoal = {
 };
 
 const STORAGE_KEY = 'savings-goals-local';
+const HISTORY_KEY = 'savings-history-local';
 
 export function useSavingsGoals() {
   const [goals, setGoals] = useState<SavingsGoal[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
+    const savedGoals = localStorage.getItem(STORAGE_KEY);
+    const savedHistory = localStorage.getItem(HISTORY_KEY);
+    if (savedGoals) {
       try {
-        setGoals(JSON.parse(saved));
+        setGoals(JSON.parse(savedGoals));
       } catch (e) {
-        console.error("Erreur lors du chargement des objectifs", e);
+        console.error("Erreur chargement objectifs", e);
+      }
+    }
+    if (savedHistory) {
+      try {
+        setTransactions(JSON.parse(savedHistory));
+      } catch (e) {
+        console.error("Erreur chargement historique", e);
       }
     }
     setIsLoaded(true);
@@ -32,8 +50,9 @@ export function useSavingsGoals() {
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(transactions));
     }
-  }, [goals, isLoaded]);
+  }, [goals, transactions, isLoaded]);
 
   const addGoal = (name: string, targetAmount: number, category: string) => {
     const newGoal: SavingsGoal = {
@@ -48,19 +67,42 @@ export function useSavingsGoals() {
   };
 
   const updateAmount = (id: string, amountToAdd: number) => {
-    setGoals(prev => prev.map(goal => 
-      goal.id === id 
-        ? { ...goal, currentAmount: Math.max(0, goal.currentAmount + amountToAdd) } 
-        : goal
+    const goal = goals.find(g => g.id === id);
+    if (!goal) return;
+
+    setGoals(prev => prev.map(g => 
+      g.id === id 
+        ? { ...g, currentAmount: Math.max(0, g.currentAmount + amountToAdd) } 
+        : g
     ));
+
+    // Enregistrer la transaction
+    const newTransaction: Transaction = {
+      id: Math.random().toString(36).substring(2, 9),
+      goalId: id,
+      goalName: goal.name,
+      amount: amountToAdd,
+      timestamp: Date.now(),
+    };
+    setTransactions(prev => [newTransaction, ...prev]);
   };
 
   const deleteGoal = (id: string) => {
     setGoals(prev => prev.filter(goal => goal.id !== id));
+    setTransactions(prev => prev.filter(t => t.goalId !== id));
   };
 
   const totalSaved = goals.reduce((sum, goal) => sum + goal.currentAmount, 0);
   const totalTarget = goals.reduce((sum, goal) => sum + goal.targetAmount, 0);
 
-  return { goals, addGoal, updateAmount, deleteGoal, totalSaved, totalTarget, isLoaded };
+  return { 
+    goals, 
+    transactions,
+    addGoal, 
+    updateAmount, 
+    deleteGoal, 
+    totalSaved, 
+    totalTarget, 
+    isLoaded 
+  };
 }
