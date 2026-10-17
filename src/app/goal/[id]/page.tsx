@@ -2,7 +2,7 @@
 
 import React, { use, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { 
   ArrowUpRight,
   ArrowDownLeft,
@@ -29,6 +29,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     transactions, 
     updateAmount, 
     deleteGoal, 
+    deleteTransaction,
     isLoaded 
   } = useSavingsGoals();
 
@@ -112,6 +113,11 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     updateAmount(goal.id, -val);
     toast({ title: `Retrait de ${val.toLocaleString()} F` });
     setUpdateVal('');
+  };
+
+  const removeTransaction = (tid: string) => {
+    deleteTransaction(tid);
+    toast({ title: "Transaction annulée" });
   };
 
   return (
@@ -236,7 +242,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
           <div className="max-w-xl mx-auto portrait:px-6 portrait:pb-32 landscape:p-12 space-y-12">
             
-            {/* Real-time Stats Cards - Minimalist Apple Style */}
+            {/* Real-time Stats Cards */}
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-center min-h-[80px]">
                 <div className="space-y-0 text-center">
@@ -261,7 +267,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               </div>
             </div>
 
-            {/* ACTION CENTER - Minimalist Apple Style */}
+            {/* ACTION CENTER */}
             <div className="space-y-8">
               <div className="text-center space-y-2">
                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Saisir un montant</p>
@@ -294,47 +300,71 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               </div>
             </div>
 
-            {/* Transaction Timeline */}
+            {/* Transaction Timeline with Swipe to Delete */}
             <div className="space-y-6">
               <div className="flex justify-between items-center">
                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Historique</p>
                 <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">{goalTransactions.length} entrées</p>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {goalTransactions.length === 0 ? (
                   <div className="py-20 text-center bg-neutral-50/50 rounded-[40px] border border-dashed border-neutral-100">
                     <p className="text-[10px] font-black text-neutral-300 uppercase tracking-[0.3em]">Aucune activité</p>
                   </div>
                 ) : (
-                  goalTransactions.map((t) => (
-                    <div 
-                      key={t.id} 
-                      className="bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between group shadow-sm hover:shadow-md transition-shadow"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className={cn(
-                          "h-10 w-10 rounded-2xl flex items-center justify-center",
-                          t.amount > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-                        )}>
-                          {t.amount > 0 ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
+                  <AnimatePresence mode="popLayout">
+                    {goalTransactions.map((t) => (
+                      <motion.div 
+                        key={t.id}
+                        layout
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, x: -100 }}
+                        className="relative overflow-hidden rounded-[24px] group"
+                      >
+                        {/* Delete Background */}
+                        <div className="absolute inset-0 bg-rose-500 flex items-center justify-end px-6">
+                           <Trash2 className="text-white h-5 w-5" />
                         </div>
-                        <div className="space-y-0.5">
-                          <p className="text-[11px] font-[1000] text-neutral-900 uppercase tracking-tight">
-                            {t.amount > 0 ? 'Versement' : 'Retrait'}
+                        
+                        {/* Draggable Card */}
+                        <motion.div
+                          drag="x"
+                          dragConstraints={{ left: -100, right: 0 }}
+                          dragElastic={0.05}
+                          onDragEnd={(_, info) => {
+                            if (info.offset.x < -60) {
+                              removeTransaction(t.id);
+                            }
+                          }}
+                          className="bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm relative z-10"
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className={cn(
+                              "h-10 w-10 rounded-2xl flex items-center justify-center",
+                              t.amount > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
+                            )}>
+                              {t.amount > 0 ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
+                            </div>
+                            <div className="space-y-0.5">
+                              <p className="text-[11px] font-[1000] text-neutral-900 uppercase tracking-tight">
+                                {t.amount > 0 ? 'Versement' : 'Retrait'}
+                              </p>
+                              <p className="text-[8px] text-neutral-400 font-bold uppercase tracking-widest">
+                                {format(new Date(t.timestamp), 'dd MMM • HH:mm', { locale: fr })}
+                              </p>
+                            </div>
+                          </div>
+                          <p className={cn(
+                            "text-base font-[1000] tracking-tighter",
+                            t.amount > 0 ? 'text-emerald-600' : 'text-rose-600'
+                          )}>
+                            {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">F</span>
                           </p>
-                          <p className="text-[8px] text-neutral-400 font-bold uppercase tracking-widest">
-                            {format(new Date(t.timestamp), 'dd MMM • HH:mm', { locale: fr })}
-                          </p>
-                        </div>
-                      </div>
-                      <p className={cn(
-                        "text-base font-[1000] tracking-tighter",
-                        t.amount > 0 ? 'text-emerald-600' : 'text-rose-600'
-                      )}>
-                        {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">F</span>
-                      </p>
-                    </div>
-                  ))
+                        </motion.div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 )}
               </div>
             </div>

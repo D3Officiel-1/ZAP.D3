@@ -17,7 +17,7 @@ export type SavingsGoal = {
   currentAmount: number;
   category: string;
   createdAt: number;
-  targetDate?: number; // Nouveau champ facultatif
+  targetDate?: number;
 };
 
 const STORAGE_KEY = 'savings-goals-local';
@@ -78,7 +78,6 @@ export function useSavingsGoals() {
         : g
     ));
 
-    // Enregistrer la transaction
     const newTransaction: Transaction = {
       id: Math.random().toString(36).substring(2, 9),
       goalId: id,
@@ -94,6 +93,19 @@ export function useSavingsGoals() {
     setTransactions(prev => prev.filter(t => t.goalId !== id));
   };
 
+  const deleteTransaction = (transactionId: string) => {
+    const transaction = transactions.find(t => t.id === transactionId);
+    if (!transaction) return;
+
+    setGoals(prev => prev.map(g =>
+      g.id === transaction.goalId
+        ? { ...g, currentAmount: Math.max(0, g.currentAmount - transaction.amount) }
+        : g
+    ));
+
+    setTransactions(prev => prev.filter(t => t.id !== transactionId));
+  };
+
   const totalSaved = goals.reduce((sum, goal) => sum + goal.currentAmount, 0);
   const totalTarget = goals.reduce((sum, goal) => sum + goal.targetAmount, 0);
 
@@ -102,7 +114,8 @@ export function useSavingsGoals() {
     transactions,
     addGoal, 
     updateAmount, 
-    deleteGoal, 
+    deleteGoal,
+    deleteTransaction,
     totalSaved, 
     totalTarget, 
     isLoaded 
