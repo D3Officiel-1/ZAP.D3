@@ -7,8 +7,6 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   Trash2,
-  Zap,
-  CalendarDays,
   ChevronLeft
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -285,18 +283,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   />
                   <span className="text-sm font-black text-neutral-200 uppercase tracking-widest mt-4">F</span>
                 </div>
-              </div>
-
-              <div className="flex justify-center gap-3">
-                {[5000, 10000, 25000].map(amt => (
-                  <button 
-                    key={amt}
-                    onClick={() => setUpdateVal(amt.toString())}
-                    className="px-5 py-2.5 rounded-2xl bg-neutral-50 text-[10px] font-black uppercase tracking-widest text-neutral-500 hover:bg-orange-500 hover:text-white transition-all active:scale-95"
-                  >
-                    +{amt/1000}k
-                  </button>
-                ))}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
