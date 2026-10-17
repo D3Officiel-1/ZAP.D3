@@ -22,9 +22,9 @@ export function NavigationDock({ activeTab, onTabChange, onAddGoal }: Navigation
     <nav className={cn(
       "fixed z-50 ios-glass-strong border-white/40 shadow-2xl transition-all duration-500 ease-in-out flex items-center overflow-visible",
       // Portrait: Dock flottant en bas
-      "portrait:bottom-8 portrait:left-6 portrait:right-6 portrait:h-20 portrait:rounded-[32px] portrait:px-2",
+      "portrait:bottom-8 portrait:left-6 portrait:right-6 portrait:h-16 portrait:rounded-[32px] portrait:px-2",
       // Paysage: Pill latérale à droite
-      "landscape:right-8 landscape:top-12 landscape:bottom-12 landscape:w-20 landscape:rounded-[32px] landscape:flex-col landscape:py-4"
+      "landscape:right-8 landscape:top-12 landscape:bottom-12 landscape:w-16 landscape:rounded-[32px] landscape:flex-col landscape:py-4"
     )}>
       
       {/* Premier Groupe */}
@@ -67,7 +67,11 @@ function NavIcon({
   onClick: () => void 
 }) {
   return (
-    <button onClick={onClick} className="relative flex flex-col items-center gap-1 p-2 transition-all active:scale-75 group flex-1">
+    <button 
+      onClick={onClick} 
+      aria-label={label}
+      className="relative flex items-center justify-center p-2 transition-all active:scale-75 group flex-1"
+    >
       <div className="relative">
         <Icon className={cn(
           "h-6 w-6 transition-all duration-500", 
@@ -80,12 +84,6 @@ function NavIcon({
           />
         )}
       </div>
-      <span className={cn(
-        "text-[8px] font-black uppercase tracking-widest transition-colors duration-300",
-        active ? "text-orange-500" : "text-neutral-400"
-      )}>
-        {label}
-      </span>
     </button>
   );
 }
