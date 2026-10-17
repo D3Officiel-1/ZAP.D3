@@ -64,16 +64,14 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
       <DialogTrigger asChild>
         <motion.button 
           whileTap={{ scale: 0.9, rotate: 5 }}
-          className="h-12 w-12 rounded-[18px] orange-gradient flex items-center justify-center shadow-[0_10px_20px_rgba(255,149,0,0.3)] border-2 border-white/50 portrait:-mt-6 landscape:-mx-3 z-50 relative"
+          className="h-11 w-11 rounded-[16px] orange-gradient flex items-center justify-center shadow-[0_8px_16px_rgba(255,149,0,0.25)] border-2 border-white/50 z-50 relative shrink-0"
         >
-          <Plus className="h-6 w-6 stroke-[3]" />
+          <Plus className="h-5 w-5 stroke-[3]" />
         </motion.button>
       </DialogTrigger>
       
-      {/* [&>button]:hidden masque le bouton X par défaut du DialogContent */}
       <DialogContent className="p-0 border-none bg-white max-w-none w-screen h-[100dvh] flex flex-col rounded-none overflow-hidden [&>button]:hidden">
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col p-6 safe-area-all">
-          {/* Header aligné : Titre à gauche, bouton X à droite */}
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-lg font-[1000] tracking-tighter leading-none text-neutral-900">
               Nouveau Projet<span className="text-orange-500">.</span>
@@ -87,7 +85,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
 
           <div className="space-y-4 flex-1">
             <Input 
-              placeholder="Nom du projet (ex: iPhone 16 Pro)"
+              placeholder="Nom du projet"
               value={name}
               onChange={e => setName(e.target.value)}
               required
@@ -104,9 +102,6 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
             />
 
             <div className="space-y-4 pt-4">
-              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">
-                Catégorie
-              </label>
               <div className="grid grid-cols-5 gap-2 px-1">
                 {CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
@@ -120,12 +115,12 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
                     >
                       <motion.div
                         animate={{ 
-                          scale: isActive ? 1.15 : 1,
+                          scale: isActive ? 1.1 : 1,
                           backgroundColor: isActive ? 'rgb(255, 149, 0)' : 'rgb(248, 248, 248)' 
                         }}
                         transition={{ type: "spring", stiffness: 400, damping: 25 }}
                         className={cn(
-                          "h-12 w-12 rounded-full flex items-center justify-center transition-shadow",
+                          "h-11 w-11 rounded-full flex items-center justify-center transition-shadow",
                           isActive ? "shadow-lg shadow-orange-500/20" : "hover:bg-neutral-100"
                         )}
                       >
@@ -150,7 +145,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
           <div className="pt-4 pb-2">
             <Button 
               type="submit" 
-              className="w-full h-14 rounded-[20px] text-sm font-black shadow-xl orange-gradient border border-white/20 active:scale-[0.96] transition-all"
+              className="w-full h-13 rounded-[20px] text-sm font-black shadow-xl orange-gradient border border-white/20 active:scale-[0.96] transition-all"
             >
               Créer le projet
             </Button>
