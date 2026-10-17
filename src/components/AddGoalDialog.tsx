@@ -22,10 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
 
 interface AddGoalDialogProps {
   onAddGoal: (name: string, target: number, category: string, targetDate?: number) => void;
@@ -108,29 +105,26 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
               className="h-12 text-xl font-[1000] tracking-tighter bg-neutral-50 border-none shadow-none rounded-2xl px-5 tabular-nums focus-visible:ring-orange-500/10"
             />
 
-            <Popover>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  className={cn(
-                    "flex h-12 w-full items-center gap-3 rounded-2xl bg-neutral-50 px-5 text-sm font-bold transition-all",
-                    !date ? "text-neutral-400" : "text-neutral-900"
-                  )}
-                >
-                  <CalendarIcon className="h-4 w-4 opacity-50" />
-                  {date ? format(date, 'PPP', { locale: fr }) : "Date cible (facultatif)"}
-                </button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0 rounded-3xl" align="start">
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={setDate}
-                  initialFocus
-                  locale={fr}
-                />
-              </PopoverContent>
-            </Popover>
+            <div className="relative">
+              <CalendarIcon className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none z-10" />
+              <Input 
+                type="date"
+                value={date ? format(date, 'yyyy-MM-dd') : ''}
+                onChange={e => {
+                  const val = e.target.value;
+                  setDate(val ? new Date(val) : undefined);
+                }}
+                className={cn(
+                  "h-12 pl-12 pr-5 text-sm font-bold bg-neutral-50 border-none shadow-none rounded-2xl focus-visible:ring-orange-500/10 appearance-none",
+                  !date && "text-transparent"
+                )}
+              />
+              {!date && (
+                <span className="absolute left-12 top-1/2 -translate-y-1/2 text-sm font-bold text-neutral-400 pointer-events-none">
+                  Date cible (facultatif)
+                </span>
+              )}
+            </div>
 
             <div className="space-y-4 pt-4">
               <div className="grid grid-cols-5 gap-2 px-1">
