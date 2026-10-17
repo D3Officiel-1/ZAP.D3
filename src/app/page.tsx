@@ -40,7 +40,7 @@ export default function IPhone12SavingsApp() {
   if (!isLoaded) return null;
 
   return (
-    <div className="flex flex-col min-h-screen text-neutral-900 pb-28 safe-area-all bg-background selection:bg-orange-100 overflow-x-hidden">
+    <div className="flex flex-col min-h-screen text-neutral-900 portrait:pb-28 landscape:pr-28 safe-area-all bg-background selection:bg-orange-100 overflow-x-hidden">
       
       {/* Dynamic Background Elements */}
       <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden opacity-40">
@@ -73,19 +73,17 @@ export default function IPhone12SavingsApp() {
         </motion.div>
       </header>
 
-      {/* Main Content - Ultra Compact */}
-      <main className="flex-1 px-5 space-y-6">
+      {/* Main Content - iOS 27 Layout */}
+      <main className="flex-1 px-5 portrait:space-y-6 landscape:flex landscape:gap-8 landscape:items-start">
         
-        {/* Wallet Control Center */}
+        {/* Wallet Control Center (Fixed on left in Landscape) */}
         <motion.div 
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="relative"
+          className="portrait:w-full landscape:w-[380px] landscape:sticky landscape:top-10 space-y-6"
         >
           <div className="orange-gradient rounded-[32px] p-6 text-white shadow-xl overflow-hidden relative border border-white/20">
-            
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl animate-pulse-ring" />
-
             <div className="relative z-10 flex justify-between items-start mb-6">
               <div className="space-y-1">
                 <p className="text-[9px] font-black uppercase tracking-[0.3em] text-white/60">Épargne Totale</p>
@@ -100,7 +98,6 @@ export default function IPhone12SavingsApp() {
                 <Wallet className="h-5 w-5 text-white" />
               </div>
             </div>
-
             <div className="relative z-10 ios-glass rounded-2xl p-4 border-white/20 shadow-inner">
               <div className="flex justify-between items-end mb-2">
                 <div>
@@ -109,7 +106,6 @@ export default function IPhone12SavingsApp() {
                 </div>
                 <span className="text-2xl font-[1000] tracking-tighter">{Math.round(overallProgress)}%</span>
               </div>
-              
               <div className="relative h-2.5 w-full bg-white/15 rounded-full overflow-hidden">
                 <motion.div 
                   initial={{ width: 0 }}
@@ -120,26 +116,25 @@ export default function IPhone12SavingsApp() {
               </div>
             </div>
           </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="ios-glass p-4 rounded-3xl border-white/60">
+               <p className="text-[8px] font-black text-neutral-400 uppercase tracking-[0.2em] mb-1">Reste à faire</p>
+               <p className="text-lg font-[1000] tracking-tighter text-orange-500">
+                 {Math.max(0, totalTarget - totalSaved).toLocaleString()} F
+               </p>
+            </div>
+            <div className="ios-glass p-4 rounded-3xl border-white/60">
+               <p className="text-[8px] font-black text-neutral-400 uppercase tracking-[0.2em] mb-1">Objectifs</p>
+               <p className="text-lg font-[1000] tracking-tighter">
+                 {goals.length} <span className="text-[10px] text-neutral-300 font-bold">Actifs</span>
+               </p>
+            </div>
+          </div>
         </motion.div>
 
-        {/* Small Stats Grid */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="ios-glass p-4 rounded-3xl border-white/60">
-             <p className="text-[8px] font-black text-neutral-400 uppercase tracking-[0.2em] mb-1">Reste à faire</p>
-             <p className="text-lg font-[1000] tracking-tighter text-orange-500">
-               {Math.max(0, totalTarget - totalSaved).toLocaleString()} F
-             </p>
-          </div>
-          <div className="ios-glass p-4 rounded-3xl border-white/60">
-             <p className="text-[8px] font-black text-neutral-400 uppercase tracking-[0.2em] mb-1">Objectifs</p>
-             <p className="text-lg font-[1000] tracking-tighter">
-               {goals.length} <span className="text-[10px] text-neutral-300 font-bold">Actifs</span>
-             </p>
-          </div>
-        </div>
-
-        {/* Goals Feed - Inset Style */}
-        <section className="space-y-3 pb-4">
+        {/* Goals Feed (Scrollable in Landscape) */}
+        <section className="flex-1 space-y-3 portrait:pb-4 landscape:pt-0">
           <AnimatePresence mode="popLayout">
             {goals.length === 0 ? (
               <motion.div 
@@ -164,7 +159,7 @@ export default function IPhone12SavingsApp() {
         </section>
       </main>
 
-      {/* Reusable Navigation Dock */}
+      {/* Reusable Navigation Dock - Now orientation aware */}
       <NavigationDock 
         activeTab={activeTab} 
         onTabChange={setActiveTab} 

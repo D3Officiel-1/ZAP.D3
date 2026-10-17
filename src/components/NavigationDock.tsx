@@ -49,15 +49,26 @@ export function NavigationDock({ activeTab, onTabChange, onAddGoal }: Navigation
   };
 
   return (
-    <nav className="fixed bottom-6 left-5 right-5 z-50 h-16 ios-glass-strong rounded-[28px] px-6 flex items-center justify-between border-white/50 shadow-2xl">
-      <NavIcon active={activeTab === 'home'} icon={Home} onClick={() => onTabChange('home')} />
-      <NavIcon active={activeTab === 'history'} icon={History} onClick={() => onTabChange('history')} />
+    <nav className={cn(
+      "fixed z-50 ios-glass-strong rounded-[32px] border-white/50 shadow-2xl transition-all duration-500 ease-in-out flex items-center",
+      // Portrait: Barre horizontale en bas
+      "portrait:bottom-6 portrait:left-5 portrait:right-5 portrait:h-16 portrait:px-6 portrait:flex-row portrait:justify-between",
+      // Paysage: Barre verticale à droite
+      "landscape:right-6 landscape:top-10 landscape:bottom-10 landscape:w-16 landscape:py-8 landscape:flex-col landscape:justify-center landscape:gap-10"
+    )}>
       
+      {/* Groupe d'icônes 1 */}
+      <div className="flex portrait:flex-row landscape:flex-col items-center gap-4 portrait:gap-8">
+        <NavIcon active={activeTab === 'home'} icon={Home} onClick={() => onTabChange('home')} />
+        <NavIcon active={activeTab === 'history'} icon={History} onClick={() => onTabChange('history')} />
+      </div>
+      
+      {/* Bouton Plus Central */}
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
         <DialogTrigger asChild>
           <motion.button 
             whileTap={{ scale: 0.9 }}
-            className="h-12 w-12 rounded-2xl orange-gradient flex items-center justify-center shadow-lg border-2 border-white -mt-2"
+            className="h-12 w-12 rounded-2xl orange-gradient flex items-center justify-center shadow-lg border-2 border-white portrait:-mt-2 landscape:-mx-2"
           >
             <Plus className="h-6 w-6 stroke-[3]" />
           </motion.button>
@@ -95,16 +106,19 @@ export function NavigationDock({ activeTab, onTabChange, onAddGoal }: Navigation
         </DialogContent>
       </Dialog>
 
-      <NavIcon active={activeTab === 'stats'} icon={LayoutGrid} onClick={() => onTabChange('stats')} />
-      <NavIcon active={activeTab === 'settings'} icon={Settings} onClick={() => onTabChange('settings')} />
+      {/* Groupe d'icônes 2 */}
+      <div className="flex portrait:flex-row landscape:flex-col items-center gap-4 portrait:gap-8">
+        <NavIcon active={activeTab === 'stats'} icon={LayoutGrid} onClick={() => onTabChange('stats')} />
+        <NavIcon active={activeTab === 'settings'} icon={Settings} onClick={() => onTabChange('settings')} />
+      </div>
     </nav>
   );
 }
 
 function NavIcon({ icon: Icon, active, onClick }: { icon: any, active: boolean, onClick: () => void }) {
   return (
-    <button onClick={onClick} className="relative p-2 transition-all active:scale-90">
-      <Icon className={cn("h-5 w-5", active ? "text-orange-500 stroke-[2.5]" : "text-neutral-400")} />
+    <button onClick={onClick} className="relative p-2 transition-all active:scale-90 group">
+      <Icon className={cn("h-5 w-5 transition-colors duration-300", active ? "text-orange-500 stroke-[2.5]" : "text-neutral-400 group-hover:text-neutral-600")} />
       {active && (
         <motion.div layoutId="nav-glow" className="absolute inset-0 bg-orange-500/10 blur-xl rounded-full -z-10" />
       )}
