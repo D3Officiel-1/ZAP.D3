@@ -34,6 +34,8 @@ import {
 export default function SettingsPage() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // États locaux pour les réglages (simulés pour l'UI premium)
   const [notifications, setNotifications] = useState(true);
   const [biometrics, setBiometrics] = useState(true);
   const [autoLock, setAutoLock] = useState(true);
@@ -41,43 +43,58 @@ export default function SettingsPage() {
   const [totalPrivacy, setTotalPrivacy] = useState(true);
   const [animations, setAnimations] = useState(true);
 
+  // Fonction de réinitialisation réelle
   const handleResetData = () => {
-    // Nettoyage complet du stockage local
-    localStorage.clear();
+    localStorage.removeItem('savings-goals-local');
+    localStorage.removeItem('savings-history-local');
     
-    // Notification de succès
     toast({
       variant: "destructive",
       title: "Application réinitialisée 🇨🇮",
-      description: "Toutes vos données ont été effacées avec succès."
+      description: "Toutes tes données ont été effacées avec succès."
     });
     
-    // Redémarrage de l'application après un court délai pour laisser le toast s'afficher
+    // Redémarrage pour vider le cache des stores
     setTimeout(() => {
       window.location.href = '/';
     }, 1500);
   };
 
+  // Fonction d'exportation réelle
   const handleExport = () => {
-    const data = {
-      goals: localStorage.getItem('savings-goals-local'),
-      history: localStorage.getItem('savings-history-local'),
-      version: '3.1.0',
-      exportedAt: new Date().toISOString()
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `mes-objectifs-export-${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    toast({ title: "Exportation réussie 🇨🇮" });
+    try {
+      const goals = localStorage.getItem('savings-goals-local') || '[]';
+      const history = localStorage.getItem('savings-history-local') || '[]';
+      
+      const data = {
+        goals: JSON.parse(goals),
+        history: JSON.parse(history),
+        version: '3.1.0',
+        exportedAt: new Date().toISOString(),
+        deviceId: localStorage.getItem('deviceId') || 'unknown'
+      };
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mes-objectifs-backup-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      toast({ title: "Sauvegarde exportée 🇨🇮" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Erreur d'exportation" });
+    }
   };
 
   const handleImportClick = () => {
     fileInputRef.current?.click();
   };
 
+  // Fonction d'importation réelle
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -88,20 +105,26 @@ export default function SettingsPage() {
         const content = e.target?.result as string;
         const data = JSON.parse(content);
         
-        if (data.goals) localStorage.setItem('savings-goals-local', data.goals);
-        if (data.history) localStorage.setItem('savings-history-local', data.history);
+        // Validation basique
+        if (data.goals && Array.isArray(data.goals)) {
+          localStorage.setItem('savings-goals-local', JSON.stringify(data.goals));
+        }
+        if (data.history && Array.isArray(data.history)) {
+          localStorage.setItem('savings-history-local', JSON.stringify(data.history));
+        }
         
         toast({ 
           title: "Importation réussie 🇨🇮", 
-          description: "Vos projets et votre historique ont été restaurés." 
+          description: "Ton patrimoine a été restauré avec succès." 
         });
         
-        setTimeout(() => window.location.reload(), 1000);
+        // Rechargement pour mettre à jour l'UI
+        setTimeout(() => window.location.reload(), 1500);
       } catch (error) {
         toast({
           variant: "destructive",
           title: "Erreur d'importation",
-          description: "Le fichier JSON est invalide ou corrompu."
+          description: "Le fichier de sauvegarde est invalide ou corrompu."
         });
       }
     };
@@ -191,13 +214,13 @@ export default function SettingsPage() {
             <SettingsItem 
               icon={Download} 
               label="Exporter mes données" 
-              description="Sauvegarder au format JSON"
+              description="Sauvegarder mon patrimoine"
               onClick={handleExport}
             />
             <SettingsItem 
               icon={Upload} 
               label="Importer des données" 
-              description="Restaurer depuis une sauvegarde"
+              description="Restaurer depuis un fichier JSON"
               onClick={handleImportClick}
             />
             
@@ -210,7 +233,7 @@ export default function SettingsPage() {
                     </div>
                     <div className="space-y-0.5">
                       <span className="text-sm font-bold tracking-tight text-rose-500">Réinitialiser l'application</span>
-                      <p className="text-[10px] text-rose-400/70 font-medium">Supprimer tous les projets et l'historique</p>
+                      <p className="text-[10px] text-rose-400/70 font-medium">Vider le coffre et l'historique</p>
                     </div>
                   </div>
                 </div>
@@ -222,7 +245,7 @@ export default function SettingsPage() {
                   </div>
                   <AlertDialogTitle className="text-2xl font-[1000] tracking-tighter text-center">Effacement total ?</AlertDialogTitle>
                   <AlertDialogDescription className="text-sm font-medium leading-relaxed text-center text-neutral-500">
-                    Cette action est irréversible. Tous vos projets d'épargne et votre historique de transactions seront définitivement supprimés.
+                    Cette action est irréversible. Tous tes projets d'épargne et ton historique seront définitivement supprimés.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="mt-8 flex flex-col gap-3 sm:flex-col">
