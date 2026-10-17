@@ -4,20 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   PiggyBank, 
-  Plus, 
-  Home, 
-  History, 
-  LayoutGrid, 
-  Settings, 
   Wallet, 
   ChevronRight, 
   Trash2,
   TrendingUp,
-  ArrowUpRight,
-  Sparkles,
   Target
 } from 'lucide-react';
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
   Dialog, 
@@ -27,18 +19,14 @@ import {
   DialogTrigger
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useSavingsGoals, SavingsGoal } from '@/lib/savings-store';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
+import { NavigationDock } from '@/components/NavigationDock';
 
 export default function IPhone12SavingsApp() {
   const { goals, addGoal, updateAmount, deleteGoal, totalSaved, totalTarget, isLoaded } = useSavingsGoals();
   const [activeTab, setActiveTab] = useState('home');
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [newGoal, setNewGoal] = useState({ name: '', target: '', category: 'Personnel' });
   const [greeting, setGreeting] = useState('Bonjour');
-  const { toast } = useToast();
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -48,20 +36,6 @@ export default function IPhone12SavingsApp() {
   }, []);
 
   const overallProgress = totalTarget > 0 ? (totalSaved / totalTarget) * 100 : 0;
-
-  const handleAddGoal = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newGoal.name || !newGoal.target) return;
-    
-    addGoal(newGoal.name, parseFloat(newGoal.target), newGoal.category);
-    setNewGoal({ name: '', target: '', category: 'Personnel' });
-    setIsAddDialogOpen(false);
-    
-    toast({
-      title: "C'est parti ! 🇨🇮",
-      description: `Projet "${newGoal.name}" créé.`,
-    });
-  };
 
   if (!isLoaded) return null;
 
@@ -190,68 +164,13 @@ export default function IPhone12SavingsApp() {
         </section>
       </main>
 
-      {/* iPhone 12 Dock */}
-      <nav className="fixed bottom-6 left-5 right-5 z-50 h-16 ios-glass-strong rounded-[28px] px-6 flex items-center justify-between border-white/50 shadow-2xl">
-        <NavIcon active={activeTab === 'home'} icon={Home} onClick={() => setActiveTab('home')} />
-        <NavIcon active={activeTab === 'history'} icon={History} onClick={() => setActiveTab('history')} />
-        
-        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogTrigger asChild>
-            <motion.button 
-              whileTap={{ scale: 0.9 }}
-              className="h-12 w-12 rounded-2xl orange-gradient flex items-center justify-center shadow-lg border-2 border-white -mt-2"
-            >
-              <Plus className="h-6 w-6 stroke-[3]" />
-            </motion.button>
-          </DialogTrigger>
-          <DialogContent className="rounded-[40px] border-none p-8 max-w-[90vw] mx-auto">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-[1000] tracking-tighter">Nouveau Rêve</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleAddGoal} className="space-y-6 pt-4">
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-orange-500 ml-2">Nom du projet</Label>
-                <Input 
-                  placeholder="Maison, Business..."
-                  value={newGoal.name}
-                  onChange={e => setNewGoal({...newGoal, name: e.target.value})}
-                  required
-                  className="rounded-2xl h-14 bg-neutral-50/50"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-orange-500 ml-2">Cible (FCFA)</Label>
-                <Input 
-                  type="number"
-                  placeholder="Montant total"
-                  value={newGoal.target}
-                  onChange={e => setNewGoal({...newGoal, target: e.target.value})}
-                  required
-                  className="rounded-2xl h-14 bg-neutral-50/50"
-                />
-              </div>
-              <Button type="submit" className="w-full h-14 rounded-2xl text-md font-black shadow-lg">
-                C'est parti ! 🇨🇮
-              </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
-
-        <NavIcon active={activeTab === 'stats'} icon={LayoutGrid} onClick={() => setActiveTab('stats')} />
-        <NavIcon active={activeTab === 'settings'} icon={Settings} onClick={() => setActiveTab('settings')} />
-      </nav>
+      {/* Reusable Navigation Dock */}
+      <NavigationDock 
+        activeTab={activeTab} 
+        onTabChange={setActiveTab} 
+        onAddGoal={addGoal}
+      />
     </div>
-  );
-}
-
-function NavIcon({ icon: Icon, active, onClick }: { icon: any, active: boolean, onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="relative p-2 transition-all active:scale-90">
-      <Icon className={cn("h-5 w-5", active ? "text-orange-500 stroke-[2.5]" : "text-neutral-400")} />
-      {active && (
-        <motion.div layoutId="nav-glow" className="absolute inset-0 bg-orange-500/10 blur-xl rounded-full -z-10" />
-      )}
-    </button>
   );
 }
 
