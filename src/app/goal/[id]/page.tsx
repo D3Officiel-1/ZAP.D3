@@ -248,33 +248,25 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             
             {/* Real-time Stats Cards - Minimalist Apple Style */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-between min-h-[120px]">
-                <div className="flex justify-between items-start">
-                  <p className="text-[9px] font-black uppercase tracking-[0.15em] text-neutral-400">Effort journalier</p>
-                  <Zap className="h-3 w-3 text-orange-500/40" />
-                </div>
-                <div className="space-y-0">
+              <div className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-center min-h-[80px]">
+                <div className="space-y-0 text-center">
                   <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 tabular-nums">
                     {dailyTarget ? dailyTarget.toLocaleString() : remainingAmount.toLocaleString()}
                     <span className="text-[10px] font-black text-neutral-300 ml-1 uppercase">F</span>
                   </p>
-                  <div className="h-1 w-8 bg-orange-500/10 rounded-full mt-2" />
+                  <div className="h-1 w-8 bg-orange-500/10 rounded-full mt-2 mx-auto" />
                 </div>
               </div>
 
-              <div className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-between min-h-[120px]">
-                <div className="flex justify-between items-start">
-                  <p className="text-[9px] font-black uppercase tracking-[0.15em] text-neutral-400">Temps restant</p>
-                  <CalendarDays className="h-3 w-3 text-emerald-500/40" />
-                </div>
-                <div className="space-y-0">
+              <div className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-center min-h-[80px]">
+                <div className="space-y-0 text-center">
                   <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 tabular-nums">
                     {daysLeft !== null ? (daysLeft > 0 ? daysLeft : '0') : '∞'}
                     <span className="text-[10px] font-black text-neutral-300 ml-1 uppercase tracking-wider">
                       {daysLeft !== null ? 'Jours' : ''}
                     </span>
                   </p>
-                  <div className="h-1 w-8 bg-emerald-500/10 rounded-full mt-2" />
+                  <div className="h-1 w-8 bg-emerald-500/10 rounded-full mt-2 mx-auto" />
                 </div>
               </div>
             </div>
