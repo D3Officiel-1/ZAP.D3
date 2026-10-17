@@ -64,7 +64,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
   const progress = (goal.currentAmount / goal.targetAmount) * 100;
   const remaining = Math.max(0, goal.targetAmount - goal.currentAmount);
-  const CategoryIcon = CATEGORY_ICONS[goal.category] || Target;
   
   const daysLeft = goal.targetDate 
     ? differenceInDays(new Date(goal.targetDate), new Date()) 
@@ -85,16 +84,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
       {/* Super Header Radical - Sans Aura */}
       <div className="relative pt-10 pb-6 overflow-hidden">
         <div className="flex flex-col items-center text-center space-y-4">
-          <motion.div 
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", damping: 12 }}
-            className="h-16 w-16 rounded-[22px] bg-white shadow-xl shadow-orange-500/10 flex items-center justify-center border border-orange-100 relative"
-          >
-            <CategoryIcon className="h-7 w-7 text-orange-500" />
-            <div className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-orange-500 border-2 border-white" />
-          </motion.div>
-          
           <div className="space-y-1">
             <motion.p 
               initial={{ y: 10, opacity: 0 }}
