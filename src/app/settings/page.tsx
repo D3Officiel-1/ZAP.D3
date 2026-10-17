@@ -1,13 +1,14 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Bell, 
   EyeOff, 
   Trash2, 
   Download,
+  Upload,
   Fingerprint,
   Wallet,
   Lock,
@@ -32,6 +33,7 @@ import {
 
 export default function SettingsPage() {
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [notifications, setNotifications] = useState(true);
   const [biometrics, setBiometrics] = useState(true);
   const [autoLock, setAutoLock] = useState(true);
@@ -63,6 +65,43 @@ export default function SettingsPage() {
     toast({ title: "Exportation réussie 🇨🇮" });
   };
 
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result as string;
+        const data = JSON.parse(content);
+        
+        if (data.goals) localStorage.setItem('savings-goals-local', data.goals);
+        if (data.history) localStorage.setItem('savings-history-local', data.history);
+        
+        toast({ 
+          title: "Importation réussie", 
+          description: "Vos données ont été restaurées avec succès." 
+        });
+        
+        // Refresh the app state
+        setTimeout(() => window.location.reload(), 1000);
+      } catch (error) {
+        toast({
+          variant: "destructive",
+          title: "Erreur d'importation",
+          description: "Le fichier sélectionné est invalide."
+        });
+      }
+    };
+    reader.readAsText(file);
+    // Reset input
+    event.target.value = '';
+  };
+
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -70,6 +109,15 @@ export default function SettingsPage() {
       transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
       className="space-y-8 pb-32 pt-4"
     >
+      {/* Hidden File Input for Import */}
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        onChange={handleFileChange} 
+        accept=".json" 
+        className="hidden" 
+      />
+
       {/* App Configuration */}
       <div className="space-y-6">
         <section className="space-y-2">
@@ -140,6 +188,12 @@ export default function SettingsPage() {
               label="Exporter mes données" 
               description="Télécharger au format JSON"
               onClick={handleExport}
+            />
+            <SettingsItem 
+              icon={Upload} 
+              label="Importer des données" 
+              description="Restaurer depuis un fichier JSON"
+              onClick={handleImportClick}
             />
             <AlertDialog>
               <AlertDialogTrigger asChild>
