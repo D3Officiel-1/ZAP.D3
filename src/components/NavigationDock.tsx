@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import { usePathname, useRouter } from 'next/navigation';
 import { 
   Home, 
   History, 
@@ -10,46 +11,47 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AddGoalDialog } from './AddGoalDialog';
+import { useSavingsGoals } from '@/lib/savings-store';
 
-interface NavigationDockProps {
-  activeTab: string;
-  onTabChange: (tab: string) => void;
-  onAddGoal: (name: string, target: number, category: string) => void;
-}
+export function NavigationDock() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { addGoal } = useSavingsGoals();
 
-export function NavigationDock({ activeTab, onTabChange, onAddGoal }: NavigationDockProps) {
+  const handleTabChange = (tab: string) => {
+    switch (tab) {
+      case 'home': router.push('/'); break;
+      case 'history': router.push('/history'); break;
+      case 'stats': router.push('/stats'); break;
+      case 'settings': router.push('/settings'); break;
+    }
+  };
+
   return (
     <nav className={cn(
       "fixed z-50 ios-glass-strong border-white/40 shadow-2xl transition-all duration-500 ease-in-out flex items-center overflow-visible",
-      // Portrait: Dock flottant en bas
       "portrait:bottom-8 portrait:left-6 portrait:right-6 portrait:h-16 portrait:rounded-[32px] portrait:px-2",
-      // Paysage: Pill latérale à droite
       "landscape:right-8 landscape:top-12 landscape:bottom-12 landscape:w-16 landscape:rounded-[32px] landscape:flex-col landscape:py-4"
     )}>
       
-      {/* Premier Groupe */}
       <div className={cn(
-        "flex items-center",
-        "flex-1 justify-around",
+        "flex items-center flex-1 justify-around",
         "portrait:flex-row",
         "landscape:flex-col"
       )}>
-        <NavIcon active={activeTab === 'home'} icon={Home} label="Accueil" onClick={() => onTabChange('home')} />
-        <NavIcon active={activeTab === 'history'} icon={History} label="Archives" onClick={() => onTabChange('history')} />
+        <NavIcon active={pathname === '/'} icon={Home} label="Accueil" onClick={() => handleTabChange('home')} />
+        <NavIcon active={pathname === '/history'} icon={History} label="Archives" onClick={() => handleTabChange('history')} />
       </div>
       
-      {/* Bouton Central (Composant dédié) */}
-      <AddGoalDialog onAddGoal={onAddGoal} />
+      <AddGoalDialog onAddGoal={addGoal} />
 
-      {/* Second Groupe */}
       <div className={cn(
-        "flex items-center",
-        "flex-1 justify-around",
+        "flex items-center flex-1 justify-around",
         "portrait:flex-row",
         "landscape:flex-col"
       )}>
-        <NavIcon active={activeTab === 'stats'} icon={LayoutGrid} label="Stats" onClick={() => onTabChange('stats')} />
-        <NavIcon active={activeTab === 'settings'} icon={Settings} label="Réglages" onClick={() => onTabChange('settings')} />
+        <NavIcon active={pathname === '/stats'} icon={LayoutGrid} label="Stats" onClick={() => handleTabChange('stats')} />
+        <NavIcon active={pathname === '/settings'} icon={Settings} label="Réglages" onClick={() => handleTabChange('settings')} />
       </div>
     </nav>
   );
