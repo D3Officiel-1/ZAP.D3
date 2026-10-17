@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Bell, 
@@ -19,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { applyVisualEffects } from '@/lib/theme';
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -35,7 +35,7 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   
-  // États locaux pour les réglages (simulés pour l'UI premium)
+  // États réels pour les réglages
   const [notifications, setNotifications] = useState(true);
   const [biometrics, setBiometrics] = useState(true);
   const [autoLock, setAutoLock] = useState(true);
@@ -43,10 +43,63 @@ export default function SettingsPage() {
   const [totalPrivacy, setTotalPrivacy] = useState(true);
   const [animations, setAnimations] = useState(true);
 
+  // Chargement des préférences au montage
+  useEffect(() => {
+    setNotifications(localStorage.getItem('app-notifications') !== 'false');
+    setBiometrics(localStorage.getItem('app-biometrics') !== 'false');
+    setAutoLock(localStorage.getItem('app-autolock') !== 'false');
+    setPrivacyMode(localStorage.getItem('app-privacy-mode') === 'true');
+    setTotalPrivacy(localStorage.getItem('app-total-privacy') !== 'false');
+    
+    const visualEffectsSaved = localStorage.getItem('app-visual-effects');
+    setAnimations(visualEffectsSaved !== 'false');
+  }, []);
+
+  // Gestionnaires de basculement
+  const handleTogglePrivacy = (enabled: boolean) => {
+    setPrivacyMode(enabled);
+    localStorage.setItem('app-privacy-mode', String(enabled));
+    if (enabled) {
+      document.documentElement.classList.add('privacy-mode-active');
+    } else {
+      document.documentElement.classList.remove('privacy-mode-active');
+    }
+    toast({ title: enabled ? "Mode discret activé 👁️" : "Mode discret désactivé 👁️" });
+  };
+
+  const handleToggleAnimations = (enabled: boolean) => {
+    setAnimations(enabled);
+    localStorage.setItem('app-visual-effects', String(enabled));
+    applyVisualEffects(enabled);
+    toast({ title: enabled ? "Effets visuels activés ✨" : "Effets visuels désactivés ⚡" });
+  };
+
+  const handleToggleNotifications = (val: boolean) => {
+    setNotifications(val);
+    localStorage.setItem('app-notifications', String(val));
+  };
+
+  const handleToggleBiometrics = (val: boolean) => {
+    setBiometrics(val);
+    localStorage.setItem('app-biometrics', String(val));
+  };
+
+  const handleToggleAutoLock = (val: boolean) => {
+    setAutoLock(val);
+    localStorage.setItem('app-autolock', String(val));
+  };
+
+  const handleToggleTotalPrivacy = (val: boolean) => {
+    setTotalPrivacy(val);
+    localStorage.setItem('app-total-privacy', String(val));
+  };
+
   // Fonction de réinitialisation réelle
   const handleResetData = () => {
     localStorage.removeItem('savings-goals-local');
     localStorage.removeItem('savings-history-local');
+    localStorage.removeItem('app-visual-effects');
+    localStorage.removeItem('app-privacy-mode');
     
     toast({
       variant: "destructive",
@@ -54,7 +107,6 @@ export default function SettingsPage() {
       description: "Toutes tes données ont été effacées avec succès."
     });
     
-    // Redémarrage pour vider le cache des stores
     setTimeout(() => {
       window.location.href = '/';
     }, 1500);
@@ -71,7 +123,6 @@ export default function SettingsPage() {
         history: JSON.parse(history),
         version: '3.1.0',
         exportedAt: new Date().toISOString(),
-        deviceId: localStorage.getItem('deviceId') || 'unknown'
       };
 
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -105,7 +156,6 @@ export default function SettingsPage() {
         const content = e.target?.result as string;
         const data = JSON.parse(content);
         
-        // Validation basique
         if (data.goals && Array.isArray(data.goals)) {
           localStorage.setItem('savings-goals-local', JSON.stringify(data.goals));
         }
@@ -118,7 +168,6 @@ export default function SettingsPage() {
           description: "Ton patrimoine a été restauré avec succès." 
         });
         
-        // Rechargement pour mettre à jour l'UI
         setTimeout(() => window.location.reload(), 1500);
       } catch (error) {
         toast({
@@ -155,13 +204,13 @@ export default function SettingsPage() {
               icon={Bell} 
               label="Notifications Push" 
               description="Alertes quotidiennes et objectifs"
-              right={<Switch checked={notifications} onCheckedChange={setNotifications} />}
+              right={<Switch checked={notifications} onCheckedChange={handleToggleNotifications} />}
             />
             <SettingsItem 
               icon={EyeOff} 
               label="Mode Discret" 
-              description="Masquer les soldes sur l'accueil"
-              right={<Switch checked={privacyMode} onCheckedChange={setPrivacyMode} />}
+              description="Flouter les soldes sur l'accueil"
+              right={<Switch checked={privacyMode} onCheckedChange={handleTogglePrivacy} />}
             />
             <SettingsItem 
               icon={Wallet} 
@@ -179,13 +228,13 @@ export default function SettingsPage() {
               icon={Fingerprint} 
               label="Verrouillage Bio" 
               description="Accès via Face ID / Touch ID"
-              right={<Switch checked={biometrics} onCheckedChange={setBiometrics} />}
+              right={<Switch checked={biometrics} onCheckedChange={handleToggleBiometrics} />}
             />
             <SettingsItem 
               icon={Lock} 
               label="Auto-Verrouillage" 
               description="Verrouiller après 1 min d'inactivité"
-              right={<Switch checked={autoLock} onCheckedChange={setAutoLock} />}
+              right={<Switch checked={autoLock} onCheckedChange={handleToggleAutoLock} />}
             />
           </div>
         </section>
@@ -197,13 +246,13 @@ export default function SettingsPage() {
               icon={ShieldCheck} 
               label="Confidentialité Totale" 
               description="Flouter l'app dans le multitâche"
-              right={<Switch checked={totalPrivacy} onCheckedChange={setTotalPrivacy} />}
+              right={<Switch checked={totalPrivacy} onCheckedChange={handleToggleTotalPrivacy} />}
             />
             <SettingsItem 
               icon={Sparkles} 
               label="Effets Visuels" 
               description="Animations et flous dynamiques"
-              right={<Switch checked={animations} onCheckedChange={setAnimations} />}
+              right={<Switch checked={animations} onCheckedChange={handleToggleAnimations} />}
             />
           </div>
         </section>

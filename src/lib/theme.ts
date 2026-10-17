@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useEffect } from "react";
@@ -60,7 +59,7 @@ const adjustColor = (hex: string, amount: number) => {
 };
 
 export const defaultColors = {
-    primary: '#FF2700',
+    primary: '#FF9500',
     background: '#FFFFFF',
 };
 
@@ -120,10 +119,31 @@ export const getThemeColors = () => {
     return defaultColors;
 };
 
-// A client component to update the theme on initial load
+export const applyVisualEffects = (enabled: boolean) => {
+  if (typeof document === 'undefined') return;
+  if (enabled) {
+    document.documentElement.classList.remove('reduce-motion');
+  } else {
+    document.documentElement.classList.add('reduce-motion');
+  }
+};
+
+// A client component to update the theme and settings on initial load
 export function ThemeUpdater() {
   useEffect(() => {
+    // Apply theme colors
     applyTheme(getThemeColors());
+
+    // Apply visual effects preference
+    const savedEffects = localStorage.getItem('app-visual-effects');
+    const effectsEnabled = savedEffects !== 'false'; // Default to true
+    applyVisualEffects(effectsEnabled);
+
+    // Apply privacy mode (hiding balances)
+    const savedPrivacy = localStorage.getItem('app-privacy-mode');
+    if (savedPrivacy === 'true') {
+      document.documentElement.classList.add('privacy-mode-active');
+    }
   }, []);
 
   return null;
