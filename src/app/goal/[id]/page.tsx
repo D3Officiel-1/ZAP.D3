@@ -9,6 +9,8 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   Trash2,
+  Zap,
+  CalendarDays
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSavingsGoals } from '@/lib/savings-store';
@@ -64,6 +66,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const daysLeft = goal.targetDate 
     ? differenceInDays(new Date(goal.targetDate), new Date()) 
     : null;
+
+  // Real-time calculation logic
+  const remainingAmount = Math.max(0, goal.targetAmount - goal.currentAmount);
+  const dailyTarget = (daysLeft && daysLeft > 0) ? Math.ceil(remainingAmount / daysLeft) : null;
 
   // SVG Circle Constants for a real functional progress ring
   const radius = 45;
@@ -206,21 +212,19 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 className="relative overflow-hidden ios-glass p-6 rounded-[32px] border-white/60 shadow-lg space-y-3 group cursor-default"
               >
                 <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                  <Clock className="h-12 w-12 text-orange-500" />
+                  <Zap className="h-12 w-12 text-orange-500" />
                 </div>
                 <div className="space-y-1 relative z-10">
                   <div className="flex items-center gap-2 text-orange-500">
-                    <Clock className="h-3.5 w-3.5 stroke-[3]" />
-                    <span className="text-[8px] font-black uppercase tracking-[0.2em]">Échéance</span>
+                    <Zap className="h-3.5 w-3.5 stroke-[3]" />
+                    <span className="text-[8px] font-black uppercase tracking-[0.2em]">Effort quotidien</span>
                   </div>
                   <div className="flex items-baseline gap-1">
                     <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">
-                      {daysLeft !== null 
-                        ? (daysLeft > 0 ? daysLeft : '0')
-                        : '∞'}
+                      {dailyTarget ? dailyTarget.toLocaleString() : remainingAmount.toLocaleString()}
                     </p>
                     <span className="text-[9px] font-black text-neutral-400 uppercase tracking-widest">
-                      {daysLeft !== null && daysLeft > 0 ? 'jours' : (daysLeft === null ? '' : 'fini')}
+                      {dailyTarget ? 'F / jour' : 'F restants'}
                     </span>
                   </div>
                 </div>
@@ -231,18 +235,22 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 className="relative overflow-hidden ios-glass p-6 rounded-[32px] border-white/60 shadow-lg space-y-3 group cursor-default"
               >
                 <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                  <TrendingUp className="h-12 w-12 text-emerald-500" />
+                  <CalendarDays className="h-12 w-12 text-emerald-500" />
                 </div>
                 <div className="space-y-1 relative z-10">
                   <div className="flex items-center gap-2 text-emerald-500">
-                    <TrendingUp className="h-3.5 w-3.5 stroke-[3]" />
-                    <span className="text-[8px] font-black uppercase tracking-[0.2em]">Activité</span>
+                    <CalendarDays className="h-3.5 w-3.5 stroke-[3]" />
+                    <span className="text-[8px] font-black uppercase tracking-[0.2em]">Temps restant</span>
                   </div>
                   <div className="flex items-baseline gap-1">
                     <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">
-                      {goalTransactions.length}
+                      {daysLeft !== null 
+                        ? (daysLeft > 0 ? daysLeft : '0')
+                        : '∞'}
                     </p>
-                    <span className="text-[9px] font-black text-neutral-400 uppercase tracking-widest">étapes</span>
+                    <span className="text-[9px] font-black text-neutral-400 uppercase tracking-widest">
+                      {daysLeft !== null ? 'jours' : 'illimité'}
+                    </span>
                   </div>
                 </div>
               </motion.div>
