@@ -72,8 +72,8 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
       
       <DialogContent className="p-0 border-none bg-white max-w-none w-screen h-[100dvh] flex flex-col rounded-none overflow-hidden">
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col p-6 safe-area-all">
-          {/* Header with Title and Close button on the same line */}
-          <div className="flex justify-between items-center mb-8">
+          {/* Header simple et aligné */}
+          <div className="flex justify-between items-center mb-10">
             <h2 className="text-xl font-[1000] tracking-tighter leading-none text-neutral-900">
               Nouveau Projet<span className="text-orange-500">.</span>
             </h2>
@@ -84,36 +84,26 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
             </DialogClose>
           </div>
 
-          <div className="space-y-6 flex-1">
-            <div className="space-y-2">
-              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-orange-500/70 ml-1">
-                Nom du projet
-              </label>
-              <Input 
-                placeholder="Ex: iPhone 16 Pro"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                required
-                className="h-14 text-lg font-bold bg-neutral-50 border-none shadow-none rounded-2xl px-5 focus-visible:ring-orange-500/10"
-              />
-            </div>
+          <div className="space-y-4 flex-1">
+            <Input 
+              placeholder="Nom du projet (ex: iPhone 16 Pro)"
+              value={name}
+              onChange={e => setName(e.target.value)}
+              required
+              className="h-14 text-lg font-bold bg-neutral-50 border-none shadow-none rounded-2xl px-5 focus-visible:ring-orange-500/10"
+            />
 
-            <div className="space-y-2">
-              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-orange-500/70 ml-1">
-                Objectif (FCFA)
-              </label>
-              <Input 
-                type="number"
-                placeholder="0"
-                value={target}
-                onChange={e => setTarget(e.target.value)}
-                required
-                className="h-14 text-2xl font-[1000] tracking-tighter bg-neutral-50 border-none shadow-none rounded-2xl px-5 tabular-nums focus-visible:ring-orange-500/10"
-              />
-            </div>
+            <Input 
+              type="number"
+              placeholder="Objectif (FCFA)"
+              value={target}
+              onChange={e => setTarget(e.target.value)}
+              required
+              className="h-14 text-2xl font-[1000] tracking-tighter bg-neutral-50 border-none shadow-none rounded-2xl px-5 tabular-nums focus-visible:ring-orange-500/10"
+            />
 
-            <div className="space-y-3">
-              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-orange-500/70 ml-1">
+            <div className="space-y-3 pt-4">
+              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">
                 Catégorie
               </label>
               <div className="flex gap-2 overflow-x-auto pb-2 hide-scrollbar">
