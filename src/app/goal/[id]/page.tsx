@@ -71,12 +71,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (clampedProgress / 100) * circumference;
 
-  const handleDelete = () => {
-    deleteGoal(goal.id);
-    toast({ title: "Projet supprimé" });
-    router.push('/');
-  };
-
   const handleDeposit = () => {
     if (!updateVal) return;
     const val = parseFloat(updateVal);
@@ -117,7 +111,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
   const removeTransaction = (tid: string) => {
     deleteTransaction(tid);
-    // Le toast a été supprimé ici pour un design plus minimaliste
   };
 
   return (
@@ -368,17 +361,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   </AnimatePresence>
                 )}
               </div>
-            </div>
-
-            {/* Danger Zone */}
-            <div className="pt-10">
-              <Button 
-                variant="ghost" 
-                onClick={handleDelete}
-                className="w-full text-rose-500 font-black h-14 rounded-[20px] hover:bg-rose-50 hover:text-rose-600 text-[10px] uppercase tracking-[0.3em]"
-              >
-                <Trash2 className="h-4 w-4 mr-2" /> Supprimer le projet
-              </Button>
             </div>
           </div>
         </div>
