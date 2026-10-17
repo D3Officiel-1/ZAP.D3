@@ -11,9 +11,8 @@ import {
   Fingerprint,
   Wallet,
   Lock,
-  Smartphone,
   Sparkles,
-  Zap
+  ShieldCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -37,7 +36,7 @@ export default function SettingsPage() {
   const [biometrics, setBiometrics] = useState(true);
   const [autoLock, setAutoLock] = useState(true);
   const [privacyMode, setPrivacyMode] = useState(false);
-  const [haptics, setHaptics] = useState(true);
+  const [totalPrivacy, setTotalPrivacy] = useState(true);
   const [animations, setAnimations] = useState(true);
 
   const handleResetData = () => {
@@ -116,13 +115,13 @@ export default function SettingsPage() {
         </section>
 
         <section className="space-y-2">
-          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-400 px-5">Expérience Visuelle</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-400 px-5">Expérience & Confidentialité</p>
           <div className="ios-glass rounded-[32px] overflow-hidden border-white/60 divide-y divide-neutral-100/50 mx-2">
             <SettingsItem 
-              icon={Zap} 
-              label="Retours Haptiques" 
-              description="Vibrations lors des interactions"
-              right={<Switch checked={haptics} onCheckedChange={setHaptics} />}
+              icon={ShieldCheck} 
+              label="Confidentialité Totale" 
+              description="Flouter l'app dans le multitâche"
+              right={<Switch checked={totalPrivacy} onCheckedChange={setTotalPrivacy} />}
             />
             <SettingsItem 
               icon={Sparkles} 
