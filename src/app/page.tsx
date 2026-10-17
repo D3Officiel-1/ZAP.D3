@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
   PiggyBank, 
   Wallet, 
   ChevronRight, 
-  Trash2,
   Target,
   Calendar as CalendarIcon
 } from 'lucide-react';
@@ -74,6 +74,7 @@ export default function HomePage() {
       </div>
 
       <section className="space-y-2.5">
+        <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Mes Projets</p>
         {goals.length === 0 ? (
           <div className="py-10 text-center ios-glass rounded-[28px] border border-dashed border-neutral-200">
             <PiggyBank className="h-6 w-6 text-neutral-200 mx-auto mb-2" />
@@ -85,7 +86,6 @@ export default function HomePage() {
               key={goal.id} 
               goal={goal} 
               onUpdate={updateAmount}
-              onDelete={deleteGoal}
             />
           ))
         )}
@@ -96,13 +96,12 @@ export default function HomePage() {
 
 function GoalCompactCard({ 
   goal, 
-  onUpdate, 
-  onDelete 
+  onUpdate 
 }: { 
   goal: SavingsGoal; 
   onUpdate: (id: string, amt: number) => void;
-  onDelete: (id: string) => void;
 }) {
+  const router = useRouter();
   const [updateVal, setUpdateVal] = useState('');
   const progress = (goal.currentAmount / goal.targetAmount) * 100;
   const { toast } = useToast();
@@ -113,12 +112,15 @@ function GoalCompactCard({
       className="ios-glass rounded-2xl p-4 border-white/60 shadow-sm relative overflow-hidden group active:bg-orange-500/[0.02] transition-colors"
     >
       <div className="flex justify-between items-center mb-3">
-        <div className="flex gap-2.5 items-center">
+        <div 
+          className="flex gap-2.5 items-center cursor-pointer flex-1"
+          onClick={() => router.push(`/goal/${goal.id}`)}
+        >
           <div className="h-8 w-8 rounded-lg bg-orange-500/5 flex items-center justify-center border border-orange-500/10">
             <Target className="h-4 w-4 text-orange-500" />
           </div>
-          <div>
-            <h4 className="font-black text-sm tracking-tight leading-none">{goal.name}</h4>
+          <div className="overflow-hidden">
+            <h4 className="font-black text-sm tracking-tight leading-none truncate">{goal.name}</h4>
             <div className="flex items-center gap-1.5 mt-1">
               <span className="text-[7px] font-black uppercase tracking-widest text-neutral-400">
                 {goal.category}
@@ -137,7 +139,7 @@ function GoalCompactCard({
             </div>
           </div>
         </div>
-        <div className="text-right">
+        <div className="text-right pl-2">
           <p className="text-md font-[1000] tracking-tighter leading-none">
             {goal.currentAmount.toLocaleString()} <span className="text-[9px] font-medium opacity-30">F</span>
           </p>
@@ -145,7 +147,10 @@ function GoalCompactCard({
       </div>
 
       <div className="space-y-3">
-        <div className="relative h-1 w-full bg-neutral-100/50 rounded-full overflow-hidden">
+        <div 
+          className="relative h-1 w-full bg-neutral-100/50 rounded-full overflow-hidden cursor-pointer"
+          onClick={() => router.push(`/goal/${goal.id}`)}
+        >
            <motion.div 
             initial={{ width: 0 }}
             animate={{ width: `${Math.min(100, progress)}%` }}
@@ -181,10 +186,11 @@ function GoalCompactCard({
                     <div className="h-6 w-6 rounded-full bg-orange-500/10 flex items-center justify-center">
                        <Target className="h-3 w-3 text-orange-500" />
                     </div>
-                    {goal.name}
+                    Action Rapide
                  </DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-2">
+                <p className="text-xs font-bold text-neutral-500 text-center">Ajuster le montant de "{goal.name}"</p>
                 <Input 
                   type="number" 
                   placeholder="Montant (FCFA)" 
@@ -196,6 +202,7 @@ function GoalCompactCard({
                   <Button 
                     className="rounded-xl font-black h-12 shadow-lg shadow-orange-500/20"
                     onClick={() => {
+                      if (!updateVal) return;
                       onUpdate(goal.id, parseFloat(updateVal));
                       setUpdateVal('');
                     }}
@@ -206,6 +213,7 @@ function GoalCompactCard({
                     variant="outline"
                     className="rounded-xl font-black h-12 bg-neutral-50/50 border-none"
                     onClick={() => {
+                      if (!updateVal) return;
                       onUpdate(goal.id, -parseFloat(updateVal));
                       setUpdateVal('');
                     }}
@@ -215,10 +223,10 @@ function GoalCompactCard({
                 </div>
                 <Button 
                   variant="ghost" 
-                  className="w-full text-rose-500 font-black h-10 rounded-xl mt-2 hover:bg-rose-50"
-                  onClick={() => onDelete(goal.id)}
+                  className="w-full text-orange-500 font-black h-10 rounded-xl mt-2 hover:bg-orange-50"
+                  onClick={() => router.push(`/goal/${goal.id}`)}
                 >
-                  <Trash2 className="h-3.5 w-3.5 mr-2" /> Supprimer ce projet
+                  Voir tous les détails
                 </Button>
               </div>
             </DialogContent>
