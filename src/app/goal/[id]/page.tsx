@@ -4,19 +4,16 @@ import React, { use } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
-  Target, 
   TrendingUp,
   Clock,
   ArrowUpRight,
   ArrowDownLeft,
-  Trash2,
-  ChevronLeft
+  Trash2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { format, differenceInDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -63,23 +60,14 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="h-dvh w-full bg-white overflow-hidden overscroll-none select-none">
-      {/* Layout adaptatif fixe sans rebond global */}
       <div className="flex flex-col landscape:flex-row h-full w-full overflow-hidden">
         
-        {/* SECTION GAUCHE / HEADER - Toujours visible et stable */}
+        {/* SECTION GAUCHE / HEADER */}
         <motion.div 
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           className="w-full landscape:w-[35%] p-6 landscape:p-10 flex flex-col justify-center bg-white relative landscape:border-r border-neutral-50 shrink-0"
         >
-          {/* Bouton retour subtil pour paysage */}
-          <button 
-            onClick={() => router.push('/')}
-            className="hidden landscape:flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-neutral-300 hover:text-orange-500 transition-colors absolute top-10 left-10"
-          >
-            <ChevronLeft className="h-4 w-4" /> Retour
-          </button>
-
           <div className="space-y-6 landscape:space-y-10">
             <div className="space-y-2">
               <h1 className="text-4xl landscape:text-5xl font-[1000] tracking-tighter leading-none text-neutral-900 break-words">
@@ -134,10 +122,9 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           </div>
         </motion.div>
 
-        {/* SECTION DROITE / CONTENU - Défilement isolé (Native-like) */}
+        {/* SECTION DROITE / CONTENU */}
         <div className="flex-1 p-6 landscape:p-10 overflow-y-auto overscroll-contain hide-scrollbar space-y-8 pb-10">
           
-          {/* Stats Grid */}
           <div className="grid grid-cols-2 gap-4">
             <div className="ios-glass p-5 rounded-[28px] border-neutral-100 bg-neutral-50/30 space-y-1">
               <div className="flex items-center gap-2 text-neutral-400">
@@ -159,7 +146,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           </div>
 
-          {/* Actions rapides */}
           <div className="space-y-4">
             <div className="flex justify-between items-center px-1">
               <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Alimenter le projet</p>
@@ -183,7 +169,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           </div>
 
-          {/* Historique */}
           <div className="space-y-5">
             <div className="flex justify-between items-center px-1">
               <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Parcours</p>
@@ -229,7 +214,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           </div>
 
-          {/* Danger Zone */}
           <div className="pt-6">
             <Button 
               variant="ghost" 
