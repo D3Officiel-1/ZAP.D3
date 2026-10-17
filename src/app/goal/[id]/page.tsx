@@ -60,9 +60,15 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   }
 
   const progress = (goal.currentAmount / goal.targetAmount) * 100;
+  const clampedProgress = Math.min(100, Math.max(0, progress));
   const daysLeft = goal.targetDate 
     ? differenceInDays(new Date(goal.targetDate), new Date()) 
     : null;
+
+  // SVG Circle Constants (circumference for r=45 is ~282.7)
+  const radius = 45;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (clampedProgress / 100) * circumference;
 
   const handleDelete = () => {
     deleteGoal(goal.id);
@@ -82,7 +88,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           <p className="text-[10px] font-black uppercase tracking-widest text-neutral-900">{goal.name}</p>
           <div className="flex items-center justify-center gap-2">
             <div className="h-1 w-20 bg-neutral-100 rounded-full overflow-hidden">
-              <div className="h-full bg-orange-500" style={{ width: `${Math.min(100, progress)}%` }} />
+              <div 
+                className="h-full bg-orange-500 transition-all duration-1000" 
+                style={{ width: `${clampedProgress}%` }} 
+              />
             </div>
             <span className="text-[8px] font-black text-orange-500">{Math.round(progress)}%</span>
           </div>
@@ -97,11 +106,25 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-[0.9]">{goal.name}</h1>
             
             <div className="relative h-40 w-40 flex items-center justify-center mx-auto">
-              <svg className="absolute inset-0 h-full w-full -rotate-90">
-                <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="1.5" className="text-neutral-50" />
-                <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="1.5" className="text-orange-500"
-                  strokeDasharray="251" strokeDashoffset={251 - (251 * Math.min(100, progress)) / 100} strokeLinecap="round"
-                  style={{ transition: 'stroke-dashoffset 2s cubic-bezier(0.23, 1, 0.32, 1)' }}
+              <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90">
+                <circle 
+                  cx="50" cy="50" r={radius} 
+                  fill="transparent" 
+                  stroke="currentColor" 
+                  strokeWidth="2" 
+                  className="text-neutral-50" 
+                />
+                <motion.circle 
+                  cx="50" cy="50" r={radius} 
+                  fill="transparent" 
+                  stroke="currentColor" 
+                  strokeWidth="3" 
+                  className="text-orange-500"
+                  strokeDasharray={circumference}
+                  initial={{ strokeDashoffset: circumference }}
+                  animate={{ strokeDashoffset: dashOffset }}
+                  transition={{ duration: 2, ease: [0.23, 1, 0.32, 1] }}
+                  strokeLinecap="round"
                 />
               </svg>
               <div className="flex flex-col items-center">
@@ -134,11 +157,25 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 mb-8">{goal.name}</h1>
             
             <div className="relative h-48 w-48 flex items-center justify-center mb-8">
-              <svg className="absolute inset-0 h-full w-full -rotate-90">
-                <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="1.5" className="text-neutral-50" />
-                <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="1.5" className="text-orange-500"
-                  strokeDasharray="289" strokeDashoffset={289 - (289 * Math.min(100, progress)) / 100} strokeLinecap="round"
-                  style={{ transition: 'stroke-dashoffset 2s cubic-bezier(0.23, 1, 0.32, 1)' }}
+              <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90">
+                <circle 
+                  cx="50" cy="50" r={radius} 
+                  fill="transparent" 
+                  stroke="currentColor" 
+                  strokeWidth="1.5" 
+                  className="text-neutral-50" 
+                />
+                <motion.circle 
+                  cx="50" cy="50" r={radius} 
+                  fill="transparent" 
+                  stroke="currentColor" 
+                  strokeWidth="2.5" 
+                  className="text-orange-500"
+                  strokeDasharray={circumference}
+                  initial={{ strokeDashoffset: circumference }}
+                  animate={{ strokeDashoffset: dashOffset }}
+                  transition={{ duration: 2, ease: [0.23, 1, 0.32, 1] }}
+                  strokeLinecap="round"
                 />
               </svg>
               <div className="flex flex-col items-center">
@@ -209,7 +246,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               </motion.div>
             </div>
 
-            {/* ACTION CENTER - Radically Reinvented */}
+            {/* ACTION CENTER */}
             <div className="ios-glass p-8 rounded-[40px] border-white/60 shadow-2xl space-y-8 relative overflow-hidden group">
               <div className="absolute -top-10 -right-10 w-32 h-32 bg-orange-500/5 blur-3xl rounded-full" />
               
