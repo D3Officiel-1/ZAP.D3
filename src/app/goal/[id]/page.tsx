@@ -1,6 +1,6 @@
 'use client';
 
-import React, { use, useRef } from 'react';
+import React, { use, useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { 
@@ -9,7 +9,6 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   Trash2,
-  ChevronLeft
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSavingsGoals } from '@/lib/savings-store';
@@ -17,12 +16,14 @@ import { format, differenceInDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
 
 export default function GoalDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const { toast } = useToast();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [updateVal, setUpdateVal] = useState('');
   
   const { 
     goals, 
@@ -32,15 +33,15 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     isLoaded 
   } = useSavingsGoals();
 
-  // Scroll animations for Portrait mode
+  // Scroll animations
   const { scrollY } = useScroll({
     container: containerRef,
   });
 
-  const headerOpacity = useTransform(scrollY, [0, 100], [1, 0]);
-  const headerScale = useTransform(scrollY, [0, 100], [1, 0.8]);
-  const compactHeaderOpacity = useTransform(scrollY, [80, 120], [0, 1]);
-  const compactHeaderY = useTransform(scrollY, [80, 120], [10, 0]);
+  const headerOpacity = useTransform(scrollY, [0, 150], [1, 0]);
+  const headerScale = useTransform(scrollY, [0, 150], [1, 0.8]);
+  const compactHeaderOpacity = useTransform(scrollY, [100, 160], [0, 1]);
+  const compactHeaderY = useTransform(scrollY, [100, 160], [10, 0]);
 
   if (!isLoaded) return null;
 
@@ -70,9 +71,9 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   };
 
   return (
-    <div className="h-dvh w-full bg-white overflow-hidden select-none font-sans">
+    <div className="h-dvh w-full bg-white overflow-hidden select-none font-sans relative">
       
-      {/* PORTRAIT: STICKY COMPACT HEADER */}
+      {/* PORTRAIT: STICKY COMPACT HEADER (Native feel) */}
       <motion.div 
         style={{ opacity: compactHeaderOpacity, y: compactHeaderY }}
         className="fixed top-0 left-0 right-0 z-50 h-16 bg-white/80 backdrop-blur-xl border-b border-neutral-100 flex items-center px-5 landscape:hidden pointer-events-none"
@@ -88,34 +89,66 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
         </div>
       </motion.div>
 
-      <div className="flex flex-col landscape:flex-row h-full w-full overflow-hidden relative">
+      <div className="flex flex-col landscape:flex-row h-full w-full overflow-hidden">
         
-        {/* LANDSCAPE SIDEBAR / PORTRAIT HERO */}
-        <div className="w-full landscape:w-[40%] landscape:h-full bg-white relative shrink-0 border-b landscape:border-b-0 landscape:border-r border-neutral-100 z-10">
-          
-          {/* Portrait Hero Content (Animated) */}
-          <motion.div 
-            style={{ opacity: headerOpacity, scale: headerScale }}
-            className="portrait:pt-12 portrait:pb-8 portrait:px-6 landscape:hidden flex flex-col items-center text-center"
-          >
-            <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 mb-6">{goal.name}</h1>
+        {/* LANDSCAPE SIDEBAR (Fixed) */}
+        <div className="hidden landscape:flex w-[40%] h-full bg-white border-r border-neutral-100 z-10 flex-col justify-center items-center p-12 shrink-0">
+          <div className="space-y-10 max-w-sm w-full">
+            <h1 className="text-6xl font-[1000] tracking-tighter text-neutral-900 leading-[0.9]">{goal.name}</h1>
             
-            <div className="relative h-44 w-44 flex items-center justify-center">
+            <div className="relative h-56 w-56 flex items-center justify-center">
               <svg className="absolute inset-0 h-full w-full -rotate-90">
                 <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="2" className="text-neutral-50" />
                 <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="2" className="text-orange-500"
+                  strokeDasharray="351" strokeDashoffset={351 - (351 * Math.min(100, progress)) / 100} strokeLinecap="round"
+                  style={{ transition: 'stroke-dashoffset 2s cubic-bezier(0.23, 1, 0.32, 1)' }}
+                />
+              </svg>
+              <div className="flex flex-col items-center">
+                <span className="text-7xl font-[1000] text-neutral-900 tracking-tighter">
+                  {Math.round(progress)}<span className="text-2xl opacity-20">%</span>
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
+                <span className="text-[10px] font-black text-neutral-300 uppercase tracking-widest">FCFA</span>
+              </div>
+              <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-[0.2em]">CIBLE: {goal.targetAmount.toLocaleString()} F</p>
+            </div>
+          </div>
+        </div>
+
+        {/* UNIQUE SCROLLABLE CONTAINER (Portrait & Landscape Right side) */}
+        <div 
+          ref={containerRef}
+          className="flex-1 overflow-y-auto overscroll-none hide-scrollbar bg-white h-full"
+        >
+          {/* Portrait Hero: INSIDE THE SCROLLABLE FLOW */}
+          <motion.div 
+            style={{ opacity: headerOpacity, scale: headerScale }}
+            className="portrait:pt-16 portrait:pb-12 portrait:px-6 landscape:hidden flex flex-col items-center text-center"
+          >
+            <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 mb-8">{goal.name}</h1>
+            
+            <div className="relative h-48 w-48 flex items-center justify-center mb-8">
+              <svg className="absolute inset-0 h-full w-full -rotate-90">
+                <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="1.5" className="text-neutral-50" />
+                <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="1.5" className="text-orange-500"
                   strokeDasharray="289" strokeDashoffset={289 - (289 * Math.min(100, progress)) / 100} strokeLinecap="round"
                   style={{ transition: 'stroke-dashoffset 2s cubic-bezier(0.23, 1, 0.32, 1)' }}
                 />
               </svg>
               <div className="flex flex-col items-center">
-                <span className="text-5xl font-[1000] text-neutral-900 tracking-tighter">
+                <span className="text-6xl font-[1000] text-neutral-900 tracking-tighter">
                   {Math.round(progress)}<span className="text-xl opacity-20">%</span>
                 </span>
               </div>
             </div>
 
-            <div className="mt-6 space-y-1">
+            <div className="space-y-1">
               <div className="flex items-baseline justify-center gap-1.5">
                 <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
                 <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">FCFA</span>
@@ -124,47 +157,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           </motion.div>
 
-          {/* Landscape Sidebar Content */}
-          <div className="hidden landscape:flex flex-col h-full p-12 justify-center">
-             <div className="space-y-10 max-w-sm mx-auto w-full">
-                <div className="space-y-2">
-                  <h1 className="text-6xl font-[1000] tracking-tighter text-neutral-900 leading-[0.9]">{goal.name}</h1>
-                </div>
-
-                <div className="relative h-56 w-56 flex items-center justify-center">
-                  <svg className="absolute inset-0 h-full w-full -rotate-90">
-                    <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="2.5" className="text-neutral-50" />
-                    <circle cx="50%" cy="50%" r="46%" fill="transparent" stroke="currentColor" strokeWidth="2.5" className="text-orange-500"
-                      strokeDasharray="351" strokeDashoffset={351 - (351 * Math.min(100, progress)) / 100} strokeLinecap="round"
-                      style={{ transition: 'stroke-dashoffset 2s cubic-bezier(0.23, 1, 0.32, 1)' }}
-                    />
-                  </svg>
-                  <div className="flex flex-col items-center">
-                    <span className="text-7xl font-[1000] text-neutral-900 tracking-tighter">
-                      {Math.round(progress)}<span className="text-2xl opacity-20">%</span>
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-4xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
-                    <span className="text-[10px] font-black text-neutral-300 uppercase tracking-widest">FCFA</span>
-                  </div>
-                  <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-[0.2em]">CIBLE: {goal.targetAmount.toLocaleString()} F</p>
-                </div>
-             </div>
-          </div>
-        </div>
-
-        {/* SCROLLABLE ACTIONS & HISTORY */}
-        <div 
-          ref={containerRef}
-          className="flex-1 overflow-y-auto overscroll-none hide-scrollbar bg-white"
-        >
+          {/* MAIN CONTENT AREA */}
           <div className="max-w-xl mx-auto portrait:px-6 portrait:pb-24 landscape:p-12 space-y-12">
             
-            {/* Action Cards (Bento) */}
+            {/* Quick Stats (Bento) */}
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-neutral-50 p-6 rounded-[32px] border border-neutral-100 shadow-sm space-y-1 group hover:bg-white hover:shadow-xl transition-all duration-500 cursor-default">
                 <div className="flex items-center gap-2 text-neutral-400">
@@ -173,7 +169,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 </div>
                 <p className="text-xl font-[1000] tracking-tight text-neutral-900">
                   {daysLeft !== null 
-                    ? (daysLeft > 0 ? `${daysLeft} jours` : 'Terminé')
+                    ? (daysLeft > 0 ? `${daysLeft} j.` : 'Terminé')
                     : 'Libre'}
                 </p>
               </div>
@@ -186,60 +182,82 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               </div>
             </div>
 
-            {/* Quick Savings Actions */}
+            {/* Quick Actions */}
             <div className="space-y-6">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400 text-center">Alimenter le projet</h3>
-              <div className="grid grid-cols-3 gap-3">
-                {[2000, 5000, 10000].map(amt => (
+              <div className="space-y-3">
+                <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 text-center">Verser ou Retirer</p>
+                <div className="flex gap-3">
+                  <Input 
+                    type="number" 
+                    placeholder="Montant FCFA" 
+                    value={updateVal}
+                    onChange={e => setUpdateVal(e.target.value)}
+                    className="flex-1 rounded-[24px] h-14 px-6 text-base font-black bg-neutral-50 border-none shadow-inner focus-visible:ring-orange-500/20 tabular-nums"
+                  />
                   <Button 
-                    key={amt}
                     onClick={() => {
-                      updateAmount(goal.id, amt);
-                      toast({ title: `+${amt.toLocaleString()} F` });
+                      if (!updateVal) return;
+                      const val = parseFloat(updateVal);
+                      updateAmount(goal.id, val);
+                      toast({ title: `+${val.toLocaleString()} F` });
+                      setUpdateVal('');
                     }}
-                    variant="outline"
-                    className="h-20 rounded-[28px] flex flex-col items-center justify-center gap-1 border-neutral-100 bg-neutral-50 hover:bg-orange-500 hover:text-white hover:border-orange-500 group transition-all duration-500 shadow-sm"
+                    className="h-14 w-14 rounded-[24px] orange-gradient shadow-lg"
                   >
-                    <span className="text-xl font-[1000] tracking-tighter">{amt/1000}k</span>
-                    <span className="text-[8px] font-black opacity-30 group-hover:opacity-100 uppercase tracking-widest">F</span>
+                    <ArrowUpRight className="h-5 w-5" />
                   </Button>
-                ))}
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {[2000, 5000, 10000].map(amt => (
+                    <Button 
+                      key={amt}
+                      onClick={() => {
+                        updateAmount(goal.id, amt);
+                        toast({ title: `+${amt.toLocaleString()} F` });
+                      }}
+                      variant="outline"
+                      className="h-14 rounded-[20px] bg-neutral-50 border-neutral-100 hover:bg-orange-500 hover:text-white transition-all text-xs font-[1000]"
+                    >
+                      +{amt/1000}k
+                    </Button>
+                  ))}
+                </div>
               </div>
             </div>
 
             {/* Transaction Timeline */}
             <div className="space-y-6">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400 text-center">Dernières Activités</h3>
+              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400 text-center">Historique</h3>
               <div className="space-y-3">
                 {goalTransactions.length === 0 ? (
                   <div className="py-20 text-center border-2 border-dashed border-neutral-100 rounded-[40px]">
-                    <p className="text-[10px] font-black text-neutral-300 uppercase tracking-[0.3em]">Aucun mouvement</p>
+                    <p className="text-[10px] font-black text-neutral-300 uppercase tracking-[0.3em]">Aucune activité</p>
                   </div>
                 ) : (
                   goalTransactions.map((t) => (
                     <motion.div 
                       layout
                       key={t.id} 
-                      className="bg-neutral-50 p-4 rounded-[24px] border border-neutral-100/50 flex items-center justify-between group shadow-sm hover:shadow-md transition-shadow"
+                      className="bg-neutral-50 p-4 rounded-[24px] border border-neutral-100/50 flex items-center justify-between group shadow-sm"
                     >
                       <div className="flex items-center gap-4">
                         <div className={cn(
-                          "h-12 w-12 rounded-2xl flex items-center justify-center transition-colors shadow-sm",
+                          "h-10 w-10 rounded-2xl flex items-center justify-center shadow-sm",
                           t.amount > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
                         )}>
-                          {t.amount > 0 ? <ArrowUpRight className="h-5 w-5" /> : <ArrowDownLeft className="h-5 w-5" />}
+                          {t.amount > 0 ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
                         </div>
                         <div className="space-y-0.5">
-                          <p className="text-sm font-[1000] text-neutral-900 uppercase tracking-tight">
-                            {t.amount > 0 ? 'Dépôt' : 'Retrait'}
+                          <p className="text-[11px] font-[1000] text-neutral-900 uppercase tracking-tight">
+                            {t.amount > 0 ? 'Versement' : 'Retrait'}
                           </p>
-                          <p className="text-[9px] text-neutral-400 font-bold uppercase tracking-widest">
+                          <p className="text-[8px] text-neutral-400 font-bold uppercase tracking-widest">
                             {format(new Date(t.timestamp), 'dd MMM • HH:mm', { locale: fr })}
                           </p>
                         </div>
                       </div>
                       <p className={cn(
-                        "text-lg font-[1000] tracking-tighter",
+                        "text-base font-[1000] tracking-tighter",
                         t.amount > 0 ? 'text-emerald-600' : 'text-rose-600'
                       )}>
                         {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">F</span>
@@ -255,7 +273,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               <Button 
                 variant="ghost" 
                 onClick={handleDelete}
-                className="w-full text-rose-500 font-black h-16 rounded-[28px] hover:bg-rose-50 hover:text-rose-600 border border-transparent hover:border-rose-100 transition-all text-[10px] uppercase tracking-[0.3em]"
+                className="w-full text-rose-500 font-black h-14 rounded-[24px] hover:bg-rose-50 hover:text-rose-600 text-[10px] uppercase tracking-[0.3em]"
               >
                 <Trash2 className="h-4 w-4 mr-2" /> Supprimer le projet
               </Button>
