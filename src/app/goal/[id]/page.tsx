@@ -117,7 +117,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
   const removeTransaction = (tid: string) => {
     deleteTransaction(tid);
-    toast({ title: "Transaction annulée" });
+    // Le toast a été supprimé ici pour un design plus minimaliste
   };
 
   return (
