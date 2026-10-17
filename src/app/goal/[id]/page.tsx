@@ -39,7 +39,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
   if (!goal) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
+      <div className="h-dvh flex flex-col items-center justify-center py-20 text-center bg-white">
         <p className="text-sm font-bold text-neutral-400">Projet introuvable</p>
         <Button variant="ghost" onClick={() => router.push('/')} className="mt-4">
           Retour à l'accueil
@@ -62,15 +62,15 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Container Principal adaptatif */}
-      <div className="flex flex-col landscape:flex-row h-screen landscape:overflow-hidden">
+    <div className="h-dvh w-full bg-white overflow-hidden overscroll-none select-none">
+      {/* Layout adaptatif fixe sans rebond global */}
+      <div className="flex flex-col landscape:flex-row h-full w-full overflow-hidden">
         
-        {/* SECTION GAUCHE / HEADER - Fixe en paysage */}
+        {/* SECTION GAUCHE / HEADER - Toujours visible et stable */}
         <motion.div 
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="w-full landscape:w-[40%] p-6 landscape:p-10 flex flex-col justify-center landscape:h-full bg-white relative landscape:border-r border-neutral-50"
+          className="w-full landscape:w-[35%] p-6 landscape:p-10 flex flex-col justify-center bg-white relative landscape:border-r border-neutral-50 shrink-0"
         >
           {/* Bouton retour subtil pour paysage */}
           <button 
@@ -83,13 +83,13 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           <div className="space-y-6 landscape:space-y-10">
             <div className="space-y-2">
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-orange-500/40">PROJET ACTUEL</p>
-              <h1 className="text-5xl landscape:text-6xl font-[1000] tracking-tighter leading-none text-neutral-900 break-words">
+              <h1 className="text-4xl landscape:text-5xl font-[1000] tracking-tighter leading-none text-neutral-900 break-words">
                 {goal.name}
               </h1>
             </div>
 
             <div className="flex items-center gap-6">
-              <div className="relative h-28 w-28 landscape:h-36 landscape:w-36 flex items-center justify-center">
+              <div className="relative h-24 w-24 landscape:h-32 landscape:w-32 flex items-center justify-center shrink-0">
                 <svg className="absolute inset-0 h-full w-full -rotate-90">
                   <circle
                     cx="50%"
@@ -115,7 +115,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   />
                 </svg>
                 <div className="flex flex-col items-center">
-                  <span className="text-2xl landscape:text-3xl font-[1000] text-neutral-900 tracking-tighter">
+                  <span className="text-xl landscape:text-2xl font-[1000] text-neutral-900 tracking-tighter">
                     {Math.round(progress)}%
                   </span>
                 </div>
@@ -124,7 +124,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               <div className="space-y-1">
                 <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Total Épargné</p>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl landscape:text-4xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
+                  <span className="text-2xl landscape:text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
                     {goal.currentAmount.toLocaleString()}
                   </span>
                   <span className="text-[10px] font-black text-neutral-300">F</span>
@@ -135,8 +135,8 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           </div>
         </motion.div>
 
-        {/* SECTION DROITE / CONTENU - Scrollable en paysage */}
-        <div className="flex-1 p-6 landscape:p-10 landscape:overflow-y-auto hide-scrollbar space-y-8">
+        {/* SECTION DROITE / CONTENU - Défilement isolé (Native-like) */}
+        <div className="flex-1 p-6 landscape:p-10 overflow-y-auto overscroll-contain hide-scrollbar space-y-8 pb-10">
           
           {/* Stats Grid */}
           <div className="grid grid-cols-2 gap-4">
@@ -188,7 +188,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           <div className="space-y-5">
             <div className="flex justify-between items-center px-1">
               <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Parcours</p>
-              <span className="text-[9px] font-bold text-neutral-300 uppercase">Derniers mouvements</span>
+              <span className="text-[9px] font-bold text-neutral-300 uppercase">Mouvements</span>
             </div>
             <div className="space-y-3">
               {goalTransactions.length === 0 ? (
@@ -200,7 +200,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   <motion.div 
                     layout
                     key={t.id} 
-                    className="flex items-center justify-between p-1.5 group"
+                    className="flex items-center justify-between p-2 rounded-2xl active:bg-neutral-50 transition-colors group"
                   >
                     <div className="flex items-center gap-4">
                       <div className={cn(
