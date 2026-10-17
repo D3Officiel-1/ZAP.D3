@@ -5,16 +5,15 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Bell, 
-  ChevronRight, 
   EyeOff, 
   Trash2, 
-  Info, 
-  Mail, 
   Download,
   Fingerprint,
   Wallet,
   Lock,
-  Smartphone
+  Smartphone,
+  Sparkles,
+  Zap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -38,6 +37,8 @@ export default function SettingsPage() {
   const [biometrics, setBiometrics] = useState(true);
   const [autoLock, setAutoLock] = useState(true);
   const [privacyMode, setPrivacyMode] = useState(false);
+  const [haptics, setHaptics] = useState(true);
+  const [animations, setAnimations] = useState(true);
 
   const handleResetData = () => {
     localStorage.clear();
@@ -115,6 +116,24 @@ export default function SettingsPage() {
         </section>
 
         <section className="space-y-2">
+          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-400 px-5">Expérience Visuelle</p>
+          <div className="ios-glass rounded-[32px] overflow-hidden border-white/60 divide-y divide-neutral-100/50 mx-2">
+            <SettingsItem 
+              icon={Zap} 
+              label="Retours Haptiques" 
+              description="Vibrations lors des interactions"
+              right={<Switch checked={haptics} onCheckedChange={setHaptics} />}
+            />
+            <SettingsItem 
+              icon={Sparkles} 
+              label="Effets Avancés" 
+              description="Animations et flous dynamiques"
+              right={<Switch checked={animations} onCheckedChange={setAnimations} />}
+            />
+          </div>
+        </section>
+
+        <section className="space-y-2">
           <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-400 px-5">Données & Stockage</p>
           <div className="ios-glass rounded-[32px] overflow-hidden border-white/60 divide-y divide-neutral-100/50 mx-2">
             <SettingsItem 
@@ -139,37 +158,19 @@ export default function SettingsPage() {
               </AlertDialogTrigger>
               <AlertDialogContent className="rounded-[40px] border-none p-8">
                 <AlertDialogHeader>
-                  <AlertDialogTitle className="text-2xl font-[1000] tracking-tighter">Es-tu vraiment sûr ?</AlertDialogTitle>
+                  <AlertDialogTitle className="text-2xl font-[1000] tracking-tighter">Effacement total ?</AlertDialogTitle>
                   <AlertDialogDescription className="text-sm font-medium leading-relaxed">
-                    Cette action supprimera définitivement tous tes projets d'épargne et ton historique de transactions. C'est irréversible.
+                    Cette action supprimera définitivement tous tes projets et ton historique. C'est irréversible.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="mt-6">
                   <AlertDialogCancel className="rounded-2xl border-none bg-neutral-100 font-bold">Annuler</AlertDialogCancel>
                   <AlertDialogAction onClick={handleResetData} className="rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold border-none">
-                    Tout effacer
+                    Tout supprimer
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          </div>
-        </section>
-
-        <section className="space-y-2">
-          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-400 px-5">Assistance</p>
-          <div className="ios-glass rounded-[32px] overflow-hidden border-white/60 divide-y divide-neutral-100/50 mx-2">
-            <SettingsItem 
-              icon={Mail} 
-              label="Contacter le Support" 
-              description="Aide et suggestions"
-              right={<ChevronRight className="h-4 w-4 text-neutral-300" />}
-            />
-            <SettingsItem 
-              icon={Info} 
-              label="À propos" 
-              description="Version 3.1.0 (Abidjan Build)"
-              right={<ChevronRight className="h-4 w-4 text-neutral-300" />}
-            />
           </div>
         </section>
       </div>
@@ -179,7 +180,7 @@ export default function SettingsPage() {
           Mes Objectifs 🇨🇮
         </p>
         <p className="text-[8px] font-bold text-neutral-200 uppercase tracking-widest">
-          Fait avec passion pour les créateurs
+          Version 3.1.0 • Coffre-fort Personnel
         </p>
       </div>
     </motion.div>
