@@ -82,7 +82,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
           <div className="space-y-6 landscape:space-y-10">
             <div className="space-y-2">
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-orange-500/40">PROJET ACTUEL</p>
               <h1 className="text-4xl landscape:text-5xl font-[1000] tracking-tighter leading-none text-neutral-900 break-words">
                 {goal.name}
               </h1>
