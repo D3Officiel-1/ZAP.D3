@@ -16,8 +16,8 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className={cn(
-      "flex flex-col min-h-screen text-neutral-900 safe-area-all bg-transparent transition-all duration-300",
-      !isGoalPage && "portrait:pb-28 landscape:pr-28"
+      "flex flex-col min-h-screen text-neutral-900 transition-all duration-300",
+      isGoalPage ? "bg-white" : "safe-area-all bg-transparent portrait:pb-28 landscape:pr-28"
     )}>
       <Header />
       <main className="flex-1 px-5 pb-4 overflow-y-auto hide-scrollbar">

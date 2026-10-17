@@ -80,13 +80,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-6 pb-20"
+      className="space-y-6 pb-20 bg-white min-h-full"
     >
-      {/* Super Header Radical */}
+      {/* Super Header Radical - Sans Aura */}
       <div className="relative pt-10 pb-6 overflow-hidden">
-        {/* Aura de fond */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[200%] h-[300px] bg-gradient-to-b from-orange-500/10 to-transparent blur-[80px] -z-10" />
-        
         <div className="flex flex-col items-center text-center space-y-4">
           <motion.div 
             initial={{ scale: 0.8, opacity: 0 }}
