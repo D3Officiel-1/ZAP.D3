@@ -186,7 +186,7 @@ export default function HomePage() {
                   placeholder="Rechercher..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="flex-1 bg-transparent border-none outline-none text-xs font-bold placeholder:text-neutral-400 text-neutral-900 h-full"
+                  className="flex-1 bg-transparent border-none outline-none text-base font-medium placeholder:text-neutral-400 text-neutral-900 h-full placeholder:text-sm"
                 />
                 {query && (
                   <button onClick={() => setQuery('')} className="p-1">
