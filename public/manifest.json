@@ -1,22 +1,21 @@
-
 {
-  "name": "SavingsGoals - Mon Épargne",
-  "short_name": "Savings",
-  "description": "Suivez vos objectifs financiers en toute confidentialité.",
+  "name": "D3 OBJECTIF",
+  "short_name": "D3 OBJ",
+  "description": "Suivi personnel d'épargne en Franc CFA.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#10b981",
   "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#FF9500",
   "icons": [
     {
-      "src": "https://picsum.photos/seed/savings1/192/192",
+      "src": "https://placehold.co/192x192/FF9500/FFFFFF/png?text=D3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://picsum.photos/seed/savings1/512/512",
+      "src": "https://placehold.co/512x512/FF9500/FFFFFF/png?text=D3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

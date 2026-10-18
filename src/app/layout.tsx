@@ -36,6 +36,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" className="h-full">
+      <head>
+        <link rel="apple-touch-icon" href="https://placehold.co/180x180/FF9500/FFFFFF/png?text=D3" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+      </head>
       <body className="h-full antialiased font-sans bg-neutral-50 selection:bg-orange-100 overflow-x-hidden">
         
         <ThemeUpdater />
@@ -60,27 +65,24 @@ export default function RootLayout({
 }
 
 function ServiceWorkerRegister() {
-  if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-    return (
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            if ('serviceWorker' in navigator) {
-              window.addEventListener('load', function() {
-                navigator.serviceWorker.register('/sw.js').then(
-                  function(registration) {
-                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
-                  },
-                  function(err) {
-                    console.log('ServiceWorker registration failed: ', err);
-                  }
-                );
-              });
-            }
-          `,
-        }}
-      />
-    );
-  }
-  return null;
+  return (
+    <script
+      dangerouslySetInnerHTML={{
+        __html: `
+          if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+              navigator.serviceWorker.register('/sw.js').then(
+                function(registration) {
+                  console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                },
+                function(err) {
+                  console.log('ServiceWorker registration failed: ', err);
+                }
+              );
+            });
+          }
+        `,
+      }}
+    />
+  );
 }

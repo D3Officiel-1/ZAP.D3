@@ -1,19 +1,32 @@
+const CACHE_NAME = 'd3-objectif-v1';
+const ASSETS = [
+  '/',
+  '/manifest.json',
+  '/globals.css'
+];
 
-// Service Worker minimaliste pour permettre l'installation PWA
 self.addEventListener('install', (event) => {
-  console.log('SW installed');
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  console.log('SW activated');
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(ASSETS);
+    })
+  );
 });
 
 self.addEventListener('fetch', (event) => {
-  // Stratégie network-first simple
   event.respondWith(
-    fetch(event.request).catch(() => {
-      return caches.match(event.request);
+    caches.match(event.request).then((response) => {
+      return response || fetch(event.request);
+    })
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      );
     })
   );
 });
