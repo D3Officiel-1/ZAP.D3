@@ -37,7 +37,8 @@ export default function RootLayout({
   return (
     <html lang="fr" className="h-full">
       <head>
-        <link rel="apple-touch-icon" href="https://placehold.co/180x180/FF9500/FFFFFF/png?text=D3" />
+        <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/logo.svg" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
