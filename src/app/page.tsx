@@ -83,17 +83,43 @@ export default function HomePage() {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28 }}
-      className="mx-auto w-full max-w-5xl space-y-7 pb-8"
+      className="mx-auto w-full max-w-5xl space-y-10 pb-8"
     >
-      <header className="flex flex-wrap items-end justify-between gap-4 px-1">
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Espace financier</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Mon épargne<span className="text-orange-500">.</span></h1>
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">Chaque contribution te rapproche de tes projets.</p>
-        </div>
-        <div className="flex items-center gap-2 rounded-2xl border bg-background px-3 py-2 text-sm shadow-sm">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600"><Wallet className="h-4 w-4" /></span>
-          <span className="font-medium">{goals.length} projet{goals.length > 1 ? 's' : ''}</span>
+      <header className="relative flex flex-col gap-6 px-1 py-2">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
+          <div className="space-y-4">
+            <motion.div 
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/5 border border-orange-500/10"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+              </span>
+              <span className="text-[10px] font-black uppercase tracking-[0.15em] text-orange-600">Tableau de bord</span>
+            </motion.div>
+            
+            <h1 className="text-5xl font-[1000] tracking-tighter text-neutral-900 leading-[0.8] sm:text-7xl">
+              D3 Objectif<span className="text-orange-500">.</span>
+            </h1>
+            
+            <p className="text-sm font-medium text-neutral-400 max-w-md leading-relaxed">
+              Chaque contribution est un pas de plus vers la concrétisation de vos ambitions.
+            </p>
+          </div>
+          
+          <div className="flex items-center self-start sm:self-auto">
+            <div className="h-16 px-6 rounded-[28px] bg-white border border-neutral-100 shadow-sm flex items-center gap-4">
+              <div className="h-10 w-10 rounded-2xl bg-orange-500/10 flex items-center justify-center">
+                <Wallet className="h-5 w-5 text-orange-500" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[10px] font-black text-neutral-300 uppercase tracking-widest leading-none">Projets</span>
+                <span className="text-2xl font-[1000] text-neutral-900 leading-none mt-1">{goals.length}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </header>
 
