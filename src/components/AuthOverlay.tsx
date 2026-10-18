@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Fingerprint, ShieldCheck, Scan, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { authenticateBiometrics } from '@/lib/webauthn';
+import { authenticateBiometrics, hasRegisteredBiometrics } from '@/lib/webauthn';
 
 export function AuthOverlay({ children }: { children: React.ReactNode }) {
   const [isLocked, setIsLocked] = useState(false);
@@ -13,13 +13,17 @@ export function AuthOverlay({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState(false);
 
   const checkAuthStatus = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    
     const bioEnabled = localStorage.getItem('app-biometrics') === 'true';
-    const autoLockEnabled = localStorage.getItem('app-autolock') !== 'false';
+    const hasToken = hasRegisteredBiometrics();
 
-    if (bioEnabled && !isAuthenticated) {
+    // On ne verrouille que si l'option est active ET qu'un jeton réel existe
+    if (bioEnabled && hasToken && !isAuthenticated) {
       setIsLocked(true);
-      // Tentative automatique à l'ouverture
       handleAuthenticate();
+    } else {
+      setIsLocked(false);
     }
   }, [isAuthenticated]);
 
@@ -30,8 +34,9 @@ export function AuthOverlay({ children }: { children: React.ReactNode }) {
       if (document.visibilityState === 'hidden') {
         const bioEnabled = localStorage.getItem('app-biometrics') === 'true';
         const autoLockEnabled = localStorage.getItem('app-autolock') !== 'false';
+        const hasToken = hasRegisteredBiometrics();
         
-        if (bioEnabled && autoLockEnabled) {
+        if (bioEnabled && autoLockEnabled && hasToken) {
           setIsLocked(true);
           setIsAuthenticated(false);
           setError(false);
@@ -41,7 +46,8 @@ export function AuthOverlay({ children }: { children: React.ReactNode }) {
 
     const handleFocus = () => {
       const bioEnabled = localStorage.getItem('app-biometrics') === 'true';
-      if (bioEnabled && !isAuthenticated) {
+      const hasToken = hasRegisteredBiometrics();
+      if (bioEnabled && hasToken && !isAuthenticated) {
         setIsLocked(true);
       }
     };

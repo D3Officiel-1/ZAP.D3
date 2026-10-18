@@ -14,6 +14,14 @@ export async function isWebAuthnAvailable(): Promise<boolean> {
   );
 }
 
+/**
+ * Vérifie si un enregistrement biométrique existe déjà sur cet appareil.
+ */
+export function hasRegisteredBiometrics(): boolean {
+  if (typeof window === 'undefined') return false;
+  return !!localStorage.getItem(STORAGE_KEY);
+}
+
 export async function registerBiometrics(username: string = 'utilisateur-mes-objectifs'): Promise<boolean> {
   if (!(await isWebAuthnAvailable())) return false;
 
@@ -43,7 +51,7 @@ export async function registerBiometrics(username: string = 'utilisateur-mes-obj
   try {
     const credential = (await navigator.credentials.create({ publicKey })) as PublicKeyCredential;
     if (credential) {
-      // Stocker l'ID du credential pour validation ultérieure (simulation locale)
+      // Stocker l'ID du credential pour validation ultérieure
       localStorage.setItem(STORAGE_KEY, btoa(String.fromCharCode(...new Uint8Array(credential.rawId))));
       return true;
     }
