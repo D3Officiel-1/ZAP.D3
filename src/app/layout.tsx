@@ -42,7 +42,7 @@ export default function RootLayout({
       <body className="min-h-dvh overflow-x-hidden bg-background font-sans antialiased selection:bg-orange-500/20 selection:text-foreground">
         <ThemeUpdater />
 
-        {/* Arrière-plan technique de relief ultra-fin */}
+        {/* Arrière-plan Topographique Orange Ultra-Fin */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
@@ -50,38 +50,51 @@ export default function RootLayout({
           {/* Lueur d'accentuation très légère */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,hsl(var(--primary)/0.03)_0%,transparent_60%)]" />
           
-          {/* Grille technique de base */}
-          <div 
-            className="absolute inset-0 opacity-[0.02]"
-            style={{ 
-              backgroundImage: `radial-gradient(hsl(var(--foreground)) 0.5px, transparent 0.5px)`,
-              backgroundSize: '32px 32px'
-            }}
-          />
-          
-          {/* Motifs de relief techniques SVG */}
-          <svg className="absolute inset-0 h-full w-full opacity-[0.04]" xmlns="http://www.w3.org/2000/svg">
+          {/* Motif Topographique SVG */}
+          <svg className="absolute inset-0 h-full w-full opacity-[0.08]" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <pattern id="technical-grid" width="160" height="160" patternUnits="userSpaceOnUse">
-                {/* Lignes de relief fines */}
-                <path d="M 0 80 L 160 80 M 80 0 L 80 160" stroke="currentColor" strokeWidth="0.5" fill="none" />
-                {/* Cercles de précision */}
-                <circle cx="80" cy="80" r="40" stroke="currentColor" strokeWidth="0.5" fill="none" strokeDasharray="4 4" />
-                <circle cx="80" cy="80" r="2" fill="currentColor" />
-                {/* Repères d'angle */}
-                <path d="M 0 10 L 0 0 L 10 0 M 150 0 L 160 0 L 160 10 M 160 150 L 160 160 L 150 160 M 10 160 L 0 160 L 0 150" stroke="currentColor" strokeWidth="1" fill="none" />
-                {/* Micro-croix de positionnement */}
-                <path d="M 40 40 m -3 0 l 6 0 m -3 -3 l 0 6" stroke="currentColor" strokeWidth="0.5" />
-                <path d="M 120 40 m -3 0 l 6 0 m -3 -3 l 0 6" stroke="currentColor" strokeWidth="0.5" />
-                <path d="M 40 120 m -3 0 l 6 0 m -3 -3 l 0 6" stroke="currentColor" strokeWidth="0.5" />
-                <path d="M 120 120 m -3 0 l 6 0 m -3 -3 l 0 6" stroke="currentColor" strokeWidth="0.5" />
+              <pattern id="topo-pattern" width="400" height="400" patternUnits="userSpaceOnUse">
+                {/* Courbes de niveau stylisées en orange */}
+                <path 
+                  d="M0 200 C 50 180, 100 220, 150 200 S 250 160, 300 200 S 350 240, 400 200" 
+                  stroke="hsl(var(--primary))" strokeWidth="0.8" fill="none" 
+                />
+                <path 
+                  d="M0 160 C 60 140, 120 180, 180 160 S 280 120, 340 160 S 380 200, 400 180" 
+                  stroke="hsl(var(--primary))" strokeWidth="0.8" fill="none" 
+                />
+                <path 
+                  d="M0 120 C 40 100, 80 140, 140 120 S 240 80, 300 120 S 360 160, 400 140" 
+                  stroke="hsl(var(--primary))" strokeWidth="0.8" fill="none" 
+                />
+                <path 
+                  d="M0 80 C 70 60, 140 100, 210 80 S 310 40, 380 80 S 390 120, 400 100" 
+                  stroke="hsl(var(--primary))" strokeWidth="0.8" fill="none" 
+                />
+                <path 
+                  d="M0 40 C 30 20, 60 60, 120 40 S 220 0, 280 40 S 340 80, 400 60" 
+                  stroke="hsl(var(--primary))" strokeWidth="0.8" fill="none" 
+                />
+                {/* Lignes perpendiculaires organiques */}
+                <path 
+                  d="M200 0 C 180 50, 220 100, 200 150 S 160 250, 200 300 S 240 350, 200 400" 
+                  stroke="hsl(var(--primary))" strokeWidth="0.5" fill="none" opacity="0.5"
+                />
+                <path 
+                  d="M100 0 C 80 80, 120 160, 100 240 S 60 320, 100 400" 
+                  stroke="hsl(var(--primary))" strokeWidth="0.5" fill="none" opacity="0.3"
+                />
+                <path 
+                  d="M300 0 C 320 80, 280 160, 300 240 S 340 320, 300 400" 
+                  stroke="hsl(var(--primary))" strokeWidth="0.5" fill="none" opacity="0.3"
+                />
               </pattern>
             </defs>
-            <rect width="100%" height="100%" fill="url(#technical-grid)" />
+            <rect width="100%" height="100%" fill="url(#topo-pattern)" />
           </svg>
 
-          {/* Masque de dégradé pour adoucir le relief sur les bords */}
-          <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-transparent to-background/40" />
+          {/* Masque de dégradé pour adoucir le relief */}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-transparent to-background/50" />
         </div>
 
         <AuthOverlay>
