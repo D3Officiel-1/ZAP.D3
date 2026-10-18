@@ -146,24 +146,14 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, scale: 1.015 }}
         transition={transition}
-        className="fixed inset-0 z-[9999] isolate flex min-h-[100dvh] flex-col overflow-y-auto bg-[#f5f5f7] text-[#1d1d1f] dark:bg-[#08090c] dark:text-white font-sans"
+        className="fixed inset-0 z-[9999] isolate flex min-h-[100dvh] flex-col overflow-y-auto bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-white font-sans"
         aria-label="Écran de verrouillage"
         aria-busy={isAuthenticating}
       >
-        {/* Ambient background */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <div className="absolute -top-40 left-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-orange-300/20 blur-[100px] dark:bg-orange-500/[0.12]" />
-          <div className="absolute -bottom-48 -right-32 h-[26rem] w-[26rem] rounded-full bg-blue-300/20 blur-[110px] dark:bg-blue-500/[0.09]" />
-          <div className="absolute inset-0 bg-white/20 dark:bg-black/10" />
-        </div>
-
         <div className="relative pt-[max(5rem,env(safe-area-inset-top))]" />
 
         <section className="relative mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 pb-8 pt-8 text-center sm:px-8">
-          {/* Main biometric emblem */}
+          {/* Emblem without glow */}
           <motion.div
             initial={
               shouldReduceMotion ? false : { opacity: 0, y: 18, scale: 0.96 }
@@ -172,11 +162,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
             transition={{ ...transition, delay: 0.05 }}
             className="relative mb-12"
           >
-            <div className="absolute -inset-7 rounded-[3.5rem] bg-gradient-to-br from-orange-300/25 via-amber-200/10 to-transparent blur-2xl dark:from-orange-500/20" />
-
-            <div className="relative flex h-32 w-32 items-center justify-center rounded-[38px] border border-white/90 bg-white shadow-[0_20px_70px_-25px_rgba(0,0,0,0.18)] dark:border-white/[0.12] dark:bg-neutral-900 sm:h-36 sm:w-36">
-              <div className="absolute inset-[1px] rounded-[37px] bg-gradient-to-br from-white/10 via-white/5 to-transparent dark:from-white/5 dark:via-transparent" />
-
+            <div className="relative flex h-32 w-32 items-center justify-center rounded-[38px] border border-neutral-200 bg-white shadow-xl dark:border-white/[0.12] dark:bg-neutral-900 sm:h-36 sm:w-36">
               <AnimatePresence mode="wait">
                 {isAuthenticated ? (
                   <motion.div
@@ -206,7 +192,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
               {!shouldReduceMotion && isAuthenticating && (
                 <motion.div
                   aria-hidden="true"
-                  className="absolute -inset-2 rounded-[43px] border border-orange-400/60"
+                  className="absolute -inset-2 rounded-[43px] border border-orange-500/30"
                   initial={{ opacity: 0.8, scale: 0.96 }}
                   animate={{ opacity: 0, scale: 1.1 }}
                   transition={{ duration: 1.5, repeat: Infinity, ease: 'easeOut' }}
@@ -227,14 +213,14 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
             </h1>
           </motion.div>
 
-          {/* Authentication panel */}
+          {/* Authentication panel with solid white background */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...transition, delay: 0.18 }}
             className="w-full"
           >
-            <div className="rounded-[30px] border border-neutral-100 bg-white p-4 shadow-[0_18px_60px_-35px_rgba(0,0,0,0.2)] dark:border-white/[0.1] dark:bg-neutral-900 sm:p-5">
+            <div className="rounded-[30px] border border-neutral-100 bg-white p-4 shadow-2xl dark:border-white/[0.1] dark:bg-neutral-900 sm:p-5">
               <AnimatePresence mode="wait">
                 {isAuthenticating ? (
                   <motion.div
@@ -286,9 +272,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
                       type="button"
                       onClick={handleAuthenticate}
                       disabled={isAuthenticating}
-                      className="group relative h-[58px] w-full overflow-hidden rounded-[20px] border border-orange-400/20 bg-gradient-to-b from-[#ffad48] via-[#ff9500] to-[#f07800] text-[14px] font-semibold tracking-[-0.01em] text-white shadow-[0_8px_24px_-8px_rgba(255,149,0,0.6)] transition duration-300 hover:brightness-105 active:scale-[0.985] disabled:opacity-70"
+                      className="group relative h-[58px] w-full overflow-hidden rounded-[20px] bg-orange-500 text-[14px] font-semibold tracking-[-0.01em] text-white transition duration-300 hover:bg-orange-600 active:scale-[0.985] disabled:opacity-70"
                     >
-                      <span className="absolute inset-x-0 top-0 h-px bg-white/50" />
                       <span className="relative flex items-center justify-center gap-3">
                         <Fingerprint className="h-5 w-5" strokeWidth={1.8} />
                         Déverrouiller
@@ -303,7 +288,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
         </section>
 
         <footer className="relative px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 text-center">
-          <div className="mx-auto mb-4 h-px w-12 bg-neutral-300/70 dark:bg-white/10" />
+          <div className="mx-auto mb-4 h-px w-12 bg-neutral-200 dark:bg-white/10" />
         </footer>
       </motion.main>
     </AnimatePresence>
