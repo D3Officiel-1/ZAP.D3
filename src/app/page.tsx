@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   BriefcaseBusiness, Check, CircleDollarSign, House, Plane,
-  Search, Sparkles, Target, Wallet, PencilLine,
+  Search, Sparkles, Target, Wallet, PencilLine, X,
 } from 'lucide-react';
 import { format, isPast, startOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -37,6 +37,7 @@ export default function HomePage() {
   } = useSavingsGoals();
 
   const [query, setQuery] = useState('');
+  const [isSearchActive, setIsSearchActive] = useState(false);
   const [filter, setFilter] = useState<Filter>('Tous');
   const [category, setCategory] = useState('Toutes');
   const [sortBy, setSortBy] = useState<'recent' | 'progress' | 'amount'>('recent');
@@ -154,33 +155,75 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Mes Dossiers Section */}
+      {/* Mes Dossiers Section - REINVENTED FOR MOBILE APPLE STYLE */}
       <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-4 px-1">
-          <div className="space-y-1">
-            <h2 className="text-lg font-[1000] tracking-tighter uppercase">Mes Dossiers</h2>
-            <div className="h-1 w-8 bg-orange-500 rounded-full" />
-          </div>
+        <div className="flex items-center justify-between px-1 h-12 relative overflow-hidden">
+          <AnimatePresence mode="wait">
+            {!isSearchActive ? (
+              <motion.div
+                key="title"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="flex items-center gap-3"
+              >
+                <div className="space-y-0.5">
+                  <h2 className="text-lg font-[1000] tracking-tighter uppercase leading-none">Dossiers</h2>
+                  <div className="h-1 w-6 bg-orange-500 rounded-full" />
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="search-input"
+                initial={{ opacity: 0, width: 0 }}
+                animate={{ opacity: 1, width: '100%' }}
+                exit={{ opacity: 0, width: 0 }}
+                className="flex-1 flex items-center bg-neutral-100/80 backdrop-blur-md rounded-2xl px-4 h-10 border border-neutral-200/50"
+              >
+                <Search className="h-4 w-4 text-neutral-400 mr-2 shrink-0" />
+                <input
+                  autoFocus
+                  placeholder="Rechercher..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="flex-1 bg-transparent border-none outline-none text-xs font-bold placeholder:text-neutral-400 text-neutral-900 h-full"
+                />
+                {query && (
+                  <button onClick={() => setQuery('')} className="p-1">
+                    <X className="h-3 w-3 text-neutral-400" />
+                  </button>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
           
-          <div className="flex items-center gap-2">
-            <label className="flex h-10 w-10 items-center justify-center rounded-2xl border bg-white shadow-sm active:scale-95 transition-all">
-              <Search className="h-4 w-4 text-neutral-400" />
-              <input
-                aria-label="Rechercher"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="hidden"
-              />
-            </label>
-            <select
-              aria-label="Catégorie"
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-              className="h-10 rounded-2xl border bg-white px-3 text-[9px] font-black uppercase tracking-widest outline-none shadow-sm"
+          <div className="flex items-center gap-2 ml-4">
+            <button
+              onClick={() => {
+                setIsSearchActive(!isSearchActive);
+                if (isSearchActive) setQuery('');
+              }}
+              className={cn(
+                "h-10 w-10 flex items-center justify-center rounded-2xl border transition-all active:scale-90",
+                isSearchActive ? "bg-orange-500 border-orange-600 text-white" : "bg-white border-neutral-100 text-neutral-400 shadow-sm"
+              )}
             >
-              <option value="Toutes">Toutes</option>
-              {CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-            </select>
+              {isSearchActive ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+            </button>
+            <div className="relative">
+              <select
+                aria-label="Catégorie"
+                value={category}
+                onChange={(event) => setCategory(event.target.value)}
+                className="h-10 rounded-2xl border bg-white px-3 pr-8 text-[9px] font-black uppercase tracking-widest outline-none shadow-sm appearance-none border-neutral-100 text-neutral-500"
+              >
+                <option value="Toutes">Toutes</option>
+                {CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </select>
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                <div className="h-1.5 w-1.5 border-r-2 border-b-2 border-neutral-300 rotate-45" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -189,8 +232,10 @@ export default function HomePage() {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-white shadow-sm text-orange-500">
               <Target className="h-6 w-6" />
             </div>
-            <h3 className="text-sm font-black uppercase tracking-widest">Aucun Dossier</h3>
-            <p className="mt-2 text-xs text-neutral-400 font-medium">Modifie tes filtres ou crée un projet.</p>
+            <h3 className="text-sm font-black uppercase tracking-widest text-neutral-900">Aucun résultat</h3>
+            <p className="mt-2 text-[10px] text-neutral-400 font-bold uppercase tracking-wider px-10">
+              Ajuste ta recherche ou tes filtres pour trouver tes épargnes.
+            </p>
           </div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
@@ -276,7 +321,7 @@ function GoalCard({
       animate={{ opacity: 1, y: 0 }}
       exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.2 }}
-      className="group rounded-[2.5rem] border bg-white p-6 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1"
+      className="group rounded-[2.5rem] border bg-white p-6 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 border-neutral-100"
     >
       <div className="flex items-start gap-4">
         <button
@@ -305,21 +350,21 @@ function GoalCard({
           </DialogTrigger>
           <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto rounded-[2.5rem] p-8 border-none bg-white">
             <DialogHeader>
-              <DialogTitle className="text-xl font-[1000] tracking-tighter">Paramètres du Dossier</DialogTitle>
+              <DialogTitle className="text-xl font-[1000] tracking-tighter text-neutral-900">Paramètres du Dossier</DialogTitle>
             </DialogHeader>
             <div className="space-y-5 py-4">
               <div className="space-y-2">
                 <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Nom du projet</label>
-                <Input value={editName} onChange={(e) => setEditName(e.target.value)} className="h-14 rounded-2xl bg-neutral-50 border-none font-bold" />
+                <Input value={editName} onChange={(e) => setEditName(e.target.value)} className="h-14 rounded-2xl bg-neutral-50 border-none font-bold text-neutral-900" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Objectif</label>
-                  <Input type="number" value={editTarget} onChange={(e) => setEditTarget(e.target.value)} className="h-14 rounded-2xl bg-neutral-50 border-none font-bold" />
+                  <Input type="number" value={editTarget} onChange={(e) => setEditTarget(e.target.value)} className="h-14 rounded-2xl bg-neutral-50 border-none font-bold text-neutral-900" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Date</label>
-                  <Input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} className="h-14 rounded-2xl bg-neutral-50 border-none font-bold" />
+                  <Input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} className="h-14 rounded-2xl bg-neutral-50 border-none font-bold text-neutral-900" />
                 </div>
               </div>
             </div>
@@ -327,7 +372,7 @@ function GoalCard({
               <Button onClick={handleSave} className="h-14 rounded-2xl orange-gradient text-sm font-black uppercase tracking-widest shadow-xl">Valider les changements</Button>
               <div className="grid grid-cols-2 gap-3">
                 <Button variant="outline" onClick={handleDelete} className="h-12 rounded-2xl border-rose-100 text-rose-500 font-bold hover:bg-rose-50">Supprimer</Button>
-                <DialogClose asChild><Button variant="ghost" className="h-12 rounded-2xl font-bold">Annuler</Button></DialogClose>
+                <DialogClose asChild><Button variant="ghost" className="h-12 rounded-2xl font-bold text-neutral-400">Annuler</Button></DialogClose>
               </div>
             </div>
           </DialogContent>
