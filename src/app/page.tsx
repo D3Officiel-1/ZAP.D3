@@ -83,11 +83,11 @@ export default function HomePage() {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28 }}
-      className="mx-auto w-full max-w-5xl space-y-10 pb-8"
+      className="mx-auto w-full max-w-5xl space-y-6 sm:space-y-10 pb-8"
     >
-      <header className="relative flex flex-col gap-6 px-1 py-2">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-          <div className="space-y-4">
+      <header className="relative flex flex-col px-1 pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
+          <div className="space-y-3 sm:space-y-4">
             <motion.div 
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
@@ -100,23 +100,19 @@ export default function HomePage() {
               <span className="text-[10px] font-black uppercase tracking-[0.15em] text-orange-600">Tableau de bord</span>
             </motion.div>
             
-            <h1 className="text-5xl font-[1000] tracking-tighter text-neutral-900 leading-[0.8] sm:text-7xl">
+            <h1 className="text-[2.75rem] font-[1000] tracking-tighter text-neutral-900 leading-[0.85] sm:text-7xl">
               D3 Objectif<span className="text-orange-500">.</span>
             </h1>
-            
-            <p className="text-sm font-medium text-neutral-400 max-w-md leading-relaxed">
-              Chaque contribution est un pas de plus vers la concrétisation de vos ambitions.
-            </p>
           </div>
           
-          <div className="flex items-center self-start sm:self-auto">
-            <div className="h-16 px-6 rounded-[28px] bg-white border border-neutral-100 shadow-sm flex items-center gap-4">
-              <div className="h-10 w-10 rounded-2xl bg-orange-500/10 flex items-center justify-center">
-                <Wallet className="h-5 w-5 text-orange-500" />
+          <div className="flex items-center self-start sm:self-auto pt-1 sm:pt-0">
+            <div className="h-14 sm:h-16 px-5 sm:px-6 rounded-[24px] sm:rounded-[28px] bg-white border border-neutral-100 shadow-sm flex items-center gap-3 sm:gap-4">
+              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-2xl bg-orange-500/10 flex items-center justify-center">
+                <Wallet className="h-4 w-4 sm:h-5 sm:w-5 text-orange-500" />
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] font-black text-neutral-300 uppercase tracking-widest leading-none">Projets</span>
-                <span className="text-2xl font-[1000] text-neutral-900 leading-none mt-1">{goals.length}</span>
+                <span className="text-[9px] sm:text-[10px] font-black text-neutral-300 uppercase tracking-widest leading-none">Projets</span>
+                <span className="text-xl sm:text-2xl font-[1000] text-neutral-900 leading-none mt-1">{goals.length}</span>
               </div>
             </div>
           </div>
@@ -126,7 +122,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden rounded-[2rem] bg-[#15191f] p-6 text-white shadow-xl shadow-black/10 sm:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-orange-500/25 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/3 h-56 w-56 rounded-full bg-amber-300/10 blur-3xl" />
-        <div className="relative grid gap-8 md:grid-cols-[1.2fr_0.8fr] md:items-end">
+        <div className="relative grid gap-6 sm:gap-8 md:grid-cols-[1.2fr_0.8fr] md:items-end">
           <div>
             <div className="flex items-center gap-2 text-sm text-white/65">
               <CircleDollarSign className="h-4 w-4 text-orange-300" />
@@ -135,11 +131,11 @@ export default function HomePage() {
             <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="text-4xl font-semibold tracking-[-0.05em] tabular-nums sm:text-5xl">{money(totalSaved, currency)}</span>
             </div>
-            <p className="mt-3 text-sm text-white/55">Sur {money(totalTarget, currency)} d’objectifs définis</p>
+            <p className="mt-2 text-xs sm:text-sm text-white/55">Sur {money(totalTarget, currency)} d’objectifs définis</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <span className="text-sm text-white/70">Progression globale</span>
+              <span className="text-sm text-white/70">Progression</span>
               <span className="text-lg font-semibold tabular-nums">{Math.round(overallProgress)}%</span>
             </div>
             <div
@@ -157,7 +153,7 @@ export default function HomePage() {
                 className="h-full rounded-full bg-gradient-to-r from-orange-400 to-amber-200"
               />
             </div>
-            <div className="mt-3 flex justify-between gap-3 text-xs text-white/50">
+            <div className="mt-3 flex justify-between gap-3 text-[10px] sm:text-xs text-white/50">
               <span>{completed} objectif{completed > 1 ? 's' : ''} atteint{completed > 1 ? 's' : ''}</span>
               <span>{money(remaining, currency)} restants</span>
             </div>
