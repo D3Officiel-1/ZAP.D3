@@ -5,12 +5,10 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   LockKeyhole,
   Fingerprint,
-  ShieldCheck,
   ScanFace,
   ArrowRight,
   AlertCircle,
   CheckCircle2,
-  Smartphone,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -228,10 +226,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
             <h1 className="text-[36px] font-bold leading-[1.08] tracking-[-0.055em] sm:text-[42px]">
               Coffre scellé<span className="text-orange-500">.</span>
             </h1>
-
-            <p className="mx-auto mt-4 max-w-[280px] text-[14px] leading-6 text-neutral-500 dark:text-neutral-400">
-              Votre espace est protégé. Confirmez votre identité pour continuer.
-            </p>
           </motion.div>
 
           {/* Authentication panel */}
@@ -269,9 +263,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
                       <p className="text-[13px] font-semibold">
                         Vérification en cours
                       </p>
-                      <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
-                        Confirmez votre identité sur votre appareil.
-                      </p>
                     </div>
                   </motion.div>
                 ) : (
@@ -305,11 +296,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
                         <ArrowRight className="h-4 w-4 opacity-70 transition-transform group-hover:translate-x-1" />
                       </span>
                     </Button>
-
-                    <p className="flex items-center justify-center gap-2 pt-2 text-[11px] text-neutral-500 dark:text-neutral-400">
-                      <Smartphone className="h-3.5 w-3.5" />
-                      Face ID, Touch ID ou code de l’appareil
-                    </p>
                   </motion.div>
                 )}
               </AnimatePresence>
