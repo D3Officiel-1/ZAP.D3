@@ -1,46 +1,46 @@
+'use client';
+
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { ThemeUpdater } from '@/lib/theme';
 import { AuthOverlay } from '@/components/AuthOverlay';
-
-export const metadata: Metadata = {
-  title: 'D3 OBJECTIF',
-  description: 'Suivi personnel d\'épargne intelligent.',
-  manifest: '/manifest.json',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'D3 OBJECTIF',
-  },
-  formatDetection: {
-    telephone: false,
-  },
-};
-
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  viewportFit: 'cover',
-  themeColor: '#FF9500',
-};
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  useEffect(() => {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js').then(
+          function(registration) {
+            console.log('ServiceWorker registration successful with scope: ', registration.scope);
+          },
+          function(err) {
+            console.log('ServiceWorker registration failed: ', err);
+          }
+        );
+      });
+    }
+  }, []);
+
   return (
     <html lang="fr" className="h-full">
       <head>
+        <title>D3 OBJECTIF</title>
+        <meta name="description" content="Suivi personnel d'épargne intelligent." />
+        <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/logo.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/logo.svg" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="D3 OBJECTIF" />
+        <meta name="theme-color" content="#FF9500" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover" />
       </head>
       <body className="h-full antialiased font-sans bg-neutral-50 selection:bg-orange-100 overflow-x-hidden">
         
@@ -59,31 +59,7 @@ export default function RootLayout({
         </AuthOverlay>
 
         <Toaster />
-        <ServiceWorkerRegister />
       </body>
     </html>
-  );
-}
-
-function ServiceWorkerRegister() {
-  return (
-    <script
-      dangerouslySetInnerHTML={{
-        __html: `
-          if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function() {
-              navigator.serviceWorker.register('/sw.js').then(
-                function(registration) {
-                  console.log('ServiceWorker registration successful with scope: ', registration.scope);
-                },
-                function(err) {
-                  console.log('ServiceWorker registration failed: ', err);
-                }
-              );
-            });
-          }
-        `,
-      }}
-    />
   );
 }
