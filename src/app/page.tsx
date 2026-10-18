@@ -1,13 +1,11 @@
-
 'use client';
 
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  ArrowDownUp, ArrowUpRight, BriefcaseBusiness, CalendarDays, Check,
-  ChevronRight, CircleDollarSign, Clock3, Heart, House, Plane, Plus,
-  Search, Sparkles, Target, Trash2, Wallet, X, PencilLine,
+  BriefcaseBusiness, Check, CircleDollarSign, House, Plane,
+  Search, Sparkles, Target, Wallet, PencilLine,
 } from 'lucide-react';
 import { format, isPast, startOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -25,6 +23,8 @@ const CATEGORIES = [
   { id: 'Business', label: 'Business', icon: BriefcaseBusiness },
   { id: 'Autre', label: 'Autre', icon: Sparkles },
 ] as const;
+
+import { Heart } from 'lucide-react';
 
 type Filter = 'Tous' | 'En cours' | 'Terminés';
 
@@ -87,11 +87,7 @@ export default function HomePage() {
       className="mx-auto w-full max-w-5xl space-y-6 sm:space-y-10 pb-8"
     >
       <header className="relative flex flex-col px-1 pt-2">
-        <div className="flex items-center justify-between mb-8">
-           <div className="flex items-center gap-2 bg-neutral-100/50 px-3 py-1.5 rounded-full border border-neutral-200/50">
-              <div className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse" />
-              <span className="text-[9px] font-black uppercase tracking-widest text-neutral-500">Système D3 • PWA</span>
-           </div>
+        <div className="flex items-center justify-end mb-8">
            <div className="flex items-center gap-2">
               <span className="text-[10px] font-black text-neutral-900 tabular-nums">{goals.length}</span>
               <span className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">Actifs</span>
@@ -414,4 +410,3 @@ function GoalCard({
     </motion.article>
   );
 }
-
