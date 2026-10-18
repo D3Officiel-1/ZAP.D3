@@ -7,13 +7,13 @@ import { ThemeUpdater } from '@/lib/theme';
 import { AuthOverlay } from '@/components/AuthOverlay';
 
 export const metadata: Metadata = {
-  title: 'Mes Objectifs - Côte d\'Ivoire',
+  title: 'D3 OBJECTIF',
   description: 'Suivi personnel d\'épargne en Franc CFA.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Mes Objectifs',
+    title: 'D3 OBJECTIF',
   },
   formatDetection: {
     telephone: false,

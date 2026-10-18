@@ -5,28 +5,42 @@ import {
   useEffect,
   useRef,
   useState,
+  type ChangeEvent,
+  type ComponentType,
   type ReactNode,
 } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Bell,
+  Download,
   EyeOff,
   Fingerprint,
   Lock,
   ShieldCheck,
-  Wallet,
-  CheckCircle2,
-  Scan,
-  AlertCircle,
-  Download,
+  Trash2,
   Upload,
-  Trash2
+  Wallet,
+  Scan,
+  CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
+import type { LucideProps } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import {
   Select,
   SelectContent,
@@ -41,30 +55,54 @@ import {
   registerBiometrics, 
   hasRegisteredBiometrics 
 } from '@/lib/webauthn';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { AnimatePresence } from 'framer-motion';
+
+type SettingIcon = ComponentType<LucideProps>;
+type SettingItemProps = {
+  icon: SettingIcon;
+  label: string;
+  description?: string;
+  right?: ReactNode;
+  onClick?: () => void;
+  destructive?: boolean;
+};
+
+type BackupData = {
+  goals?: unknown[];
+  history?: unknown[];
+  version?: string;
+  exportedAt?: string;
+};
+
+type PreferenceKey =
+  | 'app-notifications'
+  | 'app-biometrics'
+  | 'app-autolock'
+  | 'app-privacy-mode'
+  | 'app-total-privacy';
 
 const STORAGE_KEYS = {
+  goals: 'savings-goals-local',
+  history: 'savings-history-local',
+  theme: 'app-theme-colors',
+  notifications: 'app-notifications',
   biometrics: 'app-biometrics',
   autoLock: 'app-autolock',
   privacyMode: 'app-privacy-mode',
   totalPrivacy: 'app-total-privacy',
-  notifications: 'app-notifications',
-  goals: 'savings-goals-local',
-  history: 'savings-history-local',
 } as const;
 
-function readBoolean(key: string, fallback: boolean): boolean {
-  if (typeof window === 'undefined') return fallback;
+const DEFAULT_PREFERENCES: Record<PreferenceKey, boolean> = {
+  'app-notifications': true,
+  'app-biometrics': false,
+  'app-autolock': true,
+  'app-privacy-mode': false,
+  'app-total-privacy': true,
+};
+
+const MAX_BACKUP_SIZE = 5 * 1024 * 1024;
+
+function readBoolean(key: PreferenceKey, fallback: boolean): boolean {
   try {
     const value = window.localStorage.getItem(key);
     if (value === null) return fallback;
@@ -75,7 +113,6 @@ function readBoolean(key: string, fallback: boolean): boolean {
 }
 
 function writeValue(key: string, value: string): boolean {
-  if (typeof window === 'undefined') return false;
   try {
     window.localStorage.setItem(key, value);
     return true;
@@ -84,20 +121,37 @@ function writeValue(key: string, value: string): boolean {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function validateBackup(value: unknown): value is BackupData {
+  if (!isRecord(value)) return false;
+
+  const hasGoals = Array.isArray(value.goals);
+  const hasHistory = Array.isArray(value.history);
+
+  return (hasGoals || hasHistory)
+    && (!('goals' in value) || hasGoals)
+    && (!('history' in value) || hasHistory);
+}
+
 export default function SettingsPage() {
   const { toast } = useToast();
   const { currency, setCurrency } = useSavingsGoals();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const reduceMotion = useReducedMotion();
 
   const [hydrated, setHydrated] = useState(false);
-  const [notifications, setNotifications] = useState(true);
-  const [biometrics, setBiometrics] = useState(false);
-  const [autoLock, setAutoLock] = useState(true);
-  const [privacyMode, setPrivacyMode] = useState(false);
-  const [totalPrivacy, setTotalPrivacy] = useState(true);
+  const [notifications, setNotifications] = useState(DEFAULT_PREFERENCES['app-notifications']);
+  const [biometrics, setBiometrics] = useState(DEFAULT_PREFERENCES['app-biometrics']);
+  const [autoLock, setAutoLock] = useState(DEFAULT_PREFERENCES['app-autolock']);
+  const [privacyMode, setPrivacyMode] = useState(DEFAULT_PREFERENCES['app-privacy-mode']);
+  const [totalPrivacy, setTotalPrivacy] = useState(DEFAULT_PREFERENCES['app-total-privacy']);
+  const [isImporting, setIsImporting] = useState(false);
+
   const [isSettingUpBio, setIsSettingUpBio] = useState(false);
   const [setupStep, setSetupStep] = useState<'intro' | 'scanning' | 'success' | 'error'>('intro');
-  const [isImporting, setIsImporting] = useState(false);
 
   useEffect(() => {
     setNotifications(readBoolean(STORAGE_KEYS.notifications, true));
@@ -113,6 +167,19 @@ export default function SettingsPage() {
     setHydrated(true);
   }, []);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    document.documentElement.classList.toggle('privacy-mode-active', privacyMode);
+  }, [hydrated, privacyMode]);
+
+  const savePreference = useCallback(
+    (key: PreferenceKey, value: boolean, update: (next: boolean) => void) => {
+      update(value);
+      writeValue(key, String(value));
+    },
+    [],
+  );
+
   const handleToggleBio = async (enabled: boolean) => {
     if (enabled) {
       const available = await isWebAuthnAvailable();
@@ -125,13 +192,11 @@ export default function SettingsPage() {
         return;
       }
 
-      // Si déjà enregistré, on réactive juste la préférence
       if (hasRegisteredBiometrics()) {
         setBiometrics(true);
         writeValue(STORAGE_KEYS.biometrics, 'true');
         toast({ title: "Sécurité réactivée", description: "Le verrouillage biométrique est actif." });
       } else {
-        // Sinon, on lance la configuration réelle
         setIsSettingUpBio(true);
         setSetupStep('intro');
       }
@@ -152,74 +217,95 @@ export default function SettingsPage() {
         setIsSettingUpBio(false);
         setBiometrics(true);
         writeValue(STORAGE_KEYS.biometrics, 'true');
-        toast({ title: "Biométrie configurée ✅", description: "Votre jeton matériel est enregistré." });
+        toast({ title: "Biométrie configurée ✅", description: "Votre identité a été enregistrée." });
       }, 1500);
     } else {
       setSetupStep('error');
     }
   };
 
-  const savePreference = (key: string, value: boolean, update: (next: boolean) => void) => {
-    update(value);
-    writeValue(key, String(value));
+  const handleResetData = () => {
+    try {
+      localStorage.clear();
+      toast({
+        title: 'Données réinitialisées',
+        description: 'L\'application a été remise à zéro.',
+      });
+      window.location.assign('/');
+    } catch {
+      toast({
+        variant: 'destructive',
+        title: 'Erreur',
+        description: 'Impossible d\'effacer toutes les données.',
+      });
+    }
   };
 
   const handleExport = () => {
     try {
-      const goals = localStorage.getItem(STORAGE_KEYS.goals) || '[]';
-      const history = localStorage.getItem(STORAGE_KEYS.history) || '[]';
-      const data = { goals: JSON.parse(goals), history: JSON.parse(history), date: new Date().toISOString() };
-      
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `mes-objectifs-${new Date().toISOString().split('T')[0]}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
-      
-      toast({ title: "Exportation réussie", description: "Vos données ont été téléchargées." });
-    } catch (e) {
-      toast({ variant: 'destructive', title: "Erreur", description: "Impossible d'exporter les données." });
+      const goalsRaw = window.localStorage.getItem(STORAGE_KEYS.goals) ?? '[]';
+      const historyRaw = window.localStorage.getItem(STORAGE_KEYS.history) ?? '[]';
+      const backup: BackupData = {
+        goals: JSON.parse(goalsRaw),
+        history: JSON.parse(historyRaw),
+        version: '4.0.0',
+        exportedAt: new Date().toISOString(),
+      };
+
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = `d3-objectif-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+      toast({ title: 'Sauvegarde exportée', description: 'Le fichier JSON a été téléchargé.' });
+    } catch {
+      toast({ variant: 'destructive', title: 'Exportation impossible' });
     }
   };
 
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
     if (!file) return;
 
     setIsImporting(true);
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const data = JSON.parse(event.target?.result as string);
-        if (data.goals && data.history) {
-          localStorage.setItem(STORAGE_KEYS.goals, JSON.stringify(data.goals));
-          localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(data.history));
-          toast({ title: "Importation réussie", description: "L'application va redémarrer." });
-          setTimeout(() => window.location.reload(), 1500);
-        } else {
-          throw new Error("Format invalide");
-        }
-      } catch (e) {
-        toast({ variant: 'destructive', title: "Erreur d'importation", description: "Fichier JSON corrompu ou invalide." });
-      } finally {
-        setIsImporting(false);
-      }
-    };
-    reader.readAsText(file);
-  };
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!validateBackup(parsed)) throw new Error('INVALID_BACKUP');
 
-  const handleReset = () => {
-    localStorage.clear();
-    toast({ title: "Réinitialisation complète", description: "Toutes les données ont été effacées." });
-    setTimeout(() => window.location.assign('/'), 1000);
+      writeValue(STORAGE_KEYS.goals, JSON.stringify(parsed.goals ?? []));
+      writeValue(STORAGE_KEYS.history, JSON.stringify(parsed.history ?? []));
+
+      toast({ title: 'Importation réussie' });
+      window.location.reload();
+    } catch {
+      toast({ variant: 'destructive', title: 'Fichier invalide' });
+    } finally {
+      setIsImporting(false);
+      event.currentTarget.value = '';
+    }
   };
 
   if (!hydrated) return null;
 
   return (
-    <div className="space-y-8 pb-32 pt-4">
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={reduceMotion ? { duration: 0 } : { duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+      className="space-y-8 pb-32 pt-4"
+    >
+      <input
+        ref={fileInputRef}
+        type="file"
+        onChange={handleFileChange}
+        accept="application/json,.json"
+        className="sr-only"
+      />
+
       {/* Bio Setup Dialog */}
       <Dialog open={isSettingUpBio} onOpenChange={setIsSettingUpBio}>
         <DialogContent className="rounded-[40px] p-8 max-w-[90vw] border-none bg-white shadow-3xl flex flex-col items-center text-center [&>button]:hidden">
@@ -236,8 +322,8 @@ export default function SettingsPage() {
                   <Fingerprint className="h-10 w-10 text-orange-500" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-xl font-[1000] tracking-tighter text-neutral-900">Configurer FaceID</h3>
-                  <p className="text-sm text-neutral-500 font-medium">Enregistrez un jeton matériel sécurisé sur votre appareil pour activer le verrouillage.</p>
+                  <h3 className="text-xl font-[1000] tracking-tighter text-neutral-900">Activer FaceID / TouchID</h3>
+                  <p className="text-sm text-neutral-500 font-medium">Liez votre appareil de façon sécurisée via WebAuthn pour verrouiller votre coffre.</p>
                 </div>
                 <Button onClick={startBioSetup} className="w-full h-14 rounded-2xl orange-gradient font-black">
                   Lancer le scan
@@ -298,7 +384,7 @@ export default function SettingsPage() {
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-xl font-[1000] tracking-tighter text-rose-600">Échec</h3>
-                  <p className="text-sm text-neutral-500 font-medium">La configuration a été annulée ou l'appareil a refusé l'accès.</p>
+                  <p className="text-sm text-neutral-500 font-medium">La configuration a été annulée ou l'accès a été refusé.</p>
                 </div>
                 <Button onClick={() => setIsSettingUpBio(false)} className="w-full h-14 rounded-2xl bg-neutral-100 font-black text-neutral-900">
                   Fermer
@@ -313,20 +399,20 @@ export default function SettingsPage() {
         <SettingsSection title="Préférences">
           <SettingsItem 
             icon={Bell} 
-            label="Notifications Push" 
-            description="Alertes quotidiennes et objectifs"
+            label="Notifications" 
+            description="Alertes quotidiennes et rappels"
             right={<Switch checked={notifications} onCheckedChange={(val) => savePreference(STORAGE_KEYS.notifications, val, setNotifications)} />}
           />
           <SettingsItem 
             icon={EyeOff} 
-            label="Mode Discret" 
-            description="Flouter les soldes sur l'accueil"
+            label="Mode discret" 
+            description="Flouter les montants sur l'accueil"
             right={<Switch checked={privacyMode} onCheckedChange={(val) => savePreference(STORAGE_KEYS.privacyMode, val, setPrivacyMode)} />}
           />
           <SettingsItem 
             icon={Wallet} 
             label="Devise par défaut" 
-            description="Sélectionner la devise d'affichage"
+            description="Monnaie utilisée pour tous les calculs"
             right={
               <Select value={currency} onValueChange={setCurrency}>
                 <SelectTrigger className="w-[110px] h-8 rounded-xl bg-orange-50 border-orange-100 text-[10px] font-black text-orange-600 focus:ring-0">
@@ -347,7 +433,7 @@ export default function SettingsPage() {
           <SettingsItem 
             icon={Fingerprint} 
             label="Accès Biométrique Matériel" 
-            description="Lier Face ID / Touch ID réellement"
+            description="FaceID / TouchID via WebAuthn"
             right={<Switch checked={biometrics} onCheckedChange={handleToggleBio} />}
           />
           <SettingsItem 
@@ -362,52 +448,67 @@ export default function SettingsPage() {
           <SettingsItem 
             icon={ShieldCheck} 
             label="Protection Multitâche" 
-            description="Flouter l'app dans le sélecteur iOS"
+            description="Flouter l'aperçu de l'app sur iOS"
             right={<Switch checked={totalPrivacy} onCheckedChange={(val) => savePreference(STORAGE_KEYS.totalPrivacy, val, setTotalPrivacy)} />}
           />
         </SettingsSection>
 
-        <SettingsSection title="Données & Stockage">
-          <SettingsItem 
-            icon={Download} 
-            label="Exporter les données" 
-            description="Sauvegarder en fichier JSON"
+        <SettingsSection title="Données et stockage">
+          <SettingsItem
+            icon={Download}
+            label="Exporter mes données"
+            description="Télécharger une sauvegarde JSON"
             onClick={handleExport}
           />
-          <SettingsItem 
-            icon={Upload} 
-            label={isImporting ? "Importation..." : "Importer des données"}
-            description="Restaurer un fichier JSON"
+          <SettingsItem
+            icon={Upload}
+            label={isImporting ? 'Importation…' : 'Importer des données'}
+            description="Restaurer une sauvegarde (5 Mo max)"
             onClick={() => fileInputRef.current?.click()}
+            disabled={isImporting}
           />
-          <input ref={fileInputRef} type="file" accept=".json" onChange={handleImport} className="hidden" />
-          
+
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <div className="flex items-center justify-between px-6 py-4 cursor-pointer hover:bg-rose-50/50 transition-colors group">
-                <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-2xl bg-rose-50 flex items-center justify-center">
-                    <Trash2 className="h-5 w-5 text-rose-500" />
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="text-sm font-bold tracking-tight text-rose-600">Réinitialiser l'application</span>
-                    <p className="text-[10px] text-neutral-400 font-medium">Effacer tout définitivement</p>
-                  </div>
-                </div>
-              </div>
+              <button
+                type="button"
+                className="group flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-rose-50/70 dark:hover:bg-rose-950/20 sm:px-6"
+              >
+                <span className="flex min-w-0 items-center gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100 dark:bg-rose-950/50">
+                    <Trash2 className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                  </span>
+                  <span className="min-w-0 space-y-0.5">
+                    <span className="block text-sm font-semibold text-rose-700 dark:text-rose-400">
+                      Réinitialiser l'application
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      Effacer tout définitivement de cet appareil
+                    </span>
+                  </span>
+                </span>
+              </button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="rounded-[40px] p-8 max-w-[90vw] border-none bg-white shadow-3xl">
+            <AlertDialogContent className="mx-auto w-[calc(100%-2rem)] max-w-md rounded-[40px] p-8 border-none bg-white shadow-3xl">
               <AlertDialogHeader>
-                <AlertDialogTitle className="text-xl font-[1000] tracking-tighter text-neutral-900">Tout effacer ?</AlertDialogTitle>
-                <AlertDialogDescription className="text-sm text-neutral-500 font-medium leading-relaxed">
-                  Cette action est irréversible. Vos objectifs, votre historique et vos réglages seront supprimés définitivement.
+                <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100">
+                  <Trash2 className="h-7 w-7 text-rose-600" />
+                </div>
+                <AlertDialogTitle className="text-center text-xl font-[1000] tracking-tighter">
+                  Tout effacer ?
+                </AlertDialogTitle>
+                <AlertDialogDescription className="text-center font-medium">
+                  Cette action est irréversible. Vos objectifs, votre historique et vos réglages seront supprimés.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter className="mt-6 flex flex-col gap-2">
-                <AlertDialogAction onClick={handleReset} className="w-full h-14 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black">
+                <AlertDialogAction
+                  onClick={handleResetData}
+                  className="w-full h-14 rounded-2xl bg-rose-500 font-black text-white hover:bg-rose-600"
+                >
                   Confirmer la suppression
                 </AlertDialogAction>
-                <AlertDialogCancel className="w-full h-14 rounded-2xl bg-neutral-100 font-black text-neutral-900 border-none">
+                <AlertDialogCancel className="w-full h-14 rounded-2xl bg-neutral-100 font-black border-none">
                   Annuler
                 </AlertDialogCancel>
               </AlertDialogFooter>
@@ -415,40 +516,70 @@ export default function SettingsPage() {
           </AlertDialog>
         </SettingsSection>
       </div>
-    </div>
+
+      <footer className="space-y-1 py-6 text-center">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-muted-foreground">
+          D3 OBJECTIF
+        </p>
+        <p className="text-xs text-muted-foreground opacity-50 font-bold tracking-tighter">Version 4.0.0 · PWA Élite</p>
+      </footer>
+    </motion.div>
   );
 }
 
 function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-400 px-5">{title}</p>
-      <div className="ios-glass rounded-[32px] overflow-hidden border-white/60 divide-y divide-neutral-100/50 mx-2">
+      <h2 className="px-5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+        {title}
+      </h2>
+      <div className="mx-2 divide-y divide-border/60 overflow-hidden rounded-[32px] border border-border/60 bg-background/75 shadow-sm backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
         {children}
       </div>
     </section>
   );
 }
 
-function SettingsItem({ icon: Icon, label, description, right, onClick }: any) {
-  return (
-    <div 
-      onClick={onClick}
-      className={cn(
-        "flex items-center justify-between px-6 py-4 active:bg-neutral-50/50 transition-colors group",
-        onClick && "cursor-pointer"
-      )}
-    >
-      <div className="flex items-center gap-4">
-        <div className="h-10 w-10 rounded-2xl bg-neutral-50 flex items-center justify-center transition-transform group-active:scale-90">
-          <Icon className="h-5 w-5 text-neutral-400 group-hover:text-orange-500 transition-colors" />
-        </div>
-        <div className="space-y-0.5">
-          <span className="text-sm font-bold tracking-tight text-neutral-900">{label}</span>
-          {description && <p className="text-[10px] text-neutral-400 font-medium">{description}</p>}
-        </div>
-      </div>
+function SettingsItem({
+  icon: Icon,
+  label,
+  description,
+  right,
+  onClick,
+  disabled = false,
+}: SettingItemProps & { disabled?: boolean }) {
+  const content = (
+    <>
+      <span className="flex min-w-0 items-center gap-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-muted transition-colors group-hover:bg-orange-100">
+          <Icon
+            className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-orange-600"
+          />
+        </span>
+        <span className="min-w-0 space-y-0.5">
+          <span className="block text-sm font-bold tracking-tight text-foreground">{label}</span>
+          {description && (
+            <span className="block text-[10px] leading-relaxed text-muted-foreground font-medium">{description}</span>
+          )}
+        </span>
+      </span>
       {right}
-    </div>
+    </>
   );
+
+  const className = cn(
+    'group flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors sm:px-6',
+    onClick && 'cursor-pointer hover:bg-muted/60',
+    disabled && 'cursor-not-allowed opacity-60',
+  );
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} disabled={disabled} className={className}>
+        {content}
+      </button>
+    );
+  }
+
+  return <div className={className}>{content}</div>;
 }

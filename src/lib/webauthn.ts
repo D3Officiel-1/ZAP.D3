@@ -22,7 +22,7 @@ export function hasRegisteredBiometrics(): boolean {
   return !!localStorage.getItem(STORAGE_KEY);
 }
 
-export async function registerBiometrics(username: string = 'utilisateur-mes-objectifs'): Promise<boolean> {
+export async function registerBiometrics(username: string = 'utilisateur-d3-objectif'): Promise<boolean> {
   if (!(await isWebAuthnAvailable())) return false;
 
   const challenge = crypto.getRandomValues(new Uint8Array(32));
@@ -31,7 +31,7 @@ export async function registerBiometrics(username: string = 'utilisateur-mes-obj
   const publicKey: PublicKeyCredentialCreationOptions = {
     challenge,
     rp: {
-      name: 'Mes Objectifs 🇨🇮',
+      name: 'D3 OBJECTIF',
       id: window.location.hostname,
     },
     user: {
