@@ -5,40 +5,25 @@ import {
   useEffect,
   useRef,
   useState,
-  type ChangeEvent,
   type ReactNode,
 } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bell,
-  Download,
   EyeOff,
   Fingerprint,
   Lock,
   ShieldCheck,
-  Trash2,
-  Upload,
   Wallet,
-  ChevronRight,
   CheckCircle2,
   Scan,
+  AlertCircle,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import {
   Select,
   SelectContent,
@@ -48,16 +33,14 @@ import {
 } from "@/components/ui/select";
 import { useSavingsGoals } from '@/lib/savings-store';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { isWebAuthnAvailable, registerBiometrics } from '@/lib/webauthn';
 
 const STORAGE_KEYS = {
-  goals: 'savings-goals-local',
-  history: 'savings-history-local',
-  theme: 'app-theme-colors',
-  notifications: 'app-notifications',
   biometrics: 'app-biometrics',
   autoLock: 'app-autolock',
   privacyMode: 'app-privacy-mode',
   totalPrivacy: 'app-total-privacy',
+  notifications: 'app-notifications',
 } as const;
 
 function readBoolean(key: string, fallback: boolean): boolean {
@@ -83,7 +66,6 @@ function writeValue(key: string, value: string): boolean {
 
 export default function SettingsPage() {
   const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const { currency, setCurrency } = useSavingsGoals();
 
   const [hydrated, setHydrated] = useState(false);
@@ -92,9 +74,8 @@ export default function SettingsPage() {
   const [autoLock, setAutoLock] = useState(true);
   const [privacyMode, setPrivacyMode] = useState(false);
   const [totalPrivacy, setTotalPrivacy] = useState(true);
-  const [isImporting, setIsImporting] = useState(false);
   const [isSettingUpBio, setIsSettingUpBio] = useState(false);
-  const [setupStep, setSetupStep] = useState<'intro' | 'scanning' | 'success'>('intro');
+  const [setupStep, setSetupStep] = useState<'intro' | 'scanning' | 'success' | 'error'>('intro');
 
   useEffect(() => {
     setNotifications(readBoolean(STORAGE_KEYS.notifications, true));
@@ -105,8 +86,17 @@ export default function SettingsPage() {
     setHydrated(true);
   }, []);
 
-  const handleToggleBio = (enabled: boolean) => {
+  const handleToggleBio = async (enabled: boolean) => {
     if (enabled) {
+      const available = await isWebAuthnAvailable();
+      if (!available) {
+        toast({
+          variant: 'destructive',
+          title: "Non supporté",
+          description: "Votre appareil ne supporte pas l'authentification biométrique WebAuthn."
+        });
+        return;
+      }
       setIsSettingUpBio(true);
       setSetupStep('intro');
     } else {
@@ -116,17 +106,21 @@ export default function SettingsPage() {
     }
   };
 
-  const startBioSetup = () => {
+  const startBioSetup = async () => {
     setSetupStep('scanning');
-    setTimeout(() => {
+    const success = await registerBiometrics();
+    
+    if (success) {
       setSetupStep('success');
       setTimeout(() => {
         setIsSettingUpBio(false);
         setBiometrics(true);
         writeValue(STORAGE_KEYS.biometrics, 'true');
-        toast({ title: "Face ID configuré ✅" });
+        toast({ title: "Biométrie activée ✅", description: "Votre appareil est maintenant lié." });
       }, 1500);
-    }, 2500);
+    } else {
+      setSetupStep('error');
+    }
   };
 
   const savePreference = (key: string, value: boolean, update: (next: boolean) => void) => {
@@ -154,11 +148,14 @@ export default function SettingsPage() {
                   <Fingerprint className="h-10 w-10 text-orange-500" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-xl font-[1000] tracking-tighter">Configurer Face ID</h3>
-                  <p className="text-sm text-neutral-500 font-medium">Sécurisez votre coffre-fort avec la biométrie iOS.</p>
+                  <h3 className="text-xl font-[1000] tracking-tighter text-neutral-900">Activer la Biométrie</h3>
+                  <p className="text-sm text-neutral-500 font-medium">Liez votre appareil (FaceID, TouchID ou code système) pour sécuriser l'accès.</p>
                 </div>
                 <Button onClick={startBioSetup} className="w-full h-14 rounded-2xl orange-gradient font-black">
-                  Démarrer le scan
+                  Lancer la configuration
+                </Button>
+                <Button variant="ghost" onClick={() => setIsSettingUpBio(false)} className="w-full text-xs font-bold text-neutral-400">
+                  Annuler
                 </Button>
               </motion.div>
             )}
@@ -180,7 +177,7 @@ export default function SettingsPage() {
                     <Scan className="h-10 w-10 text-orange-500 animate-pulse" />
                   </div>
                 </div>
-                <p className="text-sm font-black uppercase tracking-widest text-orange-500 animate-pulse">Analyse en cours...</p>
+                <p className="text-sm font-black uppercase tracking-widest text-orange-500 animate-pulse">En attente du système...</p>
               </motion.div>
             )}
 
@@ -195,9 +192,29 @@ export default function SettingsPage() {
                   <CheckCircle2 className="h-10 w-10 text-emerald-500" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-xl font-[1000] tracking-tighter text-emerald-600">Enregistré !</h3>
-                  <p className="text-sm text-neutral-500 font-medium">Votre accès est maintenant protégé.</p>
+                  <h3 className="text-xl font-[1000] tracking-tighter text-emerald-600">Appareil lié !</h3>
+                  <p className="text-sm text-neutral-500 font-medium">Votre accès est maintenant protégé par WebAuthn.</p>
                 </div>
+              </motion.div>
+            )}
+
+            {setupStep === 'error' && (
+              <motion.div 
+                key="error"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="space-y-6"
+              >
+                <div className="h-20 w-20 bg-rose-500/10 rounded-full flex items-center justify-center mx-auto border border-rose-500/20">
+                  <AlertCircle className="h-10 w-10 text-rose-500" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-xl font-[1000] tracking-tighter text-rose-600">Échec</h3>
+                  <p className="text-sm text-neutral-500 font-medium">L'enregistrement a été annulé ou a échoué.</p>
+                </div>
+                <Button onClick={() => setIsSettingUpBio(false)} className="w-full h-14 rounded-2xl bg-neutral-100 font-black text-neutral-900">
+                  Fermer
+                </Button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -241,8 +258,8 @@ export default function SettingsPage() {
         <SettingsSection title="Sécurité">
           <SettingsItem 
             icon={Fingerprint} 
-            label="Accès Biométrique" 
-            description="Activer Face ID / Touch ID"
+            label="Accès Biométrique Réel" 
+            description="WebAuthn (Face ID / Touch ID / Code)"
             right={<Switch checked={biometrics} onCheckedChange={handleToggleBio} />}
           />
           <SettingsItem 

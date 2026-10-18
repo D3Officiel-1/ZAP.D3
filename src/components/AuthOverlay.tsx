@@ -1,22 +1,30 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Fingerprint, ShieldCheck, Scan } from 'lucide-react';
+import { Lock, Fingerprint, ShieldCheck, Scan, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { authenticateBiometrics } from '@/lib/webauthn';
 
 export function AuthOverlay({ children }: { children: React.ReactNode }) {
   const [isLocked, setIsLocked] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [error, setError] = useState(false);
 
-  useEffect(() => {
+  const checkAuthStatus = useCallback(() => {
     const bioEnabled = localStorage.getItem('app-biometrics') === 'true';
-    
-    // Initial check
+    const autoLockEnabled = localStorage.getItem('app-autolock') !== 'false';
+
     if (bioEnabled && !isAuthenticated) {
       setIsLocked(true);
+      // Tentative automatique à l'ouverture
+      handleAuthenticate();
     }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    checkAuthStatus();
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
@@ -26,6 +34,7 @@ export function AuthOverlay({ children }: { children: React.ReactNode }) {
         if (bioEnabled && autoLockEnabled) {
           setIsLocked(true);
           setIsAuthenticated(false);
+          setError(false);
         }
       }
     };
@@ -44,23 +53,33 @@ export function AuthOverlay({ children }: { children: React.ReactNode }) {
       window.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('focus', handleFocus);
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, checkAuthStatus]);
 
   const handleAuthenticate = async () => {
-    setIsAuthenticating(true);
+    if (isAuthenticating) return;
     
-    // Simulation du délai de scan FaceID Apple
-    setTimeout(() => {
+    setIsAuthenticating(true);
+    setError(false);
+    
+    try {
+      const success = await authenticateBiometrics();
+      if (success) {
+        setIsAuthenticated(true);
+        setIsLocked(false);
+      } else {
+        setError(true);
+      }
+    } catch (err) {
+      setError(true);
+    } finally {
       setIsAuthenticating(false);
-      setIsAuthenticated(true);
-      setIsLocked(false);
-    }, 1200);
+    }
   };
 
   if (!isLocked) return <>{children}</>;
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-white flex flex-col items-center justify-between py-24 px-8 text-center">
+    <div className="fixed inset-0 z-[9999] bg-white flex flex-col items-center justify-between py-24 px-8 text-center select-none">
       <div className="space-y-4 pt-10">
         <motion.div 
           initial={{ scale: 0.8, opacity: 0 }}
@@ -72,7 +91,7 @@ export function AuthOverlay({ children }: { children: React.ReactNode }) {
         <div className="space-y-2">
           <h2 className="text-3xl font-[1000] tracking-tighter text-neutral-900 uppercase">Coffre Scellé</h2>
           <p className="text-[10px] font-black text-neutral-400 uppercase tracking-[0.3em] leading-relaxed">
-            Authentification requise
+            Authentification Matérielle Requise
           </p>
         </div>
       </div>
@@ -97,7 +116,7 @@ export function AuthOverlay({ children }: { children: React.ReactNode }) {
                   <Scan className="h-8 w-8 text-orange-500 animate-pulse" />
                 </div>
               </div>
-              <p className="text-[9px] font-black uppercase tracking-[0.4em] text-orange-500">Scan Face ID...</p>
+              <p className="text-[9px] font-black uppercase tracking-[0.4em] text-orange-500">Vérification système...</p>
             </motion.div>
           ) : (
             <motion.div 
@@ -106,6 +125,12 @@ export function AuthOverlay({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               className="space-y-4"
             >
+              {error && (
+                <div className="mb-6 p-4 rounded-2xl bg-rose-50 text-rose-600 flex items-center gap-3 animate-bounce">
+                  <AlertCircle className="h-5 w-5 shrink-0" />
+                  <p className="text-[10px] font-black uppercase text-left">Échec de l'authentification. Réessayez.</p>
+                </div>
+              )}
               <Button 
                 onClick={handleAuthenticate}
                 className="w-full h-16 rounded-[24px] orange-gradient shadow-2xl shadow-orange-500/20 text-sm font-black uppercase tracking-[0.2em]"
@@ -113,7 +138,7 @@ export function AuthOverlay({ children }: { children: React.ReactNode }) {
                 <Fingerprint className="mr-3 h-6 w-6" /> Déverrouiller
               </Button>
               <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">
-                Appuyez pour accéder à votre patrimoine
+                Utilisez FaceID, TouchID ou votre code d'accès
               </p>
             </motion.div>
           )}
@@ -121,7 +146,7 @@ export function AuthOverlay({ children }: { children: React.ReactNode }) {
 
         <div className="flex items-center justify-center gap-2 text-neutral-200">
           <ShieldCheck className="h-4 w-4" />
-          <span className="text-[9px] font-black uppercase tracking-[0.2em]">Sécurité Bancaire</span>
+          <span className="text-[9px] font-black uppercase tracking-[0.2em]">Sécurité WebAuthn active</span>
         </div>
       </div>
     </div>
