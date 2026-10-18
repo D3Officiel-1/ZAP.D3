@@ -98,7 +98,7 @@ export default function HomePage() {
             <motion.div 
               initial={{ width: 0 }}
               animate={{ width: `${Math.min(100, overallProgress)}%` }}
-              className="h-full bg-white rounded-full shadow-[0_0_12px_rgba(255,255,255,0.5)]"
+              className="h-full bg-white rounded-full [.reduce-motion_&]:shadow-none shadow-[0_0_12px_rgba(255,255,255,0.5)]"
             />
           </div>
         </div>
