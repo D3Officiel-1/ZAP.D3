@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo, useState } from 'react';
@@ -89,7 +88,6 @@ export default function HomePage() {
       {/* Header Compact Style Apple */}
       <header className="flex items-center justify-between px-1 py-2 sm:py-6">
         <div className="flex flex-col">
-          <p className="text-[9px] font-black text-orange-500 uppercase tracking-[0.3em] mb-1">Pilotage</p>
           <h1 className="text-2xl sm:text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none">
             Dashboard<span className="text-neutral-300">.</span>
           </h1>
