@@ -26,7 +26,6 @@ interface HSL {
 const STORAGE_KEYS = {
   theme: 'app-theme-colors',
   privacy: 'app-privacy-mode',
-  totalPrivacy: 'app-total-privacy',
 } as const;
 
 const CSS = {
@@ -54,7 +53,6 @@ const CSS = {
 
 const CLASS_NAMES = {
   privacy: 'privacy-mode-active',
-  totalPrivacy: 'total-privacy-blur',
 } as const;
 
 export const defaultColors: Readonly<ThemeColors> = {
@@ -287,13 +285,6 @@ const applyPrivacyMode = (): void => {
   setRootClass(document.documentElement, CLASS_NAMES.privacy, enabled);
 };
 
-const isTotalPrivacyEnabled = (): boolean => safeGetItem(STORAGE_KEYS.totalPrivacy) === 'true';
-
-const applyTotalPrivacy = (shouldBlur: boolean): void => {
-  if (typeof document === 'undefined') return;
-  setRootClass(document.documentElement, CLASS_NAMES.totalPrivacy, shouldBlur && isTotalPrivacyEnabled());
-};
-
 export function ThemeUpdater() {
   useEffect(() => {
     const updateAll = () => {
@@ -303,24 +294,14 @@ export function ThemeUpdater() {
 
     updateAll();
 
-    const handleBlur = () => applyTotalPrivacy(true);
-    const handleFocus = () => applyTotalPrivacy(false);
-    const handleVisibilityChange = () => applyTotalPrivacy(document.visibilityState === 'hidden');
     const handleStorage = (e: StorageEvent) => {
       if (e.key === null || e.key === STORAGE_KEYS.theme || e.key === STORAGE_KEYS.privacy) updateAll();
-      if (e.key === STORAGE_KEYS.totalPrivacy) applyTotalPrivacy(document.visibilityState === 'hidden');
     };
 
-    window.addEventListener('blur', handleBlur);
-    window.addEventListener('focus', handleFocus);
     window.addEventListener('storage', handleStorage);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      window.removeEventListener('blur', handleBlur);
-      window.removeEventListener('focus', handleFocus);
       window.removeEventListener('storage', handleStorage);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
 

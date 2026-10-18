@@ -16,7 +16,6 @@ import {
   EyeOff,
   Fingerprint,
   Lock,
-  ShieldCheck,
   Trash2,
   Upload,
   Wallet,
@@ -78,8 +77,7 @@ type PreferenceKey =
   | 'app-notifications'
   | 'app-biometrics'
   | 'app-autolock'
-  | 'app-privacy-mode'
-  | 'app-total-privacy';
+  | 'app-privacy-mode';
 
 const STORAGE_KEYS = {
   goals: 'savings-goals-local',
@@ -89,7 +87,6 @@ const STORAGE_KEYS = {
   biometrics: 'app-biometrics',
   autoLock: 'app-autolock',
   privacyMode: 'app-privacy-mode',
-  totalPrivacy: 'app-total-privacy',
 } as const;
 
 const DEFAULT_PREFERENCES: Record<PreferenceKey, boolean> = {
@@ -97,7 +94,6 @@ const DEFAULT_PREFERENCES: Record<PreferenceKey, boolean> = {
   'app-biometrics': false,
   'app-autolock': true,
   'app-privacy-mode': false,
-  'app-total-privacy': true,
 };
 
 const MAX_BACKUP_SIZE = 5 * 1024 * 1024;
@@ -147,7 +143,6 @@ export default function SettingsPage() {
   const [biometrics, setBiometrics] = useState(DEFAULT_PREFERENCES['app-biometrics']);
   const [autoLock, setAutoLock] = useState(DEFAULT_PREFERENCES['app-autolock']);
   const [privacyMode, setPrivacyMode] = useState(DEFAULT_PREFERENCES['app-privacy-mode']);
-  const [totalPrivacy, setTotalPrivacy] = useState(DEFAULT_PREFERENCES['app-total-privacy']);
   const [isImporting, setIsImporting] = useState(false);
 
   const [isSettingUpBio, setIsSettingUpBio] = useState(false);
@@ -156,14 +151,12 @@ export default function SettingsPage() {
   useEffect(() => {
     setNotifications(readBoolean(STORAGE_KEYS.notifications, true));
     
-    // On vérifie si la bio est activée ET si un jeton existe réellement
     const bioPref = readBoolean(STORAGE_KEYS.biometrics, false);
     const tokenExists = hasRegisteredBiometrics();
     setBiometrics(bioPref && tokenExists);
 
     setAutoLock(readBoolean(STORAGE_KEYS.autoLock, true));
     setPrivacyMode(readBoolean(STORAGE_KEYS.privacyMode, false));
-    setTotalPrivacy(readBoolean(STORAGE_KEYS.totalPrivacy, true));
     setHydrated(true);
   }, []);
 
@@ -306,7 +299,6 @@ export default function SettingsPage() {
         className="sr-only"
       />
 
-      {/* Bio Setup Dialog */}
       <Dialog open={isSettingUpBio} onOpenChange={setIsSettingUpBio}>
         <DialogContent className="rounded-[40px] p-8 max-w-[90vw] border-none bg-white shadow-3xl flex flex-col items-center text-center [&>button]:hidden">
           <AnimatePresence mode="wait">
@@ -441,15 +433,6 @@ export default function SettingsPage() {
             label="Verrouillage Auto" 
             description="Verrouiller à chaque sortie d'app"
             right={<Switch checked={autoLock} onCheckedChange={(val) => savePreference(STORAGE_KEYS.autoLock, val, setAutoLock)} />}
-          />
-        </SettingsSection>
-
-        <SettingsSection title="Confidentialité">
-          <SettingsItem 
-            icon={ShieldCheck} 
-            label="Protection Multitâche" 
-            description="Flouter l'aperçu de l'app sur iOS"
-            right={<Switch checked={totalPrivacy} onCheckedChange={(val) => savePreference(STORAGE_KEYS.totalPrivacy, val, setTotalPrivacy)} />}
           />
         </SettingsSection>
 

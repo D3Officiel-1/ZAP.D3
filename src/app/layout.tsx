@@ -1,61 +1,58 @@
-'use client';
-
 import type { Metadata, Viewport } from 'next';
+import React from 'react';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import React, { useEffect } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { ThemeUpdater } from '@/lib/theme';
 import { AuthOverlay } from '@/components/AuthOverlay';
+
+export const metadata: Metadata = {
+  title: {
+    default: 'D3 OBJECTIF',
+    template: '%s | D3 OBJECTIF',
+  },
+  description: "Suivi personnel d'épargne intelligent.",
+  applicationName: 'D3 OBJECTIF',
+  manifest: '/manifest.json',
+  icons: {
+    icon: '/logo.svg',
+    apple: '/logo.svg',
+  },
+  appleWebApp: {
+    capable: true,
+    title: 'D3 OBJECTIF',
+    statusBarStyle: 'black-translucent',
+  },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#FF9500',
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  useEffect(() => {
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function() {
-        navigator.serviceWorker.register('/sw.js').then(
-          function(registration) {
-            console.log('ServiceWorker registration successful with scope: ', registration.scope);
-          },
-          function(err) {
-            console.log('ServiceWorker registration failed: ', err);
-          }
-        );
-      });
-    }
-  }, []);
-
   return (
-    <html lang="fr" className="h-full">
-      <head>
-        <title>D3 OBJECTIF</title>
-        <meta name="description" content="Suivi personnel d'épargne intelligent." />
-        <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/logo.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/logo.svg" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="D3 OBJECTIF" />
-        <meta name="theme-color" content="#FF9500" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover" />
-      </head>
-      <body className="h-full antialiased font-sans bg-neutral-50 selection:bg-orange-100 overflow-x-hidden">
-        
+    <html lang="fr" suppressHydrationWarning>
+      <body className="min-h-dvh overflow-x-hidden bg-background font-sans antialiased selection:bg-orange-500/20 selection:text-foreground">
         <ThemeUpdater />
-        
-        {/* Background Animé Persistant */}
-        <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden opacity-40">
-          <div className="absolute top-[-5%] right-[-5%] w-[50%] h-[50%] bg-orange-500/10 blur-[80px] rounded-full animate-float" />
-          <div className="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] bg-orange-400/10 blur-[70px] rounded-full animate-float" style={{ animationDelay: '2s' }} />
+
+        {/* Arrière-plan décoratif léger */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        >
+          <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-orange-500/[0.07] blur-3xl" />
+          <div className="absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-amber-400/[0.06] blur-3xl" />
         </div>
 
         <AuthOverlay>
-          <AppShell>
-            {children}
-          </AppShell>
+          <AppShell>{children}</AppShell>
         </AuthOverlay>
 
         <Toaster />
