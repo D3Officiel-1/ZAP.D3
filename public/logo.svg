@@ -1,33 +1,13 @@
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="128" fill="url(#paint0_linear)"/>
+  <path d="M160 180H240C273.137 180 300 206.863 300 240V240C300 273.137 273.137 300 240 300H160" stroke="white" stroke-width="40" stroke-linecap="round"/>
+  <path d="M320 180L380 300" stroke="white" stroke-width="40" stroke-linecap="round"/>
+  <circle cx="340" cy="340" r="30" fill="#FF9500" stroke="white" stroke-width="10"/>
   <defs>
-    <linearGradient id="logo_grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#FF9500;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#FF5E00;stop-opacity:1" />
+    <linearGradient id="paint0_linear" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFAB26"/>
+      <stop offset="0.48" stop-color="#FF9500"/>
+      <stop offset="1" stop-color="#FF6500"/>
     </linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="15" />
-      <feOffset dx="0" dy="10" result="offsetblur" />
-      <feComponentTransfer>
-        <feFuncA type="linear" slope="0.3" />
-      </feComponentTransfer>
-      <feMerge>
-        <feMergeNode />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
   </defs>
-  
-  <!-- Fond iOS style optionnel (le logo lui même est transparent) -->
-  <rect width="512" height="512" rx="118" fill="white" />
-  
-  <g filter="url(#shadow)">
-    <!-- Le "D" stylisé -->
-    <path d="M140 120V392H240C315.109 392 376 331.109 376 256C376 180.891 315.109 120 240 120H140Z" fill="url(#logo_grad)" />
-    
-    <!-- Les découpes pour former le "3" à l'intérieur du "D" -->
-    <path d="M185 165V235H240C251.598 235 261 244.402 261 256C261 267.598 251.598 277 240 277H185V347H240C290.258 347 331 306.258 331 256C331 205.742 290.258 165 240 165H185Z" fill="white" />
-    
-    <!-- Accent central pour le dynamisme -->
-    <rect x="140" y="246" width="100" height="20" fill="white" />
-  </g>
 </svg>
