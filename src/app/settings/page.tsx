@@ -11,14 +11,12 @@ import {
   Fingerprint,
   Wallet,
   Lock,
-  Sparkles,
   ShieldCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { applyVisualEffects } from '@/lib/theme';
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -35,27 +33,20 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   
-  // États réels pour les réglages
   const [notifications, setNotifications] = useState(true);
   const [biometrics, setBiometrics] = useState(true);
   const [autoLock, setAutoLock] = useState(true);
   const [privacyMode, setPrivacyMode] = useState(false);
   const [totalPrivacy, setTotalPrivacy] = useState(true);
-  const [animations, setAnimations] = useState(true);
 
-  // Chargement des préférences au montage
   useEffect(() => {
     setNotifications(localStorage.getItem('app-notifications') !== 'false');
     setBiometrics(localStorage.getItem('app-biometrics') !== 'false');
     setAutoLock(localStorage.getItem('app-autolock') !== 'false');
     setPrivacyMode(localStorage.getItem('app-privacy-mode') === 'true');
     setTotalPrivacy(localStorage.getItem('app-total-privacy') !== 'false');
-    
-    const visualEffectsSaved = localStorage.getItem('app-visual-effects');
-    setAnimations(visualEffectsSaved !== 'false');
   }, []);
 
-  // Gestionnaires de basculement
   const handleTogglePrivacy = (enabled: boolean) => {
     setPrivacyMode(enabled);
     localStorage.setItem('app-privacy-mode', String(enabled));
@@ -65,13 +56,6 @@ export default function SettingsPage() {
       document.documentElement.classList.remove('privacy-mode-active');
     }
     toast({ title: enabled ? "Mode discret activé 👁️" : "Mode discret désactivé 👁️" });
-  };
-
-  const handleToggleAnimations = (enabled: boolean) => {
-    setAnimations(enabled);
-    localStorage.setItem('app-visual-effects', String(enabled));
-    applyVisualEffects(enabled);
-    toast({ title: enabled ? "Effets visuels activés ✨" : "Effets visuels désactivés ⚡" });
   };
 
   const handleToggleNotifications = (val: boolean) => {
@@ -95,11 +79,10 @@ export default function SettingsPage() {
     toast({ title: val ? "Confidentialité totale activée 🛡️" : "Confidentialité totale désactivée 🛡️" });
   };
 
-  // Fonction de réinitialisation réelle
   const handleResetData = () => {
     localStorage.removeItem('savings-goals-local');
     localStorage.removeItem('savings-history-local');
-    localStorage.removeItem('app-visual-effects');
+    localStorage.removeItem('app-theme-colors');
     localStorage.removeItem('app-privacy-mode');
     localStorage.removeItem('app-total-privacy');
     
@@ -114,7 +97,6 @@ export default function SettingsPage() {
     }, 1500);
   };
 
-  // Fonction d'exportation réelle
   const handleExport = () => {
     try {
       const goals = localStorage.getItem('savings-goals-local') || '[]';
@@ -147,7 +129,6 @@ export default function SettingsPage() {
     fileInputRef.current?.click();
   };
 
-  // Fonction d'importation réelle
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -242,19 +223,13 @@ export default function SettingsPage() {
         </section>
 
         <section className="space-y-2">
-          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-400 px-5">Expérience & Confidentialité</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-400 px-5">Confidentialité</p>
           <div className="ios-glass rounded-[32px] overflow-hidden border-white/60 divide-y divide-neutral-100/50 mx-2">
             <SettingsItem 
               icon={ShieldCheck} 
-              label="Confidentialité Totale" 
-              description="Flouter l'app dans le multitâche"
+              label="Protection Multitâche" 
+              description="Flouter l'app dans le sélecteur iOS"
               right={<Switch checked={totalPrivacy} onCheckedChange={handleToggleTotalPrivacy} />}
-            />
-            <SettingsItem 
-              icon={Sparkles} 
-              label="Effets Visuels" 
-              description="Animations et flous dynamiques"
-              right={<Switch checked={animations} onCheckedChange={handleToggleAnimations} />}
             />
           </div>
         </section>

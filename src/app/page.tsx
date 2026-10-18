@@ -71,7 +71,6 @@ export default function HomePage() {
       className="space-y-6"
     >
       <div className="orange-gradient rounded-[32px] p-6 text-white shadow-2xl relative border border-white/20 overflow-hidden">
-        {/* Effet de brillance en fond */}
         <div className="absolute -top-20 -left-20 w-40 h-40 bg-white/20 blur-[60px] rounded-full" />
         
         <div className="relative z-10 flex justify-between items-start mb-6">
@@ -98,7 +97,7 @@ export default function HomePage() {
             <motion.div 
               initial={{ width: 0 }}
               animate={{ width: `${Math.min(100, overallProgress)}%` }}
-              className="h-full bg-white rounded-full [.reduce-motion_&]:shadow-none shadow-[0_0_12px_rgba(255,255,255,0.5)]"
+              className="h-full bg-white rounded-full shadow-[0_0_12px_rgba(255,255,255,0.5)]"
             />
           </div>
         </div>
@@ -266,7 +265,7 @@ function GoalCompactCard({
                     <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Nom du projet</p>
                     <Input 
                       value={editName}
-                      onChange={e => setEditName(e.target.value)}
+                      onChange={e => setEditName(editName)}
                       className="rounded-[20px] h-13 border-neutral-100 bg-neutral-50/50 shadow-none font-bold text-sm"
                     />
                   </div>

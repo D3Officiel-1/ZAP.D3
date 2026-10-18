@@ -25,7 +25,6 @@
     --ring: 24.6 95% 53.1%;
     --radius: 1.25rem;
 
-    /* Liquid Glass tokens (populated by theme.ts) */
     --glass-background: rgba(255, 255, 255, 0.72);
     --glass-border: rgba(0, 0, 0, 0.14);
     --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
@@ -73,7 +72,6 @@
 }
 
 @layer components {
-  /* Apple-inspired Liquid Glass surfaces */
   .glass-surface {
     background: var(--glass-background);
     border: 1px solid var(--glass-border);
@@ -108,7 +106,6 @@
     color: white;
   }
 
-  /* Safe-area-aware application shell */
   .safe-area-all {
     padding-top: env(safe-area-inset-top, 0px);
     padding-right: env(safe-area-inset-right, 0px);
@@ -125,7 +122,6 @@
   }
 }
 
-/* Privacy Mode Overrides */
 .privacy-mode-active .tabular-nums,
 .privacy-mode-active .sensitive-value {
   filter: blur(8px);
@@ -133,36 +129,11 @@
   pointer-events: none;
 }
 
-/* Total Privacy Blur (Multitasking) */
 .total-privacy-blur body {
   filter: blur(60px) saturate(150%) brightness(0.9) !important;
   transition: none !important;
   user-select: none !important;
   pointer-events: none !important;
-}
-
-/* REDUCE MOTION */
-.reduce-motion *,
-.reduce-motion *::before,
-.reduce-motion *::after {
-  scroll-behavior: auto !important;
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  transition-delay: 0ms !important;
-}
-
-.reduce-motion .animate-float,
-.reduce-motion .animate-pulse-ring,
-.reduce-motion .animate-fade-in {
-  animation: none !important;
-  will-change: auto;
-}
-
-.reduce-motion .glass-surface,
-.reduce-motion .glass-card {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 
 @keyframes float {
@@ -174,7 +145,6 @@
   animation: float 6s ease-in-out infinite;
 }
 
-/* Support for browsers without backdrop-filter */
 @supports not (backdrop-filter: blur(20px)) {
   .glass-surface, .glass-card {
     background: hsl(var(--card)) !important;
