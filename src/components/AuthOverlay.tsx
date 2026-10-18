@@ -162,21 +162,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
           <div className="absolute inset-0 bg-white/20 dark:bg-black/10" />
         </div>
 
-        <header className="relative flex items-center justify-between px-6 pb-4 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-10">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[13px] border border-white/70 bg-white/70 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.07]">
-              <ShieldCheck className="h-[18px] w-[18px] text-orange-500" />
-            </div>
-            <span className="text-[13px] font-semibold tracking-tight">
-              Protection
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 rounded-full border border-black/[0.05] bg-white/65 px-3 py-1.5 text-[10px] font-medium text-neutral-500 shadow-sm backdrop-blur-xl dark:border-white/[0.09] dark:bg-white/[0.06] dark:text-neutral-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            WebAuthn
-          </div>
-        </header>
+        {/* Header removed as requested */}
+        <div className="relative pt-[max(1.5rem,env(safe-area-inset-top))]" />
 
         <section className="relative mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 pb-8 pt-8 text-center sm:px-8">
           {/* Main biometric emblem */}
