@@ -165,7 +165,7 @@
     overscroll-behavior-x: none;
   }
 
-  /* Privacy Mode Overrides */
+  /* Privacy Mode Overrides (Blurring individual balances) */
   .privacy-mode-active .tabular-nums {
     filter: blur(8px);
     user-select: none;
@@ -175,7 +175,7 @@
   /* Total Privacy Blur (Multitasking) */
   .total-privacy-blur {
     filter: blur(40px) saturate(120%) !important;
-    transition: filter 0.2s ease-out;
+    transition: filter 0.05s ease-out;
   }
 }
 
