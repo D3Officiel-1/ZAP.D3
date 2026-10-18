@@ -89,7 +89,7 @@ export default function HomePage() {
       <header className="flex items-center justify-between px-1 py-2 sm:py-6">
         <div className="flex flex-col">
           <h1 className="text-2xl sm:text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none">
-            Dashboard<span className="text-neutral-300">.</span>
+            D3 OBJECTIF<span className="text-orange-500">.</span>
           </h1>
         </div>
         <div className="flex items-center gap-3">
