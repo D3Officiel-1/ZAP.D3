@@ -95,7 +95,7 @@ export default function HomePage() {
         <div className="flex items-center gap-3">
           <div className="text-right">
             <p className="text-xs font-[1000] text-neutral-900 tabular-nums leading-none">{goals.length}</p>
-            <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest">Dossiers</p>
+            <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest">Épargnes</p>
           </div>
           <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-[18px] bg-white border border-neutral-100 shadow-sm flex items-center justify-center">
              <Target className="h-5 w-5 text-orange-500" />
@@ -288,7 +288,7 @@ function GoalCard({
         </button>
         
         <div className="flex-1 min-w-0" onClick={() => router.push(`/goal/${goal.id}`)} role="button">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
+          <div className="flex wrap items-center gap-2 mb-1">
             <h3 className="text-base font-black tracking-tight text-neutral-900 truncate">{goal.name}</h3>
             {completed && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
           </div>
