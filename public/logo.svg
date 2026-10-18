@@ -1,7 +1,33 @@
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" rx="128" fill="#FF9500"/>
-  <path d="M140 160H220C275.228 160 320 204.772 320 260C320 315.228 275.228 360 220 360H140V160Z" fill="white"/>
-  <path d="M180 200V320H220C253.137 320 280 293.137 280 260C280 226.863 253.137 200 220 200H180Z" fill="#FF9500"/>
-  <path d="M340 160H420V200H340V160ZM340 260H420V300H340V260ZM340 320H420V360H340V320Z" fill="white"/>
-  <circle cx="220" cy="260" r="20" fill="white"/>
+  <defs>
+    <linearGradient id="logo_grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF9500;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FF5E00;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="15" />
+      <feOffset dx="0" dy="10" result="offsetblur" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.3" />
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Fond iOS style optionnel (le logo lui même est transparent) -->
+  <rect width="512" height="512" rx="118" fill="white" />
+  
+  <g filter="url(#shadow)">
+    <!-- Le "D" stylisé -->
+    <path d="M140 120V392H240C315.109 392 376 331.109 376 256C376 180.891 315.109 120 240 120H140Z" fill="url(#logo_grad)" />
+    
+    <!-- Les découpes pour former le "3" à l'intérieur du "D" -->
+    <path d="M185 165V235H240C251.598 235 261 244.402 261 256C261 267.598 251.598 277 240 277H185V347H240C290.258 347 331 306.258 331 256C331 205.742 290.258 165 240 165H185Z" fill="white" />
+    
+    <!-- Accent central pour le dynamisme -->
+    <rect x="140" y="246" width="100" height="20" fill="white" />
+  </g>
 </svg>
