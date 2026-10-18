@@ -287,7 +287,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
           </motion.div>
         </section>
 
-        <footer className="relative px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 text-center">
+        <footer className="relative px-6 pb-[max(1.5rem,env(safe-area-inset-top))] pt-4 text-center">
           <div className="mx-auto mb-4 h-px w-12 bg-neutral-200 dark:bg-white/10" />
         </footer>
       </motion.main>
