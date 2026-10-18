@@ -160,7 +160,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
           <div className="absolute inset-0 bg-white/20 dark:bg-black/10" />
         </div>
 
-        {/* Content container */}
         <div className="relative pt-[max(5rem,env(safe-area-inset-top))]" />
 
         <section className="relative mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 pb-8 pt-8 text-center sm:px-8">
@@ -175,8 +174,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
           >
             <div className="absolute -inset-7 rounded-[3.5rem] bg-gradient-to-br from-orange-300/25 via-amber-200/10 to-transparent blur-2xl dark:from-orange-500/20" />
 
-            <div className="relative flex h-32 w-32 items-center justify-center rounded-[38px] border border-white/90 bg-white/75 shadow-[0_20px_70px_-25px_rgba(0,0,0,0.18)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-white/[0.07] sm:h-36 sm:w-36">
-              <div className="absolute inset-[1px] rounded-[37px] bg-gradient-to-br from-white/90 via-white/20 to-transparent dark:from-white/10 dark:via-transparent" />
+            <div className="relative flex h-32 w-32 items-center justify-center rounded-[38px] border border-white/90 bg-white shadow-[0_20px_70px_-25px_rgba(0,0,0,0.18)] dark:border-white/[0.12] dark:bg-neutral-900 sm:h-36 sm:w-36">
+              <div className="absolute inset-[1px] rounded-[37px] bg-gradient-to-br from-white/10 via-white/5 to-transparent dark:from-white/5 dark:via-transparent" />
 
               <AnimatePresence mode="wait">
                 {isAuthenticated ? (
@@ -235,7 +234,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
             transition={{ ...transition, delay: 0.18 }}
             className="w-full"
           >
-            <div className="rounded-[30px] border border-white/90 bg-white/70 p-4 shadow-[0_18px_60px_-35px_rgba(0,0,0,0.2)] backdrop-blur-2xl dark:border-white/[0.1] dark:bg-white/[0.045] sm:p-5">
+            <div className="rounded-[30px] border border-neutral-100 bg-white p-4 shadow-[0_18px_60px_-35px_rgba(0,0,0,0.2)] dark:border-white/[0.1] dark:bg-neutral-900 sm:p-5">
               <AnimatePresence mode="wait">
                 {isAuthenticating ? (
                   <motion.div
