@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo, useState } from 'react';
@@ -15,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { useSavingsGoals, SavingsGoal } from '@/lib/savings-store';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { Heart } from 'lucide-react';
 
 const CATEGORIES = [
   { id: 'Personnel', label: 'Personnel', icon: Heart },
@@ -23,8 +25,6 @@ const CATEGORIES = [
   { id: 'Business', label: 'Business', icon: BriefcaseBusiness },
   { id: 'Autre', label: 'Autre', icon: Sparkles },
 ] as const;
-
-import { Heart } from 'lucide-react';
 
 type Filter = 'Tous' | 'En cours' | 'Terminés';
 
@@ -84,23 +84,28 @@ export default function HomePage() {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28 }}
-      className="mx-auto w-full max-w-5xl space-y-6 sm:space-y-10 pb-8"
+      className="mx-auto w-full max-w-5xl space-y-4 sm:space-y-8 pb-8"
     >
-      <header className="relative flex flex-col px-1 pt-2">
-        <div className="flex items-center justify-end mb-8">
-           <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black text-neutral-900 tabular-nums">{goals.length}</span>
-              <span className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">Actifs</span>
-           </div>
-        </div>
-
-        <div className="space-y-1">
-          <h1 className="text-[3.5rem] font-[1000] tracking-tighter text-neutral-900 leading-[0.8] sm:text-7xl">
-            Pilote ton <br /> <span className="text-orange-500">Épargne.</span>
+      {/* Header Compact Style Apple */}
+      <header className="flex items-center justify-between px-1 py-2 sm:py-6">
+        <div className="flex flex-col">
+          <p className="text-[9px] font-black text-orange-500 uppercase tracking-[0.3em] mb-1">Pilotage</p>
+          <h1 className="text-2xl sm:text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none">
+            Dashboard<span className="text-neutral-300">.</span>
           </h1>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="text-right">
+            <p className="text-xs font-[1000] text-neutral-900 tabular-nums leading-none">{goals.length}</p>
+            <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest">Dossiers</p>
+          </div>
+          <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-[18px] bg-white border border-neutral-100 shadow-sm flex items-center justify-center">
+             <Target className="h-5 w-5 text-orange-500" />
+          </div>
         </div>
       </header>
 
+      {/* Section Résumé */}
       <section className="relative overflow-hidden rounded-[2.5rem] bg-[#15191f] p-7 text-white shadow-2xl shadow-black/20 sm:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-orange-500/20 blur-[100px]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/3 h-56 w-56 rounded-full bg-amber-300/10 blur-[80px]" />
@@ -119,7 +124,7 @@ export default function HomePage() {
             </div>
             
             <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
-              <Target className="h-5 w-5 text-orange-500" />
+              <Wallet className="h-5 w-5 text-orange-500" />
             </div>
           </div>
 
@@ -151,12 +156,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 px-1">
-        <Metric icon={Target} label="Objectifs" value={String(goals.length - completed)} detail="En cours" />
-        <Metric icon={Check} label="Réussites" value={String(completed)} detail="Terminés" />
-        <Metric icon={Wallet} label="Balance" value={money(remaining, currency)} detail="À collecter" />
-      </section>
-
+      {/* Mes Dossiers Section */}
       <section className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4 px-1">
           <div className="space-y-1">
@@ -216,25 +216,6 @@ export default function HomePage() {
   );
 }
 
-function Metric({ icon: Icon, label, value, detail }: {
-  icon: React.ElementType; label: string; value: string; detail: string;
-}) {
-  return (
-    <div className="rounded-[2rem] border bg-white p-6 shadow-sm flex flex-col justify-between min-h-[140px]">
-      <div className="flex items-center justify-between">
-        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300">{label}</span>
-        <div className="h-8 w-8 rounded-xl bg-neutral-50 flex items-center justify-center">
-          <Icon className="h-4 w-4 text-neutral-400" />
-        </div>
-      </div>
-      <div className="space-y-1">
-        <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 tabular-nums leading-none">{value}</p>
-        <p className="text-[8px] font-black text-orange-500/60 uppercase tracking-widest">{detail}</p>
-      </div>
-    </div>
-  );
-}
-
 function GoalCard({
   goal, currency, onUpdateAmount, onUpdateGoal, onDelete, reduceMotion,
 }: {
@@ -258,7 +239,6 @@ function GoalCard({
   const progress = target > 0 ? Math.min(100, (saved / target) * 100) : 0;
   const completed = target > 0 && saved >= target;
   const Icon = CATEGORIES.find((item) => item.id === goal.category)?.icon ?? Sparkles;
-  const overdue = !!goal.targetDate && !completed && isPast(startOfDay(new Date(goal.targetDate)));
 
   const handleSave = () => {
     const targetValue = Number(editTarget);
