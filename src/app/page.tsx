@@ -24,8 +24,6 @@ const CATEGORIES = [
   { id: 'Autre', label: 'Autre', icon: Sparkles },
 ] as const;
 
-type Filter = 'Tous' | 'En cours' | 'Terminés';
-
 const money = (amount: number, currency: string) =>
   `${Math.round(Number.isFinite(amount) ? amount : 0).toLocaleString('fr-FR')} ${currency}`;
 
@@ -294,8 +292,9 @@ function GoalCard({
       initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={reduceMotion ? undefined : { opacity: 0, scale: 0.9 }}
+      whileTap={{ scale: 0.96 }}
       onClick={() => router.push(`/goal/${goal.id}`)}
-      className="group relative flex flex-col justify-between rounded-[1.8rem] border bg-white p-3.5 shadow-sm transition-all hover:shadow-lg active:scale-[0.98] border-neutral-100 cursor-pointer overflow-hidden"
+      className="group relative flex flex-col justify-between rounded-[1.8rem] border bg-white p-3.5 shadow-sm transition-all active:bg-neutral-50/80 border-neutral-100 cursor-pointer overflow-hidden"
     >
       {completed && (
         <div className="absolute top-0 right-0 h-10 w-10 bg-emerald-500/10 rounded-bl-[1.5rem] flex items-center justify-center">
@@ -307,7 +306,7 @@ function GoalCard({
         <div className="flex items-center justify-between">
           <div className={cn(
             "flex h-9 w-9 items-center justify-center rounded-xl transition-all",
-            completed ? "bg-emerald-50 text-emerald-500" : "bg-neutral-50 text-neutral-400 group-hover:bg-orange-500 group-hover:text-white"
+            completed ? "bg-emerald-50 text-emerald-500" : "bg-neutral-50 text-neutral-400 group-active:bg-orange-500 group-active:text-white"
           )}>
             <Icon className="h-4.5 w-4.5" />
           </div>
