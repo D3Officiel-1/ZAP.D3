@@ -27,6 +27,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const { 
     goals, 
     transactions, 
+    currency,
     updateAmount, 
     deleteGoal, 
     deleteTransaction,
@@ -80,13 +81,13 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
       toast({ 
         variant: 'destructive',
         title: "Limite atteinte", 
-        description: `Vous ne pouvez pas verser plus de ${remainingAmount.toLocaleString()} F.` 
+        description: `Vous ne pouvez pas verser plus de ${remainingAmount.toLocaleString()} ${currency}.` 
       });
       return;
     }
 
     updateAmount(goal.id, val);
-    toast({ title: `Versement de ${val.toLocaleString()} F` });
+    toast({ title: `Versement de ${val.toLocaleString()} ${currency}` });
     setUpdateVal('');
   };
 
@@ -99,13 +100,13 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
       toast({ 
         variant: 'destructive',
         title: "Solde insuffisant", 
-        description: `Vous ne disposez que de ${goal.currentAmount.toLocaleString()} F.` 
+        description: `Vous ne disposez que de ${goal.currentAmount.toLocaleString()} ${currency}.` 
       });
       return;
     }
 
     updateAmount(goal.id, -val);
-    toast({ title: `Retrait de ${val.toLocaleString()} F` });
+    toast({ title: `Retrait de ${val.toLocaleString()} ${currency}` });
     setUpdateVal('');
   };
 
@@ -176,9 +177,9 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             <div className="space-y-0.5">
               <div className="flex items-baseline justify-center gap-1.5">
                 <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
-                <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest leading-none">FCFA</span>
+                <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest leading-none">{currency}</span>
               </div>
-              <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest opacity-80">Cible: {goal.targetAmount.toLocaleString()} F</p>
+              <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest opacity-80">Cible: {goal.targetAmount.toLocaleString()} {currency}</p>
             </div>
           </div>
         </div>
@@ -227,9 +228,9 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             <div className="space-y-1">
               <div className="flex items-baseline justify-center gap-1.5">
                 <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
-                <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">FCFA</span>
+                <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">{currency}</span>
               </div>
-              <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Cible: {goal.targetAmount.toLocaleString()} F</p>
+              <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Cible: {goal.targetAmount.toLocaleString()} {currency}</p>
             </div>
           </motion.div>
 
@@ -241,7 +242,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 <div className="space-y-0 text-center">
                   <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 tabular-nums">
                     {dailyTarget ? dailyTarget.toLocaleString() : remainingAmount.toLocaleString()}
-                    <span className="text-[10px] font-black text-neutral-300 ml-1 uppercase">F</span>
+                    <span className="text-[10px] font-black text-neutral-300 ml-1 uppercase">{currency.slice(0, 1)}</span>
                   </p>
                   <div className="h-1 w-8 bg-orange-500/10 rounded-full mt-2 mx-auto" />
                 </div>
@@ -272,21 +273,21 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                     onChange={e => setUpdateVal(e.target.value)}
                     className="w-full max-w-[240px] bg-transparent border-none text-6xl font-[1000] tracking-tighter text-center focus-visible:ring-0 placeholder:text-neutral-50 tabular-nums h-auto p-0"
                   />
-                  <span className="text-sm font-black text-neutral-200 uppercase tracking-widest mt-4">F</span>
+                  <span className="text-sm font-black text-neutral-200 uppercase tracking-widest mt-4">{currency}</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <Button 
                   onClick={handleDeposit}
-                  className="h-16 rounded-[24px] orange-gradient shadow-xl shadow-orange-500/10 text-xs font-black uppercase tracking-[0.2em]"
+                  className="h-16 rounded-[24px] orange-gradient shadow-xl shadow-orange-500/10 text-sm font-black uppercase tracking-[0.2em]"
                 >
                   <ArrowUpRight className="mr-2 h-5 w-5" /> Verser
                 </Button>
                 <Button 
                   variant="outline"
                   onClick={handleWithdraw}
-                  className="h-16 rounded-[24px] border-neutral-100 bg-white hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 transition-all text-xs font-black uppercase tracking-[0.2em]"
+                  className="h-16 rounded-[24px] border-neutral-100 bg-white hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 transition-all text-sm font-black uppercase tracking-[0.2em]"
                 >
                   <ArrowDownLeft className="mr-2 h-5 w-5" /> Retirer
                 </Button>
@@ -353,7 +354,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                             "text-base font-[1000] tracking-tighter",
                             t.amount > 0 ? 'text-emerald-600' : 'text-rose-600'
                           )}>
-                            {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">F</span>
+                            {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">{currency}</span>
                           </p>
                         </motion.div>
                       </motion.div>

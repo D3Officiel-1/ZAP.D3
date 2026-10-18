@@ -20,7 +20,6 @@ import {
   Upload,
   Wallet,
   ChevronRight,
-  Info
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -38,6 +37,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useSavingsGoals } from '@/lib/savings-store';
 
 type PreferenceKey =
   | 'app-notifications'
@@ -64,7 +71,7 @@ type BackupData = {
   exportedAt: string;
 };
 
-const MAX_BACKUP_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_BACKUP_SIZE = 5 * 1024 * 1024;
 
 function readBoolean(key: string, fallback: boolean): boolean {
   if (typeof window === 'undefined') return fallback;
@@ -97,6 +104,7 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const reduceMotion = useReducedMotion();
+  const { currency, setCurrency } = useSavingsGoals();
 
   const [hydrated, setHydrated] = useState(false);
   const [notifications, setNotifications] = useState(true);
@@ -265,8 +273,21 @@ export default function SettingsPage() {
           <SettingsItem 
             icon={Wallet} 
             label="Devise par défaut" 
-            description="Franc CFA (XOF)"
-            right={<span className="text-[10px] font-black text-orange-500 bg-orange-50 px-2.5 py-1 rounded-lg">FCFA</span>}
+            description="Sélectionner la devise d'affichage"
+            right={
+              <Select value={currency} onValueChange={setCurrency}>
+                <SelectTrigger className="w-[100px] h-8 rounded-xl bg-orange-50 border-orange-100 text-[10px] font-black text-orange-600 focus:ring-0">
+                  <SelectValue placeholder="Devise" />
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl border-none shadow-2xl">
+                  <SelectItem value="FCFA" className="text-[10px] font-black uppercase">FCFA</SelectItem>
+                  <SelectItem value="EUR" className="text-[10px] font-black uppercase">EUR (€)</SelectItem>
+                  <SelectItem value="USD" className="text-[10px] font-black uppercase">USD ($)</SelectItem>
+                  <SelectItem value="CAD" className="text-[10px] font-black uppercase">CAD ($)</SelectItem>
+                  <SelectItem value="GBP" className="text-[10px] font-black uppercase">GBP (£)</SelectItem>
+                </SelectContent>
+              </Select>
+            }
           />
         </SettingsSection>
 
@@ -274,13 +295,13 @@ export default function SettingsPage() {
           <SettingsItem 
             icon={Fingerprint} 
             label="Verrouillage Bio" 
-            description="Accès via Face ID / Touch ID"
+            description="Demander Face ID / Touch ID à l'ouverture"
             right={<Switch checked={biometrics} onCheckedChange={(val) => savePreference(STORAGE_KEYS.biometrics, val, setBiometrics)} />}
           />
           <SettingsItem 
             icon={Lock} 
-            label="Auto-Verrouillage" 
-            description="Verrouiller après 1 min d'inactivité"
+            label="Verrouillage Auto" 
+            description="Verrouiller dès que l'app est fermée"
             right={<Switch checked={autoLock} onCheckedChange={(val) => savePreference(STORAGE_KEYS.autoLock, val, setAutoLock)} />}
           />
         </SettingsSection>

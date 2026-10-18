@@ -57,6 +57,7 @@ export default function HomePage() {
     deleteGoal, 
     totalSaved, 
     totalTarget, 
+    currency,
     isLoaded 
   } = useSavingsGoals();
   
@@ -80,7 +81,7 @@ export default function HomePage() {
               <h2 className="text-4xl font-[1000] tracking-tighter tabular-nums leading-none">
                 {totalSaved.toLocaleString()}
               </h2>
-              <span className="text-[11px] font-black text-white/40 uppercase tracking-widest">FCFA</span>
+              <span className="text-[11px] font-black text-white/40 uppercase tracking-widest">{currency}</span>
             </div>
           </div>
           <div className="h-10 w-10 ios-glass rounded-[14px] flex items-center justify-center border-white/30 shadow-lg">
@@ -120,6 +121,7 @@ export default function HomePage() {
               <GoalCompactCard 
                 key={goal.id} 
                 goal={goal} 
+                currency={currency}
                 onUpdateAmount={updateAmount}
                 onUpdateGoal={updateGoal}
                 onDelete={deleteGoal}
@@ -134,11 +136,13 @@ export default function HomePage() {
 
 function GoalCompactCard({ 
   goal, 
+  currency,
   onUpdateAmount,
   onUpdateGoal,
   onDelete 
 }: { 
   goal: SavingsGoal; 
+  currency: string;
   onUpdateAmount: (id: string, amt: number) => void;
   onUpdateGoal: (id: string, updates: Partial<SavingsGoal>) => void;
   onDelete: (id: string) => void;
@@ -163,7 +167,7 @@ function GoalCompactCard({
       category: editCategory
     });
     setIsOpen(false);
-    toast({ title: "Projet mis à jour 🇨🇮" });
+    toast({ title: "Projet mis à jour 🚀" });
   };
 
   const handleDelete = () => {
@@ -207,7 +211,7 @@ function GoalCompactCard({
         <div className="text-right pl-4">
           <p className="text-lg font-[1000] tracking-tighter leading-none text-neutral-900">
             {goal.currentAmount.toLocaleString()}
-            <span className="text-[10px] font-medium opacity-20 ml-1">F</span>
+            <span className="text-[10px] font-medium opacity-20 ml-1">{currency}</span>
           </p>
         </div>
       </div>
@@ -226,17 +230,17 @@ function GoalCompactCard({
 
         <div className="flex justify-between items-center">
           <div className="flex gap-2">
-            {[5000, 10000].map(amt => (
+            {[1000, 5000].map(amt => (
               <button 
                 key={amt}
                 onClick={(e) => {
                   e.stopPropagation();
                   onUpdateAmount(goal.id, amt);
-                  toast({ title: `+${amt.toLocaleString()} F` });
+                  toast({ title: `+${amt.toLocaleString()} ${currency}` });
                 }}
                 className="h-7 px-3 rounded-xl bg-orange-500 text-white text-[9px] font-black shadow-lg shadow-orange-500/20 active:scale-90 transition-transform"
               >
-                +{amt/1000}k
+                +{amt >= 1000 ? `${amt/1000}k` : amt}
               </button>
             ))}
           </div>
@@ -265,13 +269,13 @@ function GoalCompactCard({
                     <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Nom du projet</p>
                     <Input 
                       value={editName}
-                      onChange={e => setEditName(editName)}
+                      onChange={e => setEditName(e.target.value)}
                       className="rounded-[20px] h-13 border-neutral-100 bg-neutral-50/50 shadow-none font-bold text-sm"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Objectif (FCFA)</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 px-1">Objectif ({currency})</p>
                     <Input 
                       type="number"
                       value={editTarget}

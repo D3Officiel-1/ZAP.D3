@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import React from 'react';
 import { AppShell } from '@/components/AppShell';
 import { ThemeUpdater } from '@/lib/theme';
+import { AuthOverlay } from '@/components/AuthOverlay';
 
 export const metadata: Metadata = {
   title: 'Mes Objectifs - Côte d\'Ivoire',
@@ -45,9 +46,11 @@ export default function RootLayout({
           <div className="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] bg-orange-400/10 blur-[70px] rounded-full animate-float" style={{ animationDelay: '2s' }} />
         </div>
 
-        <AppShell>
-          {children}
-        </AppShell>
+        <AuthOverlay>
+          <AppShell>
+            {children}
+          </AppShell>
+        </AuthOverlay>
 
         <Toaster />
         <ServiceWorkerRegister />

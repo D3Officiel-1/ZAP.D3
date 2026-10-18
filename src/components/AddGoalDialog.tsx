@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { useSavingsGoals } from '@/lib/savings-store';
 
 interface AddGoalDialogProps {
   onAddGoal: (name: string, target: number, category: string, targetDate?: number) => void;
@@ -43,6 +44,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
   const [category, setCategory] = useState('Personnel');
   const [date, setDate] = useState<Date | undefined>(undefined);
   const { toast } = useToast();
+  const { currency } = useSavingsGoals();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +100,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
 
             <Input 
               type="number"
-              placeholder="Objectif (FCFA)"
+              placeholder={`Objectif (${currency})`}
               value={target}
               onChange={e => setTarget(e.target.value)}
               required

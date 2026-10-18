@@ -22,15 +22,19 @@ export type SavingsGoal = {
 
 const STORAGE_KEY = 'savings-goals-local';
 const HISTORY_KEY = 'savings-history-local';
+const CURRENCY_KEY = 'app-currency';
 
 export function useSavingsGoals() {
   const [goals, setGoals] = useState<SavingsGoal[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [currency, setCurrency] = useState('FCFA');
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     const savedGoals = localStorage.getItem(STORAGE_KEY);
     const savedHistory = localStorage.getItem(HISTORY_KEY);
+    const savedCurrency = localStorage.getItem(CURRENCY_KEY);
+    
     if (savedGoals) {
       try {
         setGoals(JSON.parse(savedGoals));
@@ -45,6 +49,9 @@ export function useSavingsGoals() {
         console.error("Erreur chargement historique", e);
       }
     }
+    if (savedCurrency) {
+      setCurrency(savedCurrency);
+    }
     setIsLoaded(true);
   }, []);
 
@@ -52,8 +59,9 @@ export function useSavingsGoals() {
     if (isLoaded) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
       localStorage.setItem(HISTORY_KEY, JSON.stringify(transactions));
+      localStorage.setItem(CURRENCY_KEY, currency);
     }
-  }, [goals, transactions, isLoaded]);
+  }, [goals, transactions, currency, isLoaded]);
 
   const addGoal = (name: string, targetAmount: number, category: string, targetDate?: number) => {
     const newGoal: SavingsGoal = {
@@ -119,6 +127,8 @@ export function useSavingsGoals() {
   return { 
     goals, 
     transactions,
+    currency,
+    setCurrency,
     addGoal, 
     updateGoal,
     updateAmount, 
