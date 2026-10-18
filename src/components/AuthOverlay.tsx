@@ -162,8 +162,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
           <div className="absolute inset-0 bg-white/20 dark:bg-black/10" />
         </div>
 
-        {/* Header removed as requested */}
-        <div className="relative pt-[max(1.5rem,env(safe-area-inset-top))]" />
+        {/* Content container */}
+        <div className="relative pt-[max(5rem,env(safe-area-inset-top))]" />
 
         <section className="relative mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 pb-8 pt-8 text-center sm:px-8">
           {/* Main biometric emblem */}
@@ -173,7 +173,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
             }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ ...transition, delay: 0.05 }}
-            className="relative mb-9"
+            className="relative mb-12"
           >
             <div className="absolute -inset-7 rounded-[3.5rem] bg-gradient-to-br from-orange-300/25 via-amber-200/10 to-transparent blur-2xl dark:from-orange-500/20" />
 
@@ -216,13 +216,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
                 />
               )}
             </div>
-
-            <div className="absolute -bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/80 bg-white/90 px-3 py-1.5 shadow-lg shadow-black/[0.04] backdrop-blur-xl dark:border-white/10 dark:bg-[#202126]/90">
-              <Fingerprint className="h-3.5 w-3.5 text-orange-500" />
-              <span className="text-[9px] font-semibold tracking-[0.12em] text-neutral-600 dark:text-neutral-300">
-                BIOMÉTRIE
-              </span>
-            </div>
           </motion.div>
 
           {/* Title */}
@@ -230,12 +223,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
             initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...transition, delay: 0.12 }}
-            className="mb-9"
+            className="mb-12"
           >
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-orange-600 dark:text-orange-400">
-              Accès sécurisé
-            </p>
-
             <h1 className="text-[36px] font-bold leading-[1.08] tracking-[-0.055em] sm:text-[42px]">
               Coffre scellé<span className="text-orange-500">.</span>
             </h1>
