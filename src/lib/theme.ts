@@ -157,12 +157,25 @@ export function ThemeUpdater() {
       document.documentElement.classList.remove('total-privacy-blur');
     };
 
+    const handleVisibilityChange = () => {
+      const isTotalPrivacyEnabled = localStorage.getItem('app-total-privacy') !== 'false';
+      if (isTotalPrivacyEnabled) {
+        if (document.visibilityState === 'hidden') {
+          document.documentElement.classList.add('total-privacy-blur');
+        } else {
+          document.documentElement.classList.remove('total-privacy-blur');
+        }
+      }
+    };
+
     window.addEventListener('blur', handleBlur);
     window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       window.removeEventListener('blur', handleBlur);
       window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
 

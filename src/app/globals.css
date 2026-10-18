@@ -173,9 +173,12 @@
   }
 
   /* Total Privacy Blur (Multitasking) */
+  /* Nous utilisons une transition instantanée pour devancer la capture d'écran d'iOS */
   .total-privacy-blur {
-    filter: blur(40px) saturate(120%) !important;
-    transition: filter 0.05s ease-out;
+    filter: blur(60px) saturate(150%) brightness(0.9) !important;
+    transition: none !important;
+    user-select: none !important;
+    pointer-events: none !important;
   }
 }
 
