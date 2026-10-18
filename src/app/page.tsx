@@ -87,19 +87,7 @@ export default function HomePage() {
     >
       <header className="relative flex flex-col px-1 pt-2">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
-          <div className="space-y-3 sm:space-y-4">
-            <motion.div 
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/5 border border-orange-500/10"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
-              </span>
-              <span className="text-[10px] font-black uppercase tracking-[0.15em] text-orange-600">Tableau de bord</span>
-            </motion.div>
-            
+          <div className="space-y-1 sm:space-y-2">
             <h1 className="text-[2.75rem] font-[1000] tracking-tighter text-neutral-900 leading-[0.85] sm:text-7xl">
               D3 Objectif<span className="text-orange-500">.</span>
             </h1>
