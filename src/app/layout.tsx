@@ -8,11 +8,11 @@ import { AuthOverlay } from '@/components/AuthOverlay';
 
 export const metadata: Metadata = {
   title: 'D3 OBJECTIF',
-  description: 'Suivi personnel d\'épargne en Franc CFA.',
+  description: 'Suivi personnel d\'épargne intelligent.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'default',
+    statusBarStyle: 'black-translucent',
     title: 'D3 OBJECTIF',
   },
   formatDetection: {
