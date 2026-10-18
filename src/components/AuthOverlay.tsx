@@ -315,21 +315,10 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
               </AnimatePresence>
             </div>
           </motion.div>
-
-          {/* Security status */}
-          <div className="mt-7 flex items-center justify-center gap-2 text-neutral-400 dark:text-neutral-500">
-            <ShieldCheck className="h-4 w-4 text-emerald-500/80" />
-            <span className="text-[10px] font-medium tracking-wide">
-              Authentification sécurisée
-            </span>
-          </div>
         </section>
 
         <footer className="relative px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 text-center">
           <div className="mx-auto mb-4 h-px w-12 bg-neutral-300/70 dark:bg-white/10" />
-          <p className="text-[10px] font-medium tracking-wide text-neutral-400 dark:text-neutral-500">
-            Votre confidentialité reste votre priorité.
-          </p>
         </footer>
       </motion.main>
     </AnimatePresence>
