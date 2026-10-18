@@ -61,21 +61,21 @@ function StatCard({
   };
 
   return (
-    <div className="ios-glass min-w-0 rounded-3xl border border-white/40 p-4 shadow-sm dark:border-white/[0.08]">
+    <div className="ios-glass min-w-0 rounded-[1.8rem] border border-neutral-100 p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        <p className="text-[8px] font-black uppercase tracking-widest text-neutral-400">
           {label}
         </p>
-        <span className={`rounded-xl p-2 ${accentStyles[accent]}`}>
-          <Icon size={16} aria-hidden="true" />
-        </span>
+        <div className={cn("rounded-xl p-1.5", accentStyles[accent])}>
+          <Icon size={14} aria-hidden="true" />
+        </div>
       </div>
 
-      <p className="break-words text-xl font-black tracking-tight tabular-nums sm:text-2xl">
+      <p className="break-words text-xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
         {value}
       </p>
 
-      <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+      <p className="mt-1 text-[8px] font-bold text-neutral-300 uppercase tracking-widest">{description}</p>
     </div>
   );
 }
@@ -83,13 +83,12 @@ function StatCard({
 function EmptyState() {
   return (
     <div className="flex min-h-56 flex-col items-center justify-center px-5 py-10 text-center">
-      <div className="mb-4 rounded-2xl bg-orange-500/10 p-4 text-orange-500">
+      <div className="mb-4 rounded-3xl bg-orange-500/10 p-4 text-orange-500">
         <BarChart3 size={28} aria-hidden="true" />
       </div>
-      <h3 className="font-bold">Pas encore de statistiques</h3>
-      <p className="mt-2 max-w-xs text-sm text-muted-foreground">
-        Crée un objectif d’épargne et ajoute tes premiers versements pour voir
-        apparaître tes résultats ici.
+      <h3 className="text-sm font-black uppercase tracking-widest text-neutral-900">Pas encore de données</h3>
+      <p className="mt-2 max-w-xs text-xs font-medium text-neutral-400">
+        Crée un objectif d’épargne et ajoute tes premiers versements pour voir tes résultats.
       </p>
     </div>
   );
@@ -108,14 +107,16 @@ function CustomTooltip({
   const value = Number(item.value ?? 0);
 
   return (
-    <div className="ios-glass-strong max-w-56 rounded-2xl border border-white/30 p-3 shadow-xl">
-      <p className="mb-1 truncate text-xs font-semibold text-muted-foreground">
+    <div className="ios-glass-strong max-w-56 rounded-2xl border border-neutral-100 p-3 shadow-2xl">
+      <p className="mb-1 truncate text-[10px] font-black uppercase tracking-widest text-neutral-400">
         {item.payload?.fullName ?? 'Épargne'}
       </p>
-      <p className="text-sm font-black tabular-nums">{formatMoney(value)}</p>
+      <p className="text-sm font-[1000] tracking-tighter tabular-nums text-neutral-900">{formatMoney(value)}</p>
     </div>
   );
 }
+
+import { cn } from '@/lib/utils';
 
 export default function StatsPage() {
   const { goals, totalSaved, totalTarget, isLoaded } = useSavingsGoals();
@@ -146,8 +147,8 @@ export default function StatsPage() {
 
     const chartData = validGoals
       .map((goal) => ({
-        name: goal.name.length > 10
-          ? `${goal.name.slice(0, 9)}…`
+        name: goal.name.length > 8
+          ? `${goal.name.slice(0, 7)}…`
           : goal.name,
         fullName: goal.name,
         amount: Math.max(0, goal.currentAmount),
@@ -172,13 +173,13 @@ export default function StatsPage() {
 
   if (!isLoaded) {
     return (
-      <div className="space-y-4 animate-pulse" aria-label="Chargement des statistiques">
-        <div className="h-36 rounded-3xl bg-muted" />
+      <div className="space-y-4 animate-pulse pt-4">
+        <div className="h-10 w-48 rounded-xl bg-muted" />
+        <div className="h-40 rounded-[2.2rem] bg-muted" />
         <div className="grid grid-cols-2 gap-3">
-          <div className="h-28 rounded-3xl bg-muted" />
-          <div className="h-28 rounded-3xl bg-muted" />
+          <div className="h-28 rounded-[1.8rem] bg-muted" />
+          <div className="h-28 rounded-[1.8rem] bg-muted" />
         </div>
-        <div className="h-64 rounded-3xl bg-muted" />
       </div>
     );
   }
@@ -194,139 +195,132 @@ export default function StatsPage() {
   return (
     <motion.main
       {...animationProps}
-      className="mx-auto w-full max-w-5xl space-y-5 pb-8"
+      className="mx-auto w-full max-w-5xl space-y-6 pb-24"
     >
-      <header className="flex items-center gap-3 px-1">
-        <div className="rounded-2xl bg-orange-500/10 p-3 text-orange-500">
-          <BarChart3 size={23} aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
-            Statistiques
+      {/* Header Compact Style Apple */}
+      <header className="flex items-center justify-between px-1 pt-2">
+        <div className="flex flex-col">
+          <h1 className="text-xl sm:text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">
+            ANALYSES<span className="text-orange-500">.</span>
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Analyse de tes objectifs d’épargne
-          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="text-right">
+            <p className="text-xs font-[1000] text-neutral-900 tabular-nums leading-none">{stats.totalGoals}</p>
+            <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest leading-none">cibles</p>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-white border border-neutral-100 shadow-sm flex items-center justify-center">
+             <BarChart3 className="h-4 w-4 text-orange-500" />
+          </div>
         </div>
       </header>
 
       {stats.totalGoals === 0 ? (
-        <Card variant="glass" className="overflow-hidden rounded-3xl border-none shadow-sm">
+        <section className="rounded-[2.2rem] border border-dashed border-neutral-200 bg-neutral-50/50 py-16 text-center">
           <EmptyState />
-        </Card>
+        </section>
       ) : (
         <>
           <section
             aria-label="Résumé de l’épargne"
-            className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 p-5 text-white shadow-lg shadow-orange-500/15 sm:p-7"
+            className="relative overflow-hidden rounded-[2.2rem] bg-white border border-neutral-100 p-5 text-neutral-900 shadow-xl shadow-neutral-200/40"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full border-[28px] border-white/[0.08]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-20 -left-12 h-40 w-40 rounded-full bg-white/[0.07] blur-2xl"
-            />
-
-            <div className="relative">
-              <div className="flex items-center gap-2 text-sm font-medium text-white/85">
-                <Wallet size={17} aria-hidden="true" />
-                Total actuellement épargné
-              </div>
-
-              <p className="mt-3 break-words text-3xl font-black tracking-tight tabular-nums sm:text-4xl">
-                {formatMoney(stats.safeSaved)}
-              </p>
-
-              <div className="mt-6 flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs text-white/75">Objectif global</p>
-                  <p className="mt-1 text-sm font-bold tabular-nums">
-                    {formatMoney(stats.safeTarget)}
-                  </p>
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/10 blur-[60px]" />
+            
+            <div className="relative space-y-4">
+              <div className="flex justify-between items-end">
+                <div className="space-y-0.5">
+                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-400">Capital Global</p>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-2xl font-[1000] tracking-tighter tabular-nums">{formatMoney(stats.safeSaved).split(' ')[0]}</span>
+                    <span className="text-[9px] font-black text-orange-500 uppercase tracking-widest">F</span>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-2xl font-black tabular-nums">
-                    {formatPercent(stats.progress)}
-                  </p>
-                  <p className="text-xs text-white/75">atteint</p>
+                <div className="text-right pb-1">
+                  <div className="flex flex-col items-end">
+                    <span className="text-base font-[1000] text-orange-500 tabular-nums leading-none">{Math.round(stats.progress)}%</span>
+                    <span className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Atteint</span>
+                  </div>
                 </div>
               </div>
 
-              <div
-                className="mt-4 h-2.5 overflow-hidden rounded-full bg-black/15"
-                role="progressbar"
-                aria-label="Progression globale"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(stats.progress)}
-              >
-                <div
-                  className="h-full rounded-full bg-white transition-[width] duration-500 motion-reduce:transition-none"
-                  style={{ width: `${stats.progress}%` }}
+              <div className="h-1.5 w-full bg-neutral-100 rounded-full overflow-hidden p-[1px]">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${stats.progress}%` }}
+                  className="h-full rounded-full bg-gradient-to-r from-orange-600 via-orange-400 to-amber-200"
+                  transition={{ duration: 1, ease: [0.23, 1, 0.32, 1] }}
                 />
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center gap-3">
+                  <div className="space-y-0.5">
+                    <p className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Objectif total</p>
+                    <p className="text-[10px] font-bold tracking-tight text-neutral-600 tabular-nums">{formatMoney(stats.safeTarget)}</p>
+                  </div>
+                  <div className="h-4 w-px bg-neutral-100" />
+                  <div className="space-y-0.5">
+                    <p className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Restant</p>
+                    <p className="text-[10px] font-bold tracking-tight text-orange-600 tabular-nums">{formatMoney(stats.remaining)}</p>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
 
           <section
             aria-label="Indicateurs clés"
-            className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+            className="grid grid-cols-2 gap-3"
           >
             <StatCard
               label="À économiser"
               value={formatMoney(stats.remaining)}
-              description="Pour atteindre tes cibles"
+              description="Reste à financer"
               icon={Target}
+              accent="orange"
+            />
+            <StatCard
+              label="Performance"
+              value={formatPercent(stats.progress)}
+              description="Progression totale"
+              icon={TrendingUp}
               accent="orange"
             />
             <StatCard
               label="Cible moyenne"
               value={formatMoney(stats.averageTarget)}
-              description="Par objectif valide"
+              description="Par projet"
               icon={CircleDollarSign}
             />
             <StatCard
-              label="Objectifs atteints"
-              value={`${stats.completed}/${stats.totalGoals}`}
-              description="Cibles entièrement financées"
+              label="Succès"
+              value={`${stats.completed}`}
+              description="Cibles atteintes"
               icon={CheckCircle2}
               accent="green"
             />
-            <StatCard
-              label="Progression"
-              value={formatPercent(stats.progress)}
-              description="Sur l’ensemble des cibles"
-              icon={TrendingUp}
-              accent="orange"
-            />
           </section>
 
-          <Card variant="glass" className="overflow-hidden rounded-3xl border-none shadow-sm">
-            <CardHeader className="pb-0">
+          <Card variant="glass" className="overflow-hidden rounded-[2.2rem] border-none shadow-sm bg-white">
+            <CardHeader className="pb-0 pt-6">
               <div className="flex items-center justify-between gap-3">
-                <div>
-                  <CardTitle className="text-base font-black tracking-tight">
-                    Répartition de l’épargne
-                  </CardTitle>
-                  <CardDescription className="mt-1 text-xs">
-                    Comparaison des montants par projet
-                  </CardDescription>
+                <div className="space-y-0.5">
+                  <h2 className="text-base font-[1000] tracking-tighter uppercase leading-none">Répartition</h2>
+                  <div className="h-1 w-5 bg-orange-500 rounded-full" />
                 </div>
-                <div className="rounded-xl bg-orange-500/10 p-2.5 text-orange-500">
-                  <BarChart3 size={19} aria-hidden="true" />
+                <div className="h-8 w-8 rounded-xl bg-orange-50 flex items-center justify-center">
+                  <BarChart3 className="h-4 w-4 text-orange-500" />
                 </div>
               </div>
             </CardHeader>
 
             {stats.chartData.length > 0 ? (
-              <div className="h-64 w-full px-2 pb-4 pt-6 sm:h-72 sm:px-5">
+              <div className="h-56 w-full px-2 pb-4 pt-6">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={stats.chartData}
                     margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
-                    accessibilityLayer
                   >
                     <defs>
                       <linearGradient id="savingsBarGradient" x1="0" y1="0" x2="0" y2="1">
@@ -339,14 +333,14 @@ export default function StatsPage() {
                       stroke="hsl(var(--border))"
                       strokeDasharray="4 5"
                       vertical={false}
-                      opacity={0.55}
+                      opacity={0.3}
                     />
 
                     <XAxis
                       dataKey="name"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+                      tick={{ fontSize: 9, fontWeight: 'bold', fill: '#94a3b8' }}
                       tickMargin={10}
                       interval={0}
                     />
@@ -354,20 +348,19 @@ export default function StatsPage() {
                     <YAxis hide domain={[0, 'auto']} />
 
                     <Tooltip
-                      cursor={{ fill: 'hsl(var(--muted) / 0.45)' }}
+                      cursor={{ fill: 'rgba(0,0,0,0.02)' }}
                       content={<CustomTooltip />}
                     />
 
                     <Bar
                       dataKey="amount"
                       name="Épargne"
-                      radius={[7, 7, 2, 2]}
-                      maxBarSize={42}
-                      fill="url(#savingsBarGradient)"
+                      radius={[6, 6, 2, 2]}
+                      maxBarSize={32}
                     >
-                      {stats.chartData.map((entry) => (
+                      {stats.chartData.map((entry, index) => (
                         <Cell
-                          key={entry.fullName}
+                          key={`cell-${index}`}
                           fill={entry.color === GREEN ? GREEN : 'url(#savingsBarGradient)'}
                         />
                       ))}
@@ -378,68 +371,6 @@ export default function StatsPage() {
             ) : (
               <EmptyState />
             )}
-          </Card>
-
-          <Card variant="glass" className="rounded-3xl border-none shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-base font-black tracking-tight">
-                Détail par objectif
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Du montant épargné le plus élevé au plus faible
-              </CardDescription>
-            </CardHeader>
-
-            <div className="space-y-4 px-4 pb-5 sm:px-6">
-              {stats.chartData.map((goal, index) => {
-                const originalGoal = goals.find((item) => item.name === goal.fullName);
-                const target = originalGoal && Number.isFinite(originalGoal.targetAmount)
-                  ? Math.max(0, originalGoal.targetAmount)
-                  : 0;
-                const progress = target > 0
-                  ? Math.min(100, Math.max(0, (goal.amount / target) * 100))
-                  : 0;
-                const completed = target > 0 && goal.amount >= target;
-
-                return (
-                  <div key={`${goal.fullName}-${index}`} className="space-y-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="break-words text-sm font-bold">
-                          {goal.fullName}
-                        </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          Cible : {formatMoney(target)}
-                        </p>
-                      </div>
-
-                      <div className="shrink-0 text-right">
-                        <p className="text-sm font-black tabular-nums">
-                          {formatMoney(goal.amount)}
-                        </p>
-                        <p className={`text-xs font-semibold ${completed ? 'text-emerald-500' : 'text-muted-foreground'}`}>
-                          {completed ? 'Objectif atteint' : formatPercent(progress)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div
-                      className="h-2 overflow-hidden rounded-full bg-muted"
-                      role="progressbar"
-                      aria-label={`Progression de ${goal.fullName}`}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={Math.round(progress)}
-                    >
-                      <div
-                        className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${completed ? 'bg-emerald-500' : 'bg-orange-500'}`}
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </Card>
         </>
       )}
