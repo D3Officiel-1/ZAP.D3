@@ -215,7 +215,7 @@ export default function HomePage() {
                 aria-label="Catégorie"
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
-                className="h-10 rounded-2xl border bg-white px-3 pr-8 text-[9px] font-black uppercase tracking-widest outline-none shadow-sm appearance-none border-neutral-100 text-neutral-500"
+                className="h-10 w-24 rounded-2xl border bg-white px-3 pr-8 text-[9px] font-black uppercase tracking-widest outline-none shadow-sm appearance-none border-neutral-100 text-neutral-500"
               >
                 <option value="Toutes">Toutes</option>
                 {CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
