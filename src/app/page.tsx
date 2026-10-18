@@ -178,7 +178,7 @@ export default function HomePage() {
                 initial={{ opacity: 0, width: 0 }}
                 animate={{ opacity: 1, width: '100%' }}
                 exit={{ opacity: 0, width: 0 }}
-                className="flex-1 flex items-center bg-neutral-100/80 backdrop-blur-md rounded-2xl px-4 h-10 border border-neutral-200/50"
+                className="flex-1 flex items-center bg-neutral-100/60 backdrop-blur-xl rounded-2xl px-4 h-10 border border-neutral-200/50"
               >
                 <Search className="h-4 w-4 text-neutral-400 mr-2 shrink-0" />
                 <input
@@ -186,7 +186,7 @@ export default function HomePage() {
                   placeholder="Rechercher..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="flex-1 bg-transparent border-none outline-none text-base font-medium placeholder:text-neutral-400 text-neutral-900 h-full placeholder:text-sm"
+                  className="flex-1 bg-transparent border-none outline-none text-base font-medium placeholder:text-neutral-400 text-neutral-900 h-full placeholder:text-sm ring-0 focus:ring-0"
                 />
                 {query && (
                   <button onClick={() => setQuery('')} className="p-1">
@@ -355,16 +355,16 @@ function GoalCard({
             <div className="space-y-5 py-4">
               <div className="space-y-2">
                 <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Nom du projet</label>
-                <Input value={editName} onChange={(e) => setEditName(e.target.value)} className="h-14 rounded-2xl bg-neutral-50 border-none font-bold text-neutral-900" />
+                <Input value={editName} onChange={(e) => setEditName(e.target.value)} className="h-13 rounded-2xl bg-neutral-50 border-none font-bold text-neutral-900" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Objectif</label>
-                  <Input type="number" value={editTarget} onChange={(e) => setEditTarget(e.target.value)} className="h-14 rounded-2xl bg-neutral-50 border-none font-bold text-neutral-900" />
+                  <Input type="number" value={editTarget} onChange={(e) => setEditTarget(e.target.value)} className="h-13 rounded-2xl bg-neutral-50 border-none font-bold text-neutral-900" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Date</label>
-                  <Input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} className="h-14 rounded-2xl bg-neutral-50 border-none font-bold text-neutral-900" />
+                  <Input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} className="h-13 rounded-2xl bg-neutral-50 border-none font-bold text-neutral-900" />
                 </div>
               </div>
             </div>
