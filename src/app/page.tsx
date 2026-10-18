@@ -7,7 +7,7 @@ import {
   BriefcaseBusiness, House, Plane,
   Search, Target, Wallet, PencilLine, X, Sparkles, Heart
 } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, differenceInDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -261,6 +261,12 @@ function GoalCard({
   const completed = target > 0 && saved >= target;
   const Icon = CATEGORIES.find((item) => item.id === goal.category)?.icon ?? Sparkles;
 
+  // Calcul de l'objectif quotidien dynamique
+  const remaining = Math.max(0, target - saved);
+  const daysLeft = goal.targetDate ? differenceInDays(new Date(goal.targetDate), new Date()) : null;
+  const dailyTarget = (daysLeft !== null && daysLeft > 0) ? Math.ceil(remaining / daysLeft) : 1000;
+  const doubleDaily = dailyTarget * 2;
+
   const handleSave = () => {
     const targetValue = Number(editTarget);
     if (!editName.trim()) return;
@@ -284,6 +290,12 @@ function GoalCard({
     e.stopPropagation();
     onUpdateAmount(goal.id, amount);
     toast({ title: `+${money(amount, currency)} ajoutés` });
+  };
+
+  const formatAmount = (amt: number) => {
+    if (amt >= 1000000) return `${(amt / 1000000).toFixed(1).replace('.0', '')}M`;
+    if (amt >= 1000) return `${(amt / 1000).toFixed(1).replace('.0', '')}k`;
+    return amt.toString();
   };
 
   return (
@@ -389,13 +401,13 @@ function GoalCard({
         </div>
 
         <div className="flex gap-1.5">
-          {[1000, 5000].map((amount) => (
+          {[dailyTarget, doubleDaily].map((amount, idx) => (
             <button 
-              key={amount} 
+              key={idx} 
               onClick={(e) => contribute(amount, e)}
               className="flex-1 h-7 rounded-lg bg-orange-50 text-[7px] font-black text-orange-600 uppercase tracking-widest hover:bg-orange-100 active:scale-90 transition-all"
             >
-              +{amount / 1000}k
+              +{formatAmount(amount)}
             </button>
           ))}
         </div>
