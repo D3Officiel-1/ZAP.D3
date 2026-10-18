@@ -42,7 +42,6 @@ export default function HomePage() {
   const [sortBy, setSortBy] = useState<'recent' | 'progress' | 'amount'>('recent');
   const reduceMotion = useReducedMotion();
 
-  const completed = goals.filter((goal) => goal.targetAmount > 0 && goal.currentAmount >= goal.targetAmount).length;
   const overallProgress = totalTarget > 0 ? Math.min(100, (totalSaved / totalTarget) * 100) : 0;
   const remaining = Math.max(0, totalTarget - totalSaved);
 
@@ -83,10 +82,10 @@ export default function HomePage() {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28 }}
-      className="mx-auto w-full max-w-5xl space-y-4 sm:space-y-8 pb-8"
+      className="mx-auto w-full max-w-5xl space-y-4 sm:space-y-6 pb-8"
     >
       {/* Header Compact Style Apple */}
-      <header className="flex items-center justify-between px-1 py-2 sm:py-6">
+      <header className="flex items-center justify-between px-1 pt-2">
         <div className="flex flex-col">
           <h1 className="text-2xl sm:text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none">
             D3 OBJECTIF<span className="text-orange-500">.</span>
@@ -95,67 +94,68 @@ export default function HomePage() {
         <div className="flex items-center gap-3">
           <div className="text-right">
             <p className="text-xs font-[1000] text-neutral-900 tabular-nums leading-none">{goals.length}</p>
-            <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest">Épargnes</p>
+            <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest leading-none">épargnes</p>
           </div>
-          <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-[18px] bg-white border border-neutral-100 shadow-sm flex items-center justify-center">
+          <div className="h-10 w-10 rounded-2xl bg-white border border-neutral-100 shadow-sm flex items-center justify-center">
              <Target className="h-5 w-5 text-orange-500" />
           </div>
         </div>
       </header>
 
-      {/* Section Résumé */}
-      <section className="relative overflow-hidden rounded-[2.5rem] bg-[#15191f] p-7 text-white shadow-2xl shadow-black/20 sm:p-8">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-orange-500/20 blur-[100px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/3 h-56 w-56 rounded-full bg-amber-300/10 blur-[80px]" />
+      {/* Section Résumé Ultra-Compacte Apple Dashboard */}
+      <section className="relative overflow-hidden rounded-[2.2rem] bg-[#0a0c10] p-5 text-white shadow-2xl shadow-black/30">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/20 blur-[60px]" />
         
-        <div className="relative space-y-8">
-          <div className="flex justify-between items-start">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-white/40">
-                <CircleDollarSign className="h-3 w-3 text-orange-400" />
-                Capital Total
-              </div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl sm:text-5xl font-[1000] tracking-tighter tabular-nums">{money(totalSaved, currency).split(' ')[0]}</span>
-                <span className="text-xs font-black text-orange-400 uppercase tracking-widest">{currency}</span>
+        <div className="relative space-y-5">
+          {/* Ligne Principale: Titre et Montant */}
+          <div className="flex justify-between items-end">
+            <div className="space-y-0.5">
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30">Capital Total</p>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-3xl font-[1000] tracking-tighter tabular-nums">{money(totalSaved, currency).split(' ')[0]}</span>
+                <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest">{currency}</span>
               </div>
             </div>
-            
-            <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
-              <Wallet className="h-5 w-5 text-orange-500" />
+            <div className="text-right pb-1">
+              <div className="flex flex-col items-end">
+                <span className="text-lg font-[1000] text-orange-400 tabular-nums leading-none">{Math.round(overallProgress)}%</span>
+                <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em]">Atteint</span>
+              </div>
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="flex items-center justify-between px-1">
-              <span className="text-[10px] font-black uppercase tracking-widest text-white/40">Progression Globale</span>
-              <span className="text-xs font-[1000] text-orange-400 tabular-nums">{Math.round(overallProgress)}%</span>
-            </div>
-            <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden p-0.5">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${overallProgress}%` }}
-                className="h-full rounded-full bg-gradient-to-r from-orange-600 via-orange-400 to-amber-200"
-                transition={{ duration: 1, ease: [0.23, 1, 0.32, 1] }}
-              />
-            </div>
+          {/* Barre de Progression Slim */}
+          <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden p-[2px]">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${overallProgress}%` }}
+              className="h-full rounded-full bg-gradient-to-r from-orange-600 via-orange-400 to-amber-200"
+              transition={{ duration: 1, ease: [0.23, 1, 0.32, 1] }}
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-4 pt-2">
-            <div className="space-y-1">
-              <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">Objectif</p>
-              <p className="text-sm font-[1000] tracking-tight">{money(totalTarget, currency)}</p>
+          {/* Micro-Stats Grid */}
+          <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center gap-3">
+              <div className="space-y-0.5">
+                <p className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em]">Objectif global</p>
+                <p className="text-[10px] font-bold tracking-tight text-white/80 tabular-nums">{money(totalTarget, currency)}</p>
+              </div>
+              <div className="h-4 w-px bg-white/5" />
+              <div className="space-y-0.5">
+                <p className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em]">Reste à épargner</p>
+                <p className="text-[10px] font-bold tracking-tight text-orange-300 tabular-nums">{money(remaining, currency)}</p>
+              </div>
             </div>
-            <div className="space-y-1 text-right">
-              <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">Restant</p>
-              <p className="text-sm font-[1000] tracking-tight text-orange-300">{money(remaining, currency)}</p>
+            <div className="h-7 w-7 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md shrink-0">
+              <Wallet className="h-3.5 w-3.5 text-orange-500/80" />
             </div>
           </div>
         </div>
       </section>
 
       {/* Mes Dossiers Section */}
-      <section className="space-y-6">
+      <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4 px-1">
           <div className="space-y-1">
             <h2 className="text-lg font-[1000] tracking-tighter uppercase">Mes Dossiers</h2>
@@ -163,7 +163,7 @@ export default function HomePage() {
           </div>
           
           <div className="flex items-center gap-2">
-            <label className="flex h-11 w-11 items-center justify-center rounded-2xl border bg-white shadow-sm active:scale-95 transition-all">
+            <label className="flex h-10 w-10 items-center justify-center rounded-2xl border bg-white shadow-sm active:scale-95 transition-all">
               <Search className="h-4 w-4 text-neutral-400" />
               <input
                 aria-label="Rechercher"
@@ -176,7 +176,7 @@ export default function HomePage() {
               aria-label="Catégorie"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
-              className="h-11 rounded-2xl border bg-white px-4 text-[10px] font-black uppercase tracking-widest outline-none shadow-sm"
+              className="h-10 rounded-2xl border bg-white px-3 text-[9px] font-black uppercase tracking-widest outline-none shadow-sm"
             >
               <option value="Toutes">Toutes</option>
               {CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
@@ -185,7 +185,7 @@ export default function HomePage() {
         </div>
 
         {visibleGoals.length === 0 ? (
-          <div className="rounded-[2.5rem] border border-dashed border-neutral-200 bg-neutral-50/50 py-20 text-center">
+          <div className="rounded-[2.5rem] border border-dashed border-neutral-200 bg-neutral-50/50 py-16 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-white shadow-sm text-orange-500">
               <Target className="h-6 w-6" />
             </div>
