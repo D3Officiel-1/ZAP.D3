@@ -102,30 +102,30 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Section Résumé Ultra-Compacte Apple Dashboard */}
-      <section className="relative overflow-hidden rounded-[2.2rem] bg-[#0a0c10] p-5 text-white shadow-2xl shadow-black/30">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/20 blur-[60px]" />
+      {/* Section Résumé Ultra-Compacte Apple Dashboard - MODE CLAIR */}
+      <section className="relative overflow-hidden rounded-[2.2rem] bg-white border border-neutral-100 p-5 text-neutral-900 shadow-xl shadow-neutral-200/40">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/10 blur-[60px]" />
         
         <div className="relative space-y-5">
           {/* Ligne Principale: Titre et Montant */}
           <div className="flex justify-between items-end">
             <div className="space-y-0.5">
-              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30">Capital Total</p>
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-400">Capital Total</p>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-3xl font-[1000] tracking-tighter tabular-nums">{money(totalSaved, currency).split(' ')[0]}</span>
-                <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest">{currency}</span>
+                <span className="text-[10px] font-black text-orange-500 uppercase tracking-widest">{currency}</span>
               </div>
             </div>
             <div className="text-right pb-1">
               <div className="flex flex-col items-end">
-                <span className="text-lg font-[1000] text-orange-400 tabular-nums leading-none">{Math.round(overallProgress)}%</span>
-                <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em]">Atteint</span>
+                <span className="text-lg font-[1000] text-orange-500 tabular-nums leading-none">{Math.round(overallProgress)}%</span>
+                <span className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Atteint</span>
               </div>
             </div>
           </div>
 
           {/* Barre de Progression Slim */}
-          <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden p-[2px]">
+          <div className="h-1.5 w-full bg-neutral-100 rounded-full overflow-hidden p-[1px]">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${overallProgress}%` }}
@@ -138,17 +138,17 @@ export default function HomePage() {
           <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-3">
               <div className="space-y-0.5">
-                <p className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em]">Objectif global</p>
-                <p className="text-[10px] font-bold tracking-tight text-white/80 tabular-nums">{money(totalTarget, currency)}</p>
+                <p className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Objectif global</p>
+                <p className="text-[10px] font-bold tracking-tight text-neutral-600 tabular-nums">{money(totalTarget, currency)}</p>
               </div>
-              <div className="h-4 w-px bg-white/5" />
+              <div className="h-4 w-px bg-neutral-100" />
               <div className="space-y-0.5">
-                <p className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em]">Reste à épargner</p>
-                <p className="text-[10px] font-bold tracking-tight text-orange-300 tabular-nums">{money(remaining, currency)}</p>
+                <p className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Reste à épargner</p>
+                <p className="text-[10px] font-bold tracking-tight text-orange-600 tabular-nums">{money(remaining, currency)}</p>
               </div>
             </div>
-            <div className="h-7 w-7 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md shrink-0">
-              <Wallet className="h-3.5 w-3.5 text-orange-500/80" />
+            <div className="h-7 w-7 rounded-xl bg-neutral-50 border border-neutral-100 flex items-center justify-center shadow-sm shrink-0">
+              <Wallet className="h-3.5 w-3.5 text-orange-500" />
             </div>
           </div>
         </div>
