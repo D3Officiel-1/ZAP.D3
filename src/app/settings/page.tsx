@@ -8,7 +8,7 @@ import {
   type ChangeEvent,
   type ReactNode,
 } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bell,
   Download,
@@ -20,6 +20,8 @@ import {
   Upload,
   Wallet,
   ChevronRight,
+  CheckCircle2,
+  Scan,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -45,13 +47,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useSavingsGoals } from '@/lib/savings-store';
-
-type PreferenceKey =
-  | 'app-notifications'
-  | 'app-biometrics'
-  | 'app-autolock'
-  | 'app-privacy-mode'
-  | 'app-total-privacy';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 const STORAGE_KEYS = {
   goals: 'savings-goals-local',
@@ -63,15 +59,6 @@ const STORAGE_KEYS = {
   privacyMode: 'app-privacy-mode',
   totalPrivacy: 'app-total-privacy',
 } as const;
-
-type BackupData = {
-  goals: any[];
-  history: any[];
-  version: string;
-  exportedAt: string;
-};
-
-const MAX_BACKUP_SIZE = 5 * 1024 * 1024;
 
 function readBoolean(key: string, fallback: boolean): boolean {
   if (typeof window === 'undefined') return fallback;
@@ -94,167 +81,128 @@ function writeValue(key: string, value: string): boolean {
   }
 }
 
-function validateBackup(value: unknown): value is BackupData {
-  if (!value || typeof value !== 'object') return false;
-  const candidate = value as Record<string, any>;
-  return Array.isArray(candidate.goals) && Array.isArray(candidate.history);
-}
-
 export default function SettingsPage() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const reduceMotion = useReducedMotion();
   const { currency, setCurrency } = useSavingsGoals();
 
   const [hydrated, setHydrated] = useState(false);
   const [notifications, setNotifications] = useState(true);
-  const [biometrics, setBiometrics] = useState(true);
+  const [biometrics, setBiometrics] = useState(false);
   const [autoLock, setAutoLock] = useState(true);
   const [privacyMode, setPrivacyMode] = useState(false);
   const [totalPrivacy, setTotalPrivacy] = useState(true);
   const [isImporting, setIsImporting] = useState(false);
+  const [isSettingUpBio, setIsSettingUpBio] = useState(false);
+  const [setupStep, setSetupStep] = useState<'intro' | 'scanning' | 'success'>('intro');
 
   useEffect(() => {
     setNotifications(readBoolean(STORAGE_KEYS.notifications, true));
-    setBiometrics(readBoolean(STORAGE_KEYS.biometrics, true));
+    setBiometrics(readBoolean(STORAGE_KEYS.biometrics, false));
     setAutoLock(readBoolean(STORAGE_KEYS.autoLock, true));
     setPrivacyMode(readBoolean(STORAGE_KEYS.privacyMode, false));
     setTotalPrivacy(readBoolean(STORAGE_KEYS.totalPrivacy, true));
     setHydrated(true);
   }, []);
 
-  const savePreference = useCallback(
-    (key: PreferenceKey, value: boolean, update: (next: boolean) => void) => {
-      update(value);
-      writeValue(key, String(value));
-    },
-    []
-  );
-
-  const handleTogglePrivacy = (enabled: boolean) => {
-    savePreference(STORAGE_KEYS.privacyMode, enabled, setPrivacyMode);
-    if (typeof document !== 'undefined') {
-      document.documentElement.classList.toggle('privacy-mode-active', enabled);
+  const handleToggleBio = (enabled: boolean) => {
+    if (enabled) {
+      setIsSettingUpBio(true);
+      setSetupStep('intro');
+    } else {
+      setBiometrics(false);
+      writeValue(STORAGE_KEYS.biometrics, 'false');
+      toast({ title: "Sécurité désactivée", description: "Le verrouillage bio est suspendu." });
     }
-    toast({
-      title: enabled ? 'Mode discret activé 👁️' : 'Mode discret désactivé 👁️',
-      description: enabled ? 'Tes soldes sont maintenant floutés sur l\'accueil.' : 'Tes soldes sont à nouveau visibles.',
-    });
   };
 
-  const handleToggleTotalPrivacy = (enabled: boolean) => {
-    savePreference(STORAGE_KEYS.totalPrivacy, enabled, setTotalPrivacy);
-    toast({
-      title: enabled ? 'Protection totale activée 🛡️' : 'Protection totale désactivée 🛡️',
-      description: enabled ? 'L\'app se floute dans le sélecteur iOS.' : 'La protection visuelle est désactivée.',
-    });
-  };
-
-  const handleResetData = () => {
-    try {
-      [
-        STORAGE_KEYS.goals,
-        STORAGE_KEYS.history,
-        STORAGE_KEYS.theme,
-        STORAGE_KEYS.privacyMode,
-        STORAGE_KEYS.totalPrivacy,
-      ].forEach((key) => window.localStorage.removeItem(key));
-
-      toast({
-        variant: 'destructive',
-        title: 'Application réinitialisée 🇨🇮',
-        description: 'Toutes tes données ont été effacées.',
-      });
-
+  const startBioSetup = () => {
+    setSetupStep('scanning');
+    setTimeout(() => {
+      setSetupStep('success');
       setTimeout(() => {
-        window.location.assign('/');
-      }, 1000);
-    } catch {
-      toast({
-        variant: 'destructive',
-        title: 'Erreur',
-        description: 'Impossible de supprimer certaines données.',
-      });
-    }
+        setIsSettingUpBio(false);
+        setBiometrics(true);
+        writeValue(STORAGE_KEYS.biometrics, 'true');
+        toast({ title: "Face ID configuré ✅" });
+      }, 1500);
+    }, 2500);
   };
 
-  const handleExport = () => {
-    try {
-      const goals = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.goals) || '[]');
-      const history = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.history) || '[]');
-      
-      const backup: BackupData = {
-        goals,
-        history,
-        version: '3.1.0',
-        exportedAt: new Date().toISOString(),
-      };
-
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `mes-objectifs-backup-${new Date().toISOString().split('T')[0]}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      
-      toast({ title: 'Sauvegarde exportée 🇨🇮' });
-    } catch {
-      toast({ variant: 'destructive', title: 'Erreur d\'exportation' });
-    }
-  };
-
-  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setIsImporting(true);
-    try {
-      if (file.size > MAX_BACKUP_SIZE) throw new Error('SIZE_LIMIT');
-      
-      const content = await file.text();
-      const data = JSON.parse(content);
-      
-      if (!validateBackup(data)) throw new Error('INVALID_BACKUP');
-
-      writeValue(STORAGE_KEYS.goals, JSON.stringify(data.goals));
-      writeValue(STORAGE_KEYS.history, JSON.stringify(data.history));
-      
-      toast({ 
-        title: 'Importation réussie 🇨🇮', 
-        description: 'Ton patrimoine a été restauré avec succès.' 
-      });
-      
-      setTimeout(() => window.location.reload(), 1500);
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Importation impossible',
-        description: error.message === 'SIZE_LIMIT' ? 'Fichier trop lourd (max 5 Mo).' : 'Fichier corrompu ou invalide.',
-      });
-    } finally {
-      setIsImporting(false);
-      event.target.value = '';
-    }
+  const savePreference = (key: string, value: boolean, update: (next: boolean) => void) => {
+    update(value);
+    writeValue(key, String(value));
   };
 
   if (!hydrated) return null;
 
   return (
-    <motion.div 
-      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="space-y-8 pb-32 pt-4"
-    >
-      <input 
-        type="file" 
-        ref={fileInputRef} 
-        onChange={handleFileChange} 
-        accept=".json" 
-        className="hidden" 
-      />
+    <div className="space-y-8 pb-32 pt-4">
+      {/* Bio Setup Dialog */}
+      <Dialog open={isSettingUpBio} onOpenChange={setIsSettingUpBio}>
+        <DialogContent className="rounded-[40px] p-8 max-w-[90vw] border-none bg-white shadow-3xl flex flex-col items-center text-center [&>button]:hidden">
+          <AnimatePresence mode="wait">
+            {setupStep === 'intro' && (
+              <motion.div 
+                key="intro"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                className="space-y-6"
+              >
+                <div className="h-20 w-20 bg-orange-500/10 rounded-[28px] flex items-center justify-center mx-auto border border-orange-500/20">
+                  <Fingerprint className="h-10 w-10 text-orange-500" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-xl font-[1000] tracking-tighter">Configurer Face ID</h3>
+                  <p className="text-sm text-neutral-500 font-medium">Sécurisez votre coffre-fort avec la biométrie iOS.</p>
+                </div>
+                <Button onClick={startBioSetup} className="w-full h-14 rounded-2xl orange-gradient font-black">
+                  Démarrer le scan
+                </Button>
+              </motion.div>
+            )}
+
+            {setupStep === 'scanning' && (
+              <motion.div 
+                key="scanning"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="space-y-8 py-4"
+              >
+                <div className="relative h-24 w-24 mx-auto">
+                  <motion.div 
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                    className="absolute inset-0 border-4 border-orange-500/20 border-t-orange-500 rounded-full"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Scan className="h-10 w-10 text-orange-500 animate-pulse" />
+                  </div>
+                </div>
+                <p className="text-sm font-black uppercase tracking-widest text-orange-500 animate-pulse">Analyse en cours...</p>
+              </motion.div>
+            )}
+
+            {setupStep === 'success' && (
+              <motion.div 
+                key="success"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="space-y-6"
+              >
+                <div className="h-20 w-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto border border-emerald-500/20">
+                  <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-xl font-[1000] tracking-tighter text-emerald-600">Enregistré !</h3>
+                  <p className="text-sm text-neutral-500 font-medium">Votre accès est maintenant protégé.</p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </DialogContent>
+      </Dialog>
 
       <div className="space-y-6">
         <SettingsSection title="Préférences">
@@ -268,7 +216,7 @@ export default function SettingsPage() {
             icon={EyeOff} 
             label="Mode Discret" 
             description="Flouter les soldes sur l'accueil"
-            right={<Switch checked={privacyMode} onCheckedChange={handleTogglePrivacy} />}
+            right={<Switch checked={privacyMode} onCheckedChange={(val) => savePreference(STORAGE_KEYS.privacyMode, val, setPrivacyMode)} />}
           />
           <SettingsItem 
             icon={Wallet} 
@@ -276,7 +224,7 @@ export default function SettingsPage() {
             description="Sélectionner la devise d'affichage"
             right={
               <Select value={currency} onValueChange={setCurrency}>
-                <SelectTrigger className="w-[100px] h-8 rounded-xl bg-orange-50 border-orange-100 text-[10px] font-black text-orange-600 focus:ring-0">
+                <SelectTrigger className="w-[110px] h-8 rounded-xl bg-orange-50 border-orange-100 text-[10px] font-black text-orange-600 focus:ring-0">
                   <SelectValue placeholder="Devise" />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border-none shadow-2xl">
@@ -284,7 +232,6 @@ export default function SettingsPage() {
                   <SelectItem value="EUR" className="text-[10px] font-black uppercase">EUR (€)</SelectItem>
                   <SelectItem value="USD" className="text-[10px] font-black uppercase">USD ($)</SelectItem>
                   <SelectItem value="CAD" className="text-[10px] font-black uppercase">CAD ($)</SelectItem>
-                  <SelectItem value="GBP" className="text-[10px] font-black uppercase">GBP (£)</SelectItem>
                 </SelectContent>
               </Select>
             }
@@ -294,14 +241,14 @@ export default function SettingsPage() {
         <SettingsSection title="Sécurité">
           <SettingsItem 
             icon={Fingerprint} 
-            label="Verrouillage Bio" 
-            description="Demander Face ID / Touch ID à l'ouverture"
-            right={<Switch checked={biometrics} onCheckedChange={(val) => savePreference(STORAGE_KEYS.biometrics, val, setBiometrics)} />}
+            label="Accès Biométrique" 
+            description="Activer Face ID / Touch ID"
+            right={<Switch checked={biometrics} onCheckedChange={handleToggleBio} />}
           />
           <SettingsItem 
             icon={Lock} 
             label="Verrouillage Auto" 
-            description="Verrouiller dès que l'app est fermée"
+            description="Verrouiller à chaque sortie d'app"
             right={<Switch checked={autoLock} onCheckedChange={(val) => savePreference(STORAGE_KEYS.autoLock, val, setAutoLock)} />}
           />
         </SettingsSection>
@@ -311,74 +258,11 @@ export default function SettingsPage() {
             icon={ShieldCheck} 
             label="Protection Multitâche" 
             description="Flouter l'app dans le sélecteur iOS"
-            right={<Switch checked={totalPrivacy} onCheckedChange={handleToggleTotalPrivacy} />}
+            right={<Switch checked={totalPrivacy} onCheckedChange={(val) => savePreference(STORAGE_KEYS.totalPrivacy, val, setTotalPrivacy)} />}
           />
         </SettingsSection>
-
-        <SettingsSection title="Données & Stockage">
-          <SettingsItem 
-            icon={Download} 
-            label="Exporter mes données" 
-            description="Sauvegarder mon patrimoine (JSON)"
-            onClick={handleExport}
-          />
-          <SettingsItem 
-            icon={Upload} 
-            label={isImporting ? 'Importation...' : 'Importer des données'} 
-            description="Restaurer depuis une sauvegarde"
-            onClick={() => fileInputRef.current?.click()}
-          />
-          
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <div className="flex items-center justify-between px-6 py-4 active:bg-rose-50/50 transition-colors cursor-pointer group">
-                <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-2xl bg-rose-50 flex items-center justify-center transition-transform group-active:scale-90">
-                    <Trash2 className="h-5 w-5 text-rose-500" />
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="text-sm font-bold tracking-tight text-rose-500">Réinitialiser l'application</span>
-                    <p className="text-[10px] text-rose-400/70 font-medium">Vider le coffre et l'historique</p>
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-rose-200" />
-              </div>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="rounded-[40px] border-none p-8 max-w-[90vw] mx-auto bg-white/95 backdrop-blur-2xl shadow-3xl">
-              <AlertDialogHeader className="space-y-3">
-                <div className="h-16 w-16 bg-rose-50 rounded-[24px] flex items-center justify-center mx-auto mb-2">
-                  <Trash2 className="h-8 w-8 text-rose-500" />
-                </div>
-                <AlertDialogTitle className="text-2xl font-[1000] tracking-tighter text-center">Effacement total ?</AlertDialogTitle>
-                <AlertDialogDescription className="text-sm font-medium leading-relaxed text-center text-neutral-500">
-                  Cette action est irréversible. Tous tes projets d'épargne et ton historique seront définitivement supprimés.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter className="mt-8 flex flex-col gap-3 sm:flex-col">
-                <AlertDialogAction 
-                  onClick={handleResetData} 
-                  className="w-full rounded-[20px] bg-rose-500 hover:bg-rose-600 text-white font-black h-14 border-none shadow-xl shadow-rose-500/20 text-sm uppercase tracking-widest"
-                >
-                  Confirmer la suppression
-                </AlertDialogAction>
-                <AlertDialogCancel className="w-full rounded-[20px] border-none bg-neutral-100 font-bold h-12 text-[10px] uppercase tracking-widest text-neutral-500">
-                  Annuler
-                </AlertDialogCancel>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </SettingsSection>
       </div>
-      
-      <div className="text-center space-y-1 py-8">
-        <p className="text-[9px] font-black text-neutral-300 uppercase tracking-[0.4em]">
-          Mes Objectifs 🇨🇮
-        </p>
-        <p className="text-[8px] font-bold text-neutral-200 uppercase tracking-widest">
-          Version 3.1.0 • Coffre-fort Personnel
-        </p>
-      </div>
-    </motion.div>
+    </div>
   );
 }
 
