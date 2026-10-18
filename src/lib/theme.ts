@@ -131,19 +131,39 @@ export const applyVisualEffects = (enabled: boolean) => {
 // A client component to update the theme and settings on initial load
 export function ThemeUpdater() {
   useEffect(() => {
-    // Apply theme colors
+    // 1. Apply theme colors
     applyTheme(getThemeColors());
 
-    // Apply visual effects preference
+    // 2. Apply visual effects preference
     const savedEffects = localStorage.getItem('app-visual-effects');
     const effectsEnabled = savedEffects !== 'false'; // Default to true
     applyVisualEffects(effectsEnabled);
 
-    // Apply privacy mode (hiding balances)
+    // 3. Apply privacy mode (hiding balances)
     const savedPrivacy = localStorage.getItem('app-privacy-mode');
     if (savedPrivacy === 'true') {
       document.documentElement.classList.add('privacy-mode-active');
     }
+
+    // 4. Handle Total Privacy (Blur on multitasking)
+    const handleBlur = () => {
+      const isTotalPrivacyEnabled = localStorage.getItem('app-total-privacy') !== 'false';
+      if (isTotalPrivacyEnabled) {
+        document.documentElement.classList.add('total-privacy-blur');
+      }
+    };
+
+    const handleFocus = () => {
+      document.documentElement.classList.remove('total-privacy-blur');
+    };
+
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, []);
 
   return null;

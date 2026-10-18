@@ -92,6 +92,7 @@ export default function SettingsPage() {
   const handleToggleTotalPrivacy = (val: boolean) => {
     setTotalPrivacy(val);
     localStorage.setItem('app-total-privacy', String(val));
+    toast({ title: val ? "Confidentialité totale activée 🛡️" : "Confidentialité totale désactivée 🛡️" });
   };
 
   // Fonction de réinitialisation réelle
@@ -100,6 +101,7 @@ export default function SettingsPage() {
     localStorage.removeItem('savings-history-local');
     localStorage.removeItem('app-visual-effects');
     localStorage.removeItem('app-privacy-mode');
+    localStorage.removeItem('app-total-privacy');
     
     toast({
       variant: "destructive",

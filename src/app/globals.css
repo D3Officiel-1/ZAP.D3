@@ -171,6 +171,12 @@
     user-select: none;
     pointer-events: none;
   }
+
+  /* Total Privacy Blur (Multitasking) */
+  .total-privacy-blur {
+    filter: blur(40px) saturate(120%) !important;
+    transition: filter 0.2s ease-out;
+  }
 }
 
 /* =========================================================

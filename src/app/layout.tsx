@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import React from 'react';
 import { AppShell } from '@/components/AppShell';
+import { ThemeUpdater } from '@/lib/theme';
 
 export const metadata: Metadata = {
   title: 'Mes Objectifs - Côte d\'Ivoire',
@@ -35,6 +36,8 @@ export default function RootLayout({
   return (
     <html lang="fr" className="h-full">
       <body className="h-full antialiased font-sans bg-neutral-50 selection:bg-orange-100 overflow-x-hidden">
+        
+        <ThemeUpdater />
         
         {/* Background Animé Persistant */}
         <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden opacity-40">
