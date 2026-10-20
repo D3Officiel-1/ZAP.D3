@@ -252,7 +252,7 @@ export default function HistoryPage() {
 
       {/* Barre de Recherche & Filtres Ultra-Compacte */}
       <section
-        className="bg-white rounded-[2rem] border border-neutral-100 p-3 shadow-sm space-y-3"
+        className="bg-white rounded-[2rem] border border-neutral-100 p-3 shadow-sm"
         aria-label="Filtres de l’historique"
       >
         <div className="flex items-center gap-2">
@@ -296,21 +296,6 @@ export default function HistoryPage() {
                 <div className="h-1 w-1 border-r border-b border-neutral-300 rotate-45" />
               </div>
             </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-3 border-t border-neutral-50 pt-2 px-1">
-          <p className="text-[8px] font-black uppercase tracking-widest text-neutral-300">
-            {filteredTransactions.length} résultats
-          </p>
-          <div className="text-right text-[10px] font-[1000] tabular-nums tracking-tighter">
-            <span className="text-emerald-600">
-              +{money(visibleTotals.in, currency)}
-            </span>
-            <span className="mx-1 text-neutral-200">·</span>
-            <span className="text-rose-600">
-              −{money(visibleTotals.out, currency)}
-            </span>
-          </div>
         </div>
       </section>
 
