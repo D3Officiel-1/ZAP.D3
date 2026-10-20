@@ -252,60 +252,53 @@ export default function HistoryPage() {
 
       {/* Barre de Recherche & Filtres Ultra-Compacte */}
       <section
-        className="bg-white rounded-[2rem] border border-neutral-100 p-3.5 shadow-sm space-y-3"
+        className="bg-white rounded-[2rem] border border-neutral-100 p-3 shadow-sm space-y-3"
         aria-label="Filtres de l’historique"
       >
-        <div className="flex items-center gap-2 rounded-xl bg-white/50 backdrop-blur-xl px-3 h-10 border border-neutral-200/30 shadow-sm">
-          <Search
-            size={16}
-            className="shrink-0 text-neutral-400"
-            aria-hidden="true"
-          />
-          <input
-            id="history-search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rechercher..."
-            className="flex-1 bg-transparent text-base font-medium outline-none placeholder:text-neutral-400 text-neutral-900 h-full placeholder:text-sm"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="Effacer la recherche"
-              className="p-1 text-neutral-400"
-            >
-              <X size={12} />
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-3 gap-1.5">
-          {(
-            [
-              ['all', 'Tout'],
-              ['in', 'Entrées'],
-              ['out', 'Sorties'],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setFilter(value)}
-              aria-pressed={filter === value}
-              className={cn(
-                'h-8 rounded-lg text-[9px] font-[1000] uppercase tracking-widest transition-all active:scale-95',
-                filter === value
-                  ? 'bg-neutral-900 text-white shadow-sm'
-                  : 'bg-neutral-50 text-neutral-400 hover:text-neutral-600',
+        <div className="flex items-center gap-2">
+            <div className="flex-1 flex items-center gap-2 rounded-xl bg-white/50 backdrop-blur-xl px-3 h-10 border border-neutral-200/30 shadow-sm">
+              <Search
+                size={16}
+                className="shrink-0 text-neutral-400"
+                aria-hidden="true"
+              />
+              <input
+                id="history-search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Rechercher..."
+                className="flex-1 bg-transparent text-base font-medium outline-none placeholder:text-neutral-400 text-neutral-900 h-full placeholder:text-sm"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Effacer la recherche"
+                  className="p-1 text-neutral-400"
+                >
+                  <X size={12} />
+                </button>
               )}
-            >
-              {label}
-            </button>
-          ))}
+            </div>
+            
+            <div className="relative">
+              <select
+                aria-label="Type de mouvement"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value as FilterType)}
+                className="h-10 w-24 rounded-xl border bg-white px-2 pr-6 text-[9px] font-black uppercase tracking-widest outline-none shadow-sm appearance-none border-neutral-100 text-neutral-500"
+              >
+                <option value="all">Tout</option>
+                <option value="in">Entrant</option>
+                <option value="out">Sortant</option>
+              </select>
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                <div className="h-1 w-1 border-r border-b border-neutral-300 rotate-45" />
+              </div>
+            </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-neutral-50 pt-3 px-1">
+        <div className="flex items-center justify-between gap-3 border-t border-neutral-50 pt-2 px-1">
           <p className="text-[8px] font-black uppercase tracking-widest text-neutral-300">
             {filteredTransactions.length} résultats
           </p>
