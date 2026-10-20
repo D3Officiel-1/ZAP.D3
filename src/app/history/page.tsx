@@ -255,9 +255,9 @@ export default function HistoryPage() {
         className="bg-white rounded-[2rem] border border-neutral-100 p-3.5 shadow-sm space-y-3"
         aria-label="Filtres de l’historique"
       >
-        <div className="flex items-center gap-2 rounded-xl bg-neutral-50 px-3 h-10 border-none transition-all focus-within:bg-neutral-100/50">
+        <div className="flex items-center gap-2 rounded-xl bg-white/50 backdrop-blur-xl px-3 h-10 border border-neutral-200/30 shadow-sm">
           <Search
-            size={14}
+            size={16}
             className="shrink-0 text-neutral-400"
             aria-hidden="true"
           />
@@ -266,16 +266,16 @@ export default function HistoryPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Rechercher..."
-            className="flex-1 bg-transparent text-base font-medium outline-none placeholder:text-neutral-400 placeholder:text-sm h-full"
+            className="flex-1 bg-transparent text-base font-medium outline-none placeholder:text-neutral-400 text-neutral-900 h-full placeholder:text-sm"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Effacer la recherche"
-              className="rounded-full p-1 text-neutral-400"
+              className="p-1 text-neutral-400"
             >
-              <X size={14} />
+              <X size={12} />
             </button>
           )}
         </div>
