@@ -250,14 +250,14 @@ export default function HistoryPage() {
         />
       </section>
 
-      {/* Barre de Recherche & Filtres */}
+      {/* Barre de Recherche & Filtres Ultra-Compacte */}
       <section
-        className="bg-white rounded-[2rem] border border-neutral-100 p-4 shadow-sm"
+        className="bg-white rounded-[2rem] border border-neutral-100 p-3.5 shadow-sm space-y-3"
         aria-label="Filtres de l’historique"
       >
-        <div className="flex items-center gap-2 rounded-xl bg-neutral-50 px-3 h-11 border-none transition-all focus-within:bg-white focus-within:shadow-inner">
+        <div className="flex items-center gap-2 rounded-xl bg-neutral-50 px-3 h-10 border-none transition-all focus-within:bg-neutral-100/50">
           <Search
-            size={16}
+            size={14}
             className="shrink-0 text-neutral-400"
             aria-hidden="true"
           />
@@ -265,7 +265,7 @@ export default function HistoryPage() {
             id="history-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rechercher un projet..."
+            placeholder="Rechercher..."
             className="flex-1 bg-transparent text-base font-medium outline-none placeholder:text-neutral-400 placeholder:text-sm h-full"
           />
           {query && (
@@ -273,14 +273,14 @@ export default function HistoryPage() {
               type="button"
               onClick={() => setQuery('')}
               aria-label="Effacer la recherche"
-              className="rounded-full p-1 text-neutral-400 hover:bg-neutral-200"
+              className="rounded-full p-1 text-neutral-400"
             >
               <X size={14} />
             </button>
           )}
         </div>
 
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5">
           {(
             [
               ['all', 'Tout'],
@@ -294,10 +294,10 @@ export default function HistoryPage() {
               onClick={() => setFilter(value)}
               aria-pressed={filter === value}
               className={cn(
-                'min-h-9 rounded-xl px-2 text-[9px] font-black uppercase tracking-widest transition-all active:scale-95',
+                'h-8 rounded-lg text-[9px] font-[1000] uppercase tracking-widest transition-all active:scale-95',
                 filter === value
-                  ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20'
-                  : 'bg-neutral-50 text-neutral-400 hover:text-neutral-900',
+                  ? 'bg-neutral-900 text-white shadow-sm'
+                  : 'bg-neutral-50 text-neutral-400 hover:text-neutral-600',
               )}
             >
               {label}
@@ -305,9 +305,9 @@ export default function HistoryPage() {
           ))}
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-neutral-50 pt-3">
-          <p className="text-[9px] font-black uppercase tracking-widest text-neutral-300">
-            {filteredTransactions.length} items
+        <div className="flex items-center justify-between gap-3 border-t border-neutral-50 pt-3 px-1">
+          <p className="text-[8px] font-black uppercase tracking-widest text-neutral-300">
+            {filteredTransactions.length} résultats
           </p>
           <div className="text-right text-[10px] font-[1000] tabular-nums tracking-tighter">
             <span className="text-emerald-600">
