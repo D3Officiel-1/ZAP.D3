@@ -324,61 +324,71 @@ export default function HistoryPage() {
                     const validDate = !isNaN(timestamp.getTime());
 
                     return (
-                      <motion.article
+                      <motion.div
                         key={transaction.id}
                         layout={!reduceMotion}
                         initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={reduceMotion ? undefined : { opacity: 0, x: -16 }}
-                        className="bg-white flex items-center gap-3 rounded-[1.2rem] border border-neutral-100 p-2.5 group shadow-sm transition-all active:scale-[0.98] active:bg-neutral-50"
+                        exit={reduceMotion ? undefined : { opacity: 0, x: -100 }}
+                        className="relative overflow-hidden rounded-[1.2rem]"
                       >
-                        <div
-                          className={cn(
-                            'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-                            isDeposit
-                              ? 'bg-emerald-50 text-emerald-600'
-                              : 'bg-rose-50 text-rose-600',
-                          )}
+                        {/* Delete Background Layer (revealed on swipe) */}
+                        <div className="absolute inset-0 bg-rose-500 flex items-center justify-end px-6">
+                           <Trash2 className="text-white h-5 w-5" />
+                        </div>
+                        
+                        {/* Draggable Card Layer */}
+                        <motion.article
+                          drag="x"
+                          dragConstraints={{ left: -100, right: 0 }}
+                          dragSnapToOrigin
+                          dragElastic={0.05}
+                          onDragEnd={(_, info) => {
+                            if (info.offset.x < -70) {
+                              setPendingDelete(transaction);
+                            }
+                          }}
+                          className="bg-white flex items-center gap-3 rounded-[1.2rem] border border-neutral-100 p-2.5 group shadow-sm relative z-10 transition-colors active:bg-neutral-50"
                         >
-                          {isDeposit ? (
-                            <ArrowDownRight size={16} />
-                          ) : (
-                            <ArrowUpRight size={16} />
-                          )}
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-[11px] font-black uppercase tracking-tight text-neutral-900">
-                            {transaction.goalName || 'Objectif'}
-                          </p>
-                          <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest leading-none mt-0.5">
-                            {validDate ? format(timestamp, 'HH:mm', { locale: fr }) : '--:--'}
-                            {' · '}
-                            {isDeposit ? 'Dépôt' : 'Retrait'}
-                          </p>
-                        </div>
-
-                        <div className="shrink-0 text-right flex flex-col items-end">
-                          <p
+                          <div
                             className={cn(
-                              'text-sm font-[1000] tracking-tighter tabular-nums',
-                              isDeposit ? 'text-emerald-600' : 'text-rose-600',
+                              'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
+                              isDeposit
+                                ? 'bg-emerald-50 text-emerald-600'
+                                : 'bg-rose-50 text-rose-600',
                             )}
                           >
-                            {isDeposit ? '+' : '-'}{money(transaction.amount, currency).split(' ')[0]}
-                            <span className="text-[8px] font-bold opacity-30 ml-0.5">{currency}</span>
-                          </p>
+                            {isDeposit ? (
+                              <ArrowDownRight size={16} />
+                            ) : (
+                              <ArrowUpRight size={16} />
+                            )}
+                          </div>
 
-                          <button
-                            type="button"
-                            onClick={() => setPendingDelete(transaction)}
-                            className="mt-1 flex items-center gap-1 text-[7px] font-black text-neutral-300 uppercase tracking-widest hover:text-rose-500 transition-colors"
-                          >
-                            <Trash2 size={8} />
-                            Effacer
-                          </button>
-                        </div>
-                      </motion.article>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[11px] font-black uppercase tracking-tight text-neutral-900">
+                              {transaction.goalName || 'Objectif'}
+                            </p>
+                            <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest leading-none mt-0.5">
+                              {validDate ? format(timestamp, 'HH:mm', { locale: fr }) : '--:--'}
+                              {' · '}
+                              {isDeposit ? 'Dépôt' : 'Retrait'}
+                            </p>
+                          </div>
+
+                          <div className="shrink-0 text-right">
+                            <p
+                              className={cn(
+                                'text-sm font-[1000] tracking-tighter tabular-nums',
+                                isDeposit ? 'text-emerald-600' : 'text-rose-600',
+                              )}
+                            >
+                              {isDeposit ? '+' : '-'}{money(transaction.amount, currency).split(' ')[0]}
+                              <span className="text-[8px] font-bold opacity-30 ml-0.5">{currency}</span>
+                            </p>
+                          </div>
+                        </motion.article>
+                      </motion.div>
                     );
                   })}
                 </AnimatePresence>
