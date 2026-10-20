@@ -158,17 +158,6 @@ export default function HistoryPage() {
     );
   }, [transactions]);
 
-  const visibleTotals = useMemo(() => {
-    return filteredTransactions.reduce(
-      (result, transaction) => {
-        if (transaction.amount > 0) result.in += transaction.amount;
-        if (transaction.amount < 0) result.out += Math.abs(transaction.amount);
-        return result;
-      },
-      { in: 0, out: 0 },
-    );
-  }, [filteredTransactions]);
-
   const confirmDelete = () => {
     if (!pendingDelete) return;
 
@@ -236,7 +225,7 @@ export default function HistoryPage() {
         </div>
       </header>
 
-      {/* Résumé Financier Réinventé */}
+      {/* Résumé Financier */}
       <section className="grid grid-cols-2 gap-3" aria-label="Résumé financier">
         <SummaryCard
           amount={summary.in}
@@ -250,7 +239,7 @@ export default function HistoryPage() {
         />
       </section>
 
-      {/* Barre de Recherche & Filtres Ultra-Compacte */}
+      {/* Barre de Recherche & Filtres */}
       <section
         className="bg-white rounded-[2rem] border border-neutral-100 p-3 shadow-sm"
         aria-label="Filtres de l’historique"
@@ -299,7 +288,7 @@ export default function HistoryPage() {
         </div>
       </section>
 
-      {/* Liste Chronologique */}
+      {/* Liste Chronologique Réinventée */}
       <section className="space-y-6" aria-label="Liste des transactions">
         {groupedTransactions.length === 0 ? (
           <div className="flex flex-col items-center px-5 py-16 text-center rounded-[2.5rem] border border-dashed border-neutral-100 bg-neutral-50/30">
@@ -316,17 +305,13 @@ export default function HistoryPage() {
           </div>
         ) : (
           groupedTransactions.map(([date, items]) => (
-            <div key={date} className="space-y-3">
-              <div className="flex items-center gap-2 px-1">
-                <CalendarDays
-                  size={12}
-                  className="text-orange-500"
-                  aria-hidden="true"
-                />
+            <div key={date} className="space-y-2">
+              <div className="flex items-center gap-2 px-1 py-1">
                 <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400">
                   {date}
                 </h2>
-                <span className="rounded-full bg-orange-500/10 px-2 py-0.5 text-[8px] font-black text-orange-500 uppercase">
+                <div className="h-px flex-1 bg-neutral-100" />
+                <span className="text-[9px] font-black text-neutral-300 tabular-nums">
                   {items.length}
                 </span>
               </div>
@@ -342,57 +327,54 @@ export default function HistoryPage() {
                       <motion.article
                         key={transaction.id}
                         layout={!reduceMotion}
-                        initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
+                        initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={reduceMotion ? undefined : { opacity: 0, x: -16 }}
-                        transition={{ duration: 0.2 }}
-                        className="bg-white flex items-center gap-3 rounded-[1.5rem] border border-neutral-100 p-3.5 group shadow-sm transition-all active:bg-neutral-50"
+                        className="bg-white flex items-center gap-3 rounded-[1.2rem] border border-neutral-100 p-2.5 group shadow-sm transition-all active:scale-[0.98] active:bg-neutral-50"
                       >
                         <div
                           className={cn(
-                            'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform group-active:scale-90',
+                            'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
                             isDeposit
                               ? 'bg-emerald-50 text-emerald-600'
                               : 'bg-rose-50 text-rose-600',
                           )}
                         >
                           {isDeposit ? (
-                            <ArrowDownRight size={18} aria-hidden="true" />
+                            <ArrowDownRight size={16} />
                           ) : (
-                            <ArrowUpRight size={18} aria-hidden="true" />
+                            <ArrowUpRight size={16} />
                           )}
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[11px] font-[1000] uppercase tracking-tight text-neutral-900">
-                            {transaction.goalName || 'Objectif sans nom'}
+                          <p className="truncate text-[11px] font-black uppercase tracking-tight text-neutral-900">
+                            {transaction.goalName || 'Objectif'}
                           </p>
-                          <p className="mt-0.5 text-[8px] font-bold text-neutral-400 uppercase tracking-widest">
-                            {validDate
-                              ? format(timestamp, 'HH:mm', { locale: fr })
-                              : 'Heure inconnue'}
+                          <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest leading-none mt-0.5">
+                            {validDate ? format(timestamp, 'HH:mm', { locale: fr }) : '--:--'}
                             {' · '}
-                            {isDeposit ? 'Versement' : 'Retrait'}
+                            {isDeposit ? 'Dépôt' : 'Retrait'}
                           </p>
                         </div>
 
-                        <div className="shrink-0 text-right">
+                        <div className="shrink-0 text-right flex flex-col items-end">
                           <p
                             className={cn(
                               'text-sm font-[1000] tracking-tighter tabular-nums',
                               isDeposit ? 'text-emerald-600' : 'text-rose-600',
                             )}
                           >
-                            {isDeposit ? '+' : '-'}{money(transaction.amount, currency)}
+                            {isDeposit ? '+' : '-'}{money(transaction.amount, currency).split(' ')[0]}
+                            <span className="text-[8px] font-bold opacity-30 ml-0.5">{currency}</span>
                           </p>
 
                           <button
                             type="button"
                             onClick={() => setPendingDelete(transaction)}
-                            className="mt-1 inline-flex items-center gap-1 text-[8px] font-black text-rose-300 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all hover:text-rose-500"
-                            aria-label={`Supprimer`}
+                            className="mt-1 flex items-center gap-1 text-[7px] font-black text-neutral-300 uppercase tracking-widest hover:text-rose-500 transition-colors"
                           >
-                            <Trash2 size={10} aria-hidden="true" />
+                            <Trash2 size={8} />
                             Effacer
                           </button>
                         </div>
@@ -406,12 +388,12 @@ export default function HistoryPage() {
         )}
       </section>
 
-      {/* Dialogue de Confirmation Apple Style */}
+      {/* Dialogue de Confirmation */}
       <AnimatePresence>
         {pendingDelete && (
           <motion.div
             className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
-            initial={reduceMotion ? false : { opacity: 0 }}
+            initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setPendingDelete(null)}
@@ -421,7 +403,7 @@ export default function HistoryPage() {
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
               className="bg-white w-full max-w-sm rounded-[2.5rem] p-8 shadow-3xl text-center"
-              initial={reduceMotion ? false : { opacity: 0, y: 50, scale: 0.95 }}
+              initial={{ opacity: 0, y: 50, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
             >
