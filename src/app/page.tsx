@@ -143,13 +143,7 @@ export default function MathLabPage() {
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground font-sans selection:bg-orange-500/20">
       {/* Dynamic Header */}
-      <header className="px-5 pt-8 pb-4 sticky top-0 z-30 bg-background/80 backdrop-blur-md flex justify-between items-center border-b border-neutral-100/20">
-        <div className="space-y-0.5">
-          <h1 className="text-2xl font-[1000] tracking-tighter leading-none">
-            {mode === 'calc' ? 'CALCUL.' : 'LABO.'}
-          </h1>
-        </div>
-        
+      <header className="px-5 pt-8 pb-4 sticky top-0 z-30 bg-background/80 backdrop-blur-md flex justify-end items-center border-b border-neutral-100/20">
         <div className="flex items-center gap-2">
           <Sheet>
             <SheetTrigger asChild>
