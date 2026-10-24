@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -17,8 +16,6 @@ import {
   Sparkles,
   Tangent,
   BarChart2,
-  Settings,
-  ChevronRight
 } from 'lucide-react';
 import { evaluate, derivative, simplify } from 'mathjs';
 import { cn } from '@/lib/utils';
@@ -34,7 +31,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
 
 type Mode = 'calc' | 'lab';
 
@@ -149,7 +145,6 @@ export default function MathLabPage() {
       {/* Dynamic Header */}
       <header className="px-5 pt-8 pb-4 sticky top-0 z-30 bg-background/80 backdrop-blur-md flex justify-between items-center border-b border-neutral-100/20">
         <div className="space-y-0.5">
-          <p className="text-[9px] font-black uppercase tracking-[0.2em] text-orange-500/70">D3 MATH LAB ENGINE</p>
           <h1 className="text-2xl font-[1000] tracking-tighter leading-none">
             {mode === 'calc' ? 'CALCUL.' : 'LABO.'}
           </h1>
