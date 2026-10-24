@@ -11,7 +11,6 @@ import {
   X,
   Equal,
   RotateCcw,
-  Calculator,
 } from 'lucide-react';
 import { evaluate } from 'mathjs';
 import { cn } from '@/lib/utils';
@@ -182,20 +181,6 @@ export default function CalculatorPage() {
 
   return (
     <main className="mx-auto flex min-h-[calc(100dvh-5rem)] w-full max-w-md flex-col justify-end gap-5 px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 sm:px-4">
-      <header className="flex items-center gap-3 px-2">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-500">
-          <Calculator className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <div>
-          <h1 className="text-lg font-bold tracking-tight text-foreground">
-            D3 MATH LAB
-          </h1>
-          <p className="text-xs text-muted-foreground">
-            Calculatrice scientifique
-          </p>
-        </div>
-      </header>
-
       <section
         aria-label="Écran de calcul"
         className="flex min-h-44 flex-col justify-end gap-3 overflow-hidden px-4 py-5"
