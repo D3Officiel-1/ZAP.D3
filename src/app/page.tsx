@@ -12,7 +12,6 @@ import {
   RotateCcw,
   Calculator,
   Variable,
-  History,
   Sparkles,
   Tangent,
   BarChart2,
@@ -23,14 +22,6 @@ import { useMathHistory } from '@/lib/math-store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { format } from 'date-fns';
 
 type Mode = 'calc' | 'lab';
 
@@ -45,19 +36,10 @@ export default function MathLabPage() {
     simplified: string;
     points: { x: number; y: number }[];
   } | null>(null);
-  const [currentTime, setCurrentTime] = useState<string | null>(null);
 
-  const { history, addCalculation, clearHistory, isLoaded } = useMathHistory();
+  const { addCalculation } = useMathHistory();
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    setCurrentTime(new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
-    const timer = setInterval(() => {
-      setCurrentTime(new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
-    }, 60000);
-    return () => clearInterval(timer);
-  }, []);
 
   // --- Calculator Logic ---
   const append = useCallback((value: string) => {
@@ -150,65 +132,17 @@ export default function MathLabPage() {
   ];
 
   return (
-    <div className="flex flex-col min-h-dvh bg-background text-foreground font-sans selection:bg-orange-500/20">
-      {/* Dynamic Header */}
-      <header className="px-5 pt-8 pb-4 sticky top-0 z-30 bg-background/80 backdrop-blur-md flex justify-between items-center border-b border-neutral-100/20">
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-full bg-white/50 border border-white/60 shadow-sm h-9 w-9">
-              <History className="h-4 w-4 text-neutral-600" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="right" className="w-[85vw] sm:max-w-md p-0 rounded-l-[32px] border-none bg-neutral-50 shadow-2xl overflow-hidden">
-            <div className="h-full flex flex-col p-6 space-y-6">
-              <SheetHeader className="text-left">
-                <SheetTitle className="text-xl font-[1000] tracking-tighter flex items-center justify-between">
-                  ARCHIVES.
-                  <Button variant="ghost" size="icon" onClick={() => clearHistory()} className="h-8 w-8 text-orange-500">
-                    <RotateCcw className="h-4 w-4" />
-                  </Button>
-                </SheetTitle>
-                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mt-1">Dernières opérations</p>
-              </SheetHeader>
-              
-              <div className="flex-1 overflow-y-auto space-y-3 pr-2 hide-scrollbar">
-                {history.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-20 text-neutral-300">
-                    <History className="h-10 w-10 mb-2 opacity-20" />
-                    <p className="text-[10px] font-black uppercase tracking-widest">Vide</p>
-                  </div>
-                ) : (
-                  history.map((item) => (
-                    <div key={item.id} className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm space-y-1">
-                      <div className="flex justify-between items-start gap-4">
-                        <p className="text-xs font-bold text-neutral-400 uppercase tracking-tight truncate flex-1">{item.expression}</p>
-                        <span className="text-[8px] font-black text-neutral-300 uppercase">{format(item.timestamp, 'HH:mm')}</span>
-                      </div>
-                      <p className="text-lg font-[1000] tracking-tighter text-orange-600 tabular-nums">= {item.result}</p>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </SheetContent>
-        </Sheet>
-
-        <div className="h-9 px-3 rounded-full bg-white/50 backdrop-blur-md flex items-center justify-center border border-white/60 shadow-sm">
-          <span className="text-[10px] font-black tabular-nums tracking-tighter text-neutral-600">
-            {currentTime || '--:--'}
-          </span>
-        </div>
-      </header>
-
-      {/* Main Content */}
+    <div className="flex flex-col h-full w-full bg-background text-foreground overflow-hidden">
+      {/* Page Content */}
       <main className="flex-1 flex flex-col overflow-hidden relative">
         <AnimatePresence mode="wait">
           {mode === 'calc' ? (
             <motion.div 
               key="calc"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
               className="flex-1 flex flex-col justify-end p-5 gap-6"
             >
               {/* Calc Display */}
@@ -245,10 +179,11 @@ export default function MathLabPage() {
           ) : (
             <motion.div 
               key="lab"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              className="flex-1 overflow-y-auto p-5 space-y-6 hide-scrollbar"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+              className="flex-1 overflow-y-auto p-5 pb-32 space-y-6 hide-scrollbar"
             >
               <section className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-6">
                 <div className="space-y-3">
@@ -258,7 +193,7 @@ export default function MathLabPage() {
                     <Input 
                       value={analysisFunc}
                       onChange={e => setAnalysisFunc(e.target.value)}
-                      className="pl-12 h-14 bg-neutral-50 text-xl font-bold tracking-tight rounded-2xl border-none"
+                      className="pl-12 h-14 bg-neutral-50 text-xl font-bold tracking-tight rounded-2xl border-none focus-visible:ring-2 focus-visible:ring-orange-500/20"
                       placeholder="x^2 + 2x + 1"
                     />
                   </div>
@@ -270,13 +205,17 @@ export default function MathLabPage() {
 
               <AnimatePresence>
                 {analysisResult && (
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }} 
+                    animate={{ opacity: 1, y: 0 }} 
+                    className="space-y-4"
+                  >
                     <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-3">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center"><Tangent className="h-5 w-5" /></div>
                         <h3 className="text-sm font-black uppercase tracking-tight leading-none">Dérivée f'(x)</h3>
                       </div>
-                      <div className="p-4 bg-neutral-50 rounded-2xl">
+                      <div className="p-4 bg-neutral-50 rounded-2xl border border-neutral-100/50">
                         <code className="text-xl font-[1000] tracking-tighter text-orange-600">{analysisResult.derivative}</code>
                       </div>
                     </div>
@@ -288,9 +227,9 @@ export default function MathLabPage() {
                       </div>
                       <div className="grid grid-cols-5 gap-2">
                         {analysisResult.points.map((p, i) => (
-                          <div key={i} className="flex flex-col items-center p-3 bg-neutral-50 rounded-2xl space-y-1">
+                          <div key={i} className="flex flex-col items-center p-3 bg-neutral-50 rounded-2xl space-y-1 border border-neutral-100/30">
                             <span className="text-[9px] font-black text-neutral-300">x={p.x}</span>
-                            <span className={cn("text-sm font-[1000]", p.y > 0 ? "text-emerald-500" : p.y < 0 ? "text-rose-500" : "text-neutral-400")}>
+                            <span className={cn("text-sm font-[1000] tabular-nums", p.y > 0 ? "text-emerald-500" : p.y < 0 ? "text-rose-500" : "text-neutral-400")}>
                               {p.y > 0 ? '+' : p.y < 0 ? '-' : '0'}
                             </span>
                           </div>
@@ -311,7 +250,7 @@ export default function MathLabPage() {
           <button 
             onClick={() => setMode('calc')}
             className={cn(
-              "flex items-center gap-2 h-12 px-5 rounded-full transition-all duration-300",
+              "flex items-center gap-2 h-12 px-5 rounded-full transition-all duration-300 active:scale-95",
               mode === 'calc' ? "bg-orange-500 text-white shadow-lg" : "text-neutral-400 hover:text-neutral-600"
             )}
           >
@@ -322,7 +261,7 @@ export default function MathLabPage() {
           <button 
             onClick={() => setMode('lab')}
             className={cn(
-              "flex items-center gap-2 h-12 px-5 rounded-full transition-all duration-300",
+              "flex items-center gap-2 h-12 px-5 rounded-full transition-all duration-300 active:scale-95",
               mode === 'lab' ? "bg-orange-500 text-white shadow-lg" : "text-neutral-400 hover:text-neutral-600"
             )}
           >
