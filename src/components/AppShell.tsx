@@ -15,8 +15,10 @@ export function AppShell({ children }: AppShellProps) {
       <Header />
       
       {/* Main content area that scrolls below the header */}
-      <main className="relative flex-1 overflow-hidden h-full pt-16">
-        {children}
+      <main className="relative flex-1 overflow-y-auto overflow-x-hidden h-full pt-16">
+        <div className="min-h-full">
+          {children}
+        </div>
       </main>
     </div>
   );

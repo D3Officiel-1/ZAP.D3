@@ -133,7 +133,6 @@ export default function MathLabPage() {
 
   return (
     <div className="flex flex-col h-full w-full bg-background text-foreground overflow-hidden">
-      {/* Page Content */}
       <main className="flex-1 flex flex-col overflow-hidden relative">
         <AnimatePresence mode="wait">
           {mode === 'calc' ? (
@@ -145,7 +144,6 @@ export default function MathLabPage() {
               transition={{ duration: 0.2 }}
               className="flex-1 flex flex-col justify-end p-5 gap-6"
             >
-              {/* Calc Display */}
               <section className="flex flex-col items-end gap-2 px-2">
                 <div className="text-right text-xl font-medium text-neutral-400 tracking-tight h-8 overflow-hidden truncate w-full">
                   {expression || '0'}
@@ -156,7 +154,6 @@ export default function MathLabPage() {
                 </div>
               </section>
 
-              {/* Calc Buttons Grid */}
               <section className="grid grid-cols-4 gap-2.5 bg-white/40 backdrop-blur-2xl p-4 rounded-[2.5rem] border border-white/60 shadow-xl">
                 {calcButtons.map((btn) => (
                   <motion.button
@@ -244,7 +241,6 @@ export default function MathLabPage() {
         </AnimatePresence>
       </main>
 
-      {/* Floating Mode Switcher (Tab Dock) */}
       <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50">
         <nav className="h-16 bg-white/70 backdrop-blur-2xl border border-white/60 shadow-2xl rounded-full px-2 flex items-center gap-2">
           <button 
