@@ -6,16 +6,33 @@ import { Header } from './Header';
 
 interface AppShellProps {
   children: React.ReactNode;
+  className?: string;
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({
+  children,
+  className,
+}: AppShellProps) {
   return (
-    <div className="relative flex flex-col min-h-screen text-neutral-900 transition-all duration-300 bg-background overflow-hidden h-dvh">
-      {/* Native-like Header fixed at the top */}
+    <div
+      className={cn(
+        'relative flex h-dvh min-h-0 flex-col overflow-hidden',
+        'bg-background text-foreground antialiased',
+        'transition-colors duration-200',
+        className,
+      )}
+    >
       <Header />
-      
-      {/* Main content area that scrolls below the header */}
-      <main className="relative flex-1 overflow-y-auto overflow-x-hidden h-full pt-16">
+
+      <main
+        id="main-content"
+        className={cn(
+          'relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto',
+          'overscroll-y-contain scroll-smooth',
+          'pt-16',
+          'pb-[env(safe-area-inset-bottom)]',
+        )}
+      >
         <div className="min-h-full">
           {children}
         </div>
