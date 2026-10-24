@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { 
   Calculator, 
   Variable, 
-  BarChart3, 
+  History, 
   Settings 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -16,18 +16,13 @@ export function NavigationDock() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const handleTabChange = (tab: string) => {
-    switch (tab) {
-      case 'home': router.push('/'); break;
-      case 'analysis': router.push('/analysis'); break;
-      case 'stats': router.push('/stats'); break;
-      case 'settings': router.push('/settings'); break;
-    }
+  const handleTabChange = (path: string) => {
+    router.push(path);
   };
 
   return (
     <nav className={cn(
-      "fixed z-50 ios-glass-strong border-white/40 shadow-2xl transition-all duration-500 ease-in-out flex items-center overflow-visible",
+      "fixed z-50 ios-glass-strong border-white/40 shadow-2xl transition-all duration-500 flex items-center",
       "portrait:bottom-8 portrait:left-6 portrait:right-6 portrait:h-16 portrait:rounded-[32px] portrait:px-2",
       "landscape:right-8 landscape:top-12 landscape:bottom-12 landscape:w-16 landscape:rounded-[32px] landscape:flex-col landscape:py-4"
     )}>
@@ -41,19 +36,19 @@ export function NavigationDock() {
           active={pathname === '/'} 
           icon={Calculator} 
           label="Calcul" 
-          onClick={() => handleTabChange('home')} 
+          onClick={() => handleTabChange('/')} 
         />
         <NavIcon 
           active={pathname === '/analysis'} 
           icon={Variable} 
           label="Labo" 
-          onClick={() => handleTabChange('analysis')}
+          onClick={() => handleTabChange('/analysis')}
         />
       </div>
       
       <div className="flex items-center justify-center shrink-0 portrait:mx-2 landscape:my-2">
         <div className="h-11 w-11 rounded-[16px] orange-gradient flex items-center justify-center shadow-lg border-2 border-white/50">
-          <Sigma className="h-5 w-5 text-white" />
+          <SigmaIcon className="h-5 w-5 text-white" />
         </div>
       </div>
 
@@ -63,27 +58,26 @@ export function NavigationDock() {
         "landscape:flex-col"
       )}>
         <NavIcon 
-          active={pathname === '/stats'} 
-          icon={BarChart3} 
-          label="Stats" 
-          onClick={() => handleTabChange('stats')} 
+          active={pathname === '/history'} 
+          icon={History} 
+          label="Archives" 
+          onClick={() => handleTabChange('/history')} 
         />
         <NavIcon 
           active={pathname === '/settings'} 
           icon={Settings} 
           label="Réglages" 
-          onClick={() => handleTabChange('settings')} 
+          onClick={() => handleTabChange('/settings')} 
         />
       </div>
     </nav>
   );
 }
 
-function Sigma({ className }: { className?: string }) {
+function SigmaIcon({ className }: { className?: string }) {
   return (
     <svg 
       xmlns="http://www.w3.org/2000/svg" 
-      width="24" height="24" 
       viewBox="0 0 24 24" 
       fill="none" 
       stroke="currentColor" 
@@ -111,13 +105,12 @@ function NavIcon({
   return (
     <button 
       onClick={onClick} 
-      aria-label={label}
-      className="relative flex items-center justify-center p-2 transition-all active:scale-95 group flex-1 h-full w-full outline-none"
+      className="relative flex items-center justify-center p-2 transition-all active:scale-90 group flex-1 h-full w-full outline-none"
     >
       <AnimatePresence>
         {active && (
           <motion.div
-            layoutId="nav-indicator-pill"
+            layoutId="nav-pill"
             className={cn(
               "absolute bg-orange-500/10 rounded-2xl z-0",
               "portrait:inset-x-1 portrait:inset-y-2.5",
@@ -127,13 +120,10 @@ function NavIcon({
           />
         )}
       </AnimatePresence>
-
-      <div className="relative z-10 flex flex-col items-center justify-center">
-        <Icon className={cn(
-          "h-6 w-6 transition-all duration-500", 
-          active ? "text-orange-500 stroke-[2.5] scale-110" : "text-neutral-400 group-hover:text-neutral-600"
-        )} />
-      </div>
+      <Icon className={cn(
+        "h-6 w-6 relative z-10 transition-colors duration-300", 
+        active ? "text-orange-500 stroke-[2.5]" : "text-neutral-400"
+      )} />
     </button>
   );
 }

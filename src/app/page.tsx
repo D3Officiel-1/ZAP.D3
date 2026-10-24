@@ -4,18 +4,13 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Calculator, 
-  Delete, 
   Divide, 
   Minus, 
   Plus, 
   X, 
   Equal,
-  RotateCcw,
-  Sigma,
-  Variable
+  Delete
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { evaluate } from 'mathjs';
 import { cn } from '@/lib/utils';
 
@@ -38,7 +33,8 @@ export default function CalculatorPage() {
 
   const calculate = () => {
     try {
-      const res = evaluate(expression.replace('×', '*').replace('÷', '/'));
+      const cleanExpr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+      const res = evaluate(cleanExpr);
       setResult(String(res));
     } catch (e) {
       setResult('Erreur');
@@ -73,40 +69,38 @@ export default function CalculatorPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-md h-full flex flex-col justify-end gap-6 pb-6">
-      {/* Display */}
-      <div className="flex flex-col items-end px-4 space-y-2">
+    <div className="mx-auto max-w-md h-full flex flex-col justify-end gap-6 pb-6 pt-4">
+      <div className="flex flex-col items-end px-6 space-y-2">
         <motion.div 
           layout
-          className="text-neutral-400 text-2xl font-medium tracking-tight overflow-x-auto whitespace-nowrap hide-scrollbar w-full text-right"
+          className="text-neutral-400 text-3xl font-medium tracking-tight overflow-x-auto whitespace-nowrap hide-scrollbar w-full text-right"
         >
           {expression || '0'}
         </motion.div>
         <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
           key={result}
-          className="text-6xl font-[1000] tracking-tighter text-neutral-900 tabular-nums"
+          className="text-7xl font-[1000] tracking-tighter text-neutral-900 tabular-nums"
         >
-          {result ? `= ${result}` : ''}
+          {result ? `${result}` : ''}
         </motion.div>
       </div>
 
-      {/* Grid */}
-      <div className="grid grid-cols-4 gap-3 p-4 bg-white/50 backdrop-blur-3xl rounded-[40px] border border-white/50 shadow-2xl">
+      <div className="grid grid-cols-4 gap-4 p-5 bg-white/40 backdrop-blur-3xl rounded-[48px] border border-white/60 shadow-2xl mx-4">
         {buttons.map((btn, i) => (
           <button
             key={i}
             onClick={btn.action}
             className={cn(
-              "h-16 rounded-[24px] flex items-center justify-center transition-all active:scale-90 text-xl font-bold",
-              btn.type === 'number' && "bg-neutral-50 text-neutral-900 hover:bg-neutral-100",
-              btn.type === 'operator' && "bg-orange-50 text-orange-600 hover:bg-orange-100",
-              btn.type === 'special' && "bg-neutral-100 text-neutral-500 hover:bg-neutral-200",
-              btn.type === 'equal' && "orange-gradient text-white shadow-lg shadow-orange-500/20"
+              "h-16 rounded-[28px] flex items-center justify-center transition-all active:scale-90 text-2xl font-bold",
+              btn.type === 'number' && "bg-white/80 text-neutral-900 shadow-sm",
+              btn.type === 'operator' && "bg-orange-500/10 text-orange-600",
+              btn.type === 'special' && "bg-neutral-100/50 text-neutral-500",
+              btn.type === 'equal' && "orange-gradient text-white shadow-xl shadow-orange-500/20"
             )}
           >
-            {btn.icon ? <btn.icon className="h-6 w-6" /> : btn.label}
+            {btn.icon ? <btn.icon className="h-7 w-7 stroke-[2.5]" /> : btn.label}
           </button>
         ))}
       </div>
