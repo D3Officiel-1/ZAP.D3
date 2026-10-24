@@ -30,6 +30,8 @@ export default function MathLabPage() {
   const [expression, setExpression] = useState('');
   const [calcResult, setCalcResult] = useState('');
   const [error, setError] = useState('');
+  
+  // State pour le Labo
   const [analysisFunc, setAnalysisFunc] = useState('x^2 + 2x + 1');
   const [analysisResult, setAnalysisResult] = useState<{
     derivative: string;
@@ -41,7 +43,7 @@ export default function MathLabPage() {
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
 
-  // --- Calculator Logic ---
+  // --- Logique Calculatrice ---
   const append = useCallback((value: string) => {
     setExpression((prev) => prev + value);
     setError('');
@@ -75,20 +77,32 @@ export default function MathLabPage() {
     }
   }, [expression, addCalculation]);
 
-  // --- Lab Logic ---
+  // --- Logique Labo d'Analyse ---
   const analyze = () => {
     try {
       const d = derivative(analysisFunc, 'x').toString();
       const s = simplify(analysisFunc).toString();
-      const points = [-2, -1, 0, 1, 2].map(x => ({ x, y: Number(evaluate(analysisFunc, { x })) }));
-      setAnalysisResult({ derivative: d, simplified: s, points });
+      
+      // On évalue quelques points pour donner un aperçu des signes
+      const points = [-2, -1, 0, 1, 2].map(x => ({
+        x,
+        y: Number(evaluate(analysisFunc, { x }))
+      }));
+
+      setAnalysisResult({
+        derivative: d,
+        simplified: s,
+        points
+      });
+
       addCalculation(analysisFunc, d, 'analysis');
       toast({ title: "Analyse terminée" });
-    } catch {
-      toast({ variant: 'destructive', title: "Erreur de syntaxe" });
+    } catch (e) {
+      toast({ variant: 'destructive', title: "Erreur de syntaxe", description: "Vérifiez votre fonction." });
     }
   };
 
+  // Gestion des touches clavier
   useEffect(() => {
     if (mode !== 'calc') return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -133,6 +147,7 @@ export default function MathLabPage() {
 
   return (
     <div className="flex flex-col h-full w-full bg-background text-foreground overflow-hidden">
+      {/* Contenu principal adaptatif */}
       <main className="flex-1 flex flex-col overflow-hidden relative">
         <AnimatePresence mode="wait">
           {mode === 'calc' ? (
@@ -144,6 +159,7 @@ export default function MathLabPage() {
               transition={{ duration: 0.2 }}
               className="flex-1 flex flex-col justify-end p-5 gap-6"
             >
+              {/* Écran Calculatrice */}
               <section className="flex flex-col items-end gap-2 px-2">
                 <div className="text-right text-xl font-medium text-neutral-400 tracking-tight h-8 overflow-hidden truncate w-full">
                   {expression || '0'}
@@ -154,6 +170,7 @@ export default function MathLabPage() {
                 </div>
               </section>
 
+              {/* Pavé Numérique */}
               <section className="grid grid-cols-4 gap-2.5 bg-white/40 backdrop-blur-2xl p-4 rounded-[2.5rem] border border-white/60 shadow-xl">
                 {calcButtons.map((btn) => (
                   <motion.button
@@ -182,6 +199,7 @@ export default function MathLabPage() {
               transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
               className="flex-1 overflow-y-auto p-5 pb-32 space-y-6 hide-scrollbar"
             >
+              {/* Module Analyse Labo */}
               <section className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-6">
                 <div className="space-y-3">
                   <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Expression f(x)</label>
@@ -207,26 +225,37 @@ export default function MathLabPage() {
                     animate={{ opacity: 1, y: 0 }} 
                     className="space-y-4"
                   >
+                    {/* Carte Dérivée */}
                     <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center"><Tangent className="h-5 w-5" /></div>
+                        <div className="h-10 w-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
+                          <Tangent className="h-5 w-5" />
+                        </div>
                         <h3 className="text-sm font-black uppercase tracking-tight leading-none">Dérivée f'(x)</h3>
                       </div>
                       <div className="p-4 bg-neutral-50 rounded-2xl border border-neutral-100/50">
-                        <code className="text-xl font-[1000] tracking-tighter text-orange-600">{analysisResult.derivative}</code>
+                        <code className="text-xl font-[1000] tracking-tighter text-orange-600">
+                          {analysisResult.derivative}
+                        </code>
                       </div>
                     </div>
 
+                    {/* Carte Signes */}
                     <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-4">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center"><BarChart2 className="h-5 w-5" /></div>
+                        <div className="h-10 w-10 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
+                          <BarChart2 className="h-5 w-5" />
+                        </div>
                         <h3 className="text-sm font-black uppercase tracking-tight leading-none">Signes locaux</h3>
                       </div>
                       <div className="grid grid-cols-5 gap-2">
                         {analysisResult.points.map((p, i) => (
                           <div key={i} className="flex flex-col items-center p-3 bg-neutral-50 rounded-2xl space-y-1 border border-neutral-100/30">
                             <span className="text-[9px] font-black text-neutral-300">x={p.x}</span>
-                            <span className={cn("text-sm font-[1000] tabular-nums", p.y > 0 ? "text-emerald-500" : p.y < 0 ? "text-rose-500" : "text-neutral-400")}>
+                            <span className={cn(
+                              "text-sm font-[1000] tabular-nums",
+                              p.y > 0 ? "text-emerald-500" : p.y < 0 ? "text-rose-500" : "text-neutral-400"
+                            )}>
                               {p.y > 0 ? '+' : p.y < 0 ? '-' : '0'}
                             </span>
                           </div>
@@ -241,6 +270,7 @@ export default function MathLabPage() {
         </AnimatePresence>
       </main>
 
+      {/* Navigation de Mode (Dock) */}
       <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50">
         <nav className="h-16 bg-white/70 backdrop-blur-2xl border border-white/60 shadow-2xl rounded-full px-2 flex items-center gap-2">
           <button 
