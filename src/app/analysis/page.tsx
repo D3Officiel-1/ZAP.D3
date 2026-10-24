@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Variable, 
   Tangent, 
-  ArrowRightLeft, 
   BarChart2, 
   Sparkles,
   Info
@@ -16,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { derivative, simplify, evaluate } from 'mathjs';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { useMathHistory } from '@/lib/math-store';
 
 export default function AnalysisPage() {
   const [func, setFunc] = useState('x^2 + 2x + 1');
@@ -25,13 +25,13 @@ export default function AnalysisPage() {
     points: { x: number; y: number }[];
   } | null>(null);
   const { toast } = useToast();
+  const { addCalculation } = useMathHistory();
 
   const analyze = () => {
     try {
       const d = derivative(func, 'x').toString();
       const s = simplify(func).toString();
       
-      // Calculate some points for "Tableau de signe" logic
       const points = [-2, -1, 0, 1, 2].map(x => ({
         x,
         y: Number(evaluate(func, { x }))
@@ -42,6 +42,8 @@ export default function AnalysisPage() {
         simplified: s,
         points
       });
+
+      addCalculation(func, d, 'analysis');
       toast({ title: "Analyse terminée" });
     } catch (e) {
       toast({ variant: 'destructive', title: "Erreur de syntaxe", description: "Vérifiez votre fonction." });
@@ -49,13 +51,12 @@ export default function AnalysisPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8 pt-4 pb-32">
+    <div className="mx-auto max-w-2xl space-y-8 pt-4 pb-32 px-4">
       <header className="flex flex-col space-y-1">
         <h1 className="text-3xl font-[1000] tracking-tighter text-neutral-900">Labo de Fonctions<span className="text-orange-500">.</span></h1>
         <p className="text-sm font-medium text-neutral-400 uppercase tracking-widest">Analyse symbolique f(x)</p>
       </header>
 
-      {/* Input Section */}
       <section className="bg-white rounded-[32px] border border-neutral-100 p-6 shadow-sm space-y-6">
         <div className="space-y-3">
           <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Expression f(x)</label>
@@ -75,7 +76,6 @@ export default function AnalysisPage() {
         </Button>
       </section>
 
-      {/* Results Section */}
       <AnimatePresence>
         {result && (
           <motion.div 
@@ -83,7 +83,6 @@ export default function AnalysisPage() {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-6"
           >
-            {/* Derivative Card */}
             <div className="bg-white rounded-[32px] border border-neutral-100 p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
@@ -99,7 +98,6 @@ export default function AnalysisPage() {
               </div>
             </div>
 
-            {/* Sign Table Simulation */}
             <div className="bg-white rounded-[32px] border border-neutral-100 p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
@@ -126,7 +124,6 @@ export default function AnalysisPage() {
               </div>
             </div>
 
-            {/* Info */}
             <div className="p-4 bg-blue-50/50 rounded-2xl border border-blue-100 flex items-start gap-3">
               <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
               <p className="text-[10px] font-medium text-blue-600 leading-relaxed uppercase tracking-wider">
