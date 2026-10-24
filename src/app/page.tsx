@@ -256,7 +256,7 @@ export default function MathLabPage() {
   // ─────────────────────────────────────────────
 
   return (
-    <div className="relative flex min-h-full flex-col">
+    <div className="math-lab-page relative flex min-h-full flex-col">
       <main className="flex flex-1 flex-col">
         <AnimatePresence mode="wait" initial={false}>
           {mode === 'calc' ? (
@@ -266,9 +266,19 @@ export default function MathLabPage() {
               animate={{ opacity: 1, scale: 1 }}
               exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="flex min-h-[calc(100dvh-10rem)] flex-1 flex-col justify-end gap-6 p-5 sm:p-6"
+              className="math-calc-layout flex min-h-[calc(100dvh-9rem)] flex-1 flex-col justify-end gap-4 px-3 pb-6 pt-4 sm:px-5"
             >
-              <section className="flex flex-col items-end gap-2 px-2">
+              <header className="math-calc-heading hidden landscape:flex items-center gap-3 px-2">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-500">
+                  <Calculator className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h1 className="text-lg font-bold tracking-tight">Calculatrice</h1>
+                  <p className="text-xs text-muted-foreground">Scientifique</p>
+                </div>
+              </header>
+
+              <section className="math-calc-display flex flex-col items-end gap-2 px-2">
                 <div className="text-right text-xl font-medium text-neutral-400 tracking-tight h-8 overflow-hidden truncate w-full tabular-nums">
                   {expression || '0'}
                 </div>
@@ -278,7 +288,7 @@ export default function MathLabPage() {
                 </div>
               </section>
 
-              <section className="grid grid-cols-4 gap-2.5 bg-white/40 backdrop-blur-2xl p-4 rounded-[2.5rem] border border-white/60 shadow-xl">
+              <section className="math-calc-keypad grid grid-cols-4 gap-2.5 bg-white/40 backdrop-blur-2xl p-4 rounded-[2.5rem] border border-white/60 shadow-xl">
                 {calcButtons.map((btn) => (
                   <motion.button
                     key={btn.label}
@@ -296,6 +306,10 @@ export default function MathLabPage() {
                   </motion.button>
                 ))}
               </section>
+              
+              <p className="math-calc-hint text-center text-xs text-muted-foreground">
+                Entrée pour calculer · Échap pour effacer
+              </p>
             </motion.section>
           ) : (
             <motion.section
@@ -306,76 +320,82 @@ export default function MathLabPage() {
               transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
               className="flex-1 overflow-y-auto p-5 pb-32 space-y-6 hide-scrollbar"
             >
-              <header className="flex items-center gap-3 px-2">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-500">
-                  <Variable className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <h1 className="text-lg font-bold tracking-tight">Laboratoire</h1>
-                  <p className="text-xs text-muted-foreground">Analyse de fonction f(x)</p>
-                </div>
-              </header>
+              <div className="math-lab-layout">
+                <div className="space-y-6">
+                  <header className="flex items-center gap-3 px-2">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-500">
+                      <Variable className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h1 className="text-lg font-bold tracking-tight">Laboratoire</h1>
+                      <p className="text-xs text-muted-foreground">Etude de f(x)</p>
+                    </div>
+                  </header>
 
-              <section className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-6">
-                <div className="space-y-3">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Expression f(x)</label>
-                  <div className="relative">
-                    <Variable className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-orange-500" />
-                    <Input 
-                      value={analysisFunc}
-                      onChange={e => setAnalysisFunc(e.target.value)}
-                      className="pl-12 h-14 bg-neutral-50 text-xl font-bold tracking-tight rounded-2xl border-none focus-visible:ring-2 focus-visible:ring-orange-500/20"
-                      placeholder="x^2 + 2*x + 1"
-                    />
-                  </div>
-                </div>
-                <Button onClick={analyze} className="w-full h-14 rounded-2xl orange-gradient text-sm font-black uppercase tracking-widest shadow-xl">
-                  <Sparkles className="mr-2 h-4 w-4" /> {isAnalyzing ? 'Analyse...' : 'Analyser la fonction'}
-                </Button>
-                {analysisError && <p className="text-xs text-red-500 font-bold px-2">{analysisError}</p>}
-              </section>
-
-              <AnimatePresence>
-                {analysisResult && (
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-                    <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-3">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
-                          <Tangent className="h-5 w-5" />
-                        </div>
-                        <h3 className="text-sm font-black uppercase tracking-tight leading-none">Dérivée f'(x)</h3>
-                      </div>
-                      <div className="p-4 bg-neutral-50 rounded-2xl border border-neutral-100/50 overflow-x-auto">
-                        <code className="text-xl font-[1000] tracking-tighter text-orange-600 whitespace-nowrap">
-                          {analysisResult.derivative}
-                        </code>
+                  <section className="math-lab-input bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-6">
+                    <div className="space-y-3">
+                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Expression f(x)</label>
+                      <div className="relative">
+                        <Variable className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-orange-500" />
+                        <Input 
+                          value={analysisFunc}
+                          onChange={e => setAnalysisFunc(e.target.value)}
+                          className="pl-12 h-14 bg-neutral-50 text-xl font-bold tracking-tight rounded-2xl border-none focus-visible:ring-2 focus-visible:ring-orange-500/20"
+                          placeholder="x^2 + 2*x + 1"
+                        />
                       </div>
                     </div>
+                    <Button onClick={analyze} className="w-full h-14 rounded-2xl orange-gradient text-sm font-black uppercase tracking-widest shadow-xl">
+                      <Sparkles className="mr-2 h-4 w-4" /> {isAnalyzing ? 'Analyse...' : 'Analyser la fonction'}
+                    </Button>
+                    {analysisError && <p className="text-xs text-red-500 font-bold px-2">{analysisError}</p>}
+                  </section>
+                </div>
 
-                    <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-4">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
-                          <History className="h-5 w-5" />
-                        </div>
-                        <h3 className="text-sm font-black uppercase tracking-tight leading-none">Signes locaux</h3>
-                      </div>
-                      <div className="grid grid-cols-5 gap-2">
-                        {analysisResult.points.map((p, i) => (
-                          <div key={i} className="flex flex-col items-center p-3 bg-neutral-50 rounded-2xl space-y-1 border border-neutral-100/30">
-                            <span className="text-[9px] font-black text-neutral-300">x={p.x}</span>
-                            <span className={cn(
-                              "text-sm font-[1000] tabular-nums",
-                              p.sign > 0 ? "text-emerald-500" : p.sign < 0 ? "text-rose-500" : "text-neutral-400"
-                            )}>
-                              {getSignLabel(p.sign)}
-                            </span>
+                <div className="math-lab-results">
+                  <AnimatePresence>
+                    {analysisResult && (
+                      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+                        <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-3">
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
+                              <Tangent className="h-5 w-5" />
+                            </div>
+                            <h3 className="text-sm font-black uppercase tracking-tight leading-none">Dérivée f'(x)</h3>
                           </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                          <div className="p-4 bg-neutral-50 rounded-2xl border border-neutral-100/50 overflow-x-auto">
+                            <code className="text-xl font-[1000] tracking-tighter text-orange-600 whitespace-nowrap">
+                              {analysisResult.derivative}
+                            </code>
+                          </div>
+                        </div>
+
+                        <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-4">
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
+                              <History className="h-5 w-5" />
+                            </div>
+                            <h3 className="text-sm font-black uppercase tracking-tight leading-none">Signes locaux</h3>
+                          </div>
+                          <div className="grid grid-cols-5 gap-2">
+                            {analysisResult.points.map((p, i) => (
+                              <div key={i} className="flex flex-col items-center p-3 bg-neutral-50 rounded-2xl space-y-1 border border-neutral-100/30">
+                                <span className="text-[9px] font-black text-neutral-300">x={p.x}</span>
+                                <span className={cn(
+                                  "text-sm font-[1000] tabular-nums",
+                                  p.sign > 0 ? "text-emerald-500" : p.sign < 0 ? "text-rose-500" : "text-neutral-400"
+                                )}>
+                                  {getSignLabel(p.sign)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
             </motion.section>
           )}
         </AnimatePresence>

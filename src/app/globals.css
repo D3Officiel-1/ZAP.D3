@@ -302,6 +302,174 @@
 }
 
 /* =========================================================
+   D3 MATH LAB — Disposition adaptative
+   ========================================================= */
+
+.math-lab-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.math-calc-layout {
+  min-width: 0;
+}
+
+.math-calc-display {
+  min-width: 0;
+}
+
+.math-calc-keypad {
+  min-width: 0;
+}
+
+.math-calc-keypad button {
+  min-width: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Écrans en paysage : écran à gauche, touches à droite */
+@media (orientation: landscape) and (min-width: 640px) {
+  .math-calc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(300px, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "heading keypad"
+      "display keypad"
+      "hint keypad";
+    align-items: center;
+    align-content: center;
+    gap: 0.5rem 1.25rem;
+    min-height: calc(100dvh - 4rem);
+    padding: 0.75rem 1.25rem 5.5rem;
+  }
+
+  .math-calc-heading {
+    grid-area: heading;
+    align-self: end;
+  }
+
+  .math-calc-display {
+    grid-area: display;
+    align-self: center;
+    overflow: hidden;
+    padding: 0.5rem;
+  }
+
+  .math-calc-display > div:first-child {
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: clamp(1rem, 2.2vw, 1.5rem);
+  }
+
+  .math-calc-display > div:nth-child(2) {
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
+    min-height: 0;
+  }
+
+  .math-calc-keypad {
+    grid-area: keypad;
+    align-self: center;
+    width: 100%;
+    max-width: 540px;
+    justify-self: center;
+    gap: 0.4rem;
+    padding: 0.65rem;
+    border-radius: 1.5rem;
+  }
+
+  .math-calc-keypad button {
+    height: clamp(2.5rem, 10dvh, 3.5rem);
+    border-radius: 1rem;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+  }
+
+  .math-calc-keypad button svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .math-calc-hint {
+    grid-area: hint;
+    align-self: start;
+    font-size: 0.7rem;
+  }
+}
+
+/* Petits téléphones en paysage */
+@media (orientation: landscape) and (max-height: 500px) {
+  .math-calc-layout {
+    gap: 0.25rem 0.75rem;
+    padding: 0.4rem 0.75rem 4.5rem;
+  }
+
+  .math-calc-heading {
+    gap: 0.5rem;
+  }
+
+  .math-calc-heading > div:first-child {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.75rem;
+  }
+
+  .math-calc-heading h1 {
+    font-size: 0.9rem;
+  }
+
+  .math-calc-heading p {
+    font-size: 0.65rem;
+  }
+
+  .math-calc-display {
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+
+  .math-calc-keypad {
+    gap: 0.3rem;
+    padding: 0.5rem;
+  }
+
+  .math-calc-keypad button {
+    height: clamp(2rem, 8.5dvh, 2.65rem);
+    border-radius: 0.75rem;
+  }
+
+  .math-calc-hint {
+    display: none;
+  }
+}
+
+/* Laboratoire : deux colonnes en paysage */
+@media (orientation: landscape) and (min-width: 800px) {
+  .math-lab-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .math-lab-input {
+    position: sticky;
+    top: 0.75rem;
+  }
+}
+
+/* Accessibilité : limiter les animations */
+@media (prefers-reduced-motion: reduce) {
+  .math-lab-page *,
+  .math-lab-page *::before,
+  .math-lab-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
    CONFIDENTIALITÉ
    ========================================================= */
 
@@ -365,33 +533,10 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 @media (max-width: 640px) {
   .glass-surface,
   .ios-glass {
     -webkit-backdrop-filter: saturate(140%) blur(12px);
     backdrop-filter: saturate(140%) blur(12px);
-  }
-}
-
-@media (prefers-contrast: more) {
-  :root {
-    --border: 240 6% 75%;
-    --muted-foreground: 240 5% 30%;
-  }
-
-  .dark {
-    --border: 240 4% 32%;
-    --muted-foreground: 240 5% 80%;
   }
 }
