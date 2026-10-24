@@ -1,22 +1,32 @@
 'use client';
+/**
+ * @fileOverview Page principale de D3 MATH LAB (SPA).
+ * Centralise la calculatrice scientifique et le laboratoire d'analyse de fonctions.
+ */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from 'framer-motion';
+import {
+  Calculator,
   Delete,
   Divide,
+  Equal,
+  History,
   Minus,
   Plus,
-  X,
-  Equal,
   RotateCcw,
-  Calculator,
-  Variable,
   Sparkles,
   Tangent,
-  BarChart2,
+  Variable,
+  X,
+  type LucideIcon,
 } from 'lucide-react';
-import { evaluate, derivative, simplify } from 'mathjs';
+import { derivative, evaluate, simplify } from 'mathjs';
+
 import { cn } from '@/lib/utils';
 import { useMathHistory } from '@/lib/math-store';
 import { Button } from '@/components/ui/button';
@@ -24,28 +34,94 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 
 type Mode = 'calc' | 'lab';
+type ButtonType = 'number' | 'operator' | 'special' | 'equal';
+
+interface CalculatorButton {
+  label: string;
+  action: () => void;
+  type: ButtonType;
+  icon?: LucideIcon;
+  ariaLabel?: string;
+}
+
+interface AnalysisPoint {
+  x: number;
+  y: number;
+  sign: -1 | 0 | 1;
+}
+
+interface AnalysisResult {
+  derivative: string;
+  simplified: string;
+  points: AnalysisPoint[];
+}
+
+const TEST_POINTS = [-2, -1, 0, 1, 2] as const;
+const MAX_EXPRESSION_LENGTH = 200;
+
+function formatNumber(value: number): string {
+  if (!Number.isFinite(value)) {
+    return String(value);
+  }
+
+  const rounded = Number(value.toPrecision(12));
+
+  return rounded.toLocaleString('fr-FR', {
+    maximumFractionDigits: 10,
+    useGrouping: false,
+  });
+}
+
+function evaluateNumericExpression(expression: string): number {
+  const cleanExpr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+  const value: unknown = evaluate(cleanExpr);
+
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error('Le résultat n’est pas un nombre réel fini.');
+  }
+
+  return value;
+}
+
+function getSign(value: number): -1 | 0 | 1 {
+  if (value > 0) return 1;
+  if (value < 0) return -1;
+  return 0;
+}
+
+function getSignLabel(sign: -1 | 0 | 1): string {
+  if (sign > 0) return '+';
+  if (sign < 0) return '−';
+  return '0';
+}
 
 export default function MathLabPage() {
   const [mode, setMode] = useState<Mode>('calc');
+
+  // État Calculatrice
   const [expression, setExpression] = useState('');
   const [calcResult, setCalcResult] = useState('');
   const [error, setError] = useState('');
-  
-  // State pour le Labo
-  const [analysisFunc, setAnalysisFunc] = useState('x^2 + 2x + 1');
-  const [analysisResult, setAnalysisResult] = useState<{
-    derivative: string;
-    simplified: string;
-    points: { x: number; y: number }[];
-  } | null>(null);
+
+  // État Laboratoire
+  const [analysisFunc, setAnalysisFunc] = useState('x^2 + 2*x + 1');
+  const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
+  const [analysisError, setAnalysisError] = useState('');
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const { addCalculation } = useMathHistory();
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
 
-  // --- Logique Calculatrice ---
+  // ─────────────────────────────────────────────
+  // Logique Calculatrice
+  // ─────────────────────────────────────────────
+
   const append = useCallback((value: string) => {
-    setExpression((prev) => prev + value);
+    setExpression((previous) => {
+      if (previous.length >= MAX_EXPRESSION_LENGTH) return previous;
+      return previous + value;
+    });
     setError('');
   }, []);
 
@@ -56,73 +132,56 @@ export default function MathLabPage() {
   }, []);
 
   const backspace = useCallback(() => {
-    setExpression((prev) => prev.slice(0, -1));
+    setExpression((previous) => previous.slice(0, -1));
     setError('');
   }, []);
 
   const calculate = useCallback(() => {
-    if (!expression.trim()) return;
+    if (!expression.trim()) {
+      setError('Saisis une expression.');
+      return;
+    }
+
     try {
-      const cleanExpr = expression.replace(/×/g, '*').replace(/÷/g, '/');
-      const value = evaluate(cleanExpr);
-      const finalResult = typeof value === 'number' 
-        ? Number(value.toPrecision(12)).toLocaleString('fr-FR', { maximumFractionDigits: 10, useGrouping: false })
-        : String(value);
-      
+      const value = evaluateNumericExpression(expression);
+      const finalResult = formatNumber(value);
+
       setCalcResult(finalResult);
-      addCalculation(expression, finalResult, 'basic');
       setError('');
+      addCalculation(expression, finalResult, 'basic');
     } catch {
       setError('Invalide');
     }
   }, [expression, addCalculation]);
 
-  // --- Logique Labo d'Analyse ---
-  const analyze = () => {
-    try {
-      const d = derivative(analysisFunc, 'x').toString();
-      const s = simplify(analysisFunc).toString();
-      
-      // On évalue quelques points pour donner un aperçu des signes
-      const points = [-2, -1, 0, 1, 2].map(x => ({
-        x,
-        y: Number(evaluate(analysisFunc, { x }))
-      }));
-
-      setAnalysisResult({
-        derivative: d,
-        simplified: s,
-        points
-      });
-
-      addCalculation(analysisFunc, d, 'analysis');
-      toast({ title: "Analyse terminée" });
-    } catch (e) {
-      toast({ variant: 'destructive', title: "Erreur de syntaxe", description: "Vérifiez votre fonction." });
-    }
-  };
-
-  // Gestion des touches clavier
+  // Gestion du clavier physique
   useEffect(() => {
     if (mode !== 'calc') return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (/^[0-9]$/.test(e.key)) append(e.key);
-      else if (['.', ','].includes(e.key)) append('.');
-      else if (e.key === '+') append('+');
-      else if (e.key === '-') append('-');
-      else if (e.key === '*') append('×');
-      else if (e.key === '/') { e.preventDefault(); append('÷'); }
-      else if (['(', ')'].includes(e.key)) append(e.key);
-      else if (['Enter', '='].includes(e.key)) { e.preventDefault(); calculate(); }
-      else if (e.key === 'Backspace') backspace();
-      else if (['Escape', 'Delete'].includes(e.key)) clearCalc();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
+        return;
+      }
+
+      if (/^[0-9]$/.test(event.key)) append(event.key);
+      else if (event.key === '.' || event.key === ',') append('.');
+      else if (['+', '-'].includes(event.key)) append(event.key);
+      else if (event.key === '*') append('×');
+      else if (event.key === '/') { event.preventDefault(); append('÷'); }
+      else if (event.key === '(' || event.key === ')') append(event.key);
+      else if (event.key === 'Enter' || event.key === '=') { event.preventDefault(); calculate(); }
+      else if (event.key === 'Backspace') backspace();
+      else if (event.key === 'Escape' || event.key === 'Delete') clearCalc();
     };
+
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mode, append, calculate, backspace, clearCalc]);
 
-  const calcButtons = [
+  const calcButtons: CalculatorButton[] = [
     { label: 'C', action: clearCalc, type: 'special', icon: RotateCcw },
     { label: '(', action: () => append('('), type: 'special' },
     { label: ')', action: () => append(')'), type: 'special' },
@@ -145,32 +204,80 @@ export default function MathLabPage() {
     { label: '=', action: calculate, type: 'equal', icon: Equal },
   ];
 
+  // ─────────────────────────────────────────────
+  // Logique Laboratoire
+  // ─────────────────────────────────────────────
+
+  const analyze = useCallback(() => {
+    const source = analysisFunc.trim();
+    if (!source) {
+      setAnalysisError('Saisis une fonction de x.');
+      setAnalysisResult(null);
+      return;
+    }
+
+    setIsAnalyzing(true);
+    setAnalysisError('');
+
+    try {
+      const simplified = simplify(source).toString();
+      const derived = derivative(source, 'x').toString();
+
+      const points: AnalysisPoint[] = TEST_POINTS.map((x) => {
+        const value: unknown = evaluate(simplified, { x });
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+          throw new Error(`Non défini pour x = ${x}`);
+        }
+        return { x, y: value, sign: getSign(value) };
+      });
+
+      setAnalysisResult({ derivative: derived, simplified, points });
+      addCalculation(`f(x) = ${source}`, `f'(x) = ${derived}`, 'analysis');
+
+      toast({
+        title: 'Analyse terminée',
+        description: 'La dérivée et les signes locaux ont été calculés.',
+      });
+    } catch {
+      setAnalysisResult(null);
+      setAnalysisError('Impossible d’analyser cette fonction. Vérifie la syntaxe.');
+      toast({
+        variant: 'destructive',
+        title: 'Erreur d’analyse',
+        description: 'Vérifie l’expression mathématique saisie.',
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  }, [analysisFunc, addCalculation, toast]);
+
+  // ─────────────────────────────────────────────
+  // Rendu
+  // ─────────────────────────────────────────────
+
   return (
-    <div className="flex flex-col h-full w-full bg-background text-foreground overflow-hidden">
-      {/* Contenu principal adaptatif */}
-      <main className="flex-1 flex flex-col overflow-hidden relative">
-        <AnimatePresence mode="wait">
+    <div className="relative flex min-h-full flex-col">
+      <main className="flex flex-1 flex-col">
+        <AnimatePresence mode="wait" initial={false}>
           {mode === 'calc' ? (
-            <motion.div 
-              key="calc"
-              initial={{ opacity: 0, scale: 0.98 }}
+            <motion.section
+              key="calculator"
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
+              exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="flex-1 flex flex-col justify-end p-5 gap-6"
+              className="flex min-h-[calc(100dvh-10rem)] flex-1 flex-col justify-end gap-6 p-5 sm:p-6"
             >
-              {/* Écran Calculatrice */}
               <section className="flex flex-col items-end gap-2 px-2">
-                <div className="text-right text-xl font-medium text-neutral-400 tracking-tight h-8 overflow-hidden truncate w-full">
+                <div className="text-right text-xl font-medium text-neutral-400 tracking-tight h-8 overflow-hidden truncate w-full tabular-nums">
                   {expression || '0'}
                 </div>
-                <div className="text-right text-5xl font-[1000] tracking-tighter text-neutral-900 break-all min-h-[60px]">
+                <div className="text-right text-5xl font-[1000] tracking-tighter text-neutral-900 break-all min-h-[60px] tabular-nums">
                   {calcResult && <span className="text-orange-500 mr-2">=</span>}
-                  {calcResult || (error ? <span className="text-red-500 text-sm">{error}</span> : '0')}
+                  {calcResult || (error ? <span className="text-red-500 text-sm font-bold uppercase tracking-widest">{error}</span> : '0')}
                 </div>
               </section>
 
-              {/* Pavé Numérique */}
               <section className="grid grid-cols-4 gap-2.5 bg-white/40 backdrop-blur-2xl p-4 rounded-[2.5rem] border border-white/60 shadow-xl">
                 {calcButtons.map((btn) => (
                   <motion.button
@@ -189,17 +296,26 @@ export default function MathLabPage() {
                   </motion.button>
                 ))}
               </section>
-            </motion.div>
+            </motion.section>
           ) : (
-            <motion.div 
-              key="lab"
-              initial={{ opacity: 0, y: 20 }}
+            <motion.section
+              key="laboratory"
+              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: 20 }}
               transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
               className="flex-1 overflow-y-auto p-5 pb-32 space-y-6 hide-scrollbar"
             >
-              {/* Module Analyse Labo */}
+              <header className="flex items-center gap-3 px-2">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-500">
+                  <Variable className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h1 className="text-lg font-bold tracking-tight">Laboratoire</h1>
+                  <p className="text-xs text-muted-foreground">Analyse de fonction f(x)</p>
+                </div>
+              </header>
+
               <section className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-6">
                 <div className="space-y-3">
                   <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Expression f(x)</label>
@@ -209,23 +325,19 @@ export default function MathLabPage() {
                       value={analysisFunc}
                       onChange={e => setAnalysisFunc(e.target.value)}
                       className="pl-12 h-14 bg-neutral-50 text-xl font-bold tracking-tight rounded-2xl border-none focus-visible:ring-2 focus-visible:ring-orange-500/20"
-                      placeholder="x^2 + 2x + 1"
+                      placeholder="x^2 + 2*x + 1"
                     />
                   </div>
                 </div>
                 <Button onClick={analyze} className="w-full h-14 rounded-2xl orange-gradient text-sm font-black uppercase tracking-widest shadow-xl">
-                  <Sparkles className="mr-2 h-4 w-4" /> Analyser la fonction
+                  <Sparkles className="mr-2 h-4 w-4" /> {isAnalyzing ? 'Analyse...' : 'Analyser la fonction'}
                 </Button>
+                {analysisError && <p className="text-xs text-red-500 font-bold px-2">{analysisError}</p>}
               </section>
 
               <AnimatePresence>
                 {analysisResult && (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 20 }} 
-                    animate={{ opacity: 1, y: 0 }} 
-                    className="space-y-4"
-                  >
-                    {/* Carte Dérivée */}
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
                     <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-3">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
@@ -233,18 +345,17 @@ export default function MathLabPage() {
                         </div>
                         <h3 className="text-sm font-black uppercase tracking-tight leading-none">Dérivée f'(x)</h3>
                       </div>
-                      <div className="p-4 bg-neutral-50 rounded-2xl border border-neutral-100/50">
-                        <code className="text-xl font-[1000] tracking-tighter text-orange-600">
+                      <div className="p-4 bg-neutral-50 rounded-2xl border border-neutral-100/50 overflow-x-auto">
+                        <code className="text-xl font-[1000] tracking-tighter text-orange-600 whitespace-nowrap">
                           {analysisResult.derivative}
                         </code>
                       </div>
                     </div>
 
-                    {/* Carte Signes */}
                     <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-4">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
-                          <BarChart2 className="h-5 w-5" />
+                          <History className="h-5 w-5" />
                         </div>
                         <h3 className="text-sm font-black uppercase tracking-tight leading-none">Signes locaux</h3>
                       </div>
@@ -254,9 +365,9 @@ export default function MathLabPage() {
                             <span className="text-[9px] font-black text-neutral-300">x={p.x}</span>
                             <span className={cn(
                               "text-sm font-[1000] tabular-nums",
-                              p.y > 0 ? "text-emerald-500" : p.y < 0 ? "text-rose-500" : "text-neutral-400"
+                              p.sign > 0 ? "text-emerald-500" : p.sign < 0 ? "text-rose-500" : "text-neutral-400"
                             )}>
-                              {p.y > 0 ? '+' : p.y < 0 ? '-' : '0'}
+                              {getSignLabel(p.sign)}
                             </span>
                           </div>
                         ))}
@@ -265,12 +376,11 @@ export default function MathLabPage() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </motion.div>
+            </motion.section>
           )}
         </AnimatePresence>
       </main>
 
-      {/* Navigation de Mode (Dock) */}
       <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50">
         <nav className="h-16 bg-white/70 backdrop-blur-2xl border border-white/60 shadow-2xl rounded-full px-2 flex items-center gap-2">
           <button 
