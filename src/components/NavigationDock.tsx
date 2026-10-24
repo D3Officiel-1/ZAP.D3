@@ -1,40 +1,29 @@
+
 'use client';
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePathname, useRouter } from 'next/navigation';
 import { 
-  Home, 
-  History, 
-  LayoutGrid, 
+  Calculator, 
+  Variable, 
+  BarChart3, 
   Settings 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { AddGoalDialog } from './AddGoalDialog';
-import { useSavingsGoals } from '@/lib/savings-store';
 
 export function NavigationDock() {
   const pathname = usePathname();
   const router = useRouter();
-  const { addGoal, transactions, isLoaded } = useSavingsGoals();
-
-  // Ne pas afficher sur les pages de détails d'objectifs
-  if (pathname?.startsWith('/goal/')) return null;
 
   const handleTabChange = (tab: string) => {
     switch (tab) {
       case 'home': router.push('/'); break;
-      case 'history': router.push('/history'); break;
+      case 'analysis': router.push('/analysis'); break;
       case 'stats': router.push('/stats'); break;
       case 'settings': router.push('/settings'); break;
     }
   };
-
-  // Détection de l'activité récente (dernières 24h) pour le badge de notification
-  const hasRecentActivity = isLoaded && transactions.some(t => {
-    const oneDay = 24 * 60 * 60 * 1000;
-    return Date.now() - t.timestamp < oneDay;
-  });
 
   return (
     <nav className={cn(
@@ -50,21 +39,22 @@ export function NavigationDock() {
       )}>
         <NavIcon 
           active={pathname === '/'} 
-          icon={Home} 
-          label="Accueil" 
+          icon={Calculator} 
+          label="Calcul" 
           onClick={() => handleTabChange('home')} 
         />
         <NavIcon 
-          active={pathname === '/history'} 
-          icon={History} 
-          label="Archives" 
-          onClick={() => handleTabChange('history')}
-          hasNotification={hasRecentActivity}
+          active={pathname === '/analysis'} 
+          icon={Variable} 
+          label="Labo" 
+          onClick={() => handleTabChange('analysis')}
         />
       </div>
       
       <div className="flex items-center justify-center shrink-0 portrait:mx-2 landscape:my-2">
-        <AddGoalDialog onAddGoal={addGoal} />
+        <div className="h-11 w-11 rounded-[16px] orange-gradient flex items-center justify-center shadow-lg border-2 border-white/50">
+          <Sigma className="h-5 w-5 text-white" />
+        </div>
       </div>
 
       <div className={cn(
@@ -74,7 +64,7 @@ export function NavigationDock() {
       )}>
         <NavIcon 
           active={pathname === '/stats'} 
-          icon={LayoutGrid} 
+          icon={BarChart3} 
           label="Stats" 
           onClick={() => handleTabChange('stats')} 
         />
@@ -89,18 +79,34 @@ export function NavigationDock() {
   );
 }
 
+function Sigma({ className }: { className?: string }) {
+  return (
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      width="24" height="24" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="3" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+    >
+      <path d="M18 7V4H6l6 8-6 8h12v-3" />
+    </svg>
+  );
+}
+
 function NavIcon({ 
   icon: Icon, 
   active, 
   label, 
-  onClick,
-  hasNotification
+  onClick
 }: { 
   icon: any, 
   active: boolean, 
   label: string, 
-  onClick: () => void,
-  hasNotification?: boolean
+  onClick: () => void
 }) {
   return (
     <button 
@@ -108,7 +114,6 @@ function NavIcon({
       aria-label={label}
       className="relative flex items-center justify-center p-2 transition-all active:scale-95 group flex-1 h-full w-full outline-none"
     >
-      {/* Indicateur de sélection coulissant (Apple Pill Style) */}
       <AnimatePresence>
         {active && (
           <motion.div
@@ -118,12 +123,7 @@ function NavIcon({
               "portrait:inset-x-1 portrait:inset-y-2.5",
               "landscape:inset-y-1 landscape:inset-x-2.5"
             )}
-            transition={{ 
-              type: 'spring', 
-              stiffness: 300, 
-              damping: 30,
-              duration: 0.5 
-            }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           />
         )}
       </AnimatePresence>
@@ -133,15 +133,6 @@ function NavIcon({
           "h-6 w-6 transition-all duration-500", 
           active ? "text-orange-500 stroke-[2.5] scale-110" : "text-neutral-400 group-hover:text-neutral-600"
         )} />
-        
-        {/* Badge de notification dynamique */}
-        {hasNotification && !active && (
-          <motion.span 
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-orange-500 border-2 border-white shadow-sm" 
-          />
-        )}
       </div>
     </button>
   );

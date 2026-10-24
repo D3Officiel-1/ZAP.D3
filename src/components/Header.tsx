@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -6,48 +7,28 @@ import { motion } from 'framer-motion';
 
 export function Header() {
   const pathname = usePathname();
-  const [greeting, setGreeting] = useState('Bonjour');
   const [currentTime, setCurrentTime] = useState<string>('');
-  const [currentDate, setCurrentDate] = useState<string>('');
 
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      
-      // Update Time
       setCurrentTime(now.toLocaleTimeString('fr-FR', { 
         hour: '2-digit', 
         minute: '2-digit' 
       }));
-
-      // Update Date
-      setCurrentDate(now.toLocaleDateString('fr-FR', { 
-        day: 'numeric', 
-        month: 'short' 
-      }));
-      
-      // Update Greeting
-      const hour = now.getHours();
-      if (hour < 12) setGreeting('Bonjour');
-      else if (hour < 18) setGreeting('Bon après-midi');
-      else setGreeting('Bonsoir');
     };
-
     update();
-    const interval = setInterval(update, 1000); // Check every second for precision
+    const interval = setInterval(update, 60000);
     return () => clearInterval(interval);
   }, []);
 
-  // Ne pas afficher sur les pages de détails d'objectifs
-  if (pathname?.startsWith('/goal/')) return null;
-
   const getTitle = () => {
     switch (pathname) {
-      case '/': return `${greeting}.`;
-      case '/history': return 'Archives.';
-      case '/stats': return 'Analyses.';
-      case '/settings': return 'Réglages.';
-      default: return 'Mon Épargne.';
+      case '/': return 'D3 CALCUL.';
+      case '/analysis': return 'D3 LABO.';
+      case '/stats': return 'ANALYSES.';
+      case '/settings': return 'RÉGLAGES.';
+      default: return 'MATH.';
     }
   };
 
@@ -60,7 +41,7 @@ export function Header() {
       >
         <div className="space-y-0.5">
           <p className="text-[9px] font-black uppercase tracking-[0.2em] text-orange-500/70">
-            {currentDate || '...'}
+            D3 MATH ENGINE
           </p>
           <h1 className="text-2xl font-[1000] tracking-tighter leading-none">
             {getTitle()}
