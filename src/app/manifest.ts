@@ -2,9 +2,9 @@ import { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'D3 OBJECTIF',
-    short_name: 'D3',
-    description: "Suivi personnel d'épargne intelligent.",
+    name: 'D3 MATH LAB',
+    short_name: 'D3 MATH',
+    description: "Calculatrice scientifique et analyse de fonctions intelligente.",
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',

@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import './globals.css';
@@ -12,13 +11,20 @@ export const metadata: Metadata = {
     default: 'D3 MATH LAB',
     template: '%s | D3 MATH LAB',
   },
-  description: "Calculatrice scientifique et analyse de fonctions intelligente.",
+  description: 'Calculatrice scientifique intelligente : limites, dérivées, tableaux de signes, variations et graphiques interactifs.',
   applicationName: 'D3 MATH LAB',
   appleWebApp: {
     capable: true,
     title: 'D3 MATH LAB',
     statusBarStyle: 'black-translucent',
     startupImage: '/logo.svg',
+  },
+  icons: {
+    icon: '/logo.svg',
+    apple: '/logo.svg',
+  },
+  formatDetection: {
+    telephone: false,
   },
 };
 
