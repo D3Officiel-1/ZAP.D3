@@ -366,7 +366,7 @@ export default function MathLabPage() {
               'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
               'active:scale-95 shadow-lg backdrop-blur-xl'
             )}
-            aria-label="Changer de mode"
+            aria-label="Sélecteur de calculatrice"
           >
             {mode === 'calc' ? <Calculator className="h-5 w-5" /> : <Variable className="h-5 w-5" />}
           </button>
@@ -406,7 +406,7 @@ export default function MathLabPage() {
 
               <section
                 aria-label="Touches de la calculatrice"
-                className="math-calc-keypad grid grid-cols-4 gap-2.5 rounded-[1.75rem] border border-border/60 bg-card/75 p-3 shadow-xl backdrop-blur-2xl sm:gap-3 sm:p-4"
+                className="math-calc-keypad grid grid-cols-4 gap-2.5 p-3 sm:gap-3 sm:p-4"
               >
                 {calcButtons.map((btn) => (
                   <motion.button
