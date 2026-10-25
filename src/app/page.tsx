@@ -411,9 +411,6 @@ export default function MathLabPage() {
       >
         <LiquidGlass
           radius={32}
-          scale={30}
-          tint={0.1}
-          frost={0.4}
           className="pointer-events-auto shadow-2xl border border-white/20"
           contentClassName="flex h-16 items-center gap-2 p-2"
         >

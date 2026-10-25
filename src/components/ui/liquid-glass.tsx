@@ -37,11 +37,11 @@ export function LiquidGlass({
   className,
   contentClassName,
   radius = 999,
-  bevelDepth = 14,
-  scale = 48,
-  aberration = 4,
-  frost = 0.4,
-  tint = 0.12,
+  bevelDepth = 30,
+  scale = 70,
+  aberration = 0,
+  frost = 0,
+  tint = 0,
   style,
   ...rest
 }: LiquidGlassProps) {
@@ -156,6 +156,7 @@ export function LiquidGlass({
         backdropFilter: backdrop,
         WebkitBackdropFilter: backdrop,
         ...style,
+        boxShadow: "inset 0 1px 1px rgba(255,255,255,0.4), 0 10px 30px rgba(0,0,0,0.1)",
       }}
       {...rest}
     >

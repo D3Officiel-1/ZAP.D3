@@ -48,8 +48,6 @@ export function Header() {
     <LiquidGlass
       radius={0}
       bevelDepth={0}
-      scale={20}
-      tint={0.05}
       className="fixed inset-x-0 top-0 z-50 border-b border-border/50"
       contentClassName="flex h-16 items-center justify-between px-4 sm:px-5 pt-[env(safe-area-inset-top)]"
     >
