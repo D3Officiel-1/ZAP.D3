@@ -374,7 +374,7 @@ export default function MathLabPage() {
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={reduceMotion ? undefined : { opacity: 0 }}
-              className="math-calc-layout flex min-h-[100dvh] flex-col justify-end px-4 pb-8"
+              className="math-calc-layout flex min-h-[100dvh] flex-col justify-end px-4 pb-[max(350px,50dvh)] landscape:pb-8"
             >
               <MathDisplay 
                 expression={expression}
@@ -387,6 +387,7 @@ export default function MathLabPage() {
                 onClear={clearCalc}
                 onBackspace={backspace}
                 onCalculate={calculate}
+                fixed={true}
               />
             </motion.section>
           ) : (

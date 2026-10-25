@@ -20,6 +20,7 @@ interface MathKeypadProps {
   onBackspace: () => void;
   onCalculate: () => void;
   disabled?: boolean;
+  fixed?: boolean;
 }
 
 type ButtonType = 'number' | 'operator' | 'special' | 'equal';
@@ -41,9 +42,9 @@ const buttonBase =
   'sm:text-3xl aspect-square';
 
 const buttonStyles: Record<ButtonType, string> = {
-  number: 'bg-neutral-100 text-neutral-900 border border-neutral-200/50',
+  number: 'bg-neutral-800 text-white border-none',
   operator: 'bg-[#FF9500] text-white',
-  special: 'bg-neutral-200 text-neutral-900 border border-neutral-300/50',
+  special: 'bg-neutral-300 text-neutral-900 border-none',
   equal: 'bg-[#FF9500] text-white',
 };
 
@@ -53,6 +54,7 @@ export const MathKeypad = memo(function MathKeypad({
   onBackspace,
   onCalculate,
   disabled = false,
+  fixed = false,
 }: MathKeypadProps) {
   const shouldReduceMotion = useReducedMotion();
 
@@ -169,17 +171,23 @@ export const MathKeypad = memo(function MathKeypad({
 
       // Row 5
       {
-        label: '0',
-        action: () => onAppend('0'),
-        type: 'number',
-        ariaLabel: 'Zéro',
-        className: 'col-span-2 aspect-auto rounded-[40px] px-8 justify-start',
-      },
-      {
         label: '.',
         action: () => onAppend('.'),
         type: 'number',
         ariaLabel: 'Séparateur décimal',
+      },
+      {
+        label: '0',
+        action: () => onAppend('0'),
+        type: 'number',
+        ariaLabel: 'Zéro',
+      },
+      {
+        label: '⌫',
+        action: onBackspace,
+        type: 'special',
+        icon: Delete,
+        ariaLabel: 'Supprimer',
       },
       {
         label: '=',
@@ -189,13 +197,16 @@ export const MathKeypad = memo(function MathKeypad({
         ariaLabel: 'Calculer',
       },
     ],
-    [onAppend, onClear, onCalculate]
+    [onAppend, onClear, onBackspace, onCalculate]
   );
 
   return (
     <section
       aria-label="Calculatrice"
-      className="math-calc-keypad mx-auto w-full max-w-[340px] sm:max-w-[400px] px-2"
+      className={cn(
+        "math-calc-keypad mx-auto w-full max-w-[340px] sm:max-w-[400px] px-2",
+        fixed && "fixed bottom-0 left-0 right-0 z-20 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 bg-white portrait:block"
+      )}
     >
       <div
         role="group"
