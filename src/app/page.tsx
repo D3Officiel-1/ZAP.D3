@@ -44,12 +44,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 
 type Mode = 'calc' | 'lab';
 type ButtonType = 'number' | 'operator' | 'special' | 'equal';
@@ -420,9 +414,9 @@ export default function MathLabPage() {
                     whileTap={{ scale: 0.92 }}
                     className={cn(
                       "liquid-button !min-w-0 h-16 sm:h-20 rounded-[2rem] text-xl font-black transition-all",
-                      btn.type === 'number' && "bg-white/80 active",
-                      btn.type === 'operator' && "!bg-orange-500/10 !text-orange-600 !border-orange-500/20",
-                      btn.type === 'special' && "!bg-neutral-200/50 !text-neutral-500 !border-white/50",
+                      btn.type === 'number' && "!bg-neutral-100/50 !text-neutral-400 !border-white/30",
+                      btn.type === 'operator' && "bg-white/80 active",
+                      btn.type === 'special' && "bg-white/80 active",
                       btn.type === 'equal' && "active !text-white shadow-orange-500/40"
                     )}
                   >
