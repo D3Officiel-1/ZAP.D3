@@ -1,3 +1,4 @@
+
 'use client';
 /**
  * @fileOverview Page principale de D3 MATH LAB (SPA).
@@ -12,20 +13,12 @@ import {
 } from 'framer-motion';
 import {
   Calculator,
-  Delete,
-  Divide,
-  Equal,
   History,
-  Minus,
-  Plus,
-  RotateCcw,
   Sparkles,
   Tangent,
   Variable,
-  X,
   Clock3,
   Trash2,
-  type LucideIcon,
 } from 'lucide-react';
 import { derivative, evaluate, simplify } from 'mathjs';
 import { format } from 'date-fns';
@@ -43,23 +36,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { MathKeypad } from '@/components/MathKeypad';
 
 type Mode = 'calc' | 'lab';
-type ButtonType = 'number' | 'operator' | 'special' | 'equal';
-
-interface CalculatorButton {
-  label: string;
-  action: () => void;
-  type: ButtonType;
-  icon?: LucideIcon;
-  ariaLabel?: string;
-}
 
 interface AnalysisPoint {
   x: number;
@@ -81,17 +60,14 @@ const MAX_EXPRESSION_LENGTH = 200;
  * et fermer automatiquement les parenthèses.
  */
 function normalizeMathSyntax(expr: string): string {
-  // 1. Remplace "--X" par "-(-X)" où X est un nombre ou la variable x
   let result = expr.replace(/--(\d+(\.\d+)?|x)/g, '-(-$1)');
   
-  // 2. Auto-fermeture des parenthèses
   let openCount = 0;
   for (const char of result) {
     if (char === '(') openCount++;
     if (char === ')') openCount--;
   }
   
-  // Si des parenthèses sont ouvertes, on les ferme à la fin
   if (openCount > 0) {
     result += ')'.repeat(openCount);
   }
@@ -103,9 +79,7 @@ function formatNumber(value: number): string {
   if (!Number.isFinite(value)) {
     return String(value);
   }
-
   const rounded = Number(value.toPrecision(12));
-
   return rounded.toLocaleString('fr-FR', {
     maximumFractionDigits: 10,
     useGrouping: false,
@@ -167,8 +141,6 @@ export default function MathLabPage() {
       
       const lastChar = previous.slice(-1);
       const isNegativeSign = value === '-' || value === '−';
-      
-      // Liste des caractères qui déclenchent l'auto-parenthésage avant un '-'
       const triggers = ['+', '-', '−', '×', '÷', '*', '/', 'x'];
       
       if (isNegativeSign && triggers.includes(lastChar)) {
@@ -198,7 +170,6 @@ export default function MathLabPage() {
     }
 
     try {
-      // Normalisation incluant l'auto-fermeture
       const normalized = normalizeMathSyntax(expression);
       if (normalized !== expression) {
         setExpression(normalized);
@@ -242,29 +213,6 @@ export default function MathLabPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mode, append, calculate, backspace, clearCalc]);
 
-  const calcButtons: CalculatorButton[] = [
-    { label: 'C', action: clearCalc, type: 'special', icon: RotateCcw },
-    { label: '(', action: () => append('('), type: 'special' },
-    { label: ')', action: () => append(')'), type: 'special' },
-    { label: '÷', action: () => append('÷'), type: 'operator', icon: Divide },
-    { label: '7', action: () => append('7'), type: 'number' },
-    { label: '8', action: () => append('8'), type: 'number' },
-    { label: '9', action: () => append('9'), type: 'number' },
-    { label: '×', action: () => append('×'), type: 'operator', icon: X },
-    { label: '4', action: () => append('4'), type: 'number' },
-    { label: '5', action: () => append('5'), type: 'number' },
-    { label: '6', action: () => append('6'), type: 'number' },
-    { label: '−', action: () => append('-'), type: 'operator', icon: Minus },
-    { label: '1', action: () => append('1'), type: 'number' },
-    { label: '2', action: () => append('2'), type: 'number' },
-    { label: '3', action: () => append('3'), type: 'number' },
-    { label: '+', action: () => append('+'), type: 'operator', icon: Plus },
-    { label: '0', action: () => append('0'), type: 'number' },
-    { label: '.', action: () => append('.'), type: 'number' },
-    { label: '⌫', action: backspace, type: 'number', icon: Delete },
-    { label: '=', action: calculate, type: 'equal', icon: Equal },
-  ];
-
   // ─────────────────────────────────────────────
   // Logique Laboratoire
   // ─────────────────────────────────────────────
@@ -277,7 +225,6 @@ export default function MathLabPage() {
       return;
     }
 
-    // Normalisation automatique incluant l'auto-fermeture
     source = normalizeMathSyntax(source);
     setAnalysisFunc(source);
 
@@ -410,33 +357,25 @@ export default function MathLabPage() {
       </div>
 
       <div className="fixed right-4 top-4 z-50">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className={cn(
-                'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
-                'active:scale-95 shadow-lg backdrop-blur-xl'
-              )}
-              aria-label="Sélecteur de mode"
-            >
-              {mode === 'calc' ? <Calculator className="h-5 w-5" /> : <Variable className="h-5 w-5" />}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 rounded-[2rem] p-2 backdrop-blur-3xl bg-white/80 border-white/50 shadow-2xl">
-            <DropdownMenuItem 
-              onClick={() => setMode('calc')}
-              className="rounded-xl py-3 px-4 font-bold flex items-center gap-3 cursor-pointer focus:bg-orange-500/10 focus:text-orange-600"
-            >
-              <Calculator className="h-4 w-4" /> Calculatrice
-            </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={() => setMode('lab')}
-              className="rounded-xl py-3 px-4 font-bold flex items-center gap-3 cursor-pointer focus:bg-orange-500/10 focus:text-orange-600"
-            >
-              <Variable className="h-4 w-4" /> Laboratoire
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="relative">
+          <button
+            className={cn(
+              'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
+              'active:scale-95 shadow-lg backdrop-blur-xl'
+            )}
+            aria-label="Sélecteur de mode"
+          >
+            {mode === 'calc' ? <Calculator className="h-5 w-5" /> : <Variable className="h-5 w-5" />}
+          </button>
+          <select 
+            value={mode}
+            onChange={(e) => setMode(e.target.value as Mode)}
+            className="absolute inset-0 opacity-0 cursor-pointer"
+          >
+            <option value="calc">Calculatrice</option>
+            <option value="lab">Laboratoire</option>
+          </select>
+        </div>
       </div>
 
       <main className="flex flex-1 flex-col">
@@ -460,27 +399,12 @@ export default function MathLabPage() {
                 </div>
               </section>
 
-              <section
-                aria-label="Pavé numérique liquide"
-                className="math-calc-keypad grid grid-cols-4 gap-4 p-5 sm:gap-5 sm:p-7 mx-auto w-full max-w-lg"
-              >
-                {calcButtons.map((btn) => (
-                  <motion.button
-                    key={btn.label}
-                    onClick={btn.action}
-                    whileTap={{ scale: 0.92 }}
-                    className={cn(
-                      "liquid-button !min-w-0 h-16 sm:h-20 rounded-[2rem] text-xl font-black transition-all",
-                      btn.type === 'number' && "bg-white/80 active",
-                      btn.type === 'operator' && "!bg-neutral-100/50 !text-neutral-400 !border-white/30",
-                      btn.type === 'special' && "!bg-neutral-100/50 !text-neutral-400 !border-white/30",
-                      btn.type === 'equal' && "active !text-white shadow-orange-500/40"
-                    )}
-                  >
-                    {btn.icon ? <btn.icon className="h-6 w-6 sm:h-7 sm:w-7" /> : btn.label}
-                  </motion.button>
-                ))}
-              </section>
+              <MathKeypad 
+                onAppend={append}
+                onClear={clearCalc}
+                onBackspace={backspace}
+                onCalculate={calculate}
+              />
             </motion.section>
           ) : (
             <motion.section
