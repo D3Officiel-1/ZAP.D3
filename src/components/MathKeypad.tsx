@@ -55,7 +55,7 @@ export function MathKeypad({ onAppend, onClear, onBackspace, onCalculate }: Math
     { label: '+', action: () => onAppend('+'), type: 'operator', icon: Plus },
     { label: '0', action: () => onAppend('0'), type: 'number' },
     { label: '.', action: () => onAppend('.'), type: 'number' },
-    { label: '⌫', action: onBackspace, type: 'number', icon: Delete },
+    { label: '⌫', action: onBackspace, type: 'special', icon: Delete },
     { label: '=', action: onCalculate, type: 'equal', icon: Equal },
   ];
 
@@ -71,11 +71,12 @@ export function MathKeypad({ onAppend, onClear, onBackspace, onCalculate }: Math
           whileTap={{ scale: 0.92 }}
           className={cn(
             "liquid-button !min-w-0 h-16 sm:h-20 rounded-[2rem] text-xl font-black transition-all",
-            // Design inversé : chiffres neutres, opérateurs en Liquid Glass blanc
+            // Chiffres : style neutre
             btn.type === 'number' && "!bg-neutral-100/50 !text-neutral-500 !border-white/50",
-            btn.type === 'operator' && "bg-white/80 active",
-            btn.type === 'special' && "bg-white/80 active",
-            btn.type === 'equal' && "active !text-white shadow-orange-500/40"
+            // Parenthèses, C, Backspace : Liquid Glass blanc
+            btn.type === 'special' && "bg-white/80",
+            // Opérateurs et Égal : Design Orange (Active)
+            (btn.type === 'operator' || btn.type === 'equal') && "active !text-white shadow-orange-500/40"
           )}
         >
           {btn.icon ? <btn.icon className="h-6 w-6 sm:h-7 sm:w-7" /> : btn.label}
