@@ -41,9 +41,9 @@ const buttonBase =
   'sm:text-3xl aspect-square';
 
 const buttonStyles: Record<ButtonType, string> = {
-  number: 'bg-[#333333] text-white',
+  number: 'bg-neutral-100 text-neutral-900 border border-neutral-200/50',
   operator: 'bg-[#FF9500] text-white',
-  special: 'bg-[#A5A5A5] text-black',
+  special: 'bg-neutral-200 text-neutral-900 border border-neutral-300/50',
   equal: 'bg-[#FF9500] text-white',
 };
 

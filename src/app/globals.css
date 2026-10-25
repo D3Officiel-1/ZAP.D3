@@ -11,7 +11,7 @@
   :root {
     color-scheme: light;
 
-    --background: 0 0% 99%;
+    --background: 0 0% 100%;
     --foreground: 240 10% 8%;
 
     --card: 0 0% 100%;
@@ -108,9 +108,7 @@
   }
 
   body {
-    background:
-      radial-gradient(ellipse at 20% 15%, #ffffff 0%, transparent 45%),
-      linear-gradient(145deg, #e7e7e3, #f8f8f5 55%, #d9d9d5);
+    background: #ffffff;
   }
 }
 

@@ -267,18 +267,14 @@ export default function MathLabPage() {
     setConfirmClear(false);
   };
 
-  // ─────────────────────────────────────────────
-  // Rendu
-  // ─────────────────────────────────────────────
-
   return (
-    <div className="math-lab-page relative flex min-h-full flex-col bg-black text-white">
+    <div className="math-lab-page relative flex min-h-full flex-col bg-white text-neutral-900">
       {/* BOUTONS ACTIONS FLOTTANTS */}
       <div className="fixed left-4 top-4 z-50">
         <Sheet>
           <SheetTrigger asChild>
             <button
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-800 text-white active:scale-95"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 text-neutral-900 border border-neutral-200 shadow-sm active:scale-95"
               aria-label="Ouvrir l'historique"
             >
               <History className="h-5 w-5" />
@@ -286,7 +282,7 @@ export default function MathLabPage() {
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="flex w-[88vw] flex-col gap-0 border-none bg-black text-white p-0 sm:max-w-md"
+            className="flex w-[88vw] flex-col gap-0 border-none bg-white text-neutral-900 p-0 sm:max-w-md"
           >
             <div className="flex min-h-0 flex-1 flex-col p-5 sm:p-6">
               <SheetHeader className="mb-6 text-left">
@@ -296,25 +292,23 @@ export default function MathLabPage() {
                       <Calculator className="h-5 w-5" />
                     </div>
                     <div>
-                      <SheetTitle className="text-xl font-bold tracking-tight text-white">Historique</SheetTitle>
+                      <SheetTitle className="text-xl font-bold tracking-tight text-neutral-900">Historique</SheetTitle>
                       <p className="mt-0.5 text-xs text-neutral-400">
                         {history.length} {history.length > 1 ? 'opérations' : 'opération'}
                       </p>
                     </div>
                   </div>
                   {history.length > 0 && !confirmClear && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
+                    <button
                       onClick={() => setConfirmClear(true)}
-                      className="h-9 w-9 rounded-xl text-neutral-400 hover:text-red-500"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl text-neutral-400 hover:text-red-500 transition-colors"
                     >
                       <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </button>
                   )}
                 </div>
                 {confirmClear && (
-                  <div className="mt-3 rounded-2xl bg-neutral-900 p-3">
+                  <div className="mt-3 rounded-2xl bg-neutral-50 p-3 border border-neutral-100">
                     <p className="text-sm font-medium">Effacer tout ?</p>
                     <div className="mt-3 flex gap-2">
                       <Button variant="destructive" size="sm" onClick={handleClearHistory}>Effacer</Button>
@@ -326,21 +320,21 @@ export default function MathLabPage() {
               <div className="hide-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto pb-8">
                 {history.length === 0 ? (
                   <div className="flex min-h-64 flex-col items-center justify-center text-center opacity-40">
-                    <History className="mb-4 h-10 w-10" />
-                    <p className="font-semibold">Aucun historique</p>
+                    <History className="mb-4 h-10 w-10 text-neutral-300" />
+                    <p className="font-semibold text-neutral-400">Aucun historique</p>
                   </div>
                 ) : (
                   history.map((item) => (
-                    <article key={item.id} className="group space-y-2 rounded-2xl border border-neutral-800 bg-neutral-900 p-4">
+                    <article key={item.id} className="group space-y-2 rounded-2xl border border-neutral-100 bg-neutral-50 p-4">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="min-w-0 flex-1 break-words text-sm font-medium text-neutral-400">{item.expression}</p>
-                        <span className="flex shrink-0 items-center gap-1 text-[10px] text-neutral-500">
+                        <p className="min-w-0 flex-1 break-words text-sm font-medium text-neutral-500">{item.expression}</p>
+                        <span className="flex shrink-0 items-center gap-1 text-[10px] text-neutral-400">
                           <Clock3 className="h-3 w-3" />
                           {format(new Date(item.timestamp), 'HH:mm', { locale: fr })}
                         </span>
                       </div>
                       <p className="break-all text-xl font-bold tracking-tight text-orange-500 tabular-nums">
-                        <span className="mr-1 text-neutral-500">=</span>
+                        <span className="mr-1 text-neutral-400">=</span>
                         {item.result}
                       </p>
                     </article>
@@ -355,7 +349,7 @@ export default function MathLabPage() {
       <div className="fixed right-4 top-4 z-50">
         <div className="relative">
           <button
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-800 text-white active:scale-95"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 text-neutral-900 border border-neutral-200 shadow-sm active:scale-95"
             aria-label="Sélecteur de mode"
           >
             {mode === 'calc' ? <Calculator className="h-5 w-5" /> : <Variable className="h-5 w-5" />}
@@ -382,10 +376,10 @@ export default function MathLabPage() {
               className="flex min-h-[100dvh] flex-col justify-end px-4 pb-8"
             >
               <section className="flex flex-col items-end gap-2 px-4 mb-8">
-                <div className="text-right text-3xl font-medium text-neutral-500 tracking-tight tabular-nums truncate w-full">
+                <div className="text-right text-3xl font-medium text-neutral-300 tracking-tight tabular-nums truncate w-full">
                   {expression || '0'}
                 </div>
-                <div className="text-right text-7xl font-light tracking-tighter text-white break-all tabular-nums">
+                <div className="text-right text-7xl font-light tracking-tighter text-neutral-900 break-all tabular-nums">
                   {calcResult || (error ? <span className="text-red-500 text-sm">{error}</span> : '0')}
                 </div>
               </section>
@@ -411,22 +405,22 @@ export default function MathLabPage() {
                     <Variable className="h-5 w-5" />
                   </div>
                   <div>
-                    <h1 className="text-xl font-bold tracking-tight">Laboratoire</h1>
+                    <h1 className="text-xl font-bold tracking-tight text-neutral-900">Laboratoire</h1>
                     <p className="text-xs text-neutral-400">Étude de fonction</p>
                   </div>
                 </header>
 
-                <section className="bg-neutral-900 rounded-[2rem] p-6 space-y-6">
+                <section className="bg-neutral-50 rounded-[2rem] p-6 space-y-6 border border-neutral-100">
                   <div className="space-y-3">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-neutral-500 ml-1">Expression f(x)</label>
+                    <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Expression f(x)</label>
                     <Input 
                       value={analysisFunc}
                       onChange={e => setAnalysisFunc(e.target.value)}
-                      className="h-14 bg-black text-xl font-bold tracking-tight rounded-2xl border-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                      className="h-14 bg-white text-xl font-bold tracking-tight rounded-2xl border border-neutral-200 focus-visible:ring-2 focus-visible:ring-orange-500"
                       placeholder="x^2 + 2*x + 1"
                     />
                   </div>
-                  <Button onClick={analyze} className="w-full h-14 rounded-2xl bg-orange-500 text-white font-bold text-lg hover:bg-orange-600">
+                  <Button onClick={analyze} className="w-full h-14 rounded-2xl bg-orange-500 text-white font-bold text-lg hover:bg-orange-600 shadow-lg shadow-orange-500/20">
                     <Sparkles className="mr-2 h-4 w-4" /> {isAnalyzing ? 'Analyse...' : 'Analyser'}
                   </Button>
                   {analysisError && <p className="text-xs text-red-500 font-bold px-2">{analysisError}</p>}
@@ -435,30 +429,30 @@ export default function MathLabPage() {
                 <AnimatePresence>
                   {analysisResult && (
                     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-                      <div className="bg-neutral-900 rounded-[2rem] p-6 space-y-3">
+                      <div className="bg-neutral-50 rounded-[2rem] p-6 space-y-3 border border-neutral-100">
                         <div className="flex items-center gap-3">
                           <Tangent className="h-5 w-5 text-orange-500" />
-                          <h3 className="text-sm font-black uppercase">Dérivée f'(x)</h3>
+                          <h3 className="text-sm font-black uppercase text-neutral-900">Dérivée f'(x)</h3>
                         </div>
-                        <div className="p-4 bg-black rounded-2xl overflow-x-auto">
+                        <div className="p-4 bg-white rounded-2xl border border-neutral-200 overflow-x-auto">
                           <code className="text-xl font-bold text-orange-500 whitespace-nowrap">
                             {analysisResult.derivative}
                           </code>
                         </div>
                       </div>
 
-                      <div className="bg-neutral-900 rounded-[2rem] p-6 space-y-4">
+                      <div className="bg-neutral-50 rounded-[2rem] p-6 space-y-4 border border-neutral-100">
                         <div className="flex items-center gap-3">
                           <History className="h-5 w-5 text-emerald-500" />
-                          <h3 className="text-sm font-black uppercase">Signes locaux</h3>
+                          <h3 className="text-sm font-black uppercase text-neutral-900">Signes locaux</h3>
                         </div>
                         <div className="grid grid-cols-5 gap-2">
                           {analysisResult.points.map((p, i) => (
-                            <div key={i} className="flex flex-col items-center p-3 bg-black rounded-2xl space-y-1">
-                              <span className="text-[9px] font-bold text-neutral-500">x={p.x}</span>
+                            <div key={i} className="flex flex-col items-center p-3 bg-white rounded-2xl border border-neutral-200 space-y-1">
+                              <span className="text-[9px] font-bold text-neutral-400">x={p.x}</span>
                               <span className={cn(
                                 "text-sm font-black",
-                                p.sign > 0 ? "text-emerald-500" : p.sign < 0 ? "text-rose-500" : "text-neutral-400"
+                                p.sign > 0 ? "text-emerald-500" : p.sign < 0 ? "text-rose-500" : "text-neutral-300"
                               )}>
                                 {getSignLabel(p.sign)}
                               </span>
