@@ -44,6 +44,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 type Mode = 'calc' | 'lab';
 type ButtonType = 'number' | 'operator' | 'special' | 'equal';
@@ -405,7 +411,7 @@ export default function MathLabPage() {
 
               <section
                 aria-label="Pavé numérique liquide"
-                className="math-calc-keypad grid grid-cols-4 gap-4 p-5 sm:gap-5 sm:p-7 bg-white/30 backdrop-blur-3xl rounded-[3rem] border border-white/40 shadow-2xl mx-auto w-full max-w-lg"
+                className="math-calc-keypad grid grid-cols-4 gap-4 p-5 sm:gap-5 sm:p-7 mx-auto w-full max-w-lg"
               >
                 {calcButtons.map((btn) => (
                   <motion.button
