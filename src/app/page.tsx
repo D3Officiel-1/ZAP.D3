@@ -380,6 +380,7 @@ export default function MathLabPage() {
                 expression={expression}
                 result={calcResult}
                 error={error}
+                fixed={true}
               />
 
               <MathKeypad 

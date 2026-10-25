@@ -8,19 +8,30 @@ interface MathDisplayProps {
   result: string;
   error?: string;
   className?: string;
+  fixed?: boolean;
 }
 
 /**
  * Composant d'affichage pour la calculatrice.
  * Affiche l'expression en cours et le résultat ou l'erreur.
  */
-export function MathDisplay({ expression, result, error, className }: MathDisplayProps) {
+export function MathDisplay({ expression, result, error, className, fixed = false }: MathDisplayProps) {
   return (
-    <section className={cn("math-calc-display flex flex-col items-end gap-2 px-4 mb-8", className)}>
-      <div className="text-right text-3xl font-medium text-neutral-300 tracking-tight tabular-nums truncate w-full">
+    <section 
+      className={cn(
+        "math-calc-display flex flex-col items-end gap-2 px-4 transition-all duration-300",
+        fixed ? [
+          "fixed z-10",
+          "portrait:top-20 portrait:left-0 portrait:right-0 portrait:pb-4",
+          "landscape:top-0 landscape:left-0 landscape:bottom-0 landscape:right-[400px] landscape:justify-center landscape:items-end landscape:pr-12"
+        ] : "mb-8",
+        className
+      )}
+    >
+      <div className="text-right text-2xl sm:text-3xl font-medium text-neutral-300 tracking-tight tabular-nums truncate w-full">
         {expression || '0'}
       </div>
-      <div className="text-right text-7xl font-light tracking-tighter text-neutral-900 break-all tabular-nums">
+      <div className="text-right text-6xl sm:text-7xl font-light tracking-tighter text-neutral-900 break-all tabular-nums">
         {result || (error ? <span className="text-rose-500 text-sm font-bold uppercase tracking-widest">{error}</span> : '0')}
       </div>
     </section>
