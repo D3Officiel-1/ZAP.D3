@@ -36,6 +36,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { MathKeypad } from '@/components/MathKeypad';
+import { MathDisplay } from '@/components/MathDisplay';
 
 type Mode = 'calc' | 'lab';
 
@@ -375,14 +376,11 @@ export default function MathLabPage() {
               exit={reduceMotion ? undefined : { opacity: 0 }}
               className="math-calc-layout flex min-h-[100dvh] flex-col justify-end px-4 pb-8"
             >
-              <section className="math-calc-display flex flex-col items-end gap-2 px-4 mb-8">
-                <div className="text-right text-3xl font-medium text-neutral-300 tracking-tight tabular-nums truncate w-full">
-                  {expression || '0'}
-                </div>
-                <div className="text-right text-7xl font-light tracking-tighter text-neutral-900 break-all tabular-nums">
-                  {calcResult || (error ? <span className="text-red-500 text-sm">{error}</span> : '0')}
-                </div>
-              </section>
+              <MathDisplay 
+                expression={expression}
+                result={calcResult}
+                error={error}
+              />
 
               <MathKeypad 
                 onAppend={append}
