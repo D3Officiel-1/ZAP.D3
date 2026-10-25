@@ -22,8 +22,8 @@ export function MathDisplay({ expression, result, error, className, fixed = fals
         "math-calc-display flex flex-col items-end gap-2 px-4 transition-all duration-300",
         fixed ? [
           "fixed z-10",
-          "portrait:top-20 portrait:left-0 portrait:right-0 portrait:pb-4",
-          "landscape:top-0 landscape:left-0 landscape:bottom-0 landscape:right-[400px] landscape:justify-center landscape:items-end landscape:pr-12"
+          "portrait:bottom-[max(400px,58dvh)] portrait:left-0 portrait:right-0 portrait:px-6 portrait:pb-8",
+          "landscape:top-0 landscape:left-0 landscape:bottom-0 landscape:right-[45%] landscape:justify-center landscape:items-end landscape:pr-12"
         ] : "mb-8",
         className
       )}
