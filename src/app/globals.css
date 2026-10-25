@@ -299,6 +299,121 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  /* =========================================================
+     ANIMATED DELETE BUTTON (The Bin Eats The Label)
+     ========================================================= */
+
+  .delete-button-component {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: linear-gradient(145deg, #ff9500, #ff6500);
+    box-shadow: 0 4px 12px rgba(255, 101, 0, 0.2);
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 250ms ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .delete-button-component:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(255, 101, 0, 0.3);
+  }
+
+  .delete-button-component:active {
+    transform: scale(0.96);
+  }
+
+  .bin-wrapper {
+    position: relative;
+    display: grid;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 28px;
+    place-items: center;
+    transform-origin: bottom center;
+  }
+
+  .bin-icon {
+    position: relative;
+    z-index: 2;
+    width: 22px;
+    height: 26px;
+    overflow: visible;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .bin-lid {
+    position: absolute;
+    z-index: 3;
+    top: 2px;
+    left: 1px;
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: white;
+    transform-origin: right center;
+    transition: transform 250ms ease;
+  }
+
+  .delete-label-text {
+    display: inline-block;
+    white-space: nowrap;
+    transform-origin: left center;
+    transition: opacity 250ms ease, transform 350ms ease, max-width 350ms ease;
+    max-width: 120px;
+    opacity: 1;
+  }
+
+  .delete-button-component.is-deleting {
+    cursor: default;
+    pointer-events: none;
+    gap: 0;
+  }
+
+  .delete-button-component.is-deleting .bin-lid {
+    transform: translate(2px, -4px) rotate(35deg);
+  }
+
+  .delete-button-component.is-deleting .delete-label-text {
+    max-width: 0;
+    opacity: 0;
+    transform: translate(-12px, 6px) scale(0.3);
+  }
+
+  .delete-button-component.is-deleting .bin-wrapper {
+    animation: bin-eat 650ms ease-in-out forwards;
+  }
+
+  .delete-button-component.is-done {
+    background: linear-gradient(145deg, #10b981, #059669);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+  }
+
+  .delete-button-component.is-done .bin-wrapper {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes bin-eat {
+  0%   { transform: rotate(0) scale(1); }
+  30%  { transform: rotate(-18deg) scale(1.1); }
+  55%  { transform: rotate(14deg) scale(0.95); }
+  75%  { transform: rotate(-8deg) scale(1.05); }
+  100% { transform: rotate(0) scale(1); }
 }
 
 /* =========================================================

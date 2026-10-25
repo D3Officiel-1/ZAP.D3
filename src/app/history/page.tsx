@@ -5,7 +5,6 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   History as HistoryIcon,
   Search,
-  Trash2,
   X,
   Sigma,
   Variable,
@@ -17,6 +16,7 @@ import { fr } from 'date-fns/locale';
 import { useMathHistory, type Calculation } from '@/lib/math-store';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { AnimatedDeleteButton } from '@/components/ui/animated-delete-button';
 
 function getDateLabel(timestamp: number) {
   const date = new Date(timestamp);
@@ -31,7 +31,6 @@ export default function MathHistoryPage() {
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
   const [query, setQuery] = useState('');
-  const [pendingDelete, setPendingDelete] = useState<Calculation | null>(null);
 
   const filteredHistory = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -52,12 +51,9 @@ export default function MathHistoryPage() {
     return Array.from(groups.entries());
   }, [filteredHistory]);
 
-  const confirmDelete = () => {
-    // Note: math-store currently only supports clearHistory, 
-    // but we can simulate individual delete by clearing or just showing toast for now
-    // In a real app, we'd add a deleteCalculation(id) method to the store.
-    toast({ title: "Action non disponible", description: "La suppression individuelle arrive bientôt." });
-    setPendingDelete(null);
+  const handleClear = () => {
+    clearHistory();
+    toast({ title: "Historique effacé", description: "Toutes les archives ont été supprimées." });
   };
 
   if (!isLoaded) {
@@ -85,20 +81,17 @@ export default function MathHistoryPage() {
             ARCHIVES<span className="text-orange-500">.</span>
           </h1>
           <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mt-1">
-            Calculs & Analyses
+            Calculs & Analyses ({history.length})
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="text-right">
-            <p className="text-xs font-[1000] text-neutral-900 tabular-nums leading-none">{history.length}</p>
-            <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest leading-none">items</p>
-          </div>
-          <button 
-            onClick={() => clearHistory()}
-            className="h-9 w-9 rounded-xl bg-white border border-neutral-100 shadow-sm flex items-center justify-center active:scale-90 transition-transform"
-          >
-             <Trash2 className="h-4 w-4 text-orange-500" />
-          </button>
+          {history.length > 0 && (
+            <AnimatedDeleteButton 
+              onDelete={handleClear} 
+              label="Effacer" 
+              className="scale-90"
+            />
+          )}
         </div>
       </header>
 
