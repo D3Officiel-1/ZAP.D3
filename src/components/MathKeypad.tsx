@@ -206,9 +206,9 @@ export const MathKeypad = memo(function MathKeypad({
       className={cn(
         "math-calc-keypad transition-all duration-300",
         fixed ? [
-          "fixed z-20 bg-white",
-          "portrait:bottom-0 portrait:left-0 portrait:right-0 portrait:w-full portrait:pb-[max(2rem,env(safe-area-inset-bottom))] portrait:pt-6 portrait:px-4 portrait:border-t portrait:border-neutral-100",
-          "landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:w-[45%] landscape:h-full landscape:flex landscape:items-center landscape:px-12 landscape:border-l landscape:border-neutral-100"
+          "fixed z-20",
+          "portrait:bottom-0 portrait:left-0 portrait:right-0 portrait:w-full portrait:pb-[max(2rem,env(safe-area-inset-bottom))] portrait:pt-6 portrait:px-4",
+          "landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:w-[45%] landscape:h-full landscape:flex landscape:items-center landscape:px-12"
         ] : "mx-auto w-full max-w-[400px]"
       )}
     >
