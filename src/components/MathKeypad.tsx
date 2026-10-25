@@ -32,8 +32,7 @@ interface CalculatorButton {
 }
 
 /**
- * Composant de pavé numérique liquide réutilisable.
- * Gère l'affichage des touches et les interactions de calcul avec un design moderne.
+ * Composant de pavé numérique standard réutilisable.
  */
 export const MathKeypad = memo(function MathKeypad({
   onAppend,
@@ -175,15 +174,11 @@ export const MathKeypad = memo(function MathKeypad({
 
   return (
     <section
-      aria-label="Pavé numérique liquide"
+      aria-label="Pavé numérique"
       className={cn(
         'math-calc-keypad',
         'mx-auto grid w-full max-w-lg grid-cols-4',
         'gap-3 p-4 sm:gap-4 sm:p-6',
-        'rounded-[2.5rem] border border-white/50',
-        'bg-white/40 shadow-[0_15px_45px_rgba(0,0,0,0.06)]',
-        'backdrop-blur-3xl',
-        'dark:border-white/10 dark:bg-neutral-900/40',
       )}
     >
       {calcButtons.map((btn) => {
@@ -195,46 +190,27 @@ export const MathKeypad = memo(function MathKeypad({
             type="button"
             aria-label={btn.ariaLabel}
             onClick={btn.action}
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.93 }}
-            transition={{ duration: 0.1, ease: 'easeOut' }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+            transition={{ duration: 0.1 }}
             className={cn(
-              'liquid-button',
-              'relative flex h-16 min-w-0',
-              'items-center justify-center',
-              'rounded-3xl border border-white/70',
-              'text-xl font-black transition-all duration-300',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50',
-              'sm:h-20 sm:rounded-[1.75rem] sm:text-2xl',
-
-              // Design pour les chiffres (Style Orange Liquide)
+              'flex h-16 w-full items-center justify-center rounded-2xl text-xl font-bold transition-all sm:h-20 sm:text-2xl',
+              
+              // Chiffres: Design standard propre
               btn.type === 'number' && [
-                'active',
-                'bg-gradient-to-br from-orange-400 to-orange-600 text-white',
-                'shadow-[0_8px_20px_rgba(255,149,0,0.25)]',
-                'border-orange-300/40',
-                'hover:brightness-110',
+                'bg-white text-neutral-900 border border-neutral-200 shadow-sm',
+                'hover:bg-neutral-50 active:bg-neutral-100'
               ],
 
-              // Design pour les touches spéciales (Liquid Glass Blanc)
-              btn.type === 'special' && [
-                'bg-white/80 text-neutral-600',
-                'shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_4px_12px_rgba(0,0,0,0.04)]',
-                'hover:bg-white/95',
+              // Opérateurs et Touches spéciales: Gris clair discret
+              (btn.type === 'operator' || btn.type === 'special') && [
+                'bg-neutral-100 text-neutral-600 border border-transparent',
+                'hover:bg-neutral-200 active:bg-neutral-300'
               ],
 
-              // Design pour les opérateurs (Gris Neutre discret)
-              btn.type === 'operator' && [
-                'bg-neutral-100/60 text-neutral-500 border-white/40',
-                'shadow-sm',
-                'hover:bg-neutral-100/90 hover:text-neutral-700',
-              ],
-
-              // Design spécifique pour le bouton égal
+              // Bouton Égal: Design contrasté (Orange)
               btn.type === 'equal' && [
-                'bg-orange-600 text-white',
-                'shadow-[0_10px_25px_rgba(255,149,0,0.35)]',
-                'border-orange-400',
-                'hover:bg-orange-700 hover:scale-105',
+                'bg-orange-500 text-white shadow-lg shadow-orange-500/20',
+                'hover:bg-orange-600 active:bg-orange-700'
               ],
             )}
           >
@@ -244,11 +220,8 @@ export const MathKeypad = memo(function MathKeypad({
                 strokeWidth={2.5}
               />
             ) : (
-              <span className="relative z-10">{btn.label}</span>
+              <span>{btn.label}</span>
             )}
-            
-            {/* Effet de brillance interne */}
-            <span className="absolute inset-0 pointer-events-none bg-gradient-to-b from-white/10 to-transparent rounded-inherit opacity-50" />
           </motion.button>
         );
       })}
