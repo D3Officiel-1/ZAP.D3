@@ -204,14 +204,18 @@ export const MathKeypad = memo(function MathKeypad({
     <section
       aria-label="Calculatrice"
       className={cn(
-        "math-calc-keypad mx-auto w-full max-w-[340px] sm:max-w-[400px] px-2",
-        fixed && "fixed bottom-0 left-0 right-0 z-20 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 bg-white portrait:block"
+        "math-calc-keypad mx-auto w-full px-2 transition-all duration-300",
+        fixed ? [
+          "fixed z-20 bg-white shadow-xl",
+          "portrait:bottom-0 portrait:left-0 portrait:right-0 portrait:pb-[max(2rem,env(safe-area-inset-bottom))] portrait:pt-4 portrait:border-t portrait:border-neutral-100",
+          "landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:w-[400px] landscape:h-full landscape:flex landscape:items-center landscape:px-6 landscape:border-l landscape:border-neutral-100"
+        ] : "max-w-[340px] sm:max-w-[400px]"
       )}
     >
       <div
         role="group"
         aria-label="Touches"
-        className="grid grid-cols-4 gap-3 sm:gap-4"
+        className="grid grid-cols-4 gap-3 sm:gap-4 w-full"
       >
         {buttons.map((button, idx) => {
           const Icon = button.icon;
