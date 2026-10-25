@@ -288,7 +288,10 @@ export default function MathLabPage() {
                 </div>
               </section>
 
-              <section className="math-calc-keypad grid grid-cols-4 gap-2.5 bg-white/40 backdrop-blur-2xl p-4 rounded-[2.5rem] border border-white/60 shadow-xl">
+              <section
+                aria-label="Touches de la calculatrice"
+                className="math-calc-keypad grid grid-cols-4 gap-2 rounded-[1.75rem] border border-border/60 bg-card/75 p-3 shadow-xl backdrop-blur-2xl sm:gap-3 sm:p-4"
+              >
                 {calcButtons.map((btn) => (
                   <motion.button
                     key={btn.label}
@@ -352,7 +355,7 @@ export default function MathLabPage() {
                   </section>
                 </div>
 
-                <div className="math-lab-results">
+                <div className="math-lab-results mt-6 lg:mt-0">
                   <AnimatePresence>
                     {analysisResult && (
                       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
