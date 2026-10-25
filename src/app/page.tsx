@@ -32,7 +32,6 @@ import { useMathHistory } from '@/lib/math-store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { LiquidGlass } from '@/components/ui/liquid-glass';
 
 type Mode = 'calc' | 'lab';
 type ButtonType = 'number' | 'operator' | 'special' | 'equal';
@@ -281,13 +280,13 @@ export default function MathLabPage() {
 
               <section
                 aria-label="Touches de la calculatrice"
-                className="math-calc-keypad grid grid-cols-4 gap-2 rounded-[1.75rem] border border-border/60 bg-card/75 p-3 shadow-xl backdrop-blur-2xl sm:gap-3 sm:p-4"
+                className="math-calc-keypad grid grid-cols-4 gap-2.5 rounded-[1.75rem] border border-border/60 bg-card/75 p-3 shadow-xl backdrop-blur-2xl sm:gap-3 sm:p-4"
               >
                 {calcButtons.map((btn) => (
                   <motion.button
                     key={btn.label}
                     onClick={btn.action}
-                    whileTap={{ scale: 0.92 }}
+                    whileTap={{ scale: 0.94 }}
                     className={cn(
                       "h-14 sm:h-16 rounded-2xl flex items-center justify-center text-lg font-bold transition-all active:brightness-95",
                       btn.type === 'number' && "bg-white text-neutral-900 shadow-sm hover:bg-neutral-50",
@@ -399,38 +398,23 @@ export default function MathLabPage() {
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6"
         aria-label="Navigation principale"
       >
-        <LiquidGlass
-          radius={32}
-          scale={70}
-          aberration={0}
-          bevelDepth={30}
-          frost={0}
-          tint={0}
-          className="pointer-events-auto shadow-2xl border border-white/20"
-          contentClassName="flex h-16 items-center gap-2 p-2"
-        >
+        <div className="liquid-panel pointer-events-auto">
           <button 
             onClick={() => setMode('calc')}
-            className={cn(
-              "flex items-center gap-2 h-12 px-5 rounded-full transition-all duration-300 active:scale-95",
-              mode === 'calc' ? "bg-orange-500 text-white shadow-lg" : "text-neutral-400 hover:text-neutral-600"
-            )}
+            className={cn("liquid-button", mode === 'calc' && "active")}
           >
-            <Calculator className="h-5 w-5" />
-            {mode === 'calc' && <span className="text-[10px] font-black uppercase tracking-widest">Calcul</span>}
+            <Calculator className="mode-icon h-5 w-5" />
+            <span className="mode-label">Calcul</span>
           </button>
           
           <button 
             onClick={() => setMode('lab')}
-            className={cn(
-              "flex items-center gap-2 h-12 px-5 rounded-full transition-all duration-300 active:scale-95",
-              mode === 'lab' ? "bg-orange-500 text-white shadow-lg" : "text-neutral-400 hover:text-neutral-600"
-            )}
+            className={cn("liquid-button", mode === 'lab' && "active")}
           >
-            <Variable className="h-5 w-5" />
-            {mode === 'lab' && <span className="text-[10px] font-black uppercase tracking-widest">Labo</span>}
+            <Variable className="mode-icon h-5 w-5" />
+            <span className="mode-label">Labo</span>
           </button>
-        </LiquidGlass>
+        </div>
       </div>
     </div>
   );
