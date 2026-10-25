@@ -32,6 +32,7 @@ import { useMathHistory } from '@/lib/math-store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { LiquidGlass } from '@/components/ui/liquid-glass';
 
 type Mode = 'calc' | 'lab';
 type ButtonType = 'number' | 'operator' | 'special' | 'equal';
@@ -404,8 +405,18 @@ export default function MathLabPage() {
         </AnimatePresence>
       </main>
 
-      <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50">
-        <nav className="h-16 bg-white/70 backdrop-blur-2xl border border-white/60 shadow-2xl rounded-full px-2 flex items-center gap-2">
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6"
+        aria-label="Navigation principale"
+      >
+        <LiquidGlass
+          radius={32}
+          scale={30}
+          tint={0.1}
+          frost={0.4}
+          className="pointer-events-auto shadow-2xl border border-white/20"
+          contentClassName="flex h-16 items-center gap-2 p-2"
+        >
           <button 
             onClick={() => setMode('calc')}
             className={cn(
@@ -427,7 +438,7 @@ export default function MathLabPage() {
             <Variable className="h-5 w-5" />
             {mode === 'lab' && <span className="text-[10px] font-black uppercase tracking-widest">Labo</span>}
           </button>
-        </nav>
+        </LiquidGlass>
       </div>
     </div>
   );

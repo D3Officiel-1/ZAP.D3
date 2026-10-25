@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { History, RotateCcw, Clock3, Calculator, Trash2 } from 'lucide-react';
+import { History, Clock3, Calculator, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/sheet';
 import { useMathHistory } from '@/lib/math-store';
 import { cn } from '@/lib/utils';
+import { LiquidGlass } from '@/components/ui/liquid-glass';
 
 export function Header() {
   const [currentTime, setCurrentTime] = useState('--:--');
@@ -44,13 +45,13 @@ export function Header() {
   };
 
   return (
-    <header
-      className={cn(
-        'fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between',
-        'border-b border-border/50 px-4 sm:px-5',
-        'glass-surface backdrop-blur-2xl',
-        'pt-[env(safe-area-inset-top)]',
-      )}
+    <LiquidGlass
+      radius={0}
+      bevelDepth={0}
+      scale={20}
+      tint={0.05}
+      className="fixed inset-x-0 top-0 z-50 border-b border-border/50"
+      contentClassName="flex h-16 items-center justify-between px-4 sm:px-5 pt-[env(safe-area-inset-top)]"
     >
       <div className="flex min-w-0 items-center gap-3">
         <Sheet>
@@ -226,8 +227,8 @@ export function Header() {
       <div
         className={cn(
           'flex h-9 shrink-0 items-center gap-2 rounded-full',
-          'border border-border/50 bg-background/60 px-3',
-          'shadow-sm backdrop-blur-xl',
+          'border border-border/50 bg-background/40 px-3',
+          'shadow-sm',
         )}
         aria-label={`Heure actuelle : ${currentTime}`}
       >
@@ -236,6 +237,6 @@ export function Header() {
           {currentTime}
         </time>
       </div>
-    </header>
+    </LiquidGlass>
   );
 }
