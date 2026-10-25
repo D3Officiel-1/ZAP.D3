@@ -193,7 +193,6 @@ export const MathKeypad = memo(function MathKeypad({
         type: 'number',
         ariaLabel: 'Zéro',
         isDouble: true,
-        className: 'justify-start pl-8 sm:pl-10',
       },
       {
         label: '.',
@@ -220,14 +219,14 @@ export const MathKeypad = memo(function MathKeypad({
         fixed ? [
           "fixed z-20",
           "portrait:bottom-0 portrait:left-0 portrait:right-0 portrait:w-full portrait:pb-[max(2rem,env(safe-area-inset-bottom))] portrait:pt-6 portrait:px-4",
-          "landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:w-[45%] landscape:h-full landscape:flex landscape:items-center landscape:px-12"
+          "landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:w-[45%] landscape:h-full landscape:flex landscape:items-center landscape:px-8"
         ] : "mx-auto w-full max-w-[400px]"
       )}
     >
       <div
         role="group"
         aria-label="Touches"
-        className="grid grid-cols-4 gap-4 sm:gap-6 w-full max-w-[500px] mx-auto"
+        className="grid grid-cols-4 gap-3 sm:gap-4 w-full max-w-[500px] mx-auto"
       >
         {buttons.map((button, idx) => {
           const Icon = button.icon;
@@ -266,7 +265,15 @@ export const MathKeypad = memo(function MathKeypad({
                     strokeWidth={2.5}
                   />
                 ) : (
-                  <span aria-hidden="true">{button.label}</span>
+                  <div className="flex w-full h-full items-center">
+                    {button.isDouble ? (
+                      <div className="flex w-1/2 items-center justify-center">
+                        <span aria-hidden="true">{button.label}</span>
+                      </div>
+                    ) : (
+                      <span className="w-full text-center" aria-hidden="true">{button.label}</span>
+                    )}
+                  </div>
                 )}
               </motion.button>
             </div>
