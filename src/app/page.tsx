@@ -370,7 +370,6 @@ export default function MathLabPage() {
           >
             {mode === 'calc' ? <Calculator className="h-5 w-5" /> : <Variable className="h-5 w-5" />}
           </button>
-          {/* API de sélection native du navigateur */}
           <select 
             value={mode}
             onChange={(e) => setMode(e.target.value as Mode)}
@@ -388,40 +387,40 @@ export default function MathLabPage() {
           {mode === 'calc' ? (
             <motion.section
               key="calculator"
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              className="math-calc-layout flex min-h-[calc(100dvh-4rem)] flex-1 flex-col justify-end gap-4 px-3 pb-6 pt-16 sm:px-5"
+              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: 20 }}
+              transition={{ duration: 0.3 }}
+              className="math-calc-layout flex min-h-[100dvh] flex-1 flex-col justify-end gap-6 px-4 pb-12 pt-16 sm:px-6"
             >
-              <section className="math-calc-display flex flex-col items-end gap-2 px-2">
-                <div className="text-right text-xl font-medium text-neutral-400 tracking-tight h-8 overflow-hidden truncate w-full tabular-nums">
+              <section className="math-calc-display flex flex-col items-end gap-4 px-4 mb-8">
+                <div className="text-right text-2xl font-medium text-neutral-400 tracking-tight h-10 overflow-hidden truncate w-full tabular-nums">
                   {expression || '0'}
                 </div>
-                <div className="text-right text-5xl font-[1000] tracking-tighter text-neutral-900 break-all min-h-[60px] tabular-nums">
-                  {calcResult && <span className="text-orange-500 mr-2">=</span>}
+                <div className="text-right text-6xl font-[1000] tracking-tighter text-neutral-900 break-all min-h-[80px] tabular-nums">
+                  {calcResult && <span className="text-orange-500 mr-3">=</span>}
                   {calcResult || (error ? <span className="text-red-500 text-sm font-bold uppercase tracking-widest">{error}</span> : '0')}
                 </div>
               </section>
 
               <section
-                aria-label="Touches de la calculatrice"
-                className="math-calc-keypad grid grid-cols-4 gap-2.5 p-3 sm:gap-3 sm:p-4"
+                aria-label="Pavé numérique liquide"
+                className="math-calc-keypad grid grid-cols-4 gap-4 p-5 sm:gap-5 sm:p-7 bg-white/30 backdrop-blur-3xl rounded-[3rem] border border-white/40 shadow-2xl mx-auto w-full max-w-lg"
               >
                 {calcButtons.map((btn) => (
                   <motion.button
                     key={btn.label}
                     onClick={btn.action}
-                    whileTap={{ scale: 0.94 }}
+                    whileTap={{ scale: 0.92 }}
                     className={cn(
-                      "h-14 sm:h-16 rounded-2xl flex items-center justify-center text-lg font-bold transition-all active:brightness-95",
-                      btn.type === 'number' && "bg-white text-neutral-900 shadow-sm hover:bg-neutral-50",
-                      btn.type === 'operator' && "bg-orange-500/10 text-orange-600",
-                      btn.type === 'special' && "bg-neutral-100 text-neutral-400",
-                      btn.type === 'equal' && "bg-orange-500 text-white shadow-lg shadow-orange-500/20"
+                      "liquid-button !min-w-0 h-16 sm:h-20 rounded-[2rem] text-xl font-black transition-all",
+                      btn.type === 'number' && "bg-white/80 active",
+                      btn.type === 'operator' && "!bg-orange-500/10 !text-orange-600 !border-orange-500/20",
+                      btn.type === 'special' && "!bg-neutral-200/50 !text-neutral-500 !border-white/50",
+                      btn.type === 'equal' && "active !text-white shadow-orange-500/40"
                     )}
                   >
-                    {btn.icon ? <btn.icon className="h-5 w-5 sm:h-6 sm:w-6" /> : btn.label}
+                    {btn.icon ? <btn.icon className="h-6 w-6 sm:h-7 sm:w-7" /> : btn.label}
                   </motion.button>
                 ))}
               </section>
