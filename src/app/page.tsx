@@ -269,16 +269,6 @@ export default function MathLabPage() {
               transition={{ duration: 0.2 }}
               className="math-calc-layout flex min-h-[calc(100dvh-9rem)] flex-1 flex-col justify-end gap-4 px-3 pb-6 pt-4 sm:px-5"
             >
-              <header className="math-calc-heading hidden landscape:flex items-center gap-3 px-2">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-500">
-                  <Calculator className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <h1 className="text-lg font-bold tracking-tight">Calculatrice</h1>
-                  <p className="text-xs text-muted-foreground">Scientifique</p>
-                </div>
-              </header>
-
               <section className="math-calc-display flex flex-col items-end gap-2 px-2">
                 <div className="text-right text-xl font-medium text-neutral-400 tracking-tight h-8 overflow-hidden truncate w-full tabular-nums">
                   {expression || '0'}
@@ -411,6 +401,11 @@ export default function MathLabPage() {
       >
         <LiquidGlass
           radius={32}
+          scale={70}
+          aberration={0}
+          bevelDepth={30}
+          frost={0}
+          tint={0}
           className="pointer-events-auto shadow-2xl border border-white/20"
           contentClassName="flex h-16 items-center gap-2 p-2"
         >
