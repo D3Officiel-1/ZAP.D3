@@ -25,6 +25,7 @@ import {
   X,
   Clock3,
   Trash2,
+  Check,
   type LucideIcon,
 } from 'lucide-react';
 import { derivative, evaluate, simplify } from 'mathjs';
@@ -43,6 +44,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 
 type Mode = 'calc' | 'lab';
 type ButtonType = 'number' | 'operator' | 'special' | 'equal';
@@ -359,15 +368,43 @@ export default function MathLabPage() {
       </div>
 
       <div className="fixed right-4 top-4 z-50">
-        <button
-          className={cn(
-            'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
-            'active:scale-95 shadow-lg backdrop-blur-xl'
-          )}
-          aria-label="Sélecteur de calculatrice"
-        >
-          <Calculator className="h-5 w-5" />
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
+                'active:scale-95 shadow-lg backdrop-blur-xl'
+              )}
+              aria-label="Sélecteur de mode"
+            >
+              <Calculator className="h-5 w-5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56 rounded-[2rem] p-2 backdrop-blur-3xl bg-white/80 border-white/50 shadow-2xl">
+            <DropdownMenuLabel className="px-4 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400">Navigation</DropdownMenuLabel>
+            <DropdownMenuSeparator className="bg-neutral-100/50" />
+            <DropdownMenuItem 
+              onClick={() => setMode('calc')}
+              className="flex items-center justify-between px-4 py-3 rounded-2xl cursor-pointer focus:bg-orange-50 focus:text-orange-600 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <Calculator className="h-4 w-4" />
+                <span className="text-sm font-bold tracking-tight">Calculatrice</span>
+              </div>
+              {mode === 'calc' && <Check className="h-4 w-4 text-orange-500" />}
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={() => setMode('lab')}
+              className="flex items-center justify-between px-4 py-3 rounded-2xl cursor-pointer focus:bg-orange-50 focus:text-orange-600 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <Variable className="h-4 w-4" />
+                <span className="text-sm font-bold tracking-tight">Laboratoire</span>
+              </div>
+              {mode === 'lab' && <Check className="h-4 w-4 text-orange-500" />}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <main className="flex flex-1 flex-col">
