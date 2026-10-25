@@ -277,25 +277,22 @@ export default function MathLabPage() {
   return (
     <div className="math-lab-page relative flex min-h-full flex-col">
       {/* BOUTONS ACTIONS FLOTTANTS */}
-      <div className="absolute left-4 top-4 z-50 flex items-center gap-2">
+      <div className="absolute left-4 top-4 z-50">
         <Sheet>
           <SheetTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
+            <button
               className={cn(
-                'h-11 w-11 rounded-2xl border border-border/50',
-                'bg-background/80 text-muted-foreground backdrop-blur-xl',
-                'transition-all hover:bg-orange-500/10 hover:text-orange-500',
+                'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
                 'active:scale-95 shadow-sm'
               )}
+              aria-label="Ouvrir l'historique"
             >
               <History className="h-5 w-5" />
-            </Button>
+            </button>
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="flex w-[88vw] flex-col gap-0 overflow-hidden rounded-r-[2rem] border-r border-border/50 bg-background/95 p-0 backdrop-blur-2xl sm:max-w-md"
+            className="flex w-[88vw] flex-col gap-0 overflow-hidden rounded-r-[2rem] border-border/50 bg-background/95 p-0 backdrop-blur-2xl sm:max-w-md"
           >
             <div className="flex min-h-0 flex-1 flex-col p-5 sm:p-6">
               <SheetHeader className="mb-6 text-left">
@@ -359,19 +356,18 @@ export default function MathLabPage() {
             </div>
           </SheetContent>
         </Sheet>
+      </div>
 
-        <Button
-          variant="ghost"
-          size="icon"
+      <div className="absolute right-4 top-4 z-50">
+        <button
           className={cn(
-            'h-11 w-11 rounded-2xl border border-border/50',
-            'bg-background/80 text-muted-foreground backdrop-blur-xl',
-            'transition-all hover:bg-orange-500/10 hover:text-orange-500',
+            'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
             'active:scale-95 shadow-sm'
           )}
+          aria-label="Sélecteur de calculatrice"
         >
           <Calculator className="h-5 w-5" />
-        </Button>
+        </button>
       </div>
 
       <main className="flex flex-1 flex-col">
