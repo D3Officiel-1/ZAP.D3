@@ -23,15 +23,26 @@ import {
   Tangent,
   Variable,
   X,
+  Clock3,
+  Trash2,
   type LucideIcon,
 } from 'lucide-react';
 import { derivative, evaluate, simplify } from 'mathjs';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 import { cn } from '@/lib/utils';
 import { useMathHistory } from '@/lib/math-store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 
 type Mode = 'calc' | 'lab';
 type ButtonType = 'number' | 'operator' | 'special' | 'equal';
@@ -109,7 +120,10 @@ export default function MathLabPage() {
   const [analysisError, setAnalysisError] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const { addCalculation } = useMathHistory();
+  // État Historique local
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  const { history, addCalculation, clearHistory } = useMathHistory();
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
 
@@ -251,12 +265,102 @@ export default function MathLabPage() {
     }
   }, [analysisFunc, addCalculation, toast]);
 
+  const handleClearHistory = () => {
+    clearHistory();
+    setConfirmClear(false);
+  };
+
   // ─────────────────────────────────────────────
   // Rendu
   // ─────────────────────────────────────────────
 
   return (
     <div className="math-lab-page relative flex min-h-full flex-col">
+      {/* BOUTON HISTORIQUE FLOTTANT */}
+      <div className="absolute left-4 top-4 z-50">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={cn(
+                'h-11 w-11 rounded-2xl border border-border/50',
+                'bg-background/80 text-muted-foreground backdrop-blur-xl',
+                'transition-all hover:bg-orange-500/10 hover:text-orange-500',
+                'active:scale-95 shadow-sm'
+              )}
+            >
+              <History className="h-5 w-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent
+            side="left"
+            className="flex w-[88vw] flex-col gap-0 overflow-hidden rounded-r-[2rem] border-r border-border/50 bg-background/95 p-0 backdrop-blur-2xl sm:max-w-md"
+          >
+            <div className="flex min-h-0 flex-1 flex-col p-5 sm:p-6">
+              <SheetHeader className="mb-6 text-left">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-500">
+                      <Calculator className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <SheetTitle className="text-xl font-bold tracking-tight">Historique</SheetTitle>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {history.length} {history.length > 1 ? 'opérations' : 'opération'}
+                      </p>
+                    </div>
+                  </div>
+                  {history.length > 0 && !confirmClear && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setConfirmClear(true)}
+                      className="h-9 w-9 rounded-xl text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+                {confirmClear && (
+                  <div className="mt-3 rounded-2xl border border-red-500/20 bg-red-500/5 p-3">
+                    <p className="text-sm font-medium">Effacer tout ?</p>
+                    <div className="mt-3 flex gap-2">
+                      <Button variant="destructive" size="sm" onClick={handleClearHistory} className="rounded-xl">Effacer</Button>
+                      <Button variant="outline" size="sm" onClick={() => setConfirmClear(false)} className="rounded-xl">Annuler</Button>
+                    </div>
+                  </div>
+                )}
+              </SheetHeader>
+              <div className="hide-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto pb-8">
+                {history.length === 0 ? (
+                  <div className="flex min-h-64 flex-col items-center justify-center text-center opacity-40">
+                    <History className="mb-4 h-10 w-10" />
+                    <p className="font-semibold">Aucun historique</p>
+                  </div>
+                ) : (
+                  history.map((item) => (
+                    <article key={item.id} className="group space-y-2 rounded-2xl border border-border/60 bg-card/80 p-4 transition-colors hover:border-orange-500/30">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="min-w-0 flex-1 break-words text-sm font-medium text-muted-foreground">{item.expression}</p>
+                        <span className="flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
+                          <Clock3 className="h-3 w-3" />
+                          {format(new Date(item.timestamp), 'HH:mm', { locale: fr })}
+                        </span>
+                      </div>
+                      <p className="break-all text-xl font-bold tracking-tight text-orange-500 tabular-nums">
+                        <span className="mr-1 text-muted-foreground">=</span>
+                        {item.result}
+                      </p>
+                    </article>
+                  ))
+                )}
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
+
       <main className="flex flex-1 flex-col">
         <AnimatePresence mode="wait" initial={false}>
           {mode === 'calc' ? (
@@ -266,7 +370,7 @@ export default function MathLabPage() {
               animate={{ opacity: 1, scale: 1 }}
               exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="math-calc-layout flex min-h-[calc(100dvh-9rem)] flex-1 flex-col justify-end gap-4 px-3 pb-6 pt-4 sm:px-5"
+              className="math-calc-layout flex min-h-[calc(100dvh-9rem)] flex-1 flex-col justify-end gap-4 px-3 pb-6 pt-16 sm:px-5"
             >
               <section className="math-calc-display flex flex-col items-end gap-2 px-2">
                 <div className="text-right text-xl font-medium text-neutral-400 tracking-tight h-8 overflow-hidden truncate w-full tabular-nums">
@@ -311,7 +415,7 @@ export default function MathLabPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: 20 }}
               transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-              className="flex-1 overflow-y-auto p-5 pb-32 space-y-6 hide-scrollbar"
+              className="flex-1 overflow-y-auto p-5 pb-32 pt-16 space-y-6 hide-scrollbar"
             >
               <div className="math-lab-layout">
                 <div className="space-y-6">

@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { Header } from './Header';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -22,14 +21,11 @@ export function AppShell({
         className,
       )}
     >
-      <Header />
-
       <main
         id="main-content"
         className={cn(
           'relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto',
           'overscroll-y-contain scroll-smooth',
-          'pt-16',
           'pb-[env(safe-area-inset-bottom)]',
         )}
       >
