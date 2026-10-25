@@ -44,14 +44,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
 
 type Mode = 'calc' | 'lab';
 type ButtonType = 'number' | 'operator' | 'special' | 'equal';
@@ -368,43 +360,27 @@ export default function MathLabPage() {
       </div>
 
       <div className="fixed right-4 top-4 z-50">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className={cn(
-                'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
-                'active:scale-95 shadow-lg backdrop-blur-xl'
-              )}
-              aria-label="Sélecteur de mode"
-            >
-              <Calculator className="h-5 w-5" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 rounded-[2rem] p-2 backdrop-blur-3xl bg-white/80 border-white/50 shadow-2xl">
-            <DropdownMenuLabel className="px-4 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400">Navigation</DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-neutral-100/50" />
-            <DropdownMenuItem 
-              onClick={() => setMode('calc')}
-              className="flex items-center justify-between px-4 py-3 rounded-2xl cursor-pointer focus:bg-orange-50 focus:text-orange-600 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <Calculator className="h-4 w-4" />
-                <span className="text-sm font-bold tracking-tight">Calculatrice</span>
-              </div>
-              {mode === 'calc' && <Check className="h-4 w-4 text-orange-500" />}
-            </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={() => setMode('lab')}
-              className="flex items-center justify-between px-4 py-3 rounded-2xl cursor-pointer focus:bg-orange-50 focus:text-orange-600 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <Variable className="h-4 w-4" />
-                <span className="text-sm font-bold tracking-tight">Laboratoire</span>
-              </div>
-              {mode === 'lab' && <Check className="h-4 w-4 text-orange-500" />}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="relative">
+          <button
+            className={cn(
+              'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
+              'active:scale-95 shadow-lg backdrop-blur-xl'
+            )}
+            aria-label="Changer de mode"
+          >
+            {mode === 'calc' ? <Calculator className="h-5 w-5" /> : <Variable className="h-5 w-5" />}
+          </button>
+          {/* API de sélection native du navigateur */}
+          <select 
+            value={mode}
+            onChange={(e) => setMode(e.target.value as Mode)}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer appearance-none"
+            aria-label="Sélectionner le mode"
+          >
+            <option value="calc">Calculatrice</option>
+            <option value="lab">Laboratoire</option>
+          </select>
+        </div>
       </div>
 
       <main className="flex flex-1 flex-col">
@@ -416,7 +392,7 @@ export default function MathLabPage() {
               animate={{ opacity: 1, scale: 1 }}
               exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="math-calc-layout flex min-h-[calc(100dvh-9rem)] flex-1 flex-col justify-end gap-4 px-3 pb-6 pt-16 sm:px-5"
+              className="math-calc-layout flex min-h-[calc(100dvh-4rem)] flex-1 flex-col justify-end gap-4 px-3 pb-6 pt-16 sm:px-5"
             >
               <section className="math-calc-display flex flex-col items-end gap-2 px-2">
                 <div className="text-right text-xl font-medium text-neutral-400 tracking-tight h-8 overflow-hidden truncate w-full tabular-nums">
@@ -457,7 +433,7 @@ export default function MathLabPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: 20 }}
               transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-              className="flex-1 overflow-y-auto p-5 pb-32 pt-16 space-y-6 hide-scrollbar"
+              className="flex-1 overflow-y-auto p-5 pb-16 pt-16 space-y-6 hide-scrollbar"
             >
               <div className="math-lab-layout">
                 <div className="space-y-6">
@@ -539,29 +515,6 @@ export default function MathLabPage() {
           )}
         </AnimatePresence>
       </main>
-
-      <div
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6"
-        aria-label="Navigation principale"
-      >
-        <div className="liquid-panel pointer-events-auto">
-          <button 
-            onClick={() => setMode('calc')}
-            className={cn("liquid-button", mode === 'calc' && "active")}
-          >
-            <Calculator className="mode-icon h-5 w-5" />
-            <span className="mode-label">Calcul</span>
-          </button>
-          
-          <button 
-            onClick={() => setMode('lab')}
-            className={cn("liquid-button", mode === 'lab' && "active")}
-          >
-            <Variable className="mode-icon h-5 w-5" />
-            <span className="mode-label">Labo</span>
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
