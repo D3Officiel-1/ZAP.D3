@@ -373,9 +373,9 @@ export default function MathLabPage() {
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={reduceMotion ? undefined : { opacity: 0 }}
-              className="flex min-h-[100dvh] flex-col justify-end px-4 pb-8"
+              className="math-calc-layout flex min-h-[100dvh] flex-col justify-end px-4 pb-8"
             >
-              <section className="flex flex-col items-end gap-2 px-4 mb-8">
+              <section className="math-calc-display flex flex-col items-end gap-2 px-4 mb-8">
                 <div className="text-right text-3xl font-medium text-neutral-300 tracking-tight tabular-nums truncate w-full">
                   {expression || '0'}
                 </div>
@@ -406,7 +406,7 @@ export default function MathLabPage() {
                   </div>
                   <div>
                     <h1 className="text-xl font-bold tracking-tight text-neutral-900">Laboratoire</h1>
-                    <p className="text-xs text-neutral-400">Étude de fonction</p>
+                    <p className="text-xs text-neutral-400">Étude de f(x)</p>
                   </div>
                 </header>
 
