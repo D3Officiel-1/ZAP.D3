@@ -25,7 +25,6 @@ import {
   X,
   Clock3,
   Trash2,
-  Check,
   type LucideIcon,
 } from 'lucide-react';
 import { derivative, evaluate, simplify } from 'mathjs';
@@ -142,9 +141,25 @@ export default function MathLabPage() {
   // Logique Calculatrice
   // ─────────────────────────────────────────────
 
+  /**
+   * Ajoute un caractère à l'expression avec correction intelligente en temps réel.
+   * Si l'utilisateur tape un signe moins après un autre opérateur ou 'x',
+   * on insère automatiquement une parenthèse ouvrante.
+   */
   const append = useCallback((value: string) => {
     setExpression((previous) => {
       if (previous.length >= MAX_EXPRESSION_LENGTH) return previous;
+      
+      const lastChar = previous.slice(-1);
+      const isNegativeSign = value === '-' || value === '−';
+      
+      // Liste des caractères qui déclenchent l'auto-parenthésage avant un '-'
+      const triggers = ['+', '-', '−', '×', '÷', '*', '/', 'x'];
+      
+      if (isNegativeSign && triggers.includes(lastChar)) {
+        return previous + '(-';
+      }
+      
       return previous + value;
     });
     setError('');
@@ -168,7 +183,7 @@ export default function MathLabPage() {
     }
 
     try {
-      // Normalisation automatique (ex: 5--5 -> 5-(-5))
+      // Normalisation finale (ex: 5--5 -> 5-(-5) si non capté en temps réel)
       const normalized = normalizeMathSyntax(expression);
       if (normalized !== expression) {
         setExpression(normalized);
