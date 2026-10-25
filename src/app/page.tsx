@@ -346,7 +346,7 @@ export default function MathLabPage() {
         </Sheet>
       </div>
 
-      <div className="fixed right-4 top-4 z-50">
+      <div className="fixed z-50 top-4 right-4 landscape:top-auto landscape:right-auto landscape:bottom-4 landscape:left-4">
         <div className="relative">
           <button
             className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 text-neutral-900 border border-neutral-200 shadow-sm active:scale-95"
