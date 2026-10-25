@@ -403,10 +403,6 @@ export default function MathLabPage() {
                   </motion.button>
                 ))}
               </section>
-              
-              <p className="math-calc-hint text-center text-xs text-muted-foreground">
-                Entrée pour calculer · Échap pour effacer
-              </p>
             </motion.section>
           ) : (
             <motion.section
