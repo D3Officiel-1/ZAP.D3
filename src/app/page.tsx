@@ -71,6 +71,15 @@ interface AnalysisResult {
 const TEST_POINTS = [-2, -1, 0, 1, 2] as const;
 const MAX_EXPRESSION_LENGTH = 200;
 
+/**
+ * Normalise une expression mathématique pour corriger les syntaxes ambiguës.
+ * Exemple: "5--5" devient "5-(-5)"
+ */
+function normalizeMathSyntax(expr: string): string {
+  // Remplace "--X" par "-(-X)" où X est un nombre ou la variable x
+  return expr.replace(/--(\d+(\.\d+)?|x)/g, '-(-$1)');
+}
+
 function formatNumber(value: number): string {
   if (!Number.isFinite(value)) {
     return String(value);
@@ -85,7 +94,8 @@ function formatNumber(value: number): string {
 }
 
 function evaluateNumericExpression(expression: string): number {
-  const cleanExpr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+  const normalized = normalizeMathSyntax(expression);
+  const cleanExpr = normalized.replace(/×/g, '*').replace(/÷/g, '/');
   const value: unknown = evaluate(cleanExpr);
 
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -158,12 +168,18 @@ export default function MathLabPage() {
     }
 
     try {
-      const value = evaluateNumericExpression(expression);
+      // Normalisation automatique (ex: 5--5 -> 5-(-5))
+      const normalized = normalizeMathSyntax(expression);
+      if (normalized !== expression) {
+        setExpression(normalized);
+      }
+
+      const value = evaluateNumericExpression(normalized);
       const finalResult = formatNumber(value);
 
       setCalcResult(finalResult);
       setError('');
-      addCalculation(expression, finalResult, 'basic');
+      addCalculation(normalized, finalResult, 'basic');
     } catch {
       setError('Invalide');
     }
@@ -224,12 +240,16 @@ export default function MathLabPage() {
   // ─────────────────────────────────────────────
 
   const analyze = useCallback(() => {
-    const source = analysisFunc.trim();
+    let source = analysisFunc.trim();
     if (!source) {
       setAnalysisError('Saisis une fonction de x.');
       setAnalysisResult(null);
       return;
     }
+
+    // Normalisation automatique
+    source = normalizeMathSyntax(source);
+    setAnalysisFunc(source);
 
     setIsAnalyzing(true);
     setAnalysisError('');
