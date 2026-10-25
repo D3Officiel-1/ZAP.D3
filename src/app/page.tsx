@@ -43,6 +43,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 type Mode = 'calc' | 'lab';
 type ButtonType = 'number' | 'operator' | 'special' | 'equal';
@@ -71,12 +77,26 @@ const TEST_POINTS = [-2, -1, 0, 1, 2] as const;
 const MAX_EXPRESSION_LENGTH = 200;
 
 /**
- * Normalise une expression mathématique pour corriger les syntaxes ambiguës.
- * Exemple: "5--5" devient "5-(-5)"
+ * Normalise une expression mathématique pour corriger les syntaxes ambiguës
+ * et fermer automatiquement les parenthèses.
  */
 function normalizeMathSyntax(expr: string): string {
-  // Remplace "--X" par "-(-X)" où X est un nombre ou la variable x
-  return expr.replace(/--(\d+(\.\d+)?|x)/g, '-(-$1)');
+  // 1. Remplace "--X" par "-(-X)" où X est un nombre ou la variable x
+  let result = expr.replace(/--(\d+(\.\d+)?|x)/g, '-(-$1)');
+  
+  // 2. Auto-fermeture des parenthèses
+  let openCount = 0;
+  for (const char of result) {
+    if (char === '(') openCount++;
+    if (char === ')') openCount--;
+  }
+  
+  // Si des parenthèses sont ouvertes, on les ferme à la fin
+  if (openCount > 0) {
+    result += ')'.repeat(openCount);
+  }
+  
+  return result;
 }
 
 function formatNumber(value: number): string {
@@ -141,11 +161,6 @@ export default function MathLabPage() {
   // Logique Calculatrice
   // ─────────────────────────────────────────────
 
-  /**
-   * Ajoute un caractère à l'expression avec correction intelligente en temps réel.
-   * Si l'utilisateur tape un signe moins après un autre opérateur ou 'x',
-   * on insère automatiquement une parenthèse ouvrante.
-   */
   const append = useCallback((value: string) => {
     setExpression((previous) => {
       if (previous.length >= MAX_EXPRESSION_LENGTH) return previous;
@@ -183,7 +198,7 @@ export default function MathLabPage() {
     }
 
     try {
-      // Normalisation finale (ex: 5--5 -> 5-(-5) si non capté en temps réel)
+      // Normalisation incluant l'auto-fermeture
       const normalized = normalizeMathSyntax(expression);
       if (normalized !== expression) {
         setExpression(normalized);
@@ -262,7 +277,7 @@ export default function MathLabPage() {
       return;
     }
 
-    // Normalisation automatique
+    // Normalisation automatique incluant l'auto-fermeture
     source = normalizeMathSyntax(source);
     setAnalysisFunc(source);
 
@@ -312,7 +327,7 @@ export default function MathLabPage() {
 
   return (
     <div className="math-lab-page relative flex min-h-full flex-col">
-      {/* BOUTONS ACTIONS FLOTTANTS (FIXES) */}
+      {/* BOUTONS ACTIONS FLOTTANTS */}
       <div className="fixed left-4 top-4 z-50">
         <Sheet>
           <SheetTrigger asChild>
@@ -395,26 +410,33 @@ export default function MathLabPage() {
       </div>
 
       <div className="fixed right-4 top-4 z-50">
-        <div className="relative">
-          <button
-            className={cn(
-              'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
-              'active:scale-95 shadow-lg backdrop-blur-xl'
-            )}
-            aria-label="Sélecteur de calculatrice"
-          >
-            {mode === 'calc' ? <Calculator className="h-5 w-5" /> : <Variable className="h-5 w-5" />}
-          </button>
-          <select 
-            value={mode}
-            onChange={(e) => setMode(e.target.value as Mode)}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer appearance-none"
-            aria-label="Sélectionner le mode"
-          >
-            <option value="calc">Calculatrice</option>
-            <option value="lab">Laboratoire</option>
-          </select>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
+                'active:scale-95 shadow-lg backdrop-blur-xl'
+              )}
+              aria-label="Sélecteur de mode"
+            >
+              {mode === 'calc' ? <Calculator className="h-5 w-5" /> : <Variable className="h-5 w-5" />}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56 rounded-[2rem] p-2 backdrop-blur-3xl bg-white/80 border-white/50 shadow-2xl">
+            <DropdownMenuItem 
+              onClick={() => setMode('calc')}
+              className="rounded-xl py-3 px-4 font-bold flex items-center gap-3 cursor-pointer focus:bg-orange-500/10 focus:text-orange-600"
+            >
+              <Calculator className="h-4 w-4" /> Calculatrice
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={() => setMode('lab')}
+              className="rounded-xl py-3 px-4 font-bold flex items-center gap-3 cursor-pointer focus:bg-orange-500/10 focus:text-orange-600"
+            >
+              <Variable className="h-4 w-4" /> Laboratoire
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <main className="flex flex-1 flex-col">
@@ -449,9 +471,9 @@ export default function MathLabPage() {
                     whileTap={{ scale: 0.92 }}
                     className={cn(
                       "liquid-button !min-w-0 h-16 sm:h-20 rounded-[2rem] text-xl font-black transition-all",
-                      btn.type === 'number' && "!bg-neutral-100/50 !text-neutral-400 !border-white/30",
-                      btn.type === 'operator' && "bg-white/80 active",
-                      btn.type === 'special' && "bg-white/80 active",
+                      btn.type === 'number' && "bg-white/80 active",
+                      btn.type === 'operator' && "!bg-neutral-100/50 !text-neutral-400 !border-white/30",
+                      btn.type === 'special' && "!bg-neutral-100/50 !text-neutral-400 !border-white/30",
                       btn.type === 'equal' && "active !text-white shadow-orange-500/40"
                     )}
                   >
