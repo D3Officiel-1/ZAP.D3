@@ -1,9 +1,8 @@
 'use client';
 
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
-  RotateCcw,
   Divide,
   X,
   Minus,
@@ -32,6 +31,7 @@ interface CalculatorButton {
   icon?: LucideIcon;
   ariaLabel: string;
   className?: string;
+  isDouble?: boolean;
 }
 
 const buttonBase =
@@ -39,7 +39,7 @@ const buttonBase =
   'items-center justify-center overflow-hidden rounded-full ' +
   'text-3xl font-medium outline-none transition-all ' +
   'duration-100 active:brightness-125 disabled:opacity-50 ' +
-  'aspect-square w-full h-full';
+  'w-full h-full';
 
 const buttonStyles: Record<ButtonType, string> = {
   number: 'bg-neutral-800 text-white border-none',
@@ -57,16 +57,33 @@ export const MathKeypad = memo(function MathKeypad({
   fixed = false,
 }: MathKeypadProps) {
   const shouldReduceMotion = useReducedMotion();
+  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
+
+  const handlePointerDown = (btn: CalculatorButton) => {
+    if (btn.label === '⌫') {
+      longPressTimer.current = setTimeout(() => {
+        onClear();
+        longPressTimer.current = null;
+      }, 600);
+    }
+  };
+
+  const handlePointerUp = () => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  };
 
   const buttons = useMemo<CalculatorButton[]>(
     () => [
       // Row 1
       {
-        label: 'C',
-        action: onClear,
+        label: '⌫',
+        action: onBackspace,
         type: 'special',
-        icon: RotateCcw,
-        ariaLabel: 'Effacer tout',
+        icon: Delete,
+        ariaLabel: 'Supprimer (Appui long pour réinitialiser)',
       },
       {
         label: '(',
@@ -171,23 +188,18 @@ export const MathKeypad = memo(function MathKeypad({
 
       // Row 5
       {
-        label: '.',
-        action: () => onAppend('.'),
-        type: 'number',
-        ariaLabel: 'Séparateur décimal',
-      },
-      {
         label: '0',
         action: () => onAppend('0'),
         type: 'number',
         ariaLabel: 'Zéro',
+        isDouble: true,
+        className: 'justify-start pl-8 sm:pl-10',
       },
       {
-        label: '⌫',
-        action: onBackspace,
-        type: 'special',
-        icon: Delete,
-        ariaLabel: 'Supprimer',
+        label: '.',
+        action: () => onAppend('.'),
+        type: 'number',
+        ariaLabel: 'Séparateur décimal',
       },
       {
         label: '=',
@@ -221,16 +233,25 @@ export const MathKeypad = memo(function MathKeypad({
           const Icon = button.icon;
 
           return (
-            <div key={`${button.label}-${idx}`} className="w-full aspect-square">
+            <div 
+              key={`${button.label}-${idx}`} 
+              className={cn(
+                "w-full aspect-square",
+                button.isDouble && "col-span-2 aspect-auto"
+              )}
+            >
               <motion.button
                 type="button"
                 aria-label={button.ariaLabel}
                 disabled={disabled}
                 onClick={button.action}
+                onPointerDown={() => handlePointerDown(button)}
+                onPointerUp={handlePointerUp}
+                onPointerLeave={handlePointerUp}
                 whileTap={
                   shouldReduceMotion || disabled
                     ? undefined
-                    : { scale: 0.92 }
+                    : { scale: 0.95 }
                 }
                 className={cn(
                   buttonBase,
