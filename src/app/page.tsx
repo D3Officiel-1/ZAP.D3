@@ -1,4 +1,3 @@
-
 'use client';
 /**
  * @fileOverview Page principale de D3 MATH LAB (SPA).
@@ -273,16 +272,13 @@ export default function MathLabPage() {
   // ─────────────────────────────────────────────
 
   return (
-    <div className="math-lab-page relative flex min-h-full flex-col">
+    <div className="math-lab-page relative flex min-h-full flex-col bg-black text-white">
       {/* BOUTONS ACTIONS FLOTTANTS */}
       <div className="fixed left-4 top-4 z-50">
         <Sheet>
           <SheetTrigger asChild>
             <button
-              className={cn(
-                'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
-                'active:scale-95 shadow-lg backdrop-blur-xl'
-              )}
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-800 text-white active:scale-95"
               aria-label="Ouvrir l'historique"
             >
               <History className="h-5 w-5" />
@@ -290,7 +286,7 @@ export default function MathLabPage() {
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="flex w-[88vw] flex-col gap-0 overflow-hidden rounded-r-[2rem] border-border/50 bg-background/95 p-0 backdrop-blur-2xl sm:max-w-md"
+            className="flex w-[88vw] flex-col gap-0 border-none bg-black text-white p-0 sm:max-w-md"
           >
             <div className="flex min-h-0 flex-1 flex-col p-5 sm:p-6">
               <SheetHeader className="mb-6 text-left">
@@ -300,8 +296,8 @@ export default function MathLabPage() {
                       <Calculator className="h-5 w-5" />
                     </div>
                     <div>
-                      <SheetTitle className="text-xl font-bold tracking-tight">Historique</SheetTitle>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
+                      <SheetTitle className="text-xl font-bold tracking-tight text-white">Historique</SheetTitle>
+                      <p className="mt-0.5 text-xs text-neutral-400">
                         {history.length} {history.length > 1 ? 'opérations' : 'opération'}
                       </p>
                     </div>
@@ -311,18 +307,18 @@ export default function MathLabPage() {
                       variant="ghost"
                       size="icon"
                       onClick={() => setConfirmClear(true)}
-                      className="h-9 w-9 rounded-xl text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
+                      className="h-9 w-9 rounded-xl text-neutral-400 hover:text-red-500"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   )}
                 </div>
                 {confirmClear && (
-                  <div className="mt-3 rounded-2xl border border-red-500/20 bg-red-500/5 p-3">
+                  <div className="mt-3 rounded-2xl bg-neutral-900 p-3">
                     <p className="text-sm font-medium">Effacer tout ?</p>
                     <div className="mt-3 flex gap-2">
-                      <Button variant="destructive" size="sm" onClick={handleClearHistory} className="rounded-xl">Effacer</Button>
-                      <Button variant="outline" size="sm" onClick={() => setConfirmClear(false)} className="rounded-xl">Annuler</Button>
+                      <Button variant="destructive" size="sm" onClick={handleClearHistory}>Effacer</Button>
+                      <Button variant="outline" size="sm" onClick={() => setConfirmClear(false)}>Annuler</Button>
                     </div>
                   </div>
                 )}
@@ -335,16 +331,16 @@ export default function MathLabPage() {
                   </div>
                 ) : (
                   history.map((item) => (
-                    <article key={item.id} className="group space-y-2 rounded-2xl border border-border/60 bg-card/80 p-4 transition-colors hover:border-orange-500/30">
+                    <article key={item.id} className="group space-y-2 rounded-2xl border border-neutral-800 bg-neutral-900 p-4">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="min-w-0 flex-1 break-words text-sm font-medium text-muted-foreground">{item.expression}</p>
-                        <span className="flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
+                        <p className="min-w-0 flex-1 break-words text-sm font-medium text-neutral-400">{item.expression}</p>
+                        <span className="flex shrink-0 items-center gap-1 text-[10px] text-neutral-500">
                           <Clock3 className="h-3 w-3" />
                           {format(new Date(item.timestamp), 'HH:mm', { locale: fr })}
                         </span>
                       </div>
                       <p className="break-all text-xl font-bold tracking-tight text-orange-500 tabular-nums">
-                        <span className="mr-1 text-muted-foreground">=</span>
+                        <span className="mr-1 text-neutral-500">=</span>
                         {item.result}
                       </p>
                     </article>
@@ -359,10 +355,7 @@ export default function MathLabPage() {
       <div className="fixed right-4 top-4 z-50">
         <div className="relative">
           <button
-            className={cn(
-              'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
-              'active:scale-95 shadow-lg backdrop-blur-xl'
-            )}
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-800 text-white active:scale-95"
             aria-label="Sélecteur de mode"
           >
             {mode === 'calc' ? <Calculator className="h-5 w-5" /> : <Variable className="h-5 w-5" />}
@@ -383,19 +376,17 @@ export default function MathLabPage() {
           {mode === 'calc' ? (
             <motion.section
               key="calculator"
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: 20 }}
-              transition={{ duration: 0.3 }}
-              className="math-calc-layout flex min-h-[100dvh] flex-1 flex-col justify-end gap-6 px-4 pb-12 pt-16 sm:px-6"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0 }}
+              className="flex min-h-[100dvh] flex-col justify-end px-4 pb-8"
             >
-              <section className="math-calc-display flex flex-col items-end gap-4 px-4 mb-8">
-                <div className="text-right text-2xl font-medium text-neutral-400 tracking-tight h-10 overflow-hidden truncate w-full tabular-nums">
+              <section className="flex flex-col items-end gap-2 px-4 mb-8">
+                <div className="text-right text-3xl font-medium text-neutral-500 tracking-tight tabular-nums truncate w-full">
                   {expression || '0'}
                 </div>
-                <div className="text-right text-6xl font-[1000] tracking-tighter text-neutral-900 break-all min-h-[80px] tabular-nums">
-                  {calcResult && <span className="text-orange-500 mr-3">=</span>}
-                  {calcResult || (error ? <span className="text-red-500 text-sm font-bold uppercase tracking-widest">{error}</span> : '0')}
+                <div className="text-right text-7xl font-light tracking-tighter text-white break-all tabular-nums">
+                  {calcResult || (error ? <span className="text-red-500 text-sm">{error}</span> : '0')}
                 </div>
               </section>
 
@@ -409,87 +400,75 @@ export default function MathLabPage() {
           ) : (
             <motion.section
               key="laboratory"
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: 20 }}
-              transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-              className="flex-1 overflow-y-auto p-5 pb-16 pt-16 space-y-6 hide-scrollbar"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0 }}
+              className="flex-1 overflow-y-auto p-5 pt-20 space-y-6"
             >
-              <div className="math-lab-layout">
-                <div className="space-y-6">
-                  <header className="flex items-center gap-3 px-2">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-500">
-                      <Variable className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <h1 className="text-lg font-bold tracking-tight">Laboratoire</h1>
-                      <p className="text-xs text-muted-foreground">Etude de f(x)</p>
-                    </div>
-                  </header>
+              <div className="space-y-6 max-w-xl mx-auto">
+                <header className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500 text-white">
+                    <Variable className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h1 className="text-xl font-bold tracking-tight">Laboratoire</h1>
+                    <p className="text-xs text-neutral-400">Étude de fonction</p>
+                  </div>
+                </header>
 
-                  <section className="math-lab-input bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-6">
-                    <div className="space-y-3">
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Expression f(x)</label>
-                      <div className="relative">
-                        <Variable className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-orange-500" />
-                        <Input 
-                          value={analysisFunc}
-                          onChange={e => setAnalysisFunc(e.target.value)}
-                          className="pl-12 h-14 bg-neutral-50 text-xl font-bold tracking-tight rounded-2xl border-none focus-visible:ring-2 focus-visible:ring-orange-500/20"
-                          placeholder="x^2 + 2*x + 1"
-                        />
+                <section className="bg-neutral-900 rounded-[2rem] p-6 space-y-6">
+                  <div className="space-y-3">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-neutral-500 ml-1">Expression f(x)</label>
+                    <Input 
+                      value={analysisFunc}
+                      onChange={e => setAnalysisFunc(e.target.value)}
+                      className="h-14 bg-black text-xl font-bold tracking-tight rounded-2xl border-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                      placeholder="x^2 + 2*x + 1"
+                    />
+                  </div>
+                  <Button onClick={analyze} className="w-full h-14 rounded-2xl bg-orange-500 text-white font-bold text-lg hover:bg-orange-600">
+                    <Sparkles className="mr-2 h-4 w-4" /> {isAnalyzing ? 'Analyse...' : 'Analyser'}
+                  </Button>
+                  {analysisError && <p className="text-xs text-red-500 font-bold px-2">{analysisError}</p>}
+                </section>
+
+                <AnimatePresence>
+                  {analysisResult && (
+                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+                      <div className="bg-neutral-900 rounded-[2rem] p-6 space-y-3">
+                        <div className="flex items-center gap-3">
+                          <Tangent className="h-5 w-5 text-orange-500" />
+                          <h3 className="text-sm font-black uppercase">Dérivée f'(x)</h3>
+                        </div>
+                        <div className="p-4 bg-black rounded-2xl overflow-x-auto">
+                          <code className="text-xl font-bold text-orange-500 whitespace-nowrap">
+                            {analysisResult.derivative}
+                          </code>
+                        </div>
                       </div>
-                    </div>
-                    <Button onClick={analyze} className="w-full h-14 rounded-2xl orange-gradient text-sm font-black uppercase tracking-widest shadow-xl">
-                      <Sparkles className="mr-2 h-4 w-4" /> {isAnalyzing ? 'Analyse...' : 'Analyser la fonction'}
-                    </Button>
-                    {analysisError && <p className="text-xs text-red-500 font-bold px-2">{analysisError}</p>}
-                  </section>
-                </div>
 
-                <div className="math-lab-results mt-6 lg:mt-0">
-                  <AnimatePresence>
-                    {analysisResult && (
-                      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-                        <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-3">
-                          <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
-                              <Tangent className="h-5 w-5" />
-                            </div>
-                            <h3 className="text-sm font-black uppercase tracking-tight leading-none">Dérivée f'(x)</h3>
-                          </div>
-                          <div className="p-4 bg-neutral-50 rounded-2xl border border-neutral-100/50 overflow-x-auto">
-                            <code className="text-xl font-[1000] tracking-tighter text-orange-600 whitespace-nowrap">
-                              {analysisResult.derivative}
-                            </code>
-                          </div>
+                      <div className="bg-neutral-900 rounded-[2rem] p-6 space-y-4">
+                        <div className="flex items-center gap-3">
+                          <History className="h-5 w-5 text-emerald-500" />
+                          <h3 className="text-sm font-black uppercase">Signes locaux</h3>
                         </div>
-
-                        <div className="bg-white rounded-[2.5rem] p-6 border border-neutral-100 shadow-sm space-y-4">
-                          <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
-                              <History className="h-5 w-5" />
+                        <div className="grid grid-cols-5 gap-2">
+                          {analysisResult.points.map((p, i) => (
+                            <div key={i} className="flex flex-col items-center p-3 bg-black rounded-2xl space-y-1">
+                              <span className="text-[9px] font-bold text-neutral-500">x={p.x}</span>
+                              <span className={cn(
+                                "text-sm font-black",
+                                p.sign > 0 ? "text-emerald-500" : p.sign < 0 ? "text-rose-500" : "text-neutral-400"
+                              )}>
+                                {getSignLabel(p.sign)}
+                              </span>
                             </div>
-                            <h3 className="text-sm font-black uppercase tracking-tight leading-none">Signes locaux</h3>
-                          </div>
-                          <div className="grid grid-cols-5 gap-2">
-                            {analysisResult.points.map((p, i) => (
-                              <div key={i} className="flex flex-col items-center p-3 bg-neutral-50 rounded-2xl space-y-1 border border-neutral-100/30">
-                                <span className="text-[9px] font-black text-neutral-300">x={p.x}</span>
-                                <span className={cn(
-                                  "text-sm font-[1000] tabular-nums",
-                                  p.sign > 0 ? "text-emerald-500" : p.sign < 0 ? "text-rose-500" : "text-neutral-400"
-                                )}>
-                                  {getSignLabel(p.sign)}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
+                          ))}
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </motion.section>
           )}

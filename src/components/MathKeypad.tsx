@@ -30,48 +30,21 @@ interface CalculatorButton {
   type: ButtonType;
   icon?: LucideIcon;
   ariaLabel: string;
+  className?: string;
 }
 
 const buttonBase =
-  'relative flex min-h-14 w-full select-none touch-manipulation ' +
-  'items-center justify-center overflow-hidden rounded-2xl ' +
-  'border text-xl font-semibold outline-none ' +
-  'transition-[background-color,border-color,box-shadow,color] ' +
-  'duration-150 focus-visible:ring-2 focus-visible:ring-orange-500 ' +
-  'focus-visible:ring-offset-2 focus-visible:ring-offset-background ' +
-  'disabled:pointer-events-none disabled:opacity-45 ' +
-  'active:scale-[0.97] motion-reduce:transform-none ' +
-  'sm:min-h-[4.5rem] sm:rounded-3xl sm:text-2xl';
+  'relative flex select-none touch-manipulation ' +
+  'items-center justify-center overflow-hidden rounded-full ' +
+  'text-2xl font-medium outline-none transition-all ' +
+  'duration-100 active:brightness-125 disabled:opacity-50 ' +
+  'sm:text-3xl aspect-square';
 
 const buttonStyles: Record<ButtonType, string> = {
-  number: [
-    'border-white/60 bg-white/75 text-neutral-900 shadow-sm',
-    'hover:border-white hover:bg-white/95',
-    'dark:border-white/[0.09] dark:bg-white/[0.07]',
-    'dark:text-white dark:hover:bg-white/[0.12]',
-  ].join(' '),
-
-  operator: [
-    'border-orange-500/10 bg-orange-500/[0.09]',
-    'text-orange-600 hover:bg-orange-500/[0.16]',
-    'dark:border-orange-400/15 dark:bg-orange-400/[0.10]',
-    'dark:text-orange-300 dark:hover:bg-orange-400/[0.17]',
-  ].join(' '),
-
-  special: [
-    'border-black/[0.04] bg-black/[0.045]',
-    'text-neutral-600 hover:bg-black/[0.08]',
-    'dark:border-white/[0.06] dark:bg-white/[0.07]',
-    'dark:text-neutral-200 dark:hover:bg-white/[0.12]',
-  ].join(' '),
-
-  equal: [
-    'border-orange-400/30 bg-gradient-to-br',
-    'from-orange-400 to-orange-600 text-white',
-    'shadow-lg shadow-orange-500/20',
-    'hover:from-orange-500 hover:to-orange-700',
-    'dark:from-orange-400 dark:to-orange-600',
-  ].join(' '),
+  number: 'bg-[#333333] text-white',
+  operator: 'bg-[#FF9500] text-white',
+  special: 'bg-[#A5A5A5] text-black',
+  equal: 'bg-[#FF9500] text-white',
 };
 
 export const MathKeypad = memo(function MathKeypad({
@@ -85,12 +58,13 @@ export const MathKeypad = memo(function MathKeypad({
 
   const buttons = useMemo<CalculatorButton[]>(
     () => [
+      // Row 1
       {
         label: 'C',
         action: onClear,
         type: 'special',
         icon: RotateCcw,
-        ariaLabel: 'Effacer toute l’expression',
+        ariaLabel: 'Effacer tout',
       },
       {
         label: '(',
@@ -112,6 +86,7 @@ export const MathKeypad = memo(function MathKeypad({
         ariaLabel: 'Division',
       },
 
+      // Row 2
       {
         label: '7',
         action: () => onAppend('7'),
@@ -138,6 +113,7 @@ export const MathKeypad = memo(function MathKeypad({
         ariaLabel: 'Multiplication',
       },
 
+      // Row 3
       {
         label: '4',
         action: () => onAppend('4'),
@@ -164,6 +140,7 @@ export const MathKeypad = memo(function MathKeypad({
         ariaLabel: 'Soustraction',
       },
 
+      // Row 4
       {
         label: '1',
         action: () => onAppend('1'),
@@ -190,6 +167,14 @@ export const MathKeypad = memo(function MathKeypad({
         ariaLabel: 'Addition',
       },
 
+      // Row 5
+      {
+        label: '0',
+        action: () => onAppend('0'),
+        type: 'number',
+        ariaLabel: 'Zéro',
+        className: 'col-span-2 aspect-auto rounded-[40px] px-8 justify-start',
+      },
       {
         label: '.',
         action: () => onAppend('.'),
@@ -197,51 +182,32 @@ export const MathKeypad = memo(function MathKeypad({
         ariaLabel: 'Séparateur décimal',
       },
       {
-        label: '0',
-        action: () => onAppend('0'),
-        type: 'number',
-        ariaLabel: 'Zéro',
-      },
-      {
-        label: '⌫',
-        action: onBackspace,
-        type: 'special',
-        icon: Delete,
-        ariaLabel: 'Effacer le dernier caractère',
-      },
-      {
         label: '=',
         action: onCalculate,
         type: 'equal',
         icon: Equal,
-        ariaLabel: 'Calculer le résultat',
+        ariaLabel: 'Calculer',
       },
     ],
-    [onAppend, onClear, onBackspace, onCalculate],
+    [onAppend, onClear, onCalculate]
   );
 
   return (
     <section
       aria-label="Calculatrice"
-      className={cn(
-        'math-calc-keypad mx-auto w-full max-w-lg',
-        'rounded-[2rem] border border-black/[0.05]',
-        'bg-white/45 p-3 shadow-sm backdrop-blur-2xl',
-        'dark:border-white/[0.08] dark:bg-neutral-900/45',
-        'sm:rounded-[2.5rem] sm:p-5',
-      )}
+      className="math-calc-keypad mx-auto w-full max-w-[340px] sm:max-w-[400px] px-2"
     >
       <div
         role="group"
-        aria-label="Touches de la calculatrice"
-        className="grid grid-cols-4 gap-2.5 sm:gap-3"
+        aria-label="Touches"
+        className="grid grid-cols-4 gap-3 sm:gap-4"
       >
-        {buttons.map((button) => {
+        {buttons.map((button, idx) => {
           const Icon = button.icon;
 
           return (
             <motion.button
-              key={button.label}
+              key={`${button.label}-${idx}`}
               type="button"
               aria-label={button.ariaLabel}
               disabled={disabled}
@@ -249,19 +215,19 @@ export const MathKeypad = memo(function MathKeypad({
               whileTap={
                 shouldReduceMotion || disabled
                   ? undefined
-                  : { scale: 0.96 }
+                  : { scale: 0.92 }
               }
-              transition={{ duration: 0.1, ease: 'easeOut' }}
               className={cn(
                 buttonBase,
                 buttonStyles[button.type],
+                button.className
               )}
             >
               {Icon ? (
                 <Icon
                   aria-hidden="true"
-                  className="pointer-events-none h-5 w-5 sm:h-6 sm:w-6"
-                  strokeWidth={2.25}
+                  className="h-7 w-7 sm:h-8 sm:w-8"
+                  strokeWidth={2.5}
                 />
               ) : (
                 <span aria-hidden="true">{button.label}</span>
