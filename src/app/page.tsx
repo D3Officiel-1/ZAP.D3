@@ -276,8 +276,8 @@ export default function MathLabPage() {
 
   return (
     <div className="math-lab-page relative flex min-h-full flex-col">
-      {/* BOUTON HISTORIQUE FLOTTANT */}
-      <div className="absolute left-4 top-4 z-50">
+      {/* BOUTONS ACTIONS FLOTTANTS */}
+      <div className="absolute left-4 top-4 z-50 flex items-center gap-2">
         <Sheet>
           <SheetTrigger asChild>
             <Button
@@ -359,6 +359,19 @@ export default function MathLabPage() {
             </div>
           </SheetContent>
         </Sheet>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn(
+            'h-11 w-11 rounded-2xl border border-border/50',
+            'bg-background/80 text-muted-foreground backdrop-blur-xl',
+            'transition-all hover:bg-orange-500/10 hover:text-orange-500',
+            'active:scale-95 shadow-sm'
+          )}
+        >
+          <Calculator className="h-5 w-5" />
+        </Button>
       </div>
 
       <main className="flex flex-1 flex-col">
