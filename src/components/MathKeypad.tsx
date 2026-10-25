@@ -37,9 +37,9 @@ interface CalculatorButton {
 const buttonBase =
   'relative flex select-none touch-manipulation ' +
   'items-center justify-center overflow-hidden rounded-full ' +
-  'text-2xl font-medium outline-none transition-all ' +
+  'text-3xl font-medium outline-none transition-all ' +
   'duration-100 active:brightness-125 disabled:opacity-50 ' +
-  'sm:text-3xl aspect-square';
+  'aspect-square w-full h-full';
 
 const buttonStyles: Record<ButtonType, string> = {
   number: 'bg-neutral-800 text-white border-none',
@@ -204,50 +204,51 @@ export const MathKeypad = memo(function MathKeypad({
     <section
       aria-label="Calculatrice"
       className={cn(
-        "math-calc-keypad mx-auto w-full px-2 transition-all duration-300",
+        "math-calc-keypad transition-all duration-300",
         fixed ? [
-          "fixed z-20 bg-white shadow-xl",
-          "portrait:bottom-0 portrait:left-0 portrait:right-0 portrait:pb-[max(2rem,env(safe-area-inset-bottom))] portrait:pt-4 portrait:border-t portrait:border-neutral-100",
-          "landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:w-[400px] landscape:h-full landscape:flex landscape:items-center landscape:px-6 landscape:border-l landscape:border-neutral-100"
-        ] : "max-w-[340px] sm:max-w-[400px]"
+          "fixed z-20 bg-white",
+          "portrait:bottom-0 portrait:left-0 portrait:right-0 portrait:w-full portrait:pb-[max(2rem,env(safe-area-inset-bottom))] portrait:pt-6 portrait:px-4 portrait:border-t portrait:border-neutral-100",
+          "landscape:top-0 landscape:right-0 landscape:bottom-0 landscape:w-[45%] landscape:h-full landscape:flex landscape:items-center landscape:px-12 landscape:border-l landscape:border-neutral-100"
+        ] : "mx-auto w-full max-w-[400px]"
       )}
     >
       <div
         role="group"
         aria-label="Touches"
-        className="grid grid-cols-4 gap-3 sm:gap-4 w-full"
+        className="grid grid-cols-4 gap-4 sm:gap-6 w-full max-w-[500px] mx-auto"
       >
         {buttons.map((button, idx) => {
           const Icon = button.icon;
 
           return (
-            <motion.button
-              key={`${button.label}-${idx}`}
-              type="button"
-              aria-label={button.ariaLabel}
-              disabled={disabled}
-              onClick={button.action}
-              whileTap={
-                shouldReduceMotion || disabled
-                  ? undefined
-                  : { scale: 0.92 }
-              }
-              className={cn(
-                buttonBase,
-                buttonStyles[button.type],
-                button.className
-              )}
-            >
-              {Icon ? (
-                <Icon
-                  aria-hidden="true"
-                  className="h-7 w-7 sm:h-8 sm:w-8"
-                  strokeWidth={2.5}
-                />
-              ) : (
-                <span aria-hidden="true">{button.label}</span>
-              )}
-            </motion.button>
+            <div key={`${button.label}-${idx}`} className="w-full aspect-square">
+              <motion.button
+                type="button"
+                aria-label={button.ariaLabel}
+                disabled={disabled}
+                onClick={button.action}
+                whileTap={
+                  shouldReduceMotion || disabled
+                    ? undefined
+                    : { scale: 0.92 }
+                }
+                className={cn(
+                  buttonBase,
+                  buttonStyles[button.type],
+                  button.className
+                )}
+              >
+                {Icon ? (
+                  <Icon
+                    aria-hidden="true"
+                    className="h-8 w-8 sm:h-9 sm:w-9"
+                    strokeWidth={2.5}
+                  />
+                ) : (
+                  <span aria-hidden="true">{button.label}</span>
+                )}
+              </motion.button>
+            </div>
           );
         })}
       </div>
