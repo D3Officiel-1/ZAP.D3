@@ -276,14 +276,14 @@ export default function MathLabPage() {
 
   return (
     <div className="math-lab-page relative flex min-h-full flex-col">
-      {/* BOUTONS ACTIONS FLOTTANTS */}
-      <div className="absolute left-4 top-4 z-50">
+      {/* BOUTONS ACTIONS FLOTTANTS (FIXES) */}
+      <div className="fixed left-4 top-4 z-50">
         <Sheet>
           <SheetTrigger asChild>
             <button
               className={cn(
                 'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
-                'active:scale-95 shadow-sm'
+                'active:scale-95 shadow-lg backdrop-blur-xl'
               )}
               aria-label="Ouvrir l'historique"
             >
@@ -358,11 +358,11 @@ export default function MathLabPage() {
         </Sheet>
       </div>
 
-      <div className="absolute right-4 top-4 z-50">
+      <div className="fixed right-4 top-4 z-50">
         <button
           className={cn(
             'liquid-button !min-w-0 !w-12 !h-12 !p-0 rounded-full',
-            'active:scale-95 shadow-sm'
+            'active:scale-95 shadow-lg backdrop-blur-xl'
           )}
           aria-label="Sélecteur de calculatrice"
         >
