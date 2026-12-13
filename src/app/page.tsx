@@ -113,7 +113,7 @@ export default function DashboardPage() {
                 <h1 className="text-white text-6xl sm:text-7xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
                   {totalSaved.toLocaleString()}
                 </h1>
-                <span className="text-orange-500 text-[10px] font-black uppercase tracking-[0.5em] mt-3 drop-shadow-lg opacity-80">
+                <span className="text-neutral-400 text-[10px] font-black uppercase tracking-[0.5em] mt-3 drop-shadow-lg opacity-80">
                   {currency}
                 </span>
               </div>
