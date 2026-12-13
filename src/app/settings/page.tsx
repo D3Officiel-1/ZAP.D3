@@ -22,10 +22,10 @@ import {
   CheckCircle2,
   AlertCircle,
   Palette,
-  Sparkles,
   ShieldCheck,
   RefreshCcw,
   ChevronRight,
+  TrendingUp,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -76,7 +76,7 @@ const STORAGE_KEYS = {
   biometrics: 'app-biometrics',
   autoLock: 'app-autolock',
   privacyMode: 'app-privacy-mode',
-  aiAdvisor: 'app-ai-advisor',
+  advancedStats: 'app-advanced-stats',
 } as const;
 
 const THEME_ACCENTS = [
@@ -116,7 +116,7 @@ export default function SettingsPage() {
   const [privacyMode, setPrivacyMode] = useState(false);
   const [biometrics, setBiometrics] = useState(false);
   const [autoLock, setAutoLock] = useState(true);
-  const [aiAdvisor, setAiAdvisor] = useState(true);
+  const [advancedStats, setAdvancedStats] = useState(true);
   const [isImporting, setIsImporting] = useState(false);
   
   const [themeColor, setThemeColor] = useState(defaultColors.primary);
@@ -127,7 +127,7 @@ export default function SettingsPage() {
     setPrivacyMode(readBoolean(STORAGE_KEYS.privacyMode, false));
     setBiometrics(readBoolean(STORAGE_KEYS.biometrics, false) && hasRegisteredBiometrics());
     setAutoLock(readBoolean(STORAGE_KEYS.autoLock, true));
-    setAiAdvisor(readBoolean(STORAGE_KEYS.aiAdvisor, true));
+    setAdvancedStats(readBoolean(STORAGE_KEYS.advancedStats, true));
     
     const colors = getThemeColors();
     setThemeColor(colors.primary);
@@ -310,12 +310,12 @@ export default function SettingsPage() {
           />
         </SettingsSection>
 
-        <SettingsSection title="Intelligence">
+        <SettingsSection title="Intelligence Locale">
           <SettingsItem 
-            icon={Sparkles} 
-            label="Conseiller IA" 
-            description="Analyses et suggestions intelligentes"
-            right={<Switch checked={aiAdvisor} onCheckedChange={(val) => savePreference(STORAGE_KEYS.aiAdvisor, val, setAiAdvisor)} />}
+            icon={TrendingUp} 
+            label="Analyses Avancées" 
+            description="Tendances et prévisions locales"
+            right={<Switch checked={advancedStats} onCheckedChange={(val) => savePreference(STORAGE_KEYS.advancedStats, val, setAdvancedStats)} />}
           />
           <SettingsItem 
             icon={Wallet} 
