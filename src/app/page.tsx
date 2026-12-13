@@ -138,33 +138,22 @@ export default function DashboardPage() {
           </motion.div>
 
           {/* MINIMALIST ACTION HUB */}
-          <section className="px-2">
-            <div className="flex items-center justify-between bg-neutral-50/40 rounded-[2.5rem] p-1.5 border border-neutral-100/50 shadow-sm">
-              <button 
-                onClick={() => router.push('/projects')}
-                className="flex items-center gap-3 pl-2 pr-6 py-2.5 rounded-[2rem] bg-neutral-900 text-white shadow-xl active:scale-95 transition-all"
-              >
-                <div className="h-9 w-9 rounded-full bg-white/10 flex items-center justify-center">
-                  <LayoutGrid size={18} strokeWidth={2.5} />
-                </div>
-                <span className="text-[10px] font-black uppercase tracking-[0.2em]">Projets</span>
-              </button>
-              
-              <div className="flex items-center gap-1 pr-2">
-                {[
-                  { id: 'stats', icon: PieChart, action: () => router.push('/stats') },
-                  { id: 'history', icon: History, action: () => router.push('/history') },
-                  { id: 'elite', icon: TrendingUp, action: () => {} }
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={item.action}
-                    className="h-11 w-11 flex items-center justify-center rounded-full text-neutral-400 hover:text-orange-500 hover:bg-white active:scale-90 transition-all"
-                  >
-                    <item.icon size={20} strokeWidth={2.5} />
-                  </button>
-                ))}
-              </div>
+          <section className="px-2 flex justify-center">
+            <div className="flex items-center gap-1.5 bg-neutral-50/40 rounded-[2.5rem] p-1.5 border border-neutral-100/50 shadow-sm">
+              {[
+                { id: 'projects', icon: LayoutGrid, action: () => router.push('/projects') },
+                { id: 'stats', icon: PieChart, action: () => router.push('/stats') },
+                { id: 'history', icon: History, action: () => router.push('/history') },
+                { id: 'elite', icon: TrendingUp, action: () => {} }
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={item.action}
+                  className="h-11 w-11 flex items-center justify-center rounded-full text-neutral-400 hover:text-orange-500 hover:bg-white active:scale-90 transition-all"
+                >
+                  <item.icon size={20} strokeWidth={2.5} />
+                </button>
+              ))}
             </div>
           </section>
 
