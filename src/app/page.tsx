@@ -124,18 +124,10 @@ export default function DashboardPage() {
             <div className="absolute top-0 right-0 -mr-12 -mt-12 w-32 h-32 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col gap-6">
-              <div className="flex items-center justify-between">
-                <div className="flex flex-col">
-                  <div className="flex items-baseline gap-2">
-                    <h3 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none">
-                      {Math.round(globalProgress)}<span className="text-orange-500">%</span>
-                    </h3>
-                  </div>
-                </div>
-                
-                <div className="flex flex-col items-end text-right">
-                  <p className="text-[8px] font-black text-neutral-400 uppercase tracking-widest mb-1">Total Epargné</p>
-                </div>
+              <div className="flex items-center justify-center">
+                <h3 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none text-center">
+                  {Math.round(globalProgress)}<span className="text-orange-500">%</span>
+                </h3>
               </div>
 
               <div className="space-y-3">
@@ -148,7 +140,7 @@ export default function DashboardPage() {
                   />
                 </div>
                 <div className="flex justify-between items-center px-0.5">
-                   <Logo size="sm" variant="white-on-orange" />
+                   <Logo size="sm" />
                    <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {totalTarget.toLocaleString()} {currency}</p>
                 </div>
               </div>
@@ -274,3 +266,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+
