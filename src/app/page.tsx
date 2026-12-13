@@ -61,7 +61,7 @@ export default function DashboardPage() {
   const recentTransactions = transactions.slice(0, 5);
 
   return (
-    <div className="relative min-h-[100svh] min-h-dvh w-full overflow-x-hidden bg-[#070809] selection:bg-orange-500/30 font-sans flex flex-col text-white" style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <div className="relative min-h-[100svh] min-h-dvh w-full overflow-x-hidden bg-[#070809] selection:bg-orange-500/30 font-sans flex flex-col text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       {/* Opaque native status-bar backing: no transparency or blur. */}
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[100] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
 
@@ -265,7 +265,8 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      {/* Bottom safe area is reserved by the page root. */}
+      {/* Dedicated iPhone bottom safe area: white background behind the home indicator. */}
+      <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] min-h-[env(safe-area-inset-bottom)] w-full shrink-0 bg-white" />
     </div>
   );
 }
