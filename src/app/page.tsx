@@ -113,14 +113,13 @@ export default function DashboardPage() {
       <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-safe hide-scrollbar overflow-visible">
         <div className="max-w-md mx-auto space-y-12 pt-10 pb-12">
           
-          {/* Reorganized Compact Score Card */}
+          {/* Performance Score Card */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="relative overflow-hidden bg-white rounded-[36px] p-6 border border-neutral-100 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)] group"
           >
-            {/* Decoration */}
             <div className="absolute top-0 right-0 -mr-12 -mt-12 w-32 h-32 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col gap-6">
@@ -147,30 +146,38 @@ export default function DashboardPage() {
             </div>
           </motion.div>
 
-          {/* Icon Grid Actions */}
-          <div className="grid grid-cols-4 gap-4 px-2">
-            {[
-              { id: 'add', icon: Plus, label: 'Ajouter', action: () => {} },
-              { id: 'stats', icon: PieChart, label: 'Stats', action: () => router.push('/stats') },
-              { id: 'history', icon: History, label: 'Flux', action: () => router.push('/history') },
-              { id: 'elite', icon: TrendingUp, label: 'Elite', action: () => {} }
-            ].map((item) => (
-              <div key={item.id} className="flex flex-col items-center gap-3">
-                {item.id === 'add' ? (
-                  <AddGoalDialog onAddGoal={addGoal} />
-                ) : (
-                  <motion.button 
-                    whileTap={{ scale: 0.9 }}
-                    onClick={item.action}
-                    className="h-16 w-16 rounded-[24px] bg-white border border-neutral-100 shadow-sm flex items-center justify-center text-neutral-900 active:bg-neutral-50 transition-colors"
-                  >
-                    <item.icon size={24} />
-                  </motion.button>
-                )}
-                <span className="text-[9px] font-black text-neutral-400 uppercase tracking-widest">{item.label}</span>
+          {/* Radical Control Capsule */}
+          <section className="px-2">
+            <div className="relative overflow-hidden bg-neutral-900 rounded-[40px] p-2 flex items-center shadow-2xl">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full blur-2xl -mr-12 -mt-12 pointer-events-none" />
+              
+              <div className="flex items-center bg-orange-500 rounded-[32px] p-1.5 pr-6 group active:scale-[0.98] transition-all cursor-pointer">
+                <AddGoalDialog onAddGoal={addGoal} />
+                <div className="ml-3 flex flex-col">
+                  <span className="text-[10px] font-black text-white uppercase tracking-[0.2em] leading-none">Projet</span>
+                  <span className="text-[8px] font-bold text-orange-200 uppercase tracking-widest mt-1">Lancer</span>
+                </div>
               </div>
-            ))}
-          </div>
+
+              <div className="flex-1 flex items-center justify-around px-2">
+                {[
+                  { id: 'stats', icon: PieChart, label: 'Stats', action: () => router.push('/stats') },
+                  { id: 'history', icon: History, label: 'Flux', action: () => router.push('/history') },
+                  { id: 'elite', icon: TrendingUp, label: 'Elite', action: () => {} }
+                ].map((item) => (
+                  <motion.button
+                    key={item.id}
+                    whileTap={{ scale: 0.8 }}
+                    onClick={item.action}
+                    className="flex flex-col items-center gap-1.5 py-1 px-3 group"
+                  >
+                    <item.icon size={18} className="text-neutral-500 group-hover:text-white transition-colors" strokeWidth={2.5} />
+                    <span className="text-[7px] font-black text-neutral-600 group-hover:text-neutral-400 uppercase tracking-[0.2em] transition-colors">{item.label}</span>
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          </section>
 
           {/* Current Projects Section */}
           <section className="space-y-6">
@@ -266,4 +273,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
