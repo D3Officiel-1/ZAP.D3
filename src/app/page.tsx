@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -100,7 +99,7 @@ export default function DashboardPage() {
                 onClick={toggleBalanceVisibility}
                 className="relative z-10 flex flex-col items-center text-center active:scale-95 transition-transform cursor-pointer group"
               >
-                <div className="mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="mb-2 opacity-0 group-active:opacity-100 transition-opacity">
                   {isHeaderBalanceHidden ? <Eye size={16} className="text-neutral-500" /> : <EyeOff size={16} className="text-neutral-500" />}
                 </div>
                 <h1 className="text-white text-6xl sm:text-7xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-2xl">
@@ -164,11 +163,11 @@ export default function DashboardPage() {
                 <button
                   key={item.id}
                   onClick={item.action}
-                  className="group relative h-12 w-12 flex items-center justify-center rounded-full text-neutral-400 hover:text-primary hover:bg-white transition-all active:scale-90"
+                  className="group relative h-12 w-12 flex items-center justify-center rounded-full text-neutral-400 active:text-primary active:bg-white transition-all active:scale-90"
                   aria-label={item.label}
                 >
                   <item.icon size={20} strokeWidth={2.5} />
-                  <span className="absolute -bottom-6 text-[7px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="absolute -bottom-6 text-[7px] font-black uppercase tracking-widest opacity-0 group-active:opacity-100 transition-opacity">
                     {item.label}
                   </span>
                 </button>
@@ -184,7 +183,7 @@ export default function DashboardPage() {
                 </h2>
                 <button 
                   onClick={() => router.push('/history')}
-                  className="text-[9px] font-black uppercase tracking-widest text-primary hover:opacity-70"
+                  className="text-[9px] font-black uppercase tracking-widest text-primary active:opacity-70"
                 >
                   Archives
                 </button>
@@ -196,7 +195,8 @@ export default function DashboardPage() {
                     initial={{ opacity: 0, x: -10 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    className="group bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm active:scale-[0.98] transition-all"
+                    onClick={() => router.push(`/goal/${t.goalId}`)}
+                    className="group bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <div className="flex items-center gap-4">
                       <div className={cn(
