@@ -52,7 +52,7 @@ export default function ProjectsListPage() {
           className="flex items-center gap-2 active:scale-95 transition-transform"
         >
           <ChevronLeft size={20} className="text-orange-500" />
-          <span className="text-[10px] font-black uppercase tracking-widest text-white">Elite Vault</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-white">Coffre</span>
         </button>
         <div className="flex items-center gap-3">
           <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">{goals.length} Actifs</span>
@@ -77,7 +77,7 @@ export default function ProjectsListPage() {
 
             <div className="text-center space-y-2">
               <h1 className="text-white text-5xl font-[1000] tracking-tighter leading-none drop-shadow-2xl">
-                Elite Vault<span className="text-orange-500">.</span>
+                Coffre<span className="text-orange-500">.</span>
               </h1>
               <p className="text-neutral-400 text-[9px] font-black uppercase tracking-[0.4em]">
                 {goals.length} Objectifs Actifs
