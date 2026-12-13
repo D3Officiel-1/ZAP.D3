@@ -147,7 +147,6 @@ export default function DashboardPage() {
                     <h3 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none">
                       {Math.round(globalProgress)}<span className="text-orange-500">%</span>
                     </h3>
-                    <Logo size="md" variant="orange-on-light" />
                   </div>
                 </div>
                 
