@@ -21,6 +21,7 @@ import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { Logo } from '@/components/Logo';
 
 export default function DashboardPage() {
   const { goals, totalSaved, totalTarget, transactions, currency, addGoal, isLoaded } = useSavingsGoals();
@@ -146,9 +147,7 @@ export default function DashboardPage() {
                     <h3 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none">
                       {Math.round(globalProgress)}<span className="text-orange-500">%</span>
                     </h3>
-                    <div className="h-5 w-5 rounded-lg bg-orange-50 flex items-center justify-center text-orange-500">
-                      <Target size={12} strokeWidth={3} />
-                    </div>
+                    <Logo size="md" variant="orange-on-light" />
                   </div>
                 </div>
                 
@@ -171,9 +170,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="flex justify-between items-center px-0.5">
                    <div className="flex items-center gap-1.5">
-                      <div className="h-4 w-4 rounded-md bg-orange-500 flex items-center justify-center text-white shadow-sm">
-                        <Target size={10} strokeWidth={3} />
-                      </div>
+                      <Logo size="sm" variant="white-on-orange" />
                       <span className="text-[8px] font-black text-neutral-900 uppercase tracking-[0.2em]">D3 ELITE</span>
                    </div>
                    <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {totalTarget.toLocaleString()} {currency}</p>
