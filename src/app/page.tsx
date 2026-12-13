@@ -41,6 +41,8 @@ export default function DashboardPage() {
 
     return () => {
       document.documentElement.style.overscrollBehavior = 'auto';
+      // Reset background to white when leaving the home page
+      document.body.style.backgroundColor = '#ffffff';
     };
   }, []);
 
