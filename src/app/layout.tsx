@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
+import { ThemeUpdater } from '@/lib/theme';
 
 export const metadata: Metadata = {
   title: 'D3 OBJECTIF ELITE',
@@ -38,6 +39,7 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className="min-h-dvh bg-white font-sans antialiased overflow-x-hidden">
+        <ThemeUpdater />
         <main className="relative flex flex-col min-h-dvh bg-white">
           {children}
         </main>
