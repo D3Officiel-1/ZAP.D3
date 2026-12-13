@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
+import { useSavingsGoals } from '@/lib/savings-store';
 
 interface AddGoalDialogProps {
   onAddGoal: (name: string, target: number, category: string, targetDate?: number) => void;
@@ -44,6 +44,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
   const [category, setCategory] = useState('Personnel');
   const [date, setDate] = useState<string>('');
   const { toast } = useToast();
+  const { currency } = useSavingsGoals();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +68,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="h-11 w-11 rounded-2xl bg-orange-500 text-white flex items-center justify-center p-0 shadow-lg shadow-orange-500/20 active:scale-95 transition-all">
+        <Button className="h-10 w-10 rounded-2xl bg-primary text-white flex items-center justify-center p-0 shadow-lg shadow-primary/20 active:scale-95 transition-all">
           <Plus className="h-5 w-5" />
         </Button>
       </DialogTrigger>
@@ -99,7 +100,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Objectif financier (FCFA)</label>
+              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Objectif financier ({currency})</label>
               <Input 
                 type="number"
                 inputMode="decimal"
@@ -140,11 +141,11 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
                       <motion.div
                         animate={{ 
                           scale: isActive ? 1.05 : 1,
-                          backgroundColor: isActive ? 'rgb(255, 149, 0)' : 'rgb(249, 249, 249)' 
+                          backgroundColor: isActive ? 'hsl(var(--primary))' : 'rgb(249, 249, 249)' 
                         }}
                         className={cn(
                           "h-12 w-12 rounded-[18px] flex items-center justify-center transition-all",
-                          isActive && "shadow-lg shadow-orange-500/20"
+                          isActive && "shadow-lg shadow-primary/20"
                         )}
                       >
                         <Icon className={cn(
@@ -154,7 +155,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
                       </motion.div>
                       <span className={cn(
                         "text-[7px] font-black uppercase tracking-widest",
-                        isActive ? "text-orange-500" : "text-neutral-200"
+                        isActive ? "text-primary" : "text-neutral-200"
                       )}>{cat.id}</span>
                     </button>
                   );
@@ -166,7 +167,7 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
           <div className="pt-6">
             <Button 
               type="submit" 
-              className="w-full h-15 rounded-[22px] text-sm font-black uppercase tracking-widest shadow-xl orange-gradient"
+              className="w-full h-15 rounded-[22px] text-sm font-black uppercase tracking-widest shadow-xl bg-primary text-white"
             >
               Lancer le projet
             </Button>
