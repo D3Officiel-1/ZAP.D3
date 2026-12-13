@@ -1,7 +1,6 @@
-
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Plus, 
@@ -27,18 +26,47 @@ export default function DashboardPage() {
   const { goals, totalSaved, totalTarget, transactions, currency, addGoal, isLoaded } = useSavingsGoals();
   const router = useRouter();
 
+  // Configure the browser/PWA chrome on iOS. The status-bar area must be
+  // painted by the app itself rather than showing Safari's translucent layer.
+  useEffect(() => {
+    const setMeta = (name: string, content: string, attr: 'name' | 'property' = 'name') => {
+      let element = document.querySelector<HTMLMetaElement>(`meta[${attr}="${name}"]`);
+      if (!element) {
+        element = document.createElement('meta');
+        element.setAttribute(attr, name);
+        document.head.appendChild(element);
+      }
+      element.content = content;
+    };
+
+    setMeta('theme-color', '#070809');
+    setMeta('apple-mobile-web-app-capable', 'yes');
+    setMeta('apple-mobile-web-app-status-bar-style', 'black-translucent');
+    setMeta('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
+
+    const previousBackground = document.body.style.backgroundColor;
+    const previousOverscroll = document.documentElement.style.overscrollBehavior;
+    document.body.style.backgroundColor = '#070809';
+    document.documentElement.style.overscrollBehavior = 'none';
+
+    return () => {
+      document.body.style.backgroundColor = previousBackground;
+      document.documentElement.style.overscrollBehavior = previousOverscroll;
+    };
+  }, []);
+
   if (!isLoaded) return null;
 
-  const globalProgress = totalTarget > 0 ? (totalSaved / totalTarget) * 100 : 0;
+  const globalProgress = totalTarget > 0 ? Math.min(100, Math.max(0, (totalSaved / totalTarget) * 100)) : 0;
   const recentTransactions = transactions.slice(0, 5);
 
   return (
-    <div className="min-h-dvh bg-[#070809] selection:bg-orange-500/30 font-sans flex flex-col text-white">
-      {/* iOS Status Bar Protection */}
-      <div className="fixed top-0 left-0 right-0 h-[env(safe-area-inset-top)] bg-[#070809]/40 backdrop-blur-md z-[100] pointer-events-none" />
+    <div className="relative min-h-[100svh] min-h-dvh w-full overflow-x-hidden bg-[#070809] selection:bg-orange-500/30 font-sans flex flex-col text-white" style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
+      {/* Opaque native status-bar backing: no transparency or blur. */}
+      <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[100] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
 
       {/* DEDICATED HEADER LAYOUT (DARK SECTION) */}
-      <header className="relative h-[420px] w-full overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] flex-shrink-0">
+      <header className="relative h-[420px] w-full shrink-0 overflow-hidden px-6 pt-6">
         {/* Ambient Glows */}
         <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-orange-600/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
@@ -160,7 +188,7 @@ export default function DashboardPage() {
                   </div>
                 ) : (
                   goals.map((goal) => {
-                    const progress = (goal.currentAmount / goal.targetAmount) * 100;
+                    const progress = goal.targetAmount > 0 ? Math.min(100, Math.max(0, (goal.currentAmount / goal.targetAmount) * 100)) : 0;
                     return (
                       <motion.div
                         key={goal.id}
@@ -237,8 +265,7 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      {/* iOS Home Indicator Space */}
-      <div className="h-[env(safe-area-inset-bottom)] bg-white shrink-0" />
+      {/* Bottom safe area is reserved by the page root. */}
     </div>
   );
 }
