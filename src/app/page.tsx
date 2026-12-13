@@ -67,10 +67,10 @@ export default function DashboardPage() {
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
       
-      {/* STICKY HEADER BALANCE */}
+      {/* STICKY HEADER BALANCE - FIXED BLACK (NO GLASS) */}
       <motion.div 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
-        className="fixed top-0 left-0 right-0 z-[110] bg-[#070809]/80 backdrop-blur-xl border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
+        className="fixed top-0 left-0 right-0 z-[110] bg-[#070809] border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
       >
         <button 
           onClick={toggleBalanceVisibility}
