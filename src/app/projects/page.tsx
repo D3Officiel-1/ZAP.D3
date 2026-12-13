@@ -133,8 +133,9 @@ export default function ProjectsListPage() {
                 );
               })
             )}
-          </div>
-        </main>
-      </div>
-    );
+          </AnimatePresence>
+        </div>
+      </main>
+    </div>
+  );
 }
