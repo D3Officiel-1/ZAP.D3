@@ -38,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className="min-h-dvh bg-white font-sans antialiased overflow-x-hidden">
-        <main className="relative flex flex-col min-h-dvh">
+        <main className="relative flex flex-col min-h-dvh bg-white">
           {children}
         </main>
         <Toaster />
