@@ -167,9 +167,6 @@ export default function DashboardPage() {
                   aria-label={item.label}
                 >
                   <item.icon size={20} strokeWidth={2.5} />
-                  <span className="absolute -bottom-6 text-[7px] font-black uppercase tracking-widest opacity-0 group-active:opacity-100 transition-opacity">
-                    {item.label}
-                  </span>
                 </button>
               ))}
             </div>
