@@ -62,8 +62,8 @@ export default function DashboardPage() {
     localStorage.setItem('app-balance-hidden', String(nextValue));
   };
 
-  // La balance est masquée soit par le clic local, soit par le mode confidentialité global
-  const isValueHidden = isBalanceHidden || isPrivacyActive;
+  const isValueHidden = isPrivacyActive; // Global privacy hides everything
+  const isHeaderBalanceHidden = isBalanceHidden || isPrivacyActive;
 
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
@@ -78,7 +78,7 @@ export default function DashboardPage() {
           className="flex flex-col items-center text-center active:scale-95 transition-transform"
         >
           <h2 className="text-xl font-[1000] tracking-tighter tabular-nums text-white">
-            {isValueHidden ? '••••••' : totalSaved.toLocaleString()} <span className="text-[10px] text-neutral-400 ml-1">{currency}</span>
+            {isHeaderBalanceHidden ? '••••••' : Math.round(totalSaved).toLocaleString()} <span className="text-[10px] text-neutral-400 ml-1">{currency}</span>
           </h2>
         </button>
       </motion.div>
@@ -101,10 +101,10 @@ export default function DashboardPage() {
                 className="relative z-10 flex flex-col items-center text-center active:scale-95 transition-transform cursor-pointer group"
               >
                 <div className="mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                  {isValueHidden ? <Eye size={16} className="text-neutral-500" /> : <EyeOff size={16} className="text-neutral-500" />}
+                  {isHeaderBalanceHidden ? <Eye size={16} className="text-neutral-500" /> : <EyeOff size={16} className="text-neutral-500" />}
                 </div>
                 <h1 className="text-white text-6xl sm:text-7xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-2xl">
-                  {isValueHidden ? '••••••' : totalSaved.toLocaleString()}
+                  {isHeaderBalanceHidden ? '••••••' : Math.round(totalSaved).toLocaleString()}
                 </h1>
                 <span className="text-neutral-400 text-[10px] font-black uppercase tracking-[0.5em] mt-4">
                   {currency}
@@ -146,7 +146,7 @@ export default function DashboardPage() {
                 <div className="flex justify-between items-center px-0.5">
                    <p className="text-[8px] font-black text-neutral-300 uppercase tracking-widest">Performance Globale</p>
                    <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">
-                     Cible: {isPrivacyActive ? '••••••' : totalTarget.toLocaleString()} {currency}
+                     Cible: {isValueHidden ? '••••••' : Math.round(totalTarget).toLocaleString()} {currency}
                    </p>
                 </div>
               </div>
@@ -220,7 +220,7 @@ export default function DashboardPage() {
                         "text-[15px] font-[1000] tabular-nums tracking-tighter leading-none",
                         t.amount > 0 ? "text-emerald-500" : "text-rose-500"
                       )}>
-                        {isPrivacyActive ? '••••••' : (t.amount > 0 ? '+' : '') + t.amount.toLocaleString()}
+                        {isValueHidden ? '••••••' : (t.amount > 0 ? '+' : '') + Math.round(t.amount).toLocaleString()}
                       </p>
                       <span className="text-[8px] font-black text-neutral-200 uppercase tracking-[0.2em]">{currency}</span>
                     </div>
