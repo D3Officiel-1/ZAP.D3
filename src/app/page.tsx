@@ -3,19 +3,15 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
-  Target, 
-  TrendingUp, 
   Settings,
   History,
   PieChart,
   ArrowUpRight,
-  PlusCircle,
-  ChevronRight,
   ArrowDownRight,
-  LayoutGrid
+  LayoutGrid,
+  TrendingUp
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
-import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -23,7 +19,7 @@ import { fr } from 'date-fns/locale';
 import { Logo } from '@/components/Logo';
 
 export default function DashboardPage() {
-  const { goals, totalSaved, totalTarget, transactions, currency, isLoaded } = useSavingsGoals();
+  const { totalSaved, totalTarget, transactions, currency, isLoaded } = useSavingsGoals();
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -126,7 +122,6 @@ export default function DashboardPage() {
             </div>
           </motion.div>
 
-          {/* MINIMALIST ACTION HUB */}
           <section className="px-2 flex justify-center">
             <div className="flex items-center gap-1.5 bg-neutral-50/40 rounded-[2.5rem] p-1.5 border border-neutral-100/50 shadow-sm">
               {[
@@ -144,62 +139,6 @@ export default function DashboardPage() {
                   <item.icon size={20} strokeWidth={2.5} />
                 </button>
               ))}
-            </div>
-          </section>
-
-          <section className="space-y-6">
-            <div className="flex items-center justify-between px-2">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-900">Projets Actuels</h2>
-              <button 
-                onClick={() => router.push('/projects')}
-                className="text-[9px] font-black text-orange-500 uppercase tracking-widest"
-              >
-                Tout voir
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <AnimatePresence mode="popLayout">
-                {goals.length === 0 ? (
-                  <div className="py-16 text-center rounded-[40px] border-2 border-dashed border-neutral-100 bg-white">
-                     <PlusCircle className="mx-auto h-10 w-10 text-neutral-100 mb-4" />
-                     <p className="text-[10px] font-black text-neutral-300 uppercase tracking-widest">Aucun projet actif</p>
-                  </div>
-                ) : (
-                  goals.slice(0, 3).map((goal) => {
-                    const progress = goal.targetAmount > 0 ? Math.min(100, Math.max(0, (goal.currentAmount / goal.targetAmount) * 100)) : 0;
-                    return (
-                      <motion.div
-                        key={goal.id}
-                        layout
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        onClick={() => router.push(`/goal/${goal.id}`)}
-                        className="p-6 bg-white border border-neutral-100 rounded-[32px] flex items-center justify-between active:scale-[0.98] transition-all shadow-sm"
-                      >
-                        <div className="flex items-center gap-5">
-                          <div className="h-12 w-12 rounded-[20px] bg-neutral-50 flex items-center justify-center text-neutral-400">
-                            <Target size={22} />
-                          </div>
-                          <div className="space-y-0.5">
-                            <h3 className="text-sm font-black text-neutral-900 tracking-tight">{goal.name}</h3>
-                            <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">{goal.category}</p>
-                          </div>
-                        </div>
-                        <div className="text-right flex items-center gap-4">
-                          <div className="space-y-0.5">
-                            <p className="text-base font-[1000] text-neutral-900 tabular-nums tracking-tighter">
-                              {goal.currentAmount.toLocaleString()}
-                            </p>
-                            <p className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">{Math.round(progress)}%</p>
-                          </div>
-                          <ChevronRight size={16} className="text-neutral-200" />
-                        </div>
-                      </motion.div>
-                    );
-                  })
-                )}
-              </AnimatePresence>
             </div>
           </section>
 
