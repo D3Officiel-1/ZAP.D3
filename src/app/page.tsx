@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -37,7 +36,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-dvh bg-[#47c1f8] selection:bg-white/30">
       {/* Wave-style Header */}
-      <header className="px-6 pt-12 pb-32 flex flex-col gap-8 relative overflow-hidden">
+      <header className="px-6 pt-12 pb-32 flex flex-col gap-10 relative overflow-hidden">
         {/* Abstract Background Shapes */}
         <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-[-20%] w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
@@ -56,15 +55,21 @@ export default function DashboardPage() {
              <div className="h-6 w-6 rounded-full bg-blue-500 flex items-center justify-center text-white scale-90">
                <Wallet size={12} fill="currentColor" />
              </div>
-             <span className="text-sm font-black text-blue-900 tabular-nums">
-               {totalSaved.toLocaleString()} <span className="text-[10px] opacity-40">{currency}</span>
+             <span className="text-[10px] font-black text-blue-900 uppercase tracking-widest">
+               Portefeuille
              </span>
           </div>
         </div>
 
-        <div className="text-center space-y-2 relative z-10">
-          <h1 className="text-white text-lg font-black tracking-tight drop-shadow-sm">D3 OBJECTIF ELITE</h1>
-          <p className="text-white/80 text-[10px] font-bold uppercase tracking-[0.2em]">Votre coffre-fort intelligent</p>
+        <div className="text-center space-y-1 relative z-10">
+          <p className="text-white/70 text-[10px] font-black uppercase tracking-[0.3em]">Solde Total</p>
+          <div className="flex items-baseline justify-center gap-2">
+            <h1 className="text-white text-6xl font-[1000] tracking-tighter drop-shadow-sm tabular-nums">
+              {totalSaved.toLocaleString()}
+            </h1>
+            <span className="text-white/40 text-xl font-black uppercase tracking-widest">{currency}</span>
+          </div>
+          <p className="text-white/60 text-[9px] font-bold uppercase tracking-[0.2em] pt-2">D3 OBJECTIF ELITE</p>
         </div>
       </header>
 
@@ -233,4 +238,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
