@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useRef } from 'react';
@@ -68,7 +69,7 @@ export default function DashboardPage() {
         <div className="relative z-10 flex flex-col h-full pt-[env(safe-area-inset-top)]">
           <motion.div 
             style={{ opacity: heroOpacity, scale: heroScale }}
-            className="flex-1 flex flex-col items-center justify-center pb-8"
+            className="flex-1 flex flex-col items-center justify-center pb-12"
           >
             <div className="relative flex flex-col items-center">
               <div className="absolute inset-0 bg-orange-500/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
