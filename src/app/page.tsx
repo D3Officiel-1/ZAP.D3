@@ -135,9 +135,6 @@ export default function DashboardPage() {
                 
                 <div className="flex flex-col items-end text-right">
                   <p className="text-[8px] font-black text-neutral-400 uppercase tracking-widest mb-1">Total Epargné</p>
-                  <p className="text-xl font-[1000] tracking-tight text-neutral-900 tabular-nums leading-none">
-                    {totalSaved.toLocaleString()} <span className="text-[9px] text-neutral-300 ml-0.5">{currency}</span>
-                  </p>
                 </div>
               </div>
 
