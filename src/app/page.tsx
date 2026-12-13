@@ -125,44 +125,38 @@ export default function DashboardPage() {
       </header>
 
       {/* MAIN CONTENT AREA */}
-      <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-[calc(2rem+env(safe-area-inset-bottom))] hide-scrollbar">
+      <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-10 hide-scrollbar">
         <div className="max-w-md mx-auto space-y-12 pt-10">
           
-          {/* Radical Global Score Card - Reinvented for Premium Feel */}
+          {/* Reorganized Compact Score Card */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="relative overflow-hidden bg-white rounded-[42px] p-8 border border-neutral-100 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.08)] group"
+            className="relative overflow-hidden bg-white rounded-[36px] p-6 border border-neutral-100 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)] group"
           >
-            {/* Decorative background element */}
-            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 bg-orange-500/5 rounded-full blur-3xl group-hover:bg-orange-500/10 transition-colors pointer-events-none" />
+            {/* Decoration */}
+            <div className="absolute top-0 right-0 -mr-12 -mt-12 w-32 h-32 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="relative z-10 flex flex-col gap-8">
+            <div className="relative z-10 flex flex-col gap-6">
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <p className="text-[10px] font-black text-neutral-300 uppercase tracking-[0.3em]">Score de l'Elite</p>
-                  <h3 className="text-4xl font-[1000] tracking-tighter text-neutral-900">
-                    {Math.round(globalProgress)}<span className="text-orange-500">%</span>
-                  </h3>
+                <div className="flex flex-col">
+                  <p className="text-[9px] font-black text-neutral-300 uppercase tracking-[0.2em] mb-1">Elite Performance</p>
+                  <div className="flex items-baseline gap-2">
+                    <h3 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none">
+                      {Math.round(globalProgress)}<span className="text-orange-500">%</span>
+                    </h3>
+                    <div className="h-5 w-5 rounded-lg bg-orange-50 flex items-center justify-center text-orange-500">
+                      <Target size={12} strokeWidth={3} />
+                    </div>
+                  </div>
                 </div>
-                <div className="h-14 w-14 rounded-3xl bg-neutral-50 border border-neutral-100 flex items-center justify-center text-orange-500 shadow-inner">
-                  <Target size={28} strokeWidth={2.5} />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="p-4 rounded-3xl bg-neutral-50/50 border border-neutral-100/50">
-                   <p className="text-[8px] font-black text-neutral-400 uppercase tracking-widest mb-1">Total Epargné</p>
-                   <p className="text-lg font-[1000] tracking-tight text-neutral-900 tabular-nums">
-                     {totalSaved.toLocaleString()} <span className="text-[8px] opacity-30">{currency}</span>
-                   </p>
-                </div>
-                <div className="p-4 rounded-3xl bg-neutral-50/50 border border-neutral-100/50">
-                   <p className="text-[8px] font-black text-neutral-400 uppercase tracking-widest mb-1">Objectif Final</p>
-                   <p className="text-lg font-[1000] tracking-tight text-neutral-900 tabular-nums">
-                     {totalTarget.toLocaleString()} <span className="text-[8px] opacity-30">{currency}</span>
-                   </p>
+                
+                <div className="flex flex-col items-end text-right">
+                  <p className="text-[8px] font-black text-neutral-400 uppercase tracking-widest mb-1">Total Epargné</p>
+                  <p className="text-xl font-[1000] tracking-tight text-neutral-900 tabular-nums leading-none">
+                    {totalSaved.toLocaleString()} <span className="text-[9px] text-neutral-300 ml-0.5">{currency}</span>
+                  </p>
                 </div>
               </div>
 
@@ -171,18 +165,16 @@ export default function DashboardPage() {
                   <motion.div 
                     initial={{ width: 0 }}
                     whileInView={{ width: `${globalProgress}%` }}
-                    transition={{ duration: 2, ease: [0.34, 1.56, 0.64, 1] }}
-                    className="h-full bg-orange-500 rounded-full relative"
-                  >
-                    <div className="absolute top-0 bottom-0 right-0 w-8 bg-white/20 blur-md" />
-                  </motion.div>
+                    transition={{ duration: 1.5, ease: "easeOut" }}
+                    className="h-full bg-orange-500 rounded-full"
+                  />
                 </div>
-                <div className="flex justify-between items-center">
-                   <div className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse" />
-                      <span className="text-[8px] font-black text-neutral-400 uppercase tracking-widest">Calcul en temps réel</span>
+                <div className="flex justify-between items-center px-0.5">
+                   <div className="flex items-center gap-1">
+                      <div className="h-1 w-1 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest">Temps réel</span>
                    </div>
-                   <p className="text-[8px] font-black text-orange-500 uppercase tracking-widest">Performance</p>
+                   <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {totalTarget.toLocaleString()} {currency}</p>
                 </div>
               </div>
             </div>
@@ -304,6 +296,9 @@ export default function DashboardPage() {
           )}
         </div>
       </main>
+
+      {/* Fusion area for bottom safe region */}
+      <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] min-h-[env(safe-area-inset-bottom)] w-full shrink-0 bg-white" />
     </div>
   );
 }
