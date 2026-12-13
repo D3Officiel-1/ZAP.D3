@@ -29,13 +29,12 @@ export default function DashboardPage() {
 
   const { scrollY } = useScroll();
 
-  // Animation constants for the sticky header
-  const stickyHeaderOpacity = useTransform(scrollY, [280, 350], [0, 1]);
-  const stickyHeaderY = useTransform(scrollY, [280, 350], [-20, 0]);
+  // Animation thresholds adjusted for a shorter header
+  const stickyHeaderOpacity = useTransform(scrollY, [180, 250], [0, 1]);
+  const stickyHeaderY = useTransform(scrollY, [180, 250], [-20, 0]);
   
-  // Animation for the main hero balance
-  const heroOpacity = useTransform(scrollY, [0, 200], [1, 0]);
-  const heroScale = useTransform(scrollY, [0, 200], [1, 0.85]);
+  const heroOpacity = useTransform(scrollY, [0, 150], [1, 0]);
+  const heroScale = useTransform(scrollY, [0, 150], [1, 0.9]);
 
   useEffect(() => {
     const setMeta = (name: string, content: string, attr: 'name' | 'property' = 'name') => {
@@ -72,7 +71,7 @@ export default function DashboardPage() {
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30">
       
-      {/* STICKY HEADER (Appears on scroll) */}
+      {/* STICKY HEADER */}
       <motion.div 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
         className="fixed top-0 left-0 right-0 z-[110] bg-[#070809]/80 backdrop-blur-2xl border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-between"
@@ -96,8 +95,8 @@ export default function DashboardPage() {
       {/* Opaque status-bar backing */}
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[120] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
 
-      {/* DEDICATED HERO HEADER */}
-      <header className="relative h-[420px] w-full shrink-0 overflow-hidden px-6 pt-6">
+      {/* COMPACT HERO HEADER (Height reduced from 420px to 320px) */}
+      <header className="relative h-[320px] w-full shrink-0 overflow-hidden px-6 pt-6">
         <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-orange-600/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
         
@@ -115,16 +114,16 @@ export default function DashboardPage() {
 
           <motion.div 
             style={{ opacity: heroOpacity, scale: heroScale }}
-            className="flex-1 flex flex-col items-center justify-center -mt-8"
+            className="flex-1 flex flex-col items-center justify-center -mt-6"
           >
             <div className="relative flex flex-col items-center">
               <div className="absolute inset-0 bg-orange-500/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
               
               <div className="relative z-10 flex flex-col items-center">
-                <h1 className="text-white text-7xl sm:text-8xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
+                <h1 className="text-white text-6xl sm:text-7xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
                   {totalSaved.toLocaleString()}
                 </h1>
-                <span className="text-orange-500 text-xs font-black uppercase tracking-[0.5em] mt-4 drop-shadow-lg opacity-80">
+                <span className="text-orange-500 text-[10px] font-black uppercase tracking-[0.5em] mt-3 drop-shadow-lg opacity-80">
                   {currency}
                 </span>
               </div>
@@ -134,7 +133,7 @@ export default function DashboardPage() {
       </header>
 
       {/* MAIN CONTENT AREA */}
-      <main className="relative z-20 px-6 -mt-24 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+      <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-[calc(2rem+env(safe-area-inset-bottom))]">
         <div className="max-w-md mx-auto space-y-12 pt-10">
           
           {/* Global Score Card */}
@@ -289,6 +288,9 @@ export default function DashboardPage() {
           )}
         </div>
       </main>
+
+      {/* iPhone native bottom area: white background fused with main content */}
+      <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] w-full bg-white shrink-0" />
     </div>
   );
 }
