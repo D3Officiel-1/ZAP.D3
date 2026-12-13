@@ -152,10 +152,7 @@ export default function DashboardPage() {
                   />
                 </div>
                 <div className="flex justify-between items-center px-0.5">
-                   <div className="flex items-center gap-1.5">
-                      <Logo size="sm" variant="white-on-orange" />
-                      <span className="text-[8px] font-black text-neutral-900 uppercase tracking-[0.2em]">D3 ELITE</span>
-                   </div>
+                   <Logo size="sm" variant="white-on-orange" />
                    <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {totalTarget.toLocaleString()} {currency}</p>
                 </div>
               </div>
