@@ -75,8 +75,7 @@ export default function DashboardPage() {
       {/* STICKY HEADER (Appears on scroll) */}
       <motion.div 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
-        className="fixed top-0 left-0 right-0 z-[110] bg-[#070809]/80 backdrop-blur-2xl border-b border-white/5 px-6 flex items-center justify-between"
-        className="h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-between"
+        className="fixed top-0 left-0 right-0 z-[110] bg-[#070809]/80 backdrop-blur-2xl border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-between"
       >
         <div className="flex flex-col">
           <p className="text-[10px] font-black text-orange-500 uppercase tracking-[0.3em]">Elite Balance</p>
@@ -135,7 +134,7 @@ export default function DashboardPage() {
       </header>
 
       {/* MAIN CONTENT AREA */}
-      <main className="relative z-20 px-6 -mt-24 flex-1 pb-20 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)]">
+      <main className="relative z-20 px-6 -mt-24 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-[calc(2rem+env(safe-area-inset-bottom))]">
         <div className="max-w-md mx-auto space-y-12 pt-10">
           
           {/* Global Score Card */}
@@ -290,9 +289,6 @@ export default function DashboardPage() {
           )}
         </div>
       </main>
-
-      {/* Bottom safe area protection */}
-      <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] min-h-[env(safe-area-inset-bottom)] w-full shrink-0 bg-white" />
     </div>
   );
 }
