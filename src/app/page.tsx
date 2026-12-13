@@ -50,15 +50,6 @@ export default function DashboardPage() {
           >
             <Settings size={20} />
           </Button>
-          
-          <div className="bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2 border border-white">
-             <div className="h-6 w-6 rounded-full bg-blue-500 flex items-center justify-center text-white scale-90">
-               <Wallet size={12} fill="currentColor" />
-             </div>
-             <span className="text-[10px] font-black text-blue-900 uppercase tracking-widest">
-               Portefeuille
-             </span>
-          </div>
         </div>
 
         <div className="text-center space-y-1 relative z-10">
