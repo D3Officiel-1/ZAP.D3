@@ -36,7 +36,8 @@ export default function DashboardPage() {
     document.documentElement.style.overscrollBehavior = 'none';
     document.body.style.backgroundColor = '#070809';
 
-    // Sync with privacy mode from settings if exists
+    // On récupère le mode privacy mais on l'utilise seulement si l'utilisateur veut tout masquer
+    // Ici on suit la demande spécifique: masquer uniquement le solde cliqué.
     const privacy = localStorage.getItem('app-privacy-mode') === 'true';
     setIsBalanceHidden(privacy);
 
@@ -58,6 +59,7 @@ export default function DashboardPage() {
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
       
+      {/* STICKY HEADER BALANCE */}
       <motion.div 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
         className="fixed top-0 left-0 right-0 z-[110] bg-[#070809] border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
@@ -131,7 +133,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="flex justify-between items-center px-0.5">
                    <Logo size="sm" />
-                   <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {isBalanceHidden ? '••••••' : totalTarget.toLocaleString()} {currency}</p>
+                   <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {totalTarget.toLocaleString()} {currency}</p>
                 </div>
               </div>
             </div>
@@ -200,7 +202,7 @@ export default function DashboardPage() {
                         "text-[15px] font-[1000] tabular-nums tracking-tighter leading-none",
                         t.amount > 0 ? "text-emerald-500" : "text-rose-500"
                       )}>
-                        {isBalanceHidden ? '•••' : (t.amount > 0 ? '+' : '') + t.amount.toLocaleString()}
+                        {(t.amount > 0 ? '+' : '') + t.amount.toLocaleString()}
                       </p>
                       <span className="text-[8px] font-black text-neutral-200 uppercase tracking-[0.2em]">{currency}</span>
                     </div>
