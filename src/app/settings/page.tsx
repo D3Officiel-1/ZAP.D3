@@ -22,7 +22,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Palette,
-  Languages,
+  Sparkles,
   ShieldCheck,
   RefreshCcw,
   ChevronRight,
@@ -76,7 +76,7 @@ const STORAGE_KEYS = {
   biometrics: 'app-biometrics',
   autoLock: 'app-autolock',
   privacyMode: 'app-privacy-mode',
-  language: 'app-language',
+  aiAdvisor: 'app-ai-advisor',
 } as const;
 
 const THEME_ACCENTS = [
@@ -116,7 +116,7 @@ export default function SettingsPage() {
   const [privacyMode, setPrivacyMode] = useState(false);
   const [biometrics, setBiometrics] = useState(false);
   const [autoLock, setAutoLock] = useState(true);
-  const [language, setLanguage] = useState('fr');
+  const [aiAdvisor, setAiAdvisor] = useState(true);
   const [isImporting, setIsImporting] = useState(false);
   
   const [themeColor, setThemeColor] = useState(defaultColors.primary);
@@ -127,7 +127,7 @@ export default function SettingsPage() {
     setPrivacyMode(readBoolean(STORAGE_KEYS.privacyMode, false));
     setBiometrics(readBoolean(STORAGE_KEYS.biometrics, false) && hasRegisteredBiometrics());
     setAutoLock(readBoolean(STORAGE_KEYS.autoLock, true));
-    setLanguage(window.localStorage.getItem(STORAGE_KEYS.language) || 'fr');
+    setAiAdvisor(readBoolean(STORAGE_KEYS.aiAdvisor, true));
     
     const colors = getThemeColors();
     setThemeColor(colors.primary);
@@ -310,21 +310,12 @@ export default function SettingsPage() {
           />
         </SettingsSection>
 
-        <SettingsSection title="Préférences">
+        <SettingsSection title="Intelligence">
           <SettingsItem 
-            icon={Languages} 
-            label="Langue" 
-            right={
-              <Select value={language} onValueChange={(val) => savePreference(STORAGE_KEYS.language, val, setLanguage)}>
-                <SelectTrigger className="w-[110px] h-9 rounded-xl bg-orange-50 border-orange-100/50 text-[10px] font-black uppercase tracking-widest text-orange-600">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl border-none shadow-2xl">
-                  <SelectItem value="fr" className="text-[10px] font-black uppercase">Français</SelectItem>
-                  <SelectItem value="en" className="text-[10px] font-black uppercase">English</SelectItem>
-                </SelectContent>
-              </Select>
-            }
+            icon={Sparkles} 
+            label="Conseiller IA" 
+            description="Analyses et suggestions intelligentes"
+            right={<Switch checked={aiAdvisor} onCheckedChange={(val) => savePreference(STORAGE_KEYS.aiAdvisor, val, setAiAdvisor)} />}
           />
           <SettingsItem 
             icon={Wallet} 
