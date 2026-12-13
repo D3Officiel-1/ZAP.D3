@@ -29,7 +29,6 @@ export default function DashboardPage() {
 
   const { scrollY } = useScroll();
 
-  // Animation thresholds adjusted for a shorter header
   const stickyHeaderOpacity = useTransform(scrollY, [180, 250], [0, 1]);
   const stickyHeaderY = useTransform(scrollY, [180, 250], [-20, 0]);
   
@@ -124,7 +123,7 @@ export default function DashboardPage() {
       </header>
 
       {/* MAIN CONTENT AREA */}
-      <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+      <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-[calc(2rem+env(safe-area-inset-bottom))] hide-scrollbar">
         <div className="max-w-md mx-auto space-y-12 pt-10">
           
           {/* Global Score Card */}
@@ -279,9 +278,6 @@ export default function DashboardPage() {
           )}
         </div>
       </main>
-
-      {/* iPhone native bottom area: white background fused with main content */}
-      <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] w-full bg-white shrink-0" />
     </div>
   );
 }
