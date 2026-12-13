@@ -29,9 +29,11 @@ export default function DashboardPage() {
 
   const { scrollY } = useScroll();
 
+  // Animation for the sticky header
   const stickyHeaderOpacity = useTransform(scrollY, [180, 250], [0, 1]);
   const stickyHeaderY = useTransform(scrollY, [180, 250], [-20, 0]);
   
+  // Animation for the hero section
   const heroOpacity = useTransform(scrollY, [0, 150], [1, 0]);
   const heroScale = useTransform(scrollY, [0, 150], [1, 0.9]);
 
@@ -76,8 +78,8 @@ export default function DashboardPage() {
         className="fixed top-0 left-0 right-0 z-[110] bg-[#070809] border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
       >
         <div className="flex flex-col items-center text-center">
-          <h2 className="text-xl font-[1000] tracking-tighter tabular-nums">
-            {totalSaved.toLocaleString()} <span className="text-[10px] opacity-40 ml-1">{currency}</span>
+          <h2 className="text-xl font-[1000] tracking-tighter tabular-nums text-white">
+            {totalSaved.toLocaleString()} <span className="text-[10px] text-neutral-400 ml-1">{currency}</span>
           </h2>
         </div>
       </motion.div>
@@ -109,11 +111,11 @@ export default function DashboardPage() {
             <div className="relative flex flex-col items-center">
               <div className="absolute inset-0 bg-orange-500/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
               
-              <div className="relative z-10 flex flex-col items-center">
+              <div className="relative z-10 flex flex-col items-center text-center">
                 <h1 className="text-white text-6xl sm:text-7xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
                   {totalSaved.toLocaleString()}
                 </h1>
-                <span className="text-neutral-400 text-[10px] font-black uppercase tracking-[0.5em] mt-3 drop-shadow-lg opacity-80">
+                <span className="text-neutral-400 text-[10px] font-black uppercase tracking-[0.5em] mt-4 drop-shadow-lg">
                   {currency}
                 </span>
               </div>
@@ -126,38 +128,62 @@ export default function DashboardPage() {
       <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-[calc(2rem+env(safe-area-inset-bottom))] hide-scrollbar">
         <div className="max-w-md mx-auto space-y-12 pt-10">
           
-          {/* Global Score Card */}
+          {/* Radical Global Score Card - Reinvented for Premium Feel */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="bg-neutral-50 rounded-[40px] p-8 border border-neutral-100/50 shadow-sm"
+            className="relative overflow-hidden bg-white rounded-[42px] p-8 border border-neutral-100 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.08)] group"
           >
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-5">
-                <div className="h-14 w-14 rounded-[22px] bg-white shadow-sm flex items-center justify-center text-orange-500 border border-neutral-100">
+            {/* Decorative background element */}
+            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 bg-orange-500/5 rounded-full blur-3xl group-hover:bg-orange-500/10 transition-colors pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col gap-8">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <p className="text-[10px] font-black text-neutral-300 uppercase tracking-[0.3em]">Score de l'Elite</p>
+                  <h3 className="text-4xl font-[1000] tracking-tighter text-neutral-900">
+                    {Math.round(globalProgress)}<span className="text-orange-500">%</span>
+                  </h3>
+                </div>
+                <div className="h-14 w-14 rounded-3xl bg-neutral-50 border border-neutral-100 flex items-center justify-center text-orange-500 shadow-inner">
                   <Target size={28} strokeWidth={2.5} />
                 </div>
-                <div className="space-y-0.5">
-                  <h3 className="text-sm font-[1000] tracking-tight text-neutral-900">Score Global</h3>
-                  <p className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">Performance Active</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-3xl bg-neutral-50/50 border border-neutral-100/50">
+                   <p className="text-[8px] font-black text-neutral-400 uppercase tracking-widest mb-1">Total Epargné</p>
+                   <p className="text-lg font-[1000] tracking-tight text-neutral-900 tabular-nums">
+                     {totalSaved.toLocaleString()} <span className="text-[8px] opacity-30">{currency}</span>
+                   </p>
+                </div>
+                <div className="p-4 rounded-3xl bg-neutral-50/50 border border-neutral-100/50">
+                   <p className="text-[8px] font-black text-neutral-400 uppercase tracking-widest mb-1">Objectif Final</p>
+                   <p className="text-lg font-[1000] tracking-tight text-neutral-900 tabular-nums">
+                     {totalTarget.toLocaleString()} <span className="text-[8px] opacity-30">{currency}</span>
+                   </p>
                 </div>
               </div>
-              <p className="text-2xl font-[1000] text-orange-600 tabular-nums">{Math.round(globalProgress)}%</p>
-            </div>
 
-            <div className="space-y-5">
-              <div className="relative h-3 w-full bg-neutral-200/50 rounded-full overflow-hidden">
-                <motion.div 
-                  initial={{ width: 0 }}
-                  whileInView={{ width: `${globalProgress}%` }}
-                  transition={{ duration: 1.5, ease: "easeOut" }}
-                  className="h-full bg-orange-500 rounded-full"
-                />
-              </div>
-              <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400">
-                <span>{totalSaved.toLocaleString()}</span>
-                <span>{totalTarget.toLocaleString()}</span>
+              <div className="space-y-3">
+                <div className="relative h-2 w-full bg-neutral-100 rounded-full overflow-hidden">
+                  <motion.div 
+                    initial={{ width: 0 }}
+                    whileInView={{ width: `${globalProgress}%` }}
+                    transition={{ duration: 2, ease: [0.34, 1.56, 0.64, 1] }}
+                    className="h-full bg-orange-500 rounded-full relative"
+                  >
+                    <div className="absolute top-0 bottom-0 right-0 w-8 bg-white/20 blur-md" />
+                  </motion.div>
+                </div>
+                <div className="flex justify-between items-center">
+                   <div className="flex items-center gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse" />
+                      <span className="text-[8px] font-black text-neutral-400 uppercase tracking-widest">Calcul en temps réel</span>
+                   </div>
+                   <p className="text-[8px] font-black text-orange-500 uppercase tracking-widest">Performance</p>
+                </div>
               </div>
             </div>
           </motion.div>
