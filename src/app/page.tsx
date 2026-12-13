@@ -126,7 +126,6 @@ export default function DashboardPage() {
             <div className="relative z-10 flex flex-col gap-6">
               <div className="flex items-center justify-between">
                 <div className="flex flex-col">
-                  <p className="text-[9px] font-black text-neutral-300 uppercase tracking-[0.2em] mb-1">Elite Performance</p>
                   <div className="flex items-baseline gap-2">
                     <h3 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none">
                       {Math.round(globalProgress)}<span className="text-orange-500">%</span>
