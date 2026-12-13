@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -21,32 +22,33 @@ export default function ProjectsListPage() {
 
   return (
     <div className="min-h-dvh w-full font-sans text-neutral-900 overflow-x-hidden selection:bg-orange-500/30 bg-white">
-      {/* Header Area */}
-      <header className="sticky top-0 z-[100] bg-white/80 backdrop-blur-xl border-b border-neutral-100 px-5 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={() => router.push('/')}
-            className="rounded-xl bg-neutral-50 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-all h-9 w-9"
-          >
-            <ArrowLeft size={18} />
-          </Button>
-          <div>
-            <h1 className="text-sm font-[1000] tracking-tighter uppercase leading-none text-neutral-900">Elite Vault</h1>
-            <p className="text-[8px] font-black text-neutral-400 uppercase tracking-[0.2em] mt-0.5">{goals.length} Actifs</p>
+      {/* Radical Reinvented Header */}
+      <header className="sticky top-0 z-[100] bg-white/70 backdrop-blur-2xl px-5 h-[calc(env(safe-area-inset-top)+80px)] pt-[env(safe-area-inset-top)] flex items-center border-b border-neutral-50/50">
+        <div className="w-full flex items-center justify-between">
+          <div className="flex items-center gap-5">
+            <button 
+              onClick={() => router.push('/')}
+              className="flex items-center justify-center h-11 w-11 rounded-2xl bg-neutral-900 text-white shadow-2xl shadow-black/10 active:scale-90 transition-all shrink-0"
+            >
+              <ArrowLeft size={20} strokeWidth={3} />
+            </button>
+            <div className="flex flex-col">
+              <h1 className="text-[9px] font-black uppercase tracking-[0.4em] text-neutral-300 leading-none">Capitaux</h1>
+              <div className="flex items-baseline gap-2 mt-1.5">
+                <p className="text-xl font-[1000] tracking-tighter text-neutral-900">Elite Vault<span className="text-orange-500">.</span></p>
+                <div className="h-1 w-1 rounded-full bg-neutral-200 mb-1" />
+                <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">{goals.length}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-3">
+            <AddGoalDialog onAddGoal={addGoal} />
           </div>
         </div>
-        <AddGoalDialog onAddGoal={addGoal} />
       </header>
 
-      <main className="relative z-10 max-w-xl mx-auto px-5 pt-8 pb-32 space-y-8">
-        {/* Title Section */}
-        <div className="space-y-1">
-          <h2 className="text-2xl font-[1000] tracking-tighter leading-none text-neutral-900">Mes Objectifs<span className="text-orange-500">.</span></h2>
-          <p className="text-neutral-400 text-xs font-medium">Gérez vos capitaux et suivez votre ascension.</p>
-        </div>
-
+      <main className="relative z-10 max-w-xl mx-auto px-5 pt-8 pb-32 space-y-6">
         <div className="grid grid-cols-1 gap-3">
           <AnimatePresence mode="popLayout">
             {goals.length === 0 ? (
@@ -55,11 +57,11 @@ export default function ProjectsListPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="py-20 flex flex-col items-center text-center"
               >
-                <div className="h-16 w-16 bg-neutral-50 rounded-2xl flex items-center justify-center mb-4 border border-neutral-100">
+                <div className="h-16 w-16 bg-neutral-50 rounded-3xl flex items-center justify-center mb-4 border border-neutral-100">
                   <Target size={24} className="text-neutral-200" />
                 </div>
-                <h3 className="text-sm font-bold text-neutral-300">Aucun projet lancé</h3>
-                <p className="text-neutral-400 text-[10px] max-w-[160px] mt-1">Cliquez sur le bouton + pour commencer votre premier coffre.</p>
+                <h3 className="text-sm font-bold text-neutral-300 uppercase tracking-widest">Coffre vide</h3>
+                <p className="text-neutral-400 text-[10px] max-w-[160px] mt-2 leading-relaxed">Initiez votre ascension en créant votre premier objectif financier.</p>
               </motion.div>
             ) : (
               goals.map((goal, index) => {
@@ -76,49 +78,43 @@ export default function ProjectsListPage() {
                       ease: [0.23, 1, 0.32, 1]
                     }}
                     onClick={() => router.push(`/goal/${goal.id}`)}
-                    className="group relative overflow-hidden bg-white border border-neutral-100 rounded-[24px] p-5 shadow-sm hover:shadow-md transition-all active:scale-[0.99] cursor-pointer"
+                    className="group relative overflow-hidden bg-white border border-neutral-100 rounded-[24px] p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.99] cursor-pointer"
                   >
-                    <div className="relative z-10 space-y-4">
+                    <div className="relative z-10 space-y-3">
                       <div className="flex justify-between items-start">
                         <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 rounded-xl bg-orange-50 flex items-center justify-center group-hover:scale-105 transition-transform">
-                            <Target size={18} className="text-orange-500" />
+                          <div className="h-9 w-9 rounded-xl bg-orange-50 flex items-center justify-center group-hover:scale-105 transition-transform">
+                            <Target size={16} className="text-orange-500" />
                           </div>
                           <div>
                             <span className="text-[7px] font-black text-orange-500 uppercase tracking-[0.2em] mb-0.5 block">
                               {goal.category}
                             </span>
-                            <h3 className="text-base font-[1000] tracking-tight leading-tight text-neutral-900">{goal.name}</h3>
+                            <h3 className="text-sm font-[1000] tracking-tight leading-tight text-neutral-900">{goal.name}</h3>
                           </div>
                         </div>
                         <div className="flex flex-col items-end">
-                           <span className="text-xl font-[1000] tracking-tighter text-neutral-900 tabular-nums">
+                           <span className="text-lg font-[1000] tracking-tighter text-neutral-900 tabular-nums">
                              {Math.round(progress)}<span className="text-[10px] text-neutral-300 ml-0.5">%</span>
                            </span>
-                           <div className="flex items-center gap-1 mt-0.5 text-[7px] font-bold text-neutral-300 uppercase tracking-widest">
-                             <TrendingUp size={8} className="text-emerald-500" /> Progression
-                           </div>
                         </div>
                       </div>
 
-                      <div className="space-y-3">
+                      <div className="space-y-2.5">
                         <div className="flex justify-between items-end px-0.5">
                           <div className="space-y-0.5">
-                            <p className="text-[7px] font-black text-neutral-300 uppercase tracking-widest">Actuel</p>
-                            <p className="text-sm font-[1000] tracking-tight tabular-nums text-neutral-900">
-                              {goal.currentAmount.toLocaleString()} <span className="text-[9px] font-medium text-neutral-400 ml-0.5">{currency}</span>
+                            <p className="text-xs font-[1000] tracking-tight tabular-nums text-neutral-900">
+                              {goal.currentAmount.toLocaleString()} <span className="text-[8px] font-bold text-neutral-300 ml-0.5">{currency}</span>
                             </p>
                           </div>
-                          <div className="text-right space-y-0.5">
-                            <p className="text-[7px] font-black text-neutral-300 uppercase tracking-widest">Cible</p>
-                            <p className="text-[10px] font-bold text-neutral-400 tabular-nums">
-                              {goal.targetAmount.toLocaleString()} {currency}
+                          <div className="text-right">
+                            <p className="text-[8px] font-bold text-neutral-300 tabular-nums">
+                              Cible: {goal.targetAmount.toLocaleString()}
                             </p>
                           </div>
                         </div>
 
-                        {/* Custom Minimal Progress Bar */}
-                        <div className="relative h-1.5 w-full bg-neutral-50 rounded-full overflow-hidden">
+                        <div className="relative h-1 w-full bg-neutral-50 rounded-full overflow-hidden">
                           <motion.div 
                             initial={{ width: 0 }}
                             animate={{ width: `${progress}%` }}
