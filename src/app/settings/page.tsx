@@ -66,12 +66,15 @@ type SettingItemProps = {
 const STORAGE_KEYS = {
   goals: 'savings-goals-local',
   history: 'savings-history-local',
+  mathHistory: 'd3-math-history',
   theme: 'app-theme-colors',
-  notifications: 'app-notifications',
+  currency: 'app-currency',
   biometrics: 'app-biometrics',
   autoLock: 'app-autolock',
   privacyMode: 'app-privacy-mode',
   advancedStats: 'app-advanced-stats',
+  balanceHidden: 'app-balance-hidden',
+  webauthnId: 'app-webauthn-credential-id'
 } as const;
 
 const THEME_ACCENTS = [
@@ -84,6 +87,7 @@ const THEME_ACCENTS = [
 
 function readBoolean(key: string, fallback: boolean): boolean {
   try {
+    if (typeof window === 'undefined') return fallback;
     const value = window.localStorage.getItem(key);
     if (value === null) return fallback;
     return value === 'true';
@@ -94,6 +98,7 @@ function readBoolean(key: string, fallback: boolean): boolean {
 
 function writeValue(key: string, value: string): boolean {
   try {
+    if (typeof window === 'undefined') return false;
     window.localStorage.setItem(key, value);
     return true;
   } catch {
@@ -193,38 +198,90 @@ export default function SettingsPage() {
 
   const handleExport = () => {
     try {
-      const backup = {
-        goals: JSON.parse(window.localStorage.getItem(STORAGE_KEYS.goals) || '[]'),
-        history: JSON.parse(window.localStorage.getItem(STORAGE_KEYS.history) || '[]'),
+      const backup: Record<string, any> = {
         version: '4.2.0',
         exportedAt: new Date().toISOString(),
+        data: {}
       };
+
+      // Collect all relevant data from localStorage
+      Object.entries(STORAGE_KEYS).forEach(([_, key]) => {
+        const value = window.localStorage.getItem(key);
+        if (value !== null) {
+          try {
+            backup.data[key] = JSON.parse(value);
+          } catch {
+            backup.data[key] = value;
+          }
+        }
+      });
+
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const anchor = document.createElement('a');
       anchor.href = URL.createObjectURL(blob);
-      anchor.download = `d3-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      anchor.download = `d3-elite-backup-${new Date().toISOString().slice(0, 10)}.json`;
       anchor.click();
-      toast({ title: 'Sauvegarde exportée' });
-    } catch {
-      toast({ variant: 'destructive', title: 'Erreur export' });
+      
+      toast({ 
+        title: 'Sauvegarde exportée', 
+        description: 'Vos données ont été téléchargées avec succès.' 
+      });
+    } catch (error) {
+      console.error('Export error:', error);
+      toast({ 
+        variant: 'destructive', 
+        title: 'Erreur export', 
+        description: 'Une erreur est survenue lors de la création du fichier.' 
+      });
     }
   };
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     if (!file) return;
+    
     setIsImporting(true);
     try {
-      const parsed = JSON.parse(await file.text());
-      writeValue(STORAGE_KEYS.goals, JSON.stringify(parsed.goals || []));
-      writeValue(STORAGE_KEYS.history, JSON.stringify(parsed.history || []));
-      toast({ title: 'Importation réussie' });
-      window.location.reload();
-    } catch {
-      toast({ variant: 'destructive', title: 'Fichier invalide' });
+      const text = await file.text();
+      const backup = JSON.parse(text);
+
+      if (!backup.data || typeof backup.data !== 'object') {
+        throw new Error('Format de fichier invalide');
+      }
+
+      // Restore each key
+      Object.entries(backup.data).forEach(([key, value]) => {
+        const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
+        window.localStorage.setItem(key, stringValue);
+      });
+
+      toast({ 
+        title: 'Importation réussie', 
+        description: 'L\'application va redémarrer pour appliquer les changements.' 
+      });
+
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    } catch (error) {
+      console.error('Import error:', error);
+      toast({ 
+        variant: 'destructive', 
+        title: 'Échec de l\'importation', 
+        description: 'Le fichier est corrompu ou invalide.' 
+      });
     } finally {
       setIsImporting(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const handleClearAll = () => {
+    localStorage.clear();
+    toast({ title: 'Coffre réinitialisé' });
+    setTimeout(() => {
+      window.location.assign('/');
+    }, 500);
   };
 
   if (!hydrated) return null;
@@ -393,7 +450,7 @@ export default function SettingsPage() {
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter className="mt-8 flex flex-col gap-3">
-                <AlertDialogAction onClick={() => { localStorage.clear(); window.location.assign('/'); }} className="w-full h-14 rounded-2xl bg-rose-500 font-black text-white hover:bg-rose-600 shadow-xl shadow-rose-500/20">Confirmer</AlertDialogAction>
+                <AlertDialogAction onClick={handleClearAll} className="w-full h-14 rounded-2xl bg-rose-500 font-black text-white hover:bg-rose-600 shadow-xl shadow-rose-500/20">Confirmer</AlertDialogAction>
                 <AlertDialogCancel className="w-full h-12 rounded-2xl bg-neutral-100 font-black border-none text-neutral-400">Annuler</AlertDialogCancel>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -425,8 +482,8 @@ function SettingsItem({ icon: Icon, label, description, right, onClick, disabled
   const content = (
     <>
       <span className="flex items-center gap-4 min-w-0">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-neutral-50 group-hover:bg-primary/10 transition-colors">
-          <Icon className="h-5 w-5 text-neutral-400 group-hover:text-primary transition-colors" />
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-neutral-50 group-active:bg-primary/10 transition-colors">
+          <Icon className="h-5 w-5 text-neutral-400 group-active:text-primary transition-colors" />
         </span>
         <span className="min-w-0 space-y-0.5">
           <span className="block text-sm font-bold tracking-tight text-neutral-900">{label}</span>
