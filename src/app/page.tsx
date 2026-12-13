@@ -71,10 +71,10 @@ export default function DashboardPage() {
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30">
       
-      {/* STICKY HEADER */}
+      {/* STICKY HEADER - PURE BLACK */}
       <motion.div 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
-        className="fixed top-0 left-0 right-0 z-[110] bg-[#070809]/80 backdrop-blur-2xl border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-between"
+        className="fixed top-0 left-0 right-0 z-[110] bg-[#070809] border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-between"
       >
         <div className="flex flex-col">
           <p className="text-[10px] font-black text-orange-500 uppercase tracking-[0.3em]">Elite Balance</p>
@@ -95,7 +95,7 @@ export default function DashboardPage() {
       {/* Opaque status-bar backing */}
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[120] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
 
-      {/* COMPACT HERO HEADER (Height reduced from 420px to 320px) */}
+      {/* COMPACT HERO HEADER */}
       <header className="relative h-[320px] w-full shrink-0 overflow-hidden px-6 pt-6">
         <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-orange-600/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
