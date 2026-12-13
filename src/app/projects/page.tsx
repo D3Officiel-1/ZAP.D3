@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useRef, useState, useMemo } from 'react';
@@ -25,6 +26,7 @@ export default function ProjectsListPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'recent' | 'progress' | 'target' | 'name'>('recent');
   const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [isPrivacyActive, setIsPrivacyActive] = useState(false);
 
   const { scrollY } = useScroll();
 
@@ -34,6 +36,9 @@ export default function ProjectsListPage() {
   useEffect(() => {
     document.documentElement.style.overscrollBehavior = 'none';
     document.body.style.backgroundColor = '#070809';
+    
+    setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
+
     return () => {
       document.documentElement.style.overscrollBehavior = 'auto';
       document.body.style.backgroundColor = '#ffffff';
@@ -115,7 +120,7 @@ export default function ProjectsListPage() {
                   À épargner aujourd'hui
                 </p>
                 <p className="text-primary text-sm font-black uppercase tracking-widest">
-                  {Math.ceil(totalDailyTarget).toLocaleString()} {currency} / jour
+                  {isPrivacyActive ? '••••••' : Math.ceil(totalDailyTarget).toLocaleString()} {currency} / jour
                 </p>
               </div>
             </div>
@@ -223,10 +228,10 @@ export default function ProjectsListPage() {
                         <div className="space-y-2">
                           <div className="flex justify-between items-end">
                             <p className="text-[12px] font-[1000] tracking-tight tabular-nums text-neutral-900">
-                              {goal.currentAmount.toLocaleString()} <span className="text-[8px] font-bold text-neutral-400 ml-0.5">{currency}</span>
+                              {isPrivacyActive ? '••••••' : goal.currentAmount.toLocaleString()} <span className="text-[8px] font-bold text-neutral-400 ml-0.5">{currency}</span>
                             </p>
                             <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest">
-                              {goal.targetAmount.toLocaleString()}
+                              {isPrivacyActive ? '••••••' : goal.targetAmount.toLocaleString()}
                             </p>
                           </div>
                           <div className="relative h-1 w-full bg-neutral-50 rounded-full overflow-hidden">

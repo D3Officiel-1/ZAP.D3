@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   History as HistoryIcon,
@@ -31,6 +32,11 @@ export default function MathHistoryPage() {
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
   const [query, setQuery] = useState('');
+  const [isPrivacyActive, setIsPrivacyActive] = useState(false);
+
+  useEffect(() => {
+    setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
+  }, []);
 
   const filteredHistory = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -164,7 +170,7 @@ export default function MathHistoryPage() {
                         </div>
                         <div className="text-right shrink-0">
                           <p className="text-lg font-[1000] tracking-tighter text-orange-500 tabular-nums">
-                            {item.result}
+                            {isPrivacyActive ? '••••' : item.result}
                           </p>
                         </div>
                       </div>

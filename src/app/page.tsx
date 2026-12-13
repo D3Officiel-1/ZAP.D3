@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -20,6 +21,7 @@ import { Logo } from '@/components/Logo';
 export default function DashboardPage() {
   const { totalSaved, totalTarget, transactions, currency, isLoaded } = useSavingsGoals();
   const [isBalanceHidden, setIsBalanceHidden] = useState(false);
+  const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -35,8 +37,11 @@ export default function DashboardPage() {
     document.documentElement.style.overscrollBehavior = 'none';
     document.body.style.backgroundColor = '#070809';
 
+    const balanceHidden = localStorage.getItem('app-balance-hidden') === 'true';
     const privacy = localStorage.getItem('app-privacy-mode') === 'true';
-    setIsBalanceHidden(privacy);
+    
+    setIsBalanceHidden(balanceHidden);
+    setIsPrivacyActive(privacy);
 
     return () => {
       document.documentElement.style.overscrollBehavior = 'auto';
@@ -50,8 +55,12 @@ export default function DashboardPage() {
   const recentTransactions = transactions.slice(0, 10);
 
   const toggleBalanceVisibility = () => {
-    setIsBalanceHidden(!isBalanceHidden);
+    const nextValue = !isBalanceHidden;
+    setIsBalanceHidden(nextValue);
+    localStorage.setItem('app-balance-hidden', String(nextValue));
   };
+
+  const showBalance = !isBalanceHidden && !isPrivacyActive;
 
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
@@ -66,7 +75,7 @@ export default function DashboardPage() {
           className="flex flex-col items-center text-center active:scale-95 transition-transform"
         >
           <h2 className="text-xl font-[1000] tracking-tighter tabular-nums text-white">
-            {isBalanceHidden ? '••••••' : totalSaved.toLocaleString()} <span className="text-[10px] text-neutral-400 ml-1">{currency}</span>
+            {showBalance ? totalSaved.toLocaleString() : '••••••'} <span className="text-[10px] text-neutral-400 ml-1">{currency}</span>
           </h2>
         </button>
       </motion.div>
@@ -90,7 +99,7 @@ export default function DashboardPage() {
                 className="relative z-10 flex flex-col items-center text-center active:scale-95 transition-transform cursor-pointer"
               >
                 <h1 className="text-white text-6xl sm:text-7xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
-                  {isBalanceHidden ? '••••••' : totalSaved.toLocaleString()}
+                  {showBalance ? totalSaved.toLocaleString() : '••••••'}
                 </h1>
                 <span className="text-neutral-400 text-[10px] font-black uppercase tracking-[0.5em] mt-4 drop-shadow-lg">
                   {currency}
@@ -130,7 +139,9 @@ export default function DashboardPage() {
                 </div>
                 <div className="flex justify-between items-center px-0.5">
                    <Logo size="sm" />
-                   <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {totalTarget.toLocaleString()} {currency}</p>
+                   <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">
+                     Objectif: {isPrivacyActive ? '••••••' : totalTarget.toLocaleString()} {currency}
+                   </p>
                 </div>
               </div>
             </div>
@@ -199,7 +210,7 @@ export default function DashboardPage() {
                         "text-[15px] font-[1000] tabular-nums tracking-tighter leading-none",
                         t.amount > 0 ? "text-emerald-500" : "text-rose-500"
                       )}>
-                        {(t.amount > 0 ? '+' : '') + t.amount.toLocaleString()}
+                        {isPrivacyActive ? '••••••' : (t.amount > 0 ? '+' : '') + t.amount.toLocaleString()}
                       </p>
                       <span className="text-[8px] font-black text-neutral-200 uppercase tracking-[0.2em]">{currency}</span>
                     </div>

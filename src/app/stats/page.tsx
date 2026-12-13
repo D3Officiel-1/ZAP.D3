@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowDownRight,
@@ -33,7 +33,7 @@ import {
 import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
 
-const ORANGE = '#FF9500';
+const ORANGE = 'hsl(var(--primary))';
 const GREEN = '#22C55E';
 
 function StatCard({
@@ -50,7 +50,7 @@ function StatCard({
   accent?: 'orange' | 'green' | 'neutral';
 }) {
   const accentStyles = {
-    orange: 'bg-orange-500/10 text-orange-500',
+    orange: 'bg-primary/10 text-primary',
     green: 'bg-emerald-500/10 text-emerald-500',
     neutral: 'bg-muted text-muted-foreground',
   };
@@ -78,7 +78,7 @@ function StatCard({
 function EmptyState() {
   return (
     <div className="flex min-h-56 flex-col items-center justify-center px-5 py-10 text-center">
-      <div className="mb-4 rounded-3xl bg-orange-500/10 p-4 text-orange-500">
+      <div className="mb-4 rounded-3xl bg-primary/10 p-4 text-primary">
         <BarChart3 size={28} aria-hidden="true" />
       </div>
       <h3 className="text-sm font-black uppercase tracking-widest text-neutral-900">Pas encore de données</h3>
@@ -92,11 +92,13 @@ function EmptyState() {
 function CustomTooltip({
   active,
   payload,
-  currency
+  currency,
+  isPrivacyActive
 }: {
   active?: boolean;
   payload?: Array<{ value?: number; payload?: { fullName?: string } }>;
   currency: string;
+  isPrivacyActive: boolean;
 }) {
   if (!active || !payload?.length) return null;
 
@@ -109,7 +111,7 @@ function CustomTooltip({
         {item.payload?.fullName ?? 'Épargne'}
       </p>
       <p className="text-sm font-[1000] tracking-tighter tabular-nums text-neutral-900">
-        {value.toLocaleString('fr-FR')} <span className="text-[10px] font-bold text-neutral-300">{currency}</span>
+        {isPrivacyActive ? '••••••' : value.toLocaleString('fr-FR')} <span className="text-[10px] font-bold text-neutral-300">{currency}</span>
       </p>
     </div>
   );
@@ -118,9 +120,14 @@ function CustomTooltip({
 export default function StatsPage() {
   const { goals, totalSaved, totalTarget, currency, isLoaded } = useSavingsGoals();
   const shouldReduceMotion = useReducedMotion();
+  const [isPrivacyActive, setIsPrivacyActive] = useState(false);
+
+  useEffect(() => {
+    setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
+  }, []);
 
   const formatMoney = (value: number) =>
-    `${Math.round(Number.isFinite(value) ? value : 0).toLocaleString('fr-FR')} ${currency}`;
+    isPrivacyActive ? '••••••' : `${Math.round(Number.isFinite(value) ? value : 0).toLocaleString('fr-FR')} ${currency}`;
 
   const formatPercent = (value: number) =>
     `${Math.round(Number.isFinite(value) ? value : 0)} %`;
@@ -203,7 +210,7 @@ export default function StatsPage() {
       <header className="flex items-center justify-between px-1">
         <div className="flex flex-col">
           <h1 className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">
-            ANALYSES<span className="text-orange-500">.</span>
+            ANALYSES<span className="text-primary">.</span>
           </h1>
           <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mt-1">Performance financière</p>
         </div>
@@ -213,7 +220,7 @@ export default function StatsPage() {
             <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest leading-none">projets</p>
           </div>
           <div className="h-10 w-10 rounded-2xl bg-white border border-neutral-100 shadow-sm flex items-center justify-center">
-             <BarChart3 className="h-5 w-5 text-orange-500" />
+             <BarChart3 className="h-5 w-5 text-primary" />
           </div>
         </div>
       </header>
@@ -228,7 +235,7 @@ export default function StatsPage() {
             aria-label="Résumé de l’épargne"
             className="relative overflow-hidden rounded-[2.2rem] bg-white border border-neutral-100 p-6 text-neutral-900 shadow-sm"
           >
-            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/5 blur-[60px]" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/5 blur-[60px]" />
             
             <div className="relative space-y-5">
               <div className="flex justify-between items-end">
@@ -236,14 +243,14 @@ export default function StatsPage() {
                   <p className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-400">Capital Global</p>
                   <div className="flex items-baseline gap-2">
                     <span className="text-3xl font-[1000] tracking-tighter tabular-nums">
-                      {Math.round(stats.safeSaved).toLocaleString('fr-FR')}
+                      {isPrivacyActive ? '••••••' : Math.round(stats.safeSaved).toLocaleString('fr-FR')}
                     </span>
-                    <span className="text-[10px] font-black text-orange-500 uppercase tracking-widest">{currency}</span>
+                    <span className="text-[10px] font-black text-primary uppercase tracking-widest">{currency}</span>
                   </div>
                 </div>
                 <div className="text-right pb-1">
                   <div className="flex flex-col items-end">
-                    <span className="text-lg font-[1000] text-orange-500 tabular-nums leading-none">{Math.round(stats.progress)}%</span>
+                    <span className="text-lg font-[1000] text-primary tabular-nums leading-none">{Math.round(stats.progress)}%</span>
                     <span className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Global</span>
                   </div>
                 </div>
@@ -253,7 +260,7 @@ export default function StatsPage() {
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${stats.progress}%` }}
-                  className="h-full rounded-full bg-orange-500"
+                  className="h-full rounded-full bg-primary"
                   transition={{ duration: 1, ease: "easeOut" }}
                 />
               </div>
@@ -267,7 +274,7 @@ export default function StatsPage() {
                   <div className="h-6 w-px bg-neutral-100" />
                   <div className="space-y-0.5">
                     <p className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Restant</p>
-                    <p className="text-[11px] font-bold tracking-tight text-orange-600 tabular-nums">{formatMoney(stats.remaining)}</p>
+                    <p className="text-[11px] font-bold tracking-tight text-primary-foreground/50 tabular-nums">{formatMoney(stats.remaining)}</p>
                   </div>
                 </div>
               </div>
@@ -313,8 +320,8 @@ export default function StatsPage() {
                 <h2 className="text-base font-[1000] tracking-tighter uppercase leading-none">Répartition</h2>
                 <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">Par projet actif</p>
               </div>
-              <div className="h-10 w-10 rounded-2xl bg-orange-50 flex items-center justify-center">
-                <BarChart3 className="h-5 w-5 text-orange-500" />
+              <div className="h-10 w-10 rounded-2xl bg-primary/5 flex items-center justify-center">
+                <BarChart3 className="h-5 w-5 text-primary" />
               </div>
             </div>
 
@@ -347,7 +354,7 @@ export default function StatsPage() {
 
                     <Tooltip
                       cursor={{ fill: '#f9fafb' }}
-                      content={<CustomTooltip currency={currency} />}
+                      content={<CustomTooltip currency={currency} isPrivacyActive={isPrivacyActive} />}
                     />
 
                     <Bar
