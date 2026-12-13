@@ -1,27 +1,41 @@
 
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
   Target, 
   ArrowLeft,
-  LayoutGrid,
-  ChevronLeft
+  ChevronLeft,
+  Search,
+  SlidersHorizontal,
+  X
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { AddGoalDialog } from '@/components/AddGoalDialog';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function ProjectsListPage() {
   const { goals, addGoal, currency, isLoaded } = useSavingsGoals();
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'recent' | 'progress' | 'target' | 'name'>('recent');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
+
   const { scrollY } = useScroll();
 
-  // Scroll animations similar to dashboard
+  // Scroll animations
   const stickyHeaderOpacity = useTransform(scrollY, [100, 160], [0, 1]);
   const stickyHeaderY = useTransform(scrollY, [100, 160], [-20, 0]);
   
@@ -37,12 +51,47 @@ export default function ProjectsListPage() {
     };
   }, []);
 
+  const categories = useMemo(() => {
+    const cats = new Set(goals.map(g => g.category));
+    return ['all', ...Array.from(cats)];
+  }, [goals]);
+
+  const filteredAndSortedGoals = useMemo(() => {
+    let result = goals.filter(goal => {
+      const matchesSearch = goal.name.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesCategory = filterCategory === 'all' || goal.category === filterCategory;
+      return matchesSearch && matchesCategory;
+    });
+
+    switch (sortBy) {
+      case 'name':
+        result.sort((a, b) => a.name.localeCompare(b.name));
+        break;
+      case 'progress':
+        result.sort((a, b) => {
+          const progA = a.targetAmount > 0 ? a.currentAmount / a.targetAmount : 0;
+          const progB = b.targetAmount > 0 ? b.currentAmount / b.targetAmount : 0;
+          return progB - progA;
+        });
+        break;
+      case 'target':
+        result.sort((a, b) => b.targetAmount - a.targetAmount);
+        break;
+      case 'recent':
+      default:
+        result.sort((a, b) => b.createdAt - a.createdAt);
+        break;
+    }
+
+    return result;
+  }, [goals, searchQuery, sortBy, filterCategory]);
+
   if (!isLoaded) return null;
 
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
       
-      {/* STICKY HEADER - Appearing on scroll */}
+      {/* STICKY HEADER */}
       <motion.div 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
         className="fixed top-0 left-0 right-0 z-[110] bg-[#070809]/80 backdrop-blur-xl border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-between"
@@ -55,11 +104,11 @@ export default function ProjectsListPage() {
           <span className="text-[10px] font-black uppercase tracking-widest text-white">Coffre</span>
         </button>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">{goals.length} Actifs</span>
+          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">{filteredAndSortedGoals.length} Affichés</span>
         </div>
       </motion.div>
 
-      {/* PORTRAIT HERO */}
+      {/* HERO SECTION */}
       <header className="relative h-[240px] w-full shrink-0 overflow-hidden px-6 pt-6">
         <div className="absolute top-[-20%] right-[-10%] w-[350px] h-[350px] bg-orange-600/10 rounded-full blur-[100px]" />
         
@@ -87,18 +136,76 @@ export default function ProjectsListPage() {
         </div>
       </header>
 
-      {/* WHITE CONTENT SHEET */}
+      {/* CONTENT SHEET */}
       <main className="relative z-20 px-6 -mt-10 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-safe overflow-visible min-h-[70dvh]">
-        <div className="max-w-md mx-auto space-y-8 pt-10 pb-20">
+        <div className="max-w-md mx-auto space-y-6 pt-10 pb-20">
           
-          <div className="flex items-center justify-between px-2 mb-4">
-            <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Portefeuille</h2>
-            <AddGoalDialog onAddGoal={addGoal} />
+          {/* TOOLBAR */}
+          <div className="space-y-4 px-2">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Portefeuille</h2>
+              <AddGoalDialog onAddGoal={addGoal} />
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-300" />
+                <Input 
+                  placeholder="Rechercher un projet..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-11 pl-10 pr-10 bg-neutral-50 border-none rounded-2xl text-xs font-bold"
+                />
+                {searchQuery && (
+                  <button 
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-4 top-1/2 -translate-y-1/2"
+                  >
+                    <X className="h-3 w-3 text-neutral-400" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <Select value={sortBy} onValueChange={(val: any) => setSortBy(val)}>
+                    <SelectTrigger className="h-10 bg-neutral-50 border-none rounded-2xl text-[10px] font-black uppercase tracking-widest text-neutral-500 px-4">
+                      <div className="flex items-center gap-2">
+                        <SlidersHorizontal size={14} className="text-orange-500" />
+                        <SelectValue placeholder="Trier par" />
+                      </div>
+                    </SelectTrigger>
+                    <SelectContent className="rounded-2xl border-none shadow-2xl">
+                      <SelectItem value="recent" className="text-[10px] font-black uppercase">Plus récents</SelectItem>
+                      <SelectItem value="progress" className="text-[10px] font-black uppercase">Progression</SelectItem>
+                      <SelectItem value="target" className="text-[10px] font-black uppercase">Plus gros montant</SelectItem>
+                      <SelectItem value="name" className="text-[10px] font-black uppercase">Nom A-Z</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex-1">
+                  <Select value={filterCategory} onValueChange={setFilterCategory}>
+                    <SelectTrigger className="h-10 bg-neutral-50 border-none rounded-2xl text-[10px] font-black uppercase tracking-widest text-neutral-500 px-4">
+                      <SelectValue placeholder="Catégorie" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-2xl border-none shadow-2xl">
+                      {categories.map(cat => (
+                        <SelectItem key={cat} value={cat} className="text-[10px] font-black uppercase">
+                          {cat === 'all' ? 'Toutes catégories' : cat}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
           </div>
 
+          {/* LIST */}
           <div className="grid grid-cols-1 gap-3">
             <AnimatePresence mode="popLayout">
-              {goals.length === 0 ? (
+              {filteredAndSortedGoals.length === 0 ? (
                 <motion.div 
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -107,19 +214,26 @@ export default function ProjectsListPage() {
                   <div className="h-20 w-20 bg-neutral-50 rounded-[32px] flex items-center justify-center mb-6 border border-neutral-100/50">
                     <Target size={28} className="text-neutral-200" />
                   </div>
-                  <h3 className="text-sm font-[1000] text-neutral-300 uppercase tracking-widest">Coffre vide</h3>
-                  <p className="text-neutral-400 text-[10px] max-w-[180px] mt-2 leading-relaxed font-medium">Définissez vos ambitions financières pour commencer votre ascension.</p>
+                  <h3 className="text-sm font-[1000] text-neutral-300 uppercase tracking-widest">
+                    {goals.length === 0 ? 'Coffre vide' : 'Aucun résultat'}
+                  </h3>
+                  <p className="text-neutral-400 text-[10px] max-w-[180px] mt-2 leading-relaxed font-medium">
+                    {goals.length === 0 
+                      ? "Définissez vos ambitions financières pour commencer votre ascension."
+                      : "Essayez d'ajuster vos filtres ou votre recherche."}
+                  </p>
                 </motion.div>
               ) : (
-                goals.map((goal, index) => {
+                filteredAndSortedGoals.map((goal, index) => {
                   const progress = goal.targetAmount > 0 ? Math.min(100, Math.max(0, (goal.currentAmount / goal.targetAmount) * 100)) : 0;
                   
                   return (
                     <motion.div
                       key={goal.id}
+                      layout
                       initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                      viewport={{ once: true }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
                       transition={{ 
                         delay: index * 0.05,
                         duration: 0.4,
