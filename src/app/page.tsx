@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
   Settings,
@@ -20,6 +20,7 @@ import { Logo } from '@/components/Logo';
 
 export default function DashboardPage() {
   const { totalSaved, totalTarget, transactions, currency, isLoaded } = useSavingsGoals();
+  const [isBalanceHidden, setIsBalanceHidden] = useState(false);
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -35,6 +36,10 @@ export default function DashboardPage() {
     document.documentElement.style.overscrollBehavior = 'none';
     document.body.style.backgroundColor = '#070809';
 
+    // Sync with privacy mode from settings if exists
+    const privacy = localStorage.getItem('app-privacy-mode') === 'true';
+    setIsBalanceHidden(privacy);
+
     return () => {
       document.documentElement.style.overscrollBehavior = 'auto';
       document.body.style.backgroundColor = '#ffffff';
@@ -46,6 +51,10 @@ export default function DashboardPage() {
   const globalProgress = totalTarget > 0 ? Math.min(100, Math.max(0, (totalSaved / totalTarget) * 100)) : 0;
   const recentTransactions = transactions.slice(0, 10);
 
+  const toggleBalanceVisibility = () => {
+    setIsBalanceHidden(!isBalanceHidden);
+  };
+
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
       
@@ -53,11 +62,14 @@ export default function DashboardPage() {
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
         className="fixed top-0 left-0 right-0 z-[110] bg-[#070809] border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
       >
-        <div className="flex flex-col items-center text-center">
+        <button 
+          onClick={toggleBalanceVisibility}
+          className="flex flex-col items-center text-center active:scale-95 transition-transform"
+        >
           <h2 className="text-xl font-[1000] tracking-tighter tabular-nums text-white">
-            {totalSaved.toLocaleString()} <span className="text-[10px] text-neutral-400 ml-1">{currency}</span>
+            {isBalanceHidden ? '••••••' : totalSaved.toLocaleString()} <span className="text-[10px] text-neutral-400 ml-1">{currency}</span>
           </h2>
-        </div>
+        </button>
       </motion.div>
 
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[120] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
@@ -69,19 +81,22 @@ export default function DashboardPage() {
         <div className="relative z-10 flex flex-col h-full pt-[env(safe-area-inset-top)]">
           <motion.div 
             style={{ opacity: heroOpacity, scale: heroScale }}
-            className="flex-1 flex flex-col items-center justify-center pb-12"
+            className="flex-1 flex flex-col items-center justify-center pb-14"
           >
             <div className="relative flex flex-col items-center">
               <div className="absolute inset-0 bg-orange-500/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
               
-              <div className="relative z-10 flex flex-col items-center text-center">
+              <button 
+                onClick={toggleBalanceVisibility}
+                className="relative z-10 flex flex-col items-center text-center active:scale-95 transition-transform cursor-pointer"
+              >
                 <h1 className="text-white text-6xl sm:text-7xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
-                  {totalSaved.toLocaleString()}
+                  {isBalanceHidden ? '••••••' : totalSaved.toLocaleString()}
                 </h1>
                 <span className="text-neutral-400 text-[10px] font-black uppercase tracking-[0.5em] mt-4 drop-shadow-lg">
                   {currency}
                 </span>
-              </div>
+              </button>
             </div>
           </motion.div>
         </div>
@@ -116,7 +131,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="flex justify-between items-center px-0.5">
                    <Logo size="sm" />
-                   <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {totalTarget.toLocaleString()} {currency}</p>
+                   <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {isBalanceHidden ? '••••••' : totalTarget.toLocaleString()} {currency}</p>
                 </div>
               </div>
             </div>
@@ -185,7 +200,7 @@ export default function DashboardPage() {
                         "text-[15px] font-[1000] tabular-nums tracking-tighter leading-none",
                         t.amount > 0 ? "text-emerald-500" : "text-rose-500"
                       )}>
-                        {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()}
+                        {isBalanceHidden ? '•••' : (t.amount > 0 ? '+' : '') + t.amount.toLocaleString()}
                       </p>
                       <span className="text-[8px] font-black text-neutral-200 uppercase tracking-[0.2em]">{currency}</span>
                     </div>
