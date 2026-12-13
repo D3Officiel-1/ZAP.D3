@@ -69,7 +69,7 @@ export default function DashboardPage() {
   const recentTransactions = transactions.slice(0, 5);
 
   return (
-    <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30">
+    <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30 hide-scrollbar overflow-y-auto">
       
       {/* STICKY HEADER - PURE BLACK */}
       <motion.div 
