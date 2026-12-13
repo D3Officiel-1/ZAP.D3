@@ -1,10 +1,8 @@
-
 'use client';
 
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
-  Plus, 
   Target, 
   TrendingUp, 
   Settings,
@@ -13,11 +11,11 @@ import {
   ArrowUpRight,
   PlusCircle,
   ChevronRight,
-  ArrowDownRight
+  ArrowDownRight,
+  LayoutGrid
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { Button } from '@/components/ui/button';
-import { AddGoalDialog } from '@/components/AddGoalDialog';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -25,22 +23,19 @@ import { fr } from 'date-fns/locale';
 import { Logo } from '@/components/Logo';
 
 export default function DashboardPage() {
-  const { goals, totalSaved, totalTarget, transactions, currency, addGoal, isLoaded } = useSavingsGoals();
+  const { goals, totalSaved, totalTarget, transactions, currency, isLoaded } = useSavingsGoals();
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const { scrollY } = useScroll();
 
-  // Animation for the sticky header
   const stickyHeaderOpacity = useTransform(scrollY, [180, 250], [0, 1]);
   const stickyHeaderY = useTransform(scrollY, [180, 250], [-20, 0]);
   
-  // Animation for the hero section
   const heroOpacity = useTransform(scrollY, [0, 150], [1, 0]);
   const heroScale = useTransform(scrollY, [0, 150], [1, 0.9]);
 
   useEffect(() => {
-    // Prevent overscroll behavior on mount for the dashboard specifically
     document.documentElement.style.overscrollBehavior = 'none';
     document.body.style.backgroundColor = '#070809';
 
@@ -57,7 +52,6 @@ export default function DashboardPage() {
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
       
-      {/* STICKY HEADER - PURE BLACK */}
       <motion.div 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
         className="fixed top-0 left-0 right-0 z-[110] bg-[#070809] border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
@@ -69,10 +63,8 @@ export default function DashboardPage() {
         </div>
       </motion.div>
 
-      {/* Opaque status-bar backing */}
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[120] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
 
-      {/* COMPACT HERO HEADER */}
       <header className="relative h-[320px] w-full shrink-0 overflow-hidden px-6 pt-6">
         <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-orange-600/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
@@ -109,11 +101,9 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {/* MAIN CONTENT AREA - FUSED WITH SAFE AREA */}
       <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-safe hide-scrollbar overflow-visible">
         <div className="max-w-md mx-auto space-y-12 pt-10 pb-12">
           
-          {/* Performance Score Card */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -146,18 +136,23 @@ export default function DashboardPage() {
             </div>
           </motion.div>
 
-          {/* Radical Control Capsule */}
           <section className="px-2">
             <div className="relative overflow-hidden bg-neutral-900 rounded-[40px] p-2 flex items-center shadow-2xl">
               <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full blur-2xl -mr-12 -mt-12 pointer-events-none" />
               
-              <div className="flex items-center bg-orange-500 rounded-[32px] p-1.5 pr-6 group active:scale-[0.98] transition-all cursor-pointer">
-                <AddGoalDialog onAddGoal={addGoal} />
-                <div className="ml-3 flex flex-col">
-                  <span className="text-[10px] font-black text-white uppercase tracking-[0.2em] leading-none">Projet</span>
-                  <span className="text-[8px] font-bold text-orange-200 uppercase tracking-widest mt-1">Lancer</span>
+              <motion.button 
+                whileTap={{ scale: 0.95 }}
+                onClick={() => router.push('/projects')}
+                className="flex items-center bg-orange-500 rounded-[32px] p-1.5 pr-6 group active:scale-[0.98] transition-all cursor-pointer border-none"
+              >
+                <div className="h-14 w-14 rounded-[20px] bg-white/20 text-white flex items-center justify-center p-0">
+                  <LayoutGrid className="h-6 w-6" />
                 </div>
-              </div>
+                <div className="ml-3 flex flex-col items-start">
+                  <span className="text-[10px] font-black text-white uppercase tracking-[0.2em] leading-none text-left">Projets</span>
+                  <span className="text-[8px] font-bold text-orange-200 uppercase tracking-widest mt-1">Voir tout</span>
+                </div>
+              </motion.button>
 
               <div className="flex-1 flex items-center justify-around px-2">
                 {[
@@ -179,11 +174,15 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* Current Projects Section */}
           <section className="space-y-6">
             <div className="flex items-center justify-between px-2">
               <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-900">Projets Actuels</h2>
-              <button className="text-[9px] font-black text-orange-500 uppercase tracking-widest">Tout voir</button>
+              <button 
+                onClick={() => router.push('/projects')}
+                className="text-[9px] font-black text-orange-500 uppercase tracking-widest"
+              >
+                Tout voir
+              </button>
             </div>
 
             <div className="space-y-4">
@@ -194,7 +193,7 @@ export default function DashboardPage() {
                      <p className="text-[10px] font-black text-neutral-300 uppercase tracking-widest">Aucun projet actif</p>
                   </div>
                 ) : (
-                  goals.map((goal) => {
+                  goals.slice(0, 3).map((goal) => {
                     const progress = goal.targetAmount > 0 ? Math.min(100, Math.max(0, (goal.currentAmount / goal.targetAmount) * 100)) : 0;
                     return (
                       <motion.div
@@ -231,7 +230,6 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* Cash Flow Section */}
           {recentTransactions.length > 0 && (
             <section className="space-y-8 pt-4">
               <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-900 px-2">Flux de Caisse</h2>
