@@ -35,12 +35,9 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-dvh bg-[#070809] selection:bg-orange-500/30 font-sans flex flex-col text-white">
-      {/* iPhone Status Bar Glass Overlay */}
       <div className="fixed top-0 left-0 right-0 h-[env(safe-area-inset-top)] bg-[#070809]/40 backdrop-blur-md z-[100] pointer-events-none" />
 
-      {/* Header section with safe area top padding */}
       <header className="relative h-[420px] w-full overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] flex-shrink-0">
-        {/* Animated Background Elements - Deeper/Darker theme */}
         <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-orange-600/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
         
@@ -56,31 +53,30 @@ export default function DashboardPage() {
             </Button>
           </div>
 
-          <div className="mt-20 relative flex flex-col items-center">
-            {/* Subtle glow effect behind the balance */}
-            <div className="absolute inset-0 bg-orange-500/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
-            
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 flex flex-col items-center"
-            >
-              <h1 className="text-white text-7xl sm:text-8xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
-                {totalSaved.toLocaleString()}
-              </h1>
-              <span className="text-orange-500 text-xs font-black uppercase tracking-[0.5em] mt-4 drop-shadow-lg opacity-80">
-                {currency}
-              </span>
-            </motion.div>
+          <div className="flex-1 flex flex-col items-center justify-center -mt-8">
+            <div className="relative flex flex-col items-center">
+              <div className="absolute inset-0 bg-orange-500/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
+              
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
+                animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                className="relative z-10 flex flex-col items-center"
+              >
+                <h1 className="text-white text-7xl sm:text-8xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
+                  {totalSaved.toLocaleString()}
+                </h1>
+                <span className="text-orange-500 text-xs font-black uppercase tracking-[0.5em] mt-4 drop-shadow-lg opacity-80">
+                  {currency}
+                </span>
+              </motion.div>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content with overscroll prevention for a more native feel */}
       <main className="relative z-20 px-6 -mt-24 flex-1 pb-10 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)]">
         <div className="max-w-md mx-auto space-y-12 pt-10">
-          {/* Progression Global Card */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -115,7 +111,6 @@ export default function DashboardPage() {
             </div>
           </motion.div>
 
-          {/* Quick Actions Grid */}
           <div className="grid grid-cols-4 gap-4 px-2">
             {[
               { id: 'add', icon: Plus, label: 'Ajouter', action: () => {} },
@@ -140,7 +135,6 @@ export default function DashboardPage() {
             ))}
           </div>
 
-          {/* Active Projects */}
           <section className="space-y-6">
             <div className="flex items-center justify-between px-2">
               <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-900">Projets Actuels</h2>
@@ -192,7 +186,6 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* Activity Timeline */}
           {recentTransactions.length > 0 && (
             <section className="space-y-8 pt-4">
               <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-900 px-2">Flux de Caisse</h2>
@@ -232,7 +225,6 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      {/* Bottom padding for safe area */}
       <div className="h-[env(safe-area-inset-bottom)] bg-white shrink-0" />
     </div>
   );
