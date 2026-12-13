@@ -52,6 +52,9 @@ export function useSavingsGoals() {
     }
     if (savedCurrency) {
       setCurrency(savedCurrency);
+    } else {
+      // Default to FCFA if not set
+      setCurrency('FCFA');
     }
     setIsLoaded(true);
   }, []);
@@ -102,6 +105,19 @@ export function useSavingsGoals() {
     setTransactions(prev => prev.filter(t => t.goalId !== id));
   };
 
+  const deleteTransaction = (tid: string) => {
+    const t = transactions.find(item => item.id === tid);
+    if (!t) return;
+    
+    // Reverse the amount in the goal
+    setGoals(prev => prev.map(g => 
+      g.id === t.goalId 
+        ? { ...g, currentAmount: Math.max(0, g.currentAmount - t.amount) } 
+        : g
+    ));
+    setTransactions(prev => prev.filter(item => item.id !== tid));
+  };
+
   const totalSaved = goals.reduce((sum, goal) => sum + goal.currentAmount, 0);
   const totalTarget = goals.reduce((sum, goal) => sum + goal.targetAmount, 0);
 
@@ -113,6 +129,7 @@ export function useSavingsGoals() {
     addGoal, 
     updateAmount, 
     deleteGoal, 
+    deleteTransaction,
     totalSaved, 
     totalTarget, 
     isLoaded 

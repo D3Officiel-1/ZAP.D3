@@ -31,15 +31,10 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { useSavingsGoals } from '@/lib/savings-store';
+import { cn } from '@/lib/utils';
 
 const ORANGE = '#FF9500';
 const GREEN = '#22C55E';
-
-const formatMoney = (value: number) =>
-  `${Math.round(Number.isFinite(value) ? value : 0).toLocaleString('fr-FR')} F`;
-
-const formatPercent = (value: number) =>
-  `${Math.round(Number.isFinite(value) ? value : 0)} %`;
 
 function StatCard({
   label,
@@ -61,7 +56,7 @@ function StatCard({
   };
 
   return (
-    <div className="ios-glass min-w-0 rounded-[1.8rem] border border-neutral-100 p-4 shadow-sm">
+    <div className="bg-white rounded-[1.8rem] border border-neutral-100 p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-[8px] font-black uppercase tracking-widest text-neutral-400">
           {label}
@@ -97,9 +92,11 @@ function EmptyState() {
 function CustomTooltip({
   active,
   payload,
+  currency
 }: {
   active?: boolean;
   payload?: Array<{ value?: number; payload?: { fullName?: string } }>;
+  currency: string;
 }) {
   if (!active || !payload?.length) return null;
 
@@ -107,20 +104,26 @@ function CustomTooltip({
   const value = Number(item.value ?? 0);
 
   return (
-    <div className="ios-glass-strong max-w-56 rounded-2xl border border-neutral-100 p-3 shadow-2xl">
+    <div className="bg-white/90 backdrop-blur-xl max-w-56 rounded-2xl border border-neutral-100 p-3 shadow-2xl">
       <p className="mb-1 truncate text-[10px] font-black uppercase tracking-widest text-neutral-400">
         {item.payload?.fullName ?? 'Épargne'}
       </p>
-      <p className="text-sm font-[1000] tracking-tighter tabular-nums text-neutral-900">{formatMoney(value)}</p>
+      <p className="text-sm font-[1000] tracking-tighter tabular-nums text-neutral-900">
+        {value.toLocaleString('fr-FR')} <span className="text-[10px] font-bold text-neutral-300">{currency}</span>
+      </p>
     </div>
   );
 }
 
-import { cn } from '@/lib/utils';
-
 export default function StatsPage() {
-  const { goals, totalSaved, totalTarget, isLoaded } = useSavingsGoals();
+  const { goals, totalSaved, totalTarget, currency, isLoaded } = useSavingsGoals();
   const shouldReduceMotion = useReducedMotion();
+
+  const formatMoney = (value: number) =>
+    `${Math.round(Number.isFinite(value) ? value : 0).toLocaleString('fr-FR')} ${currency}`;
+
+  const formatPercent = (value: number) =>
+    `${Math.round(Number.isFinite(value) ? value : 0)} %`;
 
   const stats = useMemo(() => {
     const safeSaved = Number.isFinite(totalSaved) ? Math.max(0, totalSaved) : 0;
@@ -173,7 +176,7 @@ export default function StatsPage() {
 
   if (!isLoaded) {
     return (
-      <div className="space-y-4 animate-pulse pt-4">
+      <div className="space-y-4 animate-pulse pt-4 px-4">
         <div className="h-10 w-48 rounded-xl bg-muted" />
         <div className="h-40 rounded-[2.2rem] bg-muted" />
         <div className="grid grid-cols-2 gap-3">
@@ -195,22 +198,22 @@ export default function StatsPage() {
   return (
     <motion.main
       {...animationProps}
-      className="mx-auto w-full max-w-5xl space-y-6 pb-24"
+      className="mx-auto w-full max-w-2xl space-y-6 pb-32 pt-4 px-4"
     >
-      {/* Header Compact Style Apple */}
-      <header className="flex items-center justify-between px-1 pt-2">
+      <header className="flex items-center justify-between px-1">
         <div className="flex flex-col">
-          <h1 className="text-xl sm:text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">
+          <h1 className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">
             ANALYSES<span className="text-orange-500">.</span>
           </h1>
+          <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mt-1">Performance financière</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="text-right">
             <p className="text-xs font-[1000] text-neutral-900 tabular-nums leading-none">{stats.totalGoals}</p>
-            <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest leading-none">cibles</p>
+            <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest leading-none">projets</p>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-white border border-neutral-100 shadow-sm flex items-center justify-center">
-             <BarChart3 className="h-4 w-4 text-orange-500" />
+          <div className="h-10 w-10 rounded-2xl bg-white border border-neutral-100 shadow-sm flex items-center justify-center">
+             <BarChart3 className="h-5 w-5 text-orange-500" />
           </div>
         </div>
       </header>
@@ -223,46 +226,48 @@ export default function StatsPage() {
         <>
           <section
             aria-label="Résumé de l’épargne"
-            className="relative overflow-hidden rounded-[2.2rem] bg-white border border-neutral-100 p-5 text-neutral-900 shadow-xl shadow-neutral-200/40"
+            className="relative overflow-hidden rounded-[2.2rem] bg-white border border-neutral-100 p-6 text-neutral-900 shadow-sm"
           >
-            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/10 blur-[60px]" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/5 blur-[60px]" />
             
-            <div className="relative space-y-4">
+            <div className="relative space-y-5">
               <div className="flex justify-between items-end">
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   <p className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-400">Capital Global</p>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-2xl font-[1000] tracking-tighter tabular-nums">{formatMoney(stats.safeSaved).split(' ')[0]}</span>
-                    <span className="text-[9px] font-black text-orange-500 uppercase tracking-widest">F</span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-3xl font-[1000] tracking-tighter tabular-nums">
+                      {Math.round(stats.safeSaved).toLocaleString('fr-FR')}
+                    </span>
+                    <span className="text-[10px] font-black text-orange-500 uppercase tracking-widest">{currency}</span>
                   </div>
                 </div>
                 <div className="text-right pb-1">
                   <div className="flex flex-col items-end">
-                    <span className="text-base font-[1000] text-orange-500 tabular-nums leading-none">{Math.round(stats.progress)}%</span>
-                    <span className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Atteint</span>
+                    <span className="text-lg font-[1000] text-orange-500 tabular-nums leading-none">{Math.round(stats.progress)}%</span>
+                    <span className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Global</span>
                   </div>
                 </div>
               </div>
 
-              <div className="h-1.5 w-full bg-neutral-100 rounded-full overflow-hidden p-[1px]">
+              <div className="h-2 w-full bg-neutral-100 rounded-full overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${stats.progress}%` }}
-                  className="h-full rounded-full bg-gradient-to-r from-orange-600 via-orange-400 to-amber-200"
-                  transition={{ duration: 1, ease: [0.23, 1, 0.32, 1] }}
+                  className="h-full rounded-full bg-orange-500"
+                  transition={{ duration: 1, ease: "easeOut" }}
                 />
               </div>
 
               <div className="flex items-center justify-between pt-1">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
                   <div className="space-y-0.5">
-                    <p className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Objectif total</p>
-                    <p className="text-[10px] font-bold tracking-tight text-neutral-600 tabular-nums">{formatMoney(stats.safeTarget)}</p>
+                    <p className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Cible totale</p>
+                    <p className="text-[11px] font-bold tracking-tight text-neutral-600 tabular-nums">{formatMoney(stats.safeTarget)}</p>
                   </div>
-                  <div className="h-4 w-px bg-neutral-100" />
+                  <div className="h-6 w-px bg-neutral-100" />
                   <div className="space-y-0.5">
                     <p className="text-[7px] font-black text-neutral-400 uppercase tracking-[0.2em]">Restant</p>
-                    <p className="text-[10px] font-bold tracking-tight text-orange-600 tabular-nums">{formatMoney(stats.remaining)}</p>
+                    <p className="text-[11px] font-bold tracking-tight text-orange-600 tabular-nums">{formatMoney(stats.remaining)}</p>
                   </div>
                 </div>
               </div>
@@ -283,7 +288,7 @@ export default function StatsPage() {
             <StatCard
               label="Performance"
               value={formatPercent(stats.progress)}
-              description="Progression totale"
+              description="Progression"
               icon={TrendingUp}
               accent="orange"
             />
@@ -302,38 +307,28 @@ export default function StatsPage() {
             />
           </section>
 
-          <Card variant="glass" className="overflow-hidden rounded-[2.2rem] border-none shadow-sm bg-white">
-            <CardHeader className="pb-0 pt-6">
-              <div className="flex items-center justify-between gap-3">
-                <div className="space-y-0.5">
-                  <h2 className="text-base font-[1000] tracking-tighter uppercase leading-none">Répartition</h2>
-                  <div className="h-1 w-5 bg-orange-500 rounded-full" />
-                </div>
-                <div className="h-8 w-8 rounded-xl bg-orange-50 flex items-center justify-center">
-                  <BarChart3 className="h-4 w-4 text-orange-500" />
-                </div>
+          <Card className="overflow-hidden rounded-[2.2rem] border-neutral-100 shadow-sm bg-white p-6">
+            <div className="flex items-center justify-between gap-3 mb-8">
+              <div className="space-y-1">
+                <h2 className="text-base font-[1000] tracking-tighter uppercase leading-none">Répartition</h2>
+                <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">Par projet actif</p>
               </div>
-            </CardHeader>
+              <div className="h-10 w-10 rounded-2xl bg-orange-50 flex items-center justify-center">
+                <BarChart3 className="h-5 w-5 text-orange-500" />
+              </div>
+            </div>
 
             {stats.chartData.length > 0 ? (
-              <div className="h-56 w-full px-2 pb-4 pt-6">
+              <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={stats.chartData}
-                    margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                    margin={{ top: 0, right: 0, left: -20, bottom: 0 }}
                   >
-                    <defs>
-                      <linearGradient id="savingsBarGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#FFB340" />
-                        <stop offset="100%" stopColor={ORANGE} />
-                      </linearGradient>
-                    </defs>
-
                     <CartesianGrid
-                      stroke="hsl(var(--border))"
-                      strokeDasharray="4 5"
+                      stroke="#f3f4f6"
+                      strokeDasharray="4 4"
                       vertical={false}
-                      opacity={0.3}
                     />
 
                     <XAxis
@@ -341,27 +336,29 @@ export default function StatsPage() {
                       axisLine={false}
                       tickLine={false}
                       tick={{ fontSize: 9, fontWeight: 'bold', fill: '#94a3b8' }}
-                      tickMargin={10}
-                      interval={0}
+                      tickMargin={12}
                     />
 
-                    <YAxis hide domain={[0, 'auto']} />
+                    <YAxis 
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 9, fontWeight: 'bold', fill: '#94a3b8' }}
+                    />
 
                     <Tooltip
-                      cursor={{ fill: 'rgba(0,0,0,0.02)' }}
-                      content={<CustomTooltip />}
+                      cursor={{ fill: '#f9fafb' }}
+                      content={<CustomTooltip currency={currency} />}
                     />
 
                     <Bar
                       dataKey="amount"
-                      name="Épargne"
-                      radius={[6, 6, 2, 2]}
+                      radius={[8, 8, 0, 0]}
                       maxBarSize={32}
                     >
                       {stats.chartData.map((entry, index) => (
                         <Cell
                           key={`cell-${index}`}
-                          fill={entry.color === GREEN ? GREEN : 'url(#savingsBarGradient)'}
+                          fill={entry.color}
                         />
                       ))}
                     </Bar>
