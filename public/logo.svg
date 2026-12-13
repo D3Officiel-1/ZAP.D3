@@ -1,65 +1,19 @@
-<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="120" fill="#070809"/>
   <defs>
-    <!-- Dégradé pour le portefeuille (Cuir/Or) -->
     <linearGradient id="walletGradient" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FF9500" />
-      <stop offset="100%" stop-color="#CC7600" />
+      <stop offset="100%" stop-color="#CC7700" />
     </linearGradient>
-
-    <!-- Dégradé pour le billet (Vert Argent) -->
     <linearGradient id="billGradient" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#34C759" />
       <stop offset="100%" stop-color="#1E7B34" />
     </linearGradient>
-
-    <!-- Filtre de relief -->
-    <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur" />
-      <feOffset dx="-1" dy="-1" result="offset" />
-      <feComposite in="SourceAlpha" in2="offset" operator="out" result="light" />
-      <feColorMatrix in="light" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0" />
-    </filter>
-
-    <!-- Reflet de surface -->
-    <linearGradient id="shine" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="white" stop-opacity="0.4" />
-      <stop offset="50%" stop-color="white" stop-opacity="0" />
-    </linearGradient>
   </defs>
-
-  <!-- Le Billet de banque (dépasse du portefeuille) -->
-  <rect 
-    x="35" y="25" width="40" height="25" rx="2" 
-    fill="url(#billGradient)" 
-    transform="rotate(-10 55 35)"
-    filter="url(#emboss)"
-  />
-  <!-- Motifs sur le billet -->
-  <path d="M42 35C45 33 48 37 51 35" stroke="white" stroke-opacity="0.3" stroke-width="2" transform="rotate(-10 55 35)" />
-  <circle cx="65" cy="35" r="4" fill="white" fill-opacity="0.2" transform="rotate(-10 55 35)" />
-
-  <!-- Corps principal du portefeuille -->
-  <rect x="20" y="40" width="60" height="45" rx="8" fill="url(#walletGradient)" />
-  
-  <!-- Rabat du portefeuille -->
-  <path 
-    d="M20 48C20 44 24 40 28 40H72C76 40 80 44 80 48V55C80 59 76 63 72 63H28C24 63 20 59 20 55V48Z" 
-    fill="#B36200" 
-  />
-  
-  <!-- Bouton de fermeture (Stud) -->
-  <circle cx="70" cy="51.5" r="4" fill="#FFD700" filter="url(#emboss)" />
-  <circle cx="70" cy="51.5" r="1.5" fill="white" fill-opacity="0.5" />
-
-  <!-- Couture décorative -->
-  <path 
-    d="M25 78H75" 
-    stroke="white" 
-    stroke-opacity="0.2" 
-    stroke-width="1" 
-    stroke-dasharray="2 2" 
-  />
-
-  <!-- Couche de brillance globale -->
-  <rect x="20" y="40" width="60" height="45" rx="8" fill="url(#shine)" />
+  <g transform="translate(106, 106) scale(3)">
+    <rect x="35" y="25" width="40" height="25" rx="2" fill="url(#billGradient)" transform="rotate(-10 55 35)"/>
+    <rect x="20" y="40" width="60" height="45" rx="8" fill="url(#walletGradient)"/>
+    <path d="M20 48C20 44 24 40 28 40H72C76 40 80 44 80 48V55C80 59 76 63 72 63H28C24 63 20 59 20 55V48Z" fill="rgba(255,149,0,0.7)"/>
+    <circle cx="70" cy="51.5" r="4" fill="#FFD700"/>
+  </g>
 </svg>

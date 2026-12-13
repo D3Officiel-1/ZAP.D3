@@ -8,7 +8,6 @@ import { AuthOverlay } from '@/components/AuthOverlay';
 export const metadata: Metadata = {
   title: 'D3 OBJECTIF ELITE',
   description: 'Application d\'épargne intelligente et de gestion d\'objectifs financiers.',
-  manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
@@ -18,8 +17,12 @@ export const metadata: Metadata = {
     telephone: false,
   },
   icons: {
-    icon: '/logo.svg',
-    apple: '/logo.svg',
+    icon: [
+      { url: '/logo.svg', type: 'image/svg+xml' }
+    ],
+    apple: [
+      { url: '/logo.svg', type: 'image/svg+xml' }
+    ],
   },
 };
 
@@ -29,7 +32,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  themeColor: '#ffffff',
+  themeColor: '#070809',
 };
 
 export default function RootLayout({
