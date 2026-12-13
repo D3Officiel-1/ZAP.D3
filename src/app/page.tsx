@@ -42,11 +42,7 @@ export default function DashboardPage() {
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
         
         <div className="relative z-10 flex flex-col h-full">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <p className="text-[11px] font-black text-orange-500 uppercase tracking-[0.5em]">D3 Objectif</p>
-              <h2 className="text-white/20 text-[10px] font-bold uppercase tracking-widest">Patrimoine Elite</h2>
-            </div>
+          <div className="flex items-center justify-end">
             <Button 
               variant="ghost" 
               size="icon" 
