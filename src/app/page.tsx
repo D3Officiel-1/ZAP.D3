@@ -41,7 +41,6 @@ export default function DashboardPage() {
 
     return () => {
       document.documentElement.style.overscrollBehavior = 'auto';
-      // Reset background to white when leaving the home page
       document.body.style.backgroundColor = '#ffffff';
     };
   }, []);
@@ -138,39 +137,31 @@ export default function DashboardPage() {
             </div>
           </motion.div>
 
+          {/* SIMPLIFIED ACTION HUB */}
           <section className="px-2">
-            <div className="relative overflow-hidden bg-neutral-900 rounded-[40px] p-2 flex items-center shadow-2xl">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full blur-2xl -mr-12 -mt-12 pointer-events-none" />
-              
-              <motion.button 
-                whileTap={{ scale: 0.95 }}
+            <div className="bg-neutral-50/50 rounded-[32px] p-2 flex items-center border border-neutral-100/50 shadow-sm">
+              <button 
                 onClick={() => router.push('/projects')}
-                className="flex items-center bg-orange-500 rounded-[32px] p-1.5 pr-6 group active:scale-[0.98] transition-all cursor-pointer border-none"
+                className="flex-1 flex flex-col items-center gap-1.5 py-3 rounded-2xl bg-neutral-900 text-white active:scale-[0.98] transition-all"
               >
-                <div className="h-14 w-14 rounded-[20px] bg-white/20 text-white flex items-center justify-center p-0">
-                  <LayoutGrid className="h-6 w-6" />
-                </div>
-                <div className="ml-3 flex flex-col items-start">
-                  <span className="text-[10px] font-black text-white uppercase tracking-[0.2em] leading-none text-left">Projets</span>
-                  <span className="text-[8px] font-bold text-orange-200 uppercase tracking-widest mt-1">Voir tout</span>
-                </div>
-              </motion.button>
-
-              <div className="flex-1 flex items-center justify-around px-2">
+                <LayoutGrid size={20} strokeWidth={2.5} />
+                <span className="text-[9px] font-black uppercase tracking-[0.2em]">Projets</span>
+              </button>
+              
+              <div className="flex-[2] flex items-center justify-around px-2">
                 {[
                   { id: 'stats', icon: PieChart, label: 'Stats', action: () => router.push('/stats') },
                   { id: 'history', icon: History, label: 'Flux', action: () => router.push('/history') },
                   { id: 'elite', icon: TrendingUp, label: 'Elite', action: () => {} }
                 ].map((item) => (
-                  <motion.button
+                  <button
                     key={item.id}
-                    whileTap={{ scale: 0.8 }}
                     onClick={item.action}
-                    className="flex flex-col items-center gap-1.5 py-1 px-3 group"
+                    className="flex flex-col items-center gap-1.5 p-2 group active:scale-90 transition-all"
                   >
-                    <item.icon size={18} className="text-neutral-500 group-hover:text-white transition-colors" strokeWidth={2.5} />
-                    <span className="text-[7px] font-black text-neutral-600 group-hover:text-neutral-400 uppercase tracking-[0.2em] transition-colors">{item.label}</span>
-                  </motion.button>
+                    <item.icon size={18} className="text-neutral-400 group-hover:text-orange-500 transition-colors" strokeWidth={2.5} />
+                    <span className="text-[7px] font-black text-neutral-300 group-hover:text-neutral-500 uppercase tracking-widest transition-colors">{item.label}</span>
+                  </button>
                 ))}
               </div>
             </div>
