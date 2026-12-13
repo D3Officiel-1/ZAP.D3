@@ -8,8 +8,7 @@ import {
   PieChart,
   ArrowUpRight,
   ArrowDownRight,
-  LayoutGrid,
-  TrendingUp
+  LayoutGrid
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
@@ -128,8 +127,7 @@ export default function DashboardPage() {
                 { id: 'projects', icon: LayoutGrid, action: () => router.push('/projects') },
                 { id: 'stats', icon: PieChart, action: () => router.push('/stats') },
                 { id: 'history', icon: History, action: () => router.push('/history') },
-                { id: 'settings', icon: Settings, action: () => router.push('/settings') },
-                { id: 'elite', icon: TrendingUp, action: () => {} }
+                { id: 'settings', icon: Settings, action: () => router.push('/settings') }
               ].map((item) => (
                 <button
                   key={item.id}
