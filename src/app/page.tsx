@@ -77,7 +77,6 @@ export default function DashboardPage() {
         className="fixed top-0 left-0 right-0 z-[110] bg-[#070809] border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
       >
         <div className="flex flex-col items-center text-center">
-          <p className="text-[10px] font-black text-orange-500 uppercase tracking-[0.3em]">Elite Balance</p>
           <h2 className="text-xl font-[1000] tracking-tighter tabular-nums">
             {totalSaved.toLocaleString()} <span className="text-[10px] opacity-40 ml-1">{currency}</span>
           </h2>
