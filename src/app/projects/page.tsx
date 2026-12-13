@@ -7,9 +7,6 @@ import {
   Target, 
   ArrowLeft,
   TrendingUp,
-  LayoutGrid,
-  ChevronRight,
-  Plus
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
@@ -24,13 +21,7 @@ export default function ProjectsListPage() {
   if (!isLoaded) return null;
 
   return (
-    <div className="min-h-dvh w-full bg-white font-sans text-neutral-900 overflow-x-hidden selection:bg-orange-500/30">
-      {/* Subtle Background Glows */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-orange-500/5 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[20%] left-[-10%] w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-[100px]" />
-      </div>
-
+    <div className="min-h-dvh w-full font-sans text-neutral-900 overflow-x-hidden selection:bg-orange-500/30">
       {/* Header Area */}
       <header className="sticky top-0 z-[100] bg-white/80 backdrop-blur-xl border-b border-neutral-100 px-6 h-[calc(env(safe-area-inset-top)+80px)] pt-[env(safe-area-inset-top)] flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -142,9 +133,8 @@ export default function ProjectsListPage() {
                 );
               })
             )}
-          </AnimatePresence>
-        </div>
-      </main>
-    </div>
-  );
+          </div>
+        </main>
+      </div>
+    );
 }
