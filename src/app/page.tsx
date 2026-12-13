@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useRef } from 'react';
@@ -39,29 +40,12 @@ export default function DashboardPage() {
   const heroScale = useTransform(scrollY, [0, 150], [1, 0.9]);
 
   useEffect(() => {
-    const setMeta = (name: string, content: string, attr: 'name' | 'property' = 'name') => {
-      let element = document.querySelector<HTMLMetaElement>(`meta[${attr}="${name}"]`);
-      if (!element) {
-        element = document.createElement('meta');
-        element.setAttribute(attr, name);
-        document.head.appendChild(element);
-      }
-      element.content = content;
-    };
-
-    setMeta('theme-color', '#070809');
-    setMeta('apple-mobile-web-app-capable', 'yes');
-    setMeta('apple-mobile-web-app-status-bar-style', 'black-translucent');
-    setMeta('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
-
-    const previousBackground = document.body.style.backgroundColor;
-    const previousOverscroll = document.documentElement.style.overscrollBehavior;
-    document.body.style.backgroundColor = '#070809';
+    // Prevent overscroll behavior on mount for the dashboard specifically
     document.documentElement.style.overscrollBehavior = 'none';
+    document.body.style.backgroundColor = '#070809';
 
     return () => {
-      document.body.style.backgroundColor = previousBackground;
-      document.documentElement.style.overscrollBehavior = previousOverscroll;
+      document.documentElement.style.overscrollBehavior = 'auto';
     };
   }, []);
 

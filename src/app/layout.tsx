@@ -7,13 +7,18 @@ import { Toaster } from '@/components/ui/toaster';
 export const metadata: Metadata = {
   title: 'D3 OBJECTIF ELITE',
   description: 'Application d\'épargne intelligente et de gestion d\'objectifs financiers.',
+  manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'D3 Objectif',
+    title: 'D3 ELITE',
   },
   formatDetection: {
     telephone: false,
+  },
+  icons: {
+    icon: '/logo.svg',
+    apple: '/logo.svg',
   },
 };
 
@@ -33,7 +38,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body className="min-h-dvh bg-white font-sans antialiased overflow-x-hidden">
+      <body className="min-h-dvh bg-[#070809] font-sans antialiased overflow-x-hidden">
         <main className="relative flex flex-col min-h-dvh">
           {children}
         </main>

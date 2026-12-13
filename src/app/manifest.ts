@@ -8,8 +8,11 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Application d'épargne intelligente et de gestion d'objectifs financiers.",
     start_url: '/',
     display: 'standalone',
+    display_override: ['window-controls-overlay', 'standalone'],
     background_color: '#070809',
     theme_color: '#070809',
+    orientation: 'portrait',
+    categories: ['finance', 'productivity'],
     icons: [
       {
         src: '/logo.svg',
