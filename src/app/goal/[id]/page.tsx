@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { use, useRef, useState } from 'react';
+import React, { use, useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { 
@@ -23,6 +24,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const { toast } = useToast();
   const containerRef = useRef<HTMLDivElement>(null);
   const [updateVal, setUpdateVal] = useState('');
+  const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   
   const { 
     goals, 
@@ -42,6 +44,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const headerScale = useTransform(scrollY, [0, 150], [1, 0.8]);
   const compactHeaderOpacity = useTransform(scrollY, [100, 160], [0, 1]);
   const compactHeaderY = useTransform(scrollY, [100, 160], [10, 0]);
+
+  useEffect(() => {
+    setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
+  }, []);
 
   if (!isLoaded) return null;
 
@@ -120,20 +126,23 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
       {/* PORTRAIT: STICKY COMPACT HEADER */}
       <motion.div 
         style={{ opacity: compactHeaderOpacity, y: compactHeaderY }}
-        className="fixed top-0 left-0 right-0 z-50 h-16 bg-white/80 backdrop-blur-xl border-b border-neutral-100 flex items-center px-5 landscape:hidden pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-50 h-16 bg-white/80 backdrop-blur-xl border-b border-neutral-100 flex items-center px-5 landscape:hidden"
       >
-        <div className="flex-1 text-center">
-          <p className="text-[10px] font-[1000] uppercase tracking-widest text-neutral-900">{goal.name}</p>
+        <button onClick={() => router.back()} className="mr-4 h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 active:scale-90 transition-all">
+          <ChevronLeft size={20} className="text-neutral-400" />
+        </button>
+        <div className="flex-1 text-center pr-10">
+          <p className="text-[10px] font-[1000] uppercase tracking-widest text-neutral-900 truncate">{goal.name}</p>
           <div className="flex items-center justify-center gap-2 mt-1">
             <div className="h-1 w-24 bg-neutral-100 rounded-full overflow-hidden">
               <motion.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${clampedProgress}%` }}
-                className="h-full bg-orange-500" 
+                className="h-full bg-primary" 
                 transition={{ duration: 1 }}
               />
             </div>
-            <span className="text-[9px] font-black text-orange-500">{Math.round(progress)}%</span>
+            <span className="text-[9px] font-black text-primary">{Math.round(progress)}%</span>
           </div>
         </div>
       </motion.div>
@@ -159,7 +168,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   fill="transparent" 
                   stroke="currentColor" 
                   strokeWidth="2.5" 
-                  className="text-orange-500"
+                  className="text-primary"
                   strokeDasharray={circumference}
                   initial={{ strokeDashoffset: circumference }}
                   animate={{ strokeDashoffset: dashOffset }}
@@ -176,10 +185,14 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
             <div className="space-y-0.5">
               <div className="flex items-baseline justify-center gap-1.5">
-                <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
+                <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
+                  {isPrivacyActive ? '••••••' : goal.currentAmount.toLocaleString()}
+                </span>
                 <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest leading-none">{currency}</span>
               </div>
-              <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest opacity-80">Cible: {goal.targetAmount.toLocaleString()} {currency}</p>
+              <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest opacity-80">
+                Cible: {isPrivacyActive ? '••••••' : goal.targetAmount.toLocaleString()} {currency}
+              </p>
             </div>
           </div>
         </div>
@@ -194,7 +207,11 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             style={{ opacity: headerOpacity, scale: headerScale }}
             className="portrait:pt-20 portrait:pb-10 portrait:px-6 landscape:hidden flex flex-col items-center text-center"
           >
-            <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 mb-6">{goal.name}</h1>
+            <button onClick={() => router.back()} className="absolute left-6 top-[env(safe-area-inset-top)] h-12 w-12 flex items-center justify-center rounded-2xl bg-neutral-50 active:scale-90 transition-all mt-4">
+              <ChevronLeft size={24} className="text-neutral-400" />
+            </button>
+
+            <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 mb-6 mt-16">{goal.name}</h1>
             
             <div className="relative h-44 w-44 flex items-center justify-center mb-6">
               <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90">
@@ -210,7 +227,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   fill="transparent" 
                   stroke="currentColor" 
                   strokeWidth="2.5" 
-                  className="text-orange-500"
+                  className="text-primary"
                   strokeDasharray={circumference}
                   initial={{ strokeDashoffset: circumference }}
                   animate={{ strokeDashoffset: dashOffset }}
@@ -227,10 +244,14 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
             <div className="space-y-1">
               <div className="flex items-baseline justify-center gap-1.5">
-                <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">{goal.currentAmount.toLocaleString()}</span>
+                <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
+                  {isPrivacyActive ? '••••••' : goal.currentAmount.toLocaleString()}
+                </span>
                 <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">{currency}</span>
               </div>
-              <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Cible: {goal.targetAmount.toLocaleString()} {currency}</p>
+              <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">
+                Cible: {isPrivacyActive ? '••••••' : goal.targetAmount.toLocaleString()} {currency}
+              </p>
             </div>
           </motion.div>
 
@@ -241,10 +262,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               <div className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-center min-h-[80px]">
                 <div className="space-y-0 text-center">
                   <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 tabular-nums">
-                    {dailyTarget ? dailyTarget.toLocaleString() : remainingAmount.toLocaleString()}
+                    {isPrivacyActive ? '••••' : (dailyTarget ? dailyTarget.toLocaleString() : remainingAmount.toLocaleString())}
                     <span className="text-[10px] font-black text-neutral-300 ml-1 uppercase">{currency.slice(0, 1)}</span>
                   </p>
-                  <div className="h-1 w-8 bg-orange-500/10 rounded-full mt-2 mx-auto" />
+                  <p className="text-[8px] font-black text-neutral-300 uppercase tracking-widest mt-1">À verser / jour</p>
                 </div>
               </div>
 
@@ -256,7 +277,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                       {daysLeft !== null ? 'Jours' : ''}
                     </span>
                   </p>
-                  <div className="h-1 w-8 bg-emerald-500/10 rounded-full mt-2 mx-auto" />
+                  <p className="text-[8px] font-black text-neutral-300 uppercase tracking-widest mt-1">Temps Restant</p>
                 </div>
               </div>
             </div>
@@ -280,7 +301,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               <div className="grid grid-cols-2 gap-4">
                 <Button 
                   onClick={handleDeposit}
-                  className="h-16 rounded-[24px] orange-gradient shadow-xl shadow-orange-500/10 text-sm font-black uppercase tracking-[0.2em]"
+                  className="h-16 rounded-[24px] bg-primary text-white shadow-xl shadow-primary/10 text-sm font-black uppercase tracking-[0.2em]"
                 >
                   <ArrowUpRight className="mr-2 h-5 w-5" /> Verser
                 </Button>
@@ -294,7 +315,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               </div>
             </div>
 
-            {/* Transaction Timeline with Swipe to Delete */}
+            {/* Transaction Timeline */}
             <div className="space-y-6">
               <div className="flex justify-between items-center">
                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Historique</p>
@@ -354,7 +375,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                             "text-base font-[1000] tracking-tighter",
                             t.amount > 0 ? 'text-emerald-600' : 'text-rose-600'
                           )}>
-                            {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">{currency}</span>
+                            {isPrivacyActive ? '••••' : (t.amount > 0 ? '+' : '') + t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">{currency}</span>
                           </p>
                         </motion.div>
                       </motion.div>
@@ -363,6 +384,19 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 )}
               </div>
             </div>
+
+            <Button 
+              variant="ghost" 
+              onClick={() => {
+                if(confirm("Supprimer définitivement ce projet ?")) {
+                  deleteGoal(goal.id);
+                  router.push('/projects');
+                }
+              }}
+              className="w-full text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-2xl h-14 font-black uppercase tracking-widest text-[10px]"
+            >
+              <Trash2 className="mr-2 h-4 w-4" /> Supprimer le projet
+            </Button>
           </div>
         </div>
       </div>

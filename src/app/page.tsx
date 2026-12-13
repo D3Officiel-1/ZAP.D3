@@ -9,7 +9,9 @@ import {
   PieChart,
   ArrowUpRight,
   ArrowDownRight,
-  LayoutGrid
+  LayoutGrid,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
@@ -52,7 +54,7 @@ export default function DashboardPage() {
   if (!isLoaded) return null;
 
   const globalProgress = totalTarget > 0 ? Math.min(100, Math.max(0, (totalSaved / totalTarget) * 100)) : 0;
-  const recentTransactions = transactions.slice(0, 10);
+  const recentTransactions = transactions.slice(0, 5);
 
   const toggleBalanceVisibility = () => {
     const nextValue = !isBalanceHidden;
@@ -60,7 +62,8 @@ export default function DashboardPage() {
     localStorage.setItem('app-balance-hidden', String(nextValue));
   };
 
-  const showBalance = !isBalanceHidden && !isPrivacyActive;
+  // La balance est masquée soit par le clic local, soit par le mode confidentialité global
+  const isValueHidden = isBalanceHidden || isPrivacyActive;
 
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
@@ -68,23 +71,22 @@ export default function DashboardPage() {
       {/* STICKY HEADER BALANCE */}
       <motion.div 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
-        className="fixed top-0 left-0 right-0 z-[110] bg-[#070809] border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
+        className="fixed top-0 left-0 right-0 z-[110] bg-[#070809]/80 backdrop-blur-xl border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
       >
         <button 
           onClick={toggleBalanceVisibility}
           className="flex flex-col items-center text-center active:scale-95 transition-transform"
         >
           <h2 className="text-xl font-[1000] tracking-tighter tabular-nums text-white">
-            {showBalance ? totalSaved.toLocaleString() : '••••••'} <span className="text-[10px] text-neutral-400 ml-1">{currency}</span>
+            {isValueHidden ? '••••••' : totalSaved.toLocaleString()} <span className="text-[10px] text-neutral-400 ml-1">{currency}</span>
           </h2>
         </button>
       </motion.div>
 
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[120] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
 
-      <header className="relative h-[260px] w-full shrink-0 overflow-hidden px-6 pt-6">
+      <header className="relative h-[280px] w-full shrink-0 overflow-hidden px-6 pt-6">
         <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-primary/10 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
         
         <div className="relative z-10 flex flex-col h-full pt-[env(safe-area-inset-top)]">
           <motion.div 
@@ -92,16 +94,19 @@ export default function DashboardPage() {
             className="flex-1 flex flex-col items-center justify-center pb-14"
           >
             <div className="relative flex flex-col items-center">
-              <div className="absolute inset-0 bg-primary/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
+              <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full scale-150 pointer-events-none" />
               
               <button 
                 onClick={toggleBalanceVisibility}
-                className="relative z-10 flex flex-col items-center text-center active:scale-95 transition-transform cursor-pointer"
+                className="relative z-10 flex flex-col items-center text-center active:scale-95 transition-transform cursor-pointer group"
               >
-                <h1 className="text-white text-6xl sm:text-7xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
-                  {showBalance ? totalSaved.toLocaleString() : '••••••'}
+                <div className="mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  {isValueHidden ? <Eye size={16} className="text-neutral-500" /> : <EyeOff size={16} className="text-neutral-500" />}
+                </div>
+                <h1 className="text-white text-6xl sm:text-7xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-2xl">
+                  {isValueHidden ? '••••••' : totalSaved.toLocaleString()}
                 </h1>
-                <span className="text-neutral-400 text-[10px] font-black uppercase tracking-[0.5em] mt-4 drop-shadow-lg">
+                <span className="text-neutral-400 text-[10px] font-black uppercase tracking-[0.5em] mt-4">
                   {currency}
                 </span>
               </button>
@@ -110,26 +115,27 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-safe hide-scrollbar overflow-visible">
-        <div className="max-w-md mx-auto space-y-12 pt-10 pb-12">
+      <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_60px_rgba(0,0,0,0.5)] pb-safe hide-scrollbar overflow-visible">
+        <div className="max-w-md mx-auto space-y-10 pt-10 pb-12">
           
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="relative overflow-hidden bg-white rounded-[36px] p-6 border border-neutral-100 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)] group"
+            className="relative overflow-hidden bg-white rounded-[36px] p-6 border border-neutral-100 shadow-xl group"
           >
             <div className="absolute top-0 right-0 -mr-12 -mt-12 w-32 h-32 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col gap-6">
-              <div className="flex items-center justify-center">
-                <h3 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none text-center">
+              <div className="flex items-center justify-between">
+                <Logo size="sm" />
+                <h3 className="text-3xl font-[1000] tracking-tighter text-neutral-900 leading-none">
                   {Math.round(globalProgress)}<span className="text-primary">%</span>
                 </h3>
               </div>
 
               <div className="space-y-3">
-                <div className="relative h-2 w-full bg-neutral-100 rounded-full overflow-hidden">
+                <div className="relative h-2.5 w-full bg-neutral-100 rounded-full overflow-hidden">
                   <motion.div 
                     initial={{ width: 0 }}
                     whileInView={{ width: `${globalProgress}%` }}
@@ -138,59 +144,63 @@ export default function DashboardPage() {
                   />
                 </div>
                 <div className="flex justify-between items-center px-0.5">
-                   <Logo size="sm" />
+                   <p className="text-[8px] font-black text-neutral-300 uppercase tracking-widest">Performance Globale</p>
                    <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">
-                     Objectif: {isPrivacyActive ? '••••••' : totalTarget.toLocaleString()} {currency}
+                     Cible: {isPrivacyActive ? '••••••' : totalTarget.toLocaleString()} {currency}
                    </p>
                 </div>
               </div>
             </div>
           </motion.div>
 
-          <section className="px-2 flex justify-center">
-            <div className="flex items-center gap-1.5 bg-neutral-50/40 rounded-[2.5rem] p-1.5 border border-neutral-100/50 shadow-sm">
+          <nav className="px-2 flex justify-center">
+            <div className="flex items-center gap-2 bg-neutral-50/50 rounded-[2.5rem] p-2 border border-neutral-100 shadow-sm">
               {[
-                { id: 'projects', icon: LayoutGrid, action: () => router.push('/projects') },
-                { id: 'stats', icon: PieChart, action: () => router.push('/stats') },
-                { id: 'history', icon: History, action: () => router.push('/history') },
-                { id: 'settings', icon: Settings, action: () => router.push('/settings') }
+                { id: 'projects', icon: LayoutGrid, action: () => router.push('/projects'), label: 'Coffre' },
+                { id: 'stats', icon: PieChart, action: () => router.push('/stats'), label: 'Stats' },
+                { id: 'history', icon: History, action: () => router.push('/history'), label: 'Historique' },
+                { id: 'settings', icon: Settings, action: () => router.push('/settings'), label: 'Réglages' }
               ].map((item) => (
                 <button
                   key={item.id}
                   onClick={item.action}
-                  className="h-11 w-11 flex items-center justify-center rounded-full text-neutral-400 hover:text-primary hover:bg-white active:scale-90 transition-all"
+                  className="group relative h-12 w-12 flex items-center justify-center rounded-full text-neutral-400 hover:text-primary hover:bg-white transition-all active:scale-90"
+                  aria-label={item.label}
                 >
                   <item.icon size={20} strokeWidth={2.5} />
+                  <span className="absolute -bottom-6 text-[7px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    {item.label}
+                  </span>
                 </button>
               ))}
             </div>
-          </section>
+          </nav>
 
           {recentTransactions.length > 0 && (
             <section className="space-y-6 pt-4">
               <div className="flex items-center justify-between px-2">
-                <h2 className="text-sm font-[1000] tracking-tighter text-neutral-900 uppercase">
-                  Historique<span className="text-primary">.</span>
+                <h2 className="text-[10px] font-black tracking-[0.2em] text-neutral-900 uppercase">
+                  Activité Récente
                 </h2>
                 <button 
                   onClick={() => router.push('/history')}
                   className="text-[9px] font-black uppercase tracking-widest text-primary hover:opacity-70"
                 >
-                  Tout voir
+                  Archives
                 </button>
               </div>
               <div className="space-y-3">
                 {recentTransactions.map((t) => (
                   <motion.div 
                     key={t.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    className="group bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
+                    className="group bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm active:scale-[0.98] transition-all"
                   >
                     <div className="flex items-center gap-4">
                       <div className={cn(
-                        "h-10 w-10 rounded-[18px] flex items-center justify-center transition-colors",
+                        "h-10 w-10 rounded-2xl flex items-center justify-center",
                         t.amount > 0 ? "bg-emerald-50 text-emerald-500" : "bg-rose-50 text-rose-500"
                       )}>
                         {t.amount > 0 ? <ArrowUpRight size={18} /> : <ArrowDownRight size={18} />}

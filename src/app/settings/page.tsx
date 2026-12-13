@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -26,6 +27,7 @@ import {
   RefreshCcw,
   ChevronRight,
   TrendingUp,
+  ArrowLeft
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -58,6 +60,7 @@ import {
   hasRegisteredBiometrics 
 } from '@/lib/webauthn';
 import { getThemeColors, saveThemeColors, applyTheme, defaultColors } from '@/lib/theme';
+import { useRouter } from 'next/navigation';
 
 type SettingItemProps = {
   icon: any;
@@ -108,6 +111,7 @@ function writeValue(key: string, value: string): boolean {
 
 export default function SettingsPage() {
   const { toast } = useToast();
+  const router = useRouter();
   const { currency, setCurrency, goals, transactions } = useSavingsGoals();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const reduceMotion = useReducedMotion();
@@ -233,8 +237,18 @@ export default function SettingsPage() {
     <motion.main
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mx-auto w-full max-w-2xl space-y-8 pb-32 pt-4"
+      className="mx-auto w-full max-w-2xl space-y-8 pb-32 pt-6 px-4"
     >
+      <header className="flex items-center gap-4 px-1">
+        <button onClick={() => router.push('/')} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 active:scale-90 transition-all">
+          <ArrowLeft size={20} className="text-neutral-400" />
+        </button>
+        <div>
+          <h1 className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">RÉGLAGES<span className="text-primary">.</span></h1>
+          <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mt-1">Préférences système</p>
+        </div>
+      </header>
+
       <input ref={fileInputRef} type="file" onChange={handleFileChange} accept=".json" className="sr-only" />
 
       {/* Biometric Setup Modal */}
@@ -243,24 +257,24 @@ export default function SettingsPage() {
           <AnimatePresence mode="wait">
             {setupStep === 'intro' && (
               <motion.div key="intro" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="space-y-6 w-full">
-                <div className="h-20 w-20 bg-orange-500/10 rounded-[28px] flex items-center justify-center mx-auto">
-                  <Fingerprint className="h-10 w-10 text-orange-500" />
+                <div className="h-20 w-20 bg-primary/10 rounded-[28px] flex items-center justify-center mx-auto">
+                  <Fingerprint className="h-10 w-10 text-primary" />
                 </div>
                 <div className="space-y-2">
                   <h3 className="text-xl font-[1000] tracking-tighter">Sécurité Biométrique</h3>
                   <p className="text-sm text-neutral-500">Activez FaceID ou TouchID pour protéger votre coffre.</p>
                 </div>
-                <Button onClick={startBioSetup} className="w-full h-14 rounded-2xl orange-gradient font-black">Lancer l'enrôlement</Button>
+                <Button onClick={startBioSetup} className="w-full h-14 rounded-2xl bg-primary text-white font-black">Lancer l'enrôlement</Button>
                 <Button variant="ghost" onClick={() => setIsSettingUpBio(false)} className="w-full text-xs font-bold text-neutral-400">Plus tard</Button>
               </motion.div>
             )}
             {setupStep === 'scanning' && (
               <motion.div key="scanning" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8 py-4 w-full">
                 <div className="relative h-24 w-24 mx-auto">
-                  <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }} className="absolute inset-0 border-4 border-orange-500/20 border-t-orange-500 rounded-full" />
-                  <div className="absolute inset-0 flex items-center justify-center"><Scan className="h-10 w-10 text-orange-500 animate-pulse" /></div>
+                  <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }} className="absolute inset-0 border-4 border-primary/20 border-t-primary rounded-full" />
+                  <div className="absolute inset-0 flex items-center justify-center"><Scan className="h-10 w-10 text-primary animate-pulse" /></div>
                 </div>
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-orange-500 animate-pulse">Signature en cours...</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary animate-pulse">Signature en cours...</p>
               </motion.div>
             )}
             {setupStep === 'success' && (
@@ -305,7 +319,7 @@ export default function SettingsPage() {
           <SettingsItem 
             icon={EyeOff} 
             label="Confidentialité" 
-            description="Masquer les montants"
+            description="Masquer tous les montants"
             right={<Switch checked={privacyMode} onCheckedChange={(val) => savePreference(STORAGE_KEYS.privacyMode, val, setPrivacyMode)} />}
           />
         </SettingsSection>
@@ -321,16 +335,15 @@ export default function SettingsPage() {
             icon={Wallet} 
             label="Devise" 
             right={
-              <Select value={currency} onValueChange={setCurrency}>
-                <SelectTrigger className="w-[110px] h-9 rounded-xl bg-orange-50 border-orange-100/50 text-[10px] font-black uppercase tracking-widest text-orange-600">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl border-none shadow-2xl">
-                  <SelectItem value="FCFA" className="text-[10px] font-black uppercase">FCFA</SelectItem>
-                  <SelectItem value="EUR" className="text-[10px] font-black uppercase">EUR (€)</SelectItem>
-                  <SelectItem value="USD" className="text-[10px] font-black uppercase">USD ($)</SelectItem>
-                </SelectContent>
-              </Select>
+              <select 
+                value={currency} 
+                onChange={(e) => setCurrency(e.target.value)}
+                className="h-9 rounded-xl bg-primary/10 border-none text-[10px] font-black uppercase tracking-widest text-primary px-3 outline-none"
+              >
+                <option value="FCFA">FCFA</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="USD">USD ($)</option>
+              </select>
             }
           />
         </SettingsSection>
@@ -416,8 +429,8 @@ function SettingsItem({ icon: Icon, label, description, right, onClick, disabled
   const content = (
     <>
       <span className="flex items-center gap-4 min-w-0">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-neutral-50 group-hover:bg-orange-50 transition-colors">
-          <Icon className="h-5 w-5 text-neutral-400 group-hover:text-orange-500 transition-colors" />
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-neutral-50 group-hover:bg-primary/10 transition-colors">
+          <Icon className="h-5 w-5 text-neutral-400 group-hover:text-primary transition-colors" />
         </span>
         <span className="min-w-0 space-y-0.5">
           <span className="block text-sm font-bold tracking-tight text-neutral-900">{label}</span>
