@@ -33,10 +33,10 @@ export function Logo({ className, variant = 'orange-on-light', size = 'md' }: Lo
         className="w-full h-full drop-shadow-2xl"
       >
         <defs>
-          {/* Dégradé pour le portefeuille (Cuir/Or) */}
+          {/* Dégradé pour le portefeuille basé sur la couleur primaire */}
           <linearGradient id="walletGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FF9500" />
-            <stop offset="100%" stopColor="#CC7600" />
+            <stop offset="0%" stopColor="hsl(var(--primary))" />
+            <stop offset="100%" stopColor="hsl(var(--primary) / 0.8)" />
           </linearGradient>
 
           {/* Dégradé pour le billet (Vert Argent) */}
@@ -77,7 +77,7 @@ export function Logo({ className, variant = 'orange-on-light', size = 'md' }: Lo
         {/* Rabat du portefeuille */}
         <path 
           d="M20 48C20 44 24 40 28 40H72C76 40 80 44 80 48V55C80 59 76 63 72 63H28C24 63 20 59 20 55V48Z" 
-          fill="#B36200" 
+          fill="hsl(var(--primary) / 0.7)" 
         />
         
         {/* Bouton de fermeture (Stud) */}

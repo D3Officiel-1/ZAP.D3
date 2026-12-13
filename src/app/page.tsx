@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -36,8 +35,6 @@ export default function DashboardPage() {
     document.documentElement.style.overscrollBehavior = 'none';
     document.body.style.backgroundColor = '#070809';
 
-    // On récupère le mode privacy mais on l'utilise seulement si l'utilisateur veut tout masquer
-    // Ici on suit la demande spécifique: masquer uniquement le solde cliqué.
     const privacy = localStorage.getItem('app-privacy-mode') === 'true';
     setIsBalanceHidden(privacy);
 
@@ -57,7 +54,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
+    <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
       
       {/* STICKY HEADER BALANCE */}
       <motion.div 
@@ -77,7 +74,7 @@ export default function DashboardPage() {
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[120] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
 
       <header className="relative h-[260px] w-full shrink-0 overflow-hidden px-6 pt-6">
-        <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-orange-600/10 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-primary/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
         
         <div className="relative z-10 flex flex-col h-full pt-[env(safe-area-inset-top)]">
@@ -86,7 +83,7 @@ export default function DashboardPage() {
             className="flex-1 flex flex-col items-center justify-center pb-14"
           >
             <div className="relative flex flex-col items-center">
-              <div className="absolute inset-0 bg-orange-500/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
+              <div className="absolute inset-0 bg-primary/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
               
               <button 
                 onClick={toggleBalanceVisibility}
@@ -113,12 +110,12 @@ export default function DashboardPage() {
             viewport={{ once: true }}
             className="relative overflow-hidden bg-white rounded-[36px] p-6 border border-neutral-100 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)] group"
           >
-            <div className="absolute top-0 right-0 -mr-12 -mt-12 w-32 h-32 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-0 right-0 -mr-12 -mt-12 w-32 h-32 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col gap-6">
               <div className="flex items-center justify-center">
                 <h3 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-none text-center">
-                  {Math.round(globalProgress)}<span className="text-orange-500">%</span>
+                  {Math.round(globalProgress)}<span className="text-primary">%</span>
                 </h3>
               </div>
 
@@ -128,7 +125,7 @@ export default function DashboardPage() {
                     initial={{ width: 0 }}
                     whileInView={{ width: `${globalProgress}%` }}
                     transition={{ duration: 1.5, ease: "easeOut" }}
-                    className="h-full bg-orange-500 rounded-full"
+                    className="h-full bg-primary rounded-full"
                   />
                 </div>
                 <div className="flex justify-between items-center px-0.5">
@@ -150,7 +147,7 @@ export default function DashboardPage() {
                 <button
                   key={item.id}
                   onClick={item.action}
-                  className="h-11 w-11 flex items-center justify-center rounded-full text-neutral-400 hover:text-orange-500 hover:bg-white active:scale-90 transition-all"
+                  className="h-11 w-11 flex items-center justify-center rounded-full text-neutral-400 hover:text-primary hover:bg-white active:scale-90 transition-all"
                 >
                   <item.icon size={20} strokeWidth={2.5} />
                 </button>
@@ -162,11 +159,11 @@ export default function DashboardPage() {
             <section className="space-y-6 pt-4">
               <div className="flex items-center justify-between px-2">
                 <h2 className="text-sm font-[1000] tracking-tighter text-neutral-900 uppercase">
-                  Historique<span className="text-orange-500">.</span>
+                  Historique<span className="text-primary">.</span>
                 </h2>
                 <button 
                   onClick={() => router.push('/history')}
-                  className="text-[9px] font-black uppercase tracking-widest text-orange-500 hover:opacity-70"
+                  className="text-[9px] font-black uppercase tracking-widest text-primary hover:opacity-70"
                 >
                   Tout voir
                 </button>
