@@ -18,7 +18,6 @@ export function Logo({ className, variant = 'orange-on-light', size = 'md' }: Lo
     ? { box: size, radius: 'rounded-xl' } 
     : sizeMap[size];
 
-  // Le logo est un SVG 3D généré avec des gradients pour un aspect "Elite"
   return (
     <div 
       className={cn(
@@ -34,64 +33,66 @@ export function Logo({ className, variant = 'orange-on-light', size = 'md' }: Lo
         className="w-full h-full drop-shadow-2xl"
       >
         <defs>
-          {/* Dégradé pour le corps extérieur (Effet Métal/Verre) */}
-          <radialGradient id="ringGradient" cx="35%" cy="35%" r="65%" fx="35%" fy="35%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-            <stop offset="60%" stopColor={variant === 'white-on-orange' ? '#FF9500' : '#f0f0f0'} />
-            <stop offset="100%" stopColor={variant === 'white-on-orange' ? '#CC7600' : '#d1d1d1'} />
-          </radialGradient>
-
-          {/* Dégradé pour le centre (Effet Profondeur Orange) */}
-          <radialGradient id="centerGradient" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFB347" />
-            <stop offset="100%" stopColor="#FF9500" />
-          </radialGradient>
-
-          {/* Reflet Spéculaire (Aspect Brillant) */}
-          <linearGradient id="shineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.4" />
-            <stop offset="45%" stopColor="#ffffff" stopOpacity="0" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.1" />
+          {/* Dégradé Métallique Or/Orange pour le corps du médaillon */}
+          <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFD700" />
+            <stop offset="50%" stopColor="#FF9500" />
+            <stop offset="100%" stopColor="#CC7600" />
           </linearGradient>
 
-          {/* Filtre Ombre Interne pour la profondeur */}
-          <filter id="innerShadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur" />
-            <feOffset dx="2" dy="2" />
-            <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="shadow" />
-            <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0" />
+          {/* Dégradé pour l'ombre interne (profondeur) */}
+          <radialGradient id="depthGradient" cx="50%" cy="50%" r="50%">
+            <stop offset="70%" stopColor="#000000" stopOpacity="0" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.3" />
+          </radialGradient>
+
+          {/* Reflet de surface */}
+          <linearGradient id="glassShine" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="white" stopOpacity="0.5" />
+            <stop offset="50%" stopColor="white" stopOpacity="0" />
+          </linearGradient>
+
+          {/* Filtre pour l'effet de relief du symbole */}
+          <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur" />
+            <feOffset dx="-1" dy="-1" result="offset" />
+            <feComposite in="SourceAlpha" in2="offset" operator="out" result="light" />
+            <feColorMatrix in="light" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0" />
           </filter>
         </defs>
 
-        {/* Cercle Extérieur (Base 3D) */}
-        <circle cx="50" cy="50" r="45" fill="url(#ringGradient)" />
+        {/* Corps principal (Médaillon) */}
+        <circle cx="50" cy="50" r="46" fill="url(#goldGradient)" />
+        <circle cx="50" cy="50" r="46" fill="url(#depthGradient)" />
         
-        {/* Anneau de Réflexion */}
-        <circle cx="50" cy="50" r="45" stroke="white" strokeOpacity="0.5" strokeWidth="0.5" />
+        {/* Bordure brillante */}
+        <circle cx="50" cy="50" r="44" stroke="white" strokeOpacity="0.2" strokeWidth="1" />
 
-        {/* Le Centre (Cible Orange) */}
-        <circle 
-          cx="50" 
-          cy="50" 
-          r="25" 
-          fill="url(#centerGradient)" 
-          filter="url(#innerShadow)"
-        />
-
-        {/* L'Icône Cible Rendu en 3D (Tracé blanc brillant) */}
-        <g stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.9">
-          <circle cx="50" cy="50" r="12" strokeWidth="2.5" />
-          <path d="M50 32V25" />
-          <path d="M50 75V68" />
-          <path d="M32 50H25" />
-          <path d="M75 50H68" />
+        {/* Symbole Central : Fusion d'un Bouclier (Sécurité) et d'une Flèche Croissante (Épargne) */}
+        <g filter="url(#emboss)">
+          {/* Forme de bouclier stylisé */}
+          <path 
+            d="M50 25C40 25 32 30 32 45C32 60 50 75 50 75C50 75 68 60 68 45C68 30 60 25 50 25Z" 
+            fill="white" 
+            fillOpacity="0.9"
+          />
+          {/* Encoche de la flèche de croissance dans le bouclier */}
+          <path 
+            d="M42 55L50 47L58 55M50 47V65" 
+            stroke="#FF9500" 
+            strokeWidth="4" 
+            strokeLinecap="round" 
+            strokeLinejoin="round" 
+          />
+          {/* Symbole monétaire discret au sommet */}
+          <circle cx="50" cy="38" r="3" fill="#FF9500" />
         </g>
 
-        {/* Couche de Brillance de Surface */}
-        <circle cx="50" cy="50" r="45" fill="url(#shineGradient)" />
-
-        {/* Petit point de lumière directionnelle */}
-        <circle cx="35" cy="35" r="2" fill="white" opacity="0.6" />
+        {/* Couche de finition brillante */}
+        <circle cx="50" cy="50" r="46" fill="url(#glassShine)" />
+        
+        {/* Point de lumière spéculaire */}
+        <circle cx="30" cy="30" r="4" fill="white" opacity="0.4" filter="blur(2px)" />
       </svg>
     </div>
   );
