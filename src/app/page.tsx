@@ -137,30 +137,31 @@ export default function DashboardPage() {
             </div>
           </motion.div>
 
-          {/* SIMPLIFIED ACTION HUB */}
+          {/* MINIMALIST ACTION HUB */}
           <section className="px-2">
-            <div className="bg-neutral-50/50 rounded-[32px] p-2 flex items-center border border-neutral-100/50 shadow-sm">
+            <div className="flex items-center justify-between bg-neutral-50/40 rounded-[2.5rem] p-1.5 border border-neutral-100/50 shadow-sm">
               <button 
                 onClick={() => router.push('/projects')}
-                className="flex-1 flex flex-col items-center gap-1.5 py-3 rounded-2xl bg-neutral-900 text-white active:scale-[0.98] transition-all"
+                className="flex items-center gap-3 pl-2 pr-6 py-2.5 rounded-[2rem] bg-neutral-900 text-white shadow-xl active:scale-95 transition-all"
               >
-                <LayoutGrid size={20} strokeWidth={2.5} />
-                <span className="text-[9px] font-black uppercase tracking-[0.2em]">Projets</span>
+                <div className="h-9 w-9 rounded-full bg-white/10 flex items-center justify-center">
+                  <LayoutGrid size={18} strokeWidth={2.5} />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em]">Projets</span>
               </button>
               
-              <div className="flex-[2] flex items-center justify-around px-2">
+              <div className="flex items-center gap-1 pr-2">
                 {[
-                  { id: 'stats', icon: PieChart, label: 'Stats', action: () => router.push('/stats') },
-                  { id: 'history', icon: History, label: 'Flux', action: () => router.push('/history') },
-                  { id: 'elite', icon: TrendingUp, label: 'Elite', action: () => {} }
+                  { id: 'stats', icon: PieChart, action: () => router.push('/stats') },
+                  { id: 'history', icon: History, action: () => router.push('/history') },
+                  { id: 'elite', icon: TrendingUp, action: () => {} }
                 ].map((item) => (
                   <button
                     key={item.id}
                     onClick={item.action}
-                    className="flex flex-col items-center gap-1.5 p-2 group active:scale-90 transition-all"
+                    className="h-11 w-11 flex items-center justify-center rounded-full text-neutral-400 hover:text-orange-500 hover:bg-white active:scale-90 transition-all"
                   >
-                    <item.icon size={18} className="text-neutral-400 group-hover:text-orange-500 transition-colors" strokeWidth={2.5} />
-                    <span className="text-[7px] font-black text-neutral-300 group-hover:text-neutral-500 uppercase tracking-widest transition-colors">{item.label}</span>
+                    <item.icon size={20} strokeWidth={2.5} />
                   </button>
                 ))}
               </div>
