@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -74,7 +73,7 @@ export default function DashboardPage() {
       </header>
 
       {/* Main Content with overscroll prevention for a more native feel */}
-      <main className="relative z-20 px-6 -mt-24 flex-1 pb-32">
+      <main className="relative z-20 px-6 -mt-24 flex-1 pb-10">
         <div className="max-w-md mx-auto space-y-10">
           {/* Progression Global Card */}
           <motion.div 
@@ -228,32 +227,8 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      {/* Floating Navigation Dock with Safe Area Bottom */}
-      <nav className="fixed bottom-6 left-6 right-6 h-16 bg-[#1a1c1e]/90 backdrop-blur-2xl rounded-[24px] shadow-2xl flex items-center justify-around px-2 z-[100] border border-white/5">
-         {[
-           { icon: Wallet, path: '/', label: 'Coffre' },
-           { icon: PieChart, path: '/stats', label: 'Stats' },
-           { icon: History, path: '/history', label: 'Flux' },
-           { icon: Settings, path: '/settings', label: 'Réglages' }
-         ].map((item, idx) => {
-           const isActive = item.path === '/'; 
-           return (
-             <motion.button 
-               key={idx}
-               whileTap={{ scale: 0.9 }}
-               onClick={() => router.push(item.path)}
-               className={cn(
-                 "flex flex-col items-center justify-center gap-1 h-12 w-12 rounded-xl transition-all",
-                 isActive ? "bg-orange-500 text-white" : "text-neutral-500"
-               )}
-             >
-               <item.icon size={20} />
-             </motion.button>
-           );
-         })}
-      </nav>
-      {/* Bottom padding for safe area beyond the fixed nav if necessary */}
-      <div className="h-[env(safe-area-inset-bottom)] bg-neutral-50" />
+      {/* Bottom padding for safe area */}
+      <div className="h-[env(safe-area-inset-bottom)] bg-neutral-50 shrink-0" />
     </div>
   );
 }
