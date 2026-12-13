@@ -156,20 +156,15 @@ export default function ProjectsListPage() {
 
       {/* CONTENT SHEET */}
       <main className="relative z-20 px-6 -mt-10 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-safe overflow-visible min-h-[70dvh]">
-        <div className="max-w-md mx-auto space-y-6 pt-10 pb-20">
+        <div className="max-w-md mx-auto space-y-5 pt-10 pb-20">
           
           {/* TOOLBAR */}
           <div className="space-y-4 px-2">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Portefeuille</h2>
-              <AddGoalDialog onAddGoal={addGoal} />
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <div className="relative">
+            <div className="flex items-center gap-3">
+              <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-300" />
                 <Input 
-                  placeholder="Rechercher un projet..."
+                  placeholder="Rechercher..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="h-11 pl-10 pr-10 bg-neutral-50 border-none rounded-2xl text-xs font-bold"
@@ -183,39 +178,40 @@ export default function ProjectsListPage() {
                   </button>
                 )}
               </div>
+              <AddGoalDialog onAddGoal={addGoal} />
+            </div>
 
-              <div className="flex gap-2">
-                <div className="flex-1">
-                  <Select value={sortBy} onValueChange={(val: any) => setSortBy(val)}>
-                    <SelectTrigger className="h-10 bg-neutral-50 border-none rounded-2xl text-[10px] font-black uppercase tracking-widest text-neutral-500 px-4">
-                      <div className="flex items-center gap-2">
-                        <SlidersHorizontal size={14} className="text-orange-500" />
-                        <SelectValue placeholder="Trier par" />
-                      </div>
-                    </SelectTrigger>
-                    <SelectContent className="rounded-2xl border-none shadow-2xl">
-                      <SelectItem value="recent" className="text-[10px] font-black uppercase">Plus récents</SelectItem>
-                      <SelectItem value="progress" className="text-[10px] font-black uppercase">Progression</SelectItem>
-                      <SelectItem value="target" className="text-[10px] font-black uppercase">Plus gros montant</SelectItem>
-                      <SelectItem value="name" className="text-[10px] font-black uppercase">Nom A-Z</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <Select value={sortBy} onValueChange={(val: any) => setSortBy(val)}>
+                  <SelectTrigger className="h-10 bg-neutral-50 border-none rounded-2xl text-[10px] font-black uppercase tracking-widest text-neutral-500 px-4">
+                    <div className="flex items-center gap-2">
+                      <SlidersHorizontal size={14} className="text-orange-500" />
+                      <SelectValue placeholder="Trier par" />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl border-none shadow-2xl">
+                    <SelectItem value="recent" className="text-[10px] font-black uppercase">Plus récents</SelectItem>
+                    <SelectItem value="progress" className="text-[10px] font-black uppercase">Progression</SelectItem>
+                    <SelectItem value="target" className="text-[10px] font-black uppercase">Plus gros montant</SelectItem>
+                    <SelectItem value="name" className="text-[10px] font-black uppercase">Nom A-Z</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-                <div className="flex-1">
-                  <Select value={filterCategory} onValueChange={setFilterCategory}>
-                    <SelectTrigger className="h-10 bg-neutral-50 border-none rounded-2xl text-[10px] font-black uppercase tracking-widest text-neutral-500 px-4">
-                      <SelectValue placeholder="Catégorie" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-2xl border-none shadow-2xl">
-                      {categories.map(cat => (
-                        <SelectItem key={cat} value={cat} className="text-[10px] font-black uppercase">
-                          {cat === 'all' ? 'Toutes catégories' : cat}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div className="flex-1">
+                <Select value={filterCategory} onValueChange={setFilterCategory}>
+                  <SelectTrigger className="h-10 bg-neutral-50 border-none rounded-2xl text-[10px] font-black uppercase tracking-widest text-neutral-500 px-4">
+                    <SelectValue placeholder="Catégorie" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl border-none shadow-2xl">
+                    {categories.map(cat => (
+                      <SelectItem key={cat} value={cat} className="text-[10px] font-black uppercase">
+                        {cat === 'all' ? 'Toutes catégories' : cat}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>

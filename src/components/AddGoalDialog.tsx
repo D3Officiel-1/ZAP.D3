@@ -67,8 +67,8 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="h-14 w-14 rounded-[20px] bg-orange-500 text-white flex items-center justify-center p-0 shadow-lg shadow-orange-500/20 active:scale-95 transition-all">
-          <Plus className="h-6 w-6" />
+        <Button className="h-11 w-11 rounded-2xl bg-orange-500 text-white flex items-center justify-center p-0 shadow-lg shadow-orange-500/20 active:scale-95 transition-all">
+          <Plus className="h-5 w-5" />
         </Button>
       </DialogTrigger>
       
