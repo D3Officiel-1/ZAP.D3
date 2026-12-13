@@ -32,6 +32,8 @@ body {
   background-color: #ffffff;
   color: hsl(var(--foreground));
   -webkit-font-smoothing: antialiased;
+  /* Prevent scrolling on body to handle native-like app scrolling in containers if needed */
+  overscroll-behavior-y: none;
 }
 
 .orange-gradient {
@@ -48,6 +50,12 @@ body {
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  /* Disable text selection for a more native feel */
+  user-select: none;
+}
+
+input, textarea {
+  user-select: text;
 }
 
 /* Hide scrollbar */
@@ -57,4 +65,16 @@ body {
 .hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Safe Area Utility */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }

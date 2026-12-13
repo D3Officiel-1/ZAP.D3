@@ -11,6 +11,9 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: 'black-translucent',
     title: 'D3 Objectif',
+  },
+  formatDetection: {
+    telephone: false,
   }
 };
 

@@ -42,14 +42,14 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   const [category, setCategory] = useState('Personnel');
-  const [date, setDate] = useState<Date | undefined>(undefined);
+  const [date, setDate] = useState<string>('');
   const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !target) return;
     
-    onAddGoal(name, parseFloat(target), category, date?.getTime());
+    onAddGoal(name, parseFloat(target), category, date ? new Date(date).getTime() : undefined);
     
     toast({
       title: "C'est parti ! 🇨🇮",
@@ -60,71 +60,73 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
     setName('');
     setTarget('');
     setCategory('Personnel');
-    setDate(undefined);
+    setDate('');
     setIsOpen(false);
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="h-11 w-11 rounded-2xl orange-gradient flex items-center justify-center p-0 shadow-lg shadow-orange-500/20">
-          <Plus className="h-5 w-5" />
+        <Button className="h-14 w-14 rounded-[20px] bg-orange-500 text-white flex items-center justify-center p-0 shadow-lg shadow-orange-500/20 active:scale-95 transition-all">
+          <Plus className="h-6 w-6" />
         </Button>
       </DialogTrigger>
       
-      <DialogContent className="p-0 border-none bg-white max-w-none w-screen h-[100dvh] flex flex-col rounded-none overflow-hidden [&>button]:hidden">
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col p-6">
-          <div className="flex justify-between items-center mb-10">
-            <h2 className="text-xl font-[1000] tracking-tighter text-neutral-900 leading-none">
-              Nouveau Projet<span className="text-orange-500">.</span>
-            </h2>
+      <DialogContent className="p-0 border-none bg-white max-w-none w-screen h-dvh flex flex-col rounded-none overflow-hidden [&>button]:hidden z-[200]">
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col pt-[calc(env(safe-area-inset-top)+1.5rem)] px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
+          <div className="flex justify-between items-center mb-8">
+            <div className="space-y-0.5">
+              <h2 className="text-xl font-[1000] tracking-tighter text-neutral-900">Nouveau Projet</h2>
+              <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Définissez votre cible</p>
+            </div>
             <DialogClose asChild>
-              <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 bg-neutral-100 hover:bg-neutral-200">
-                <X className="h-4 w-4 text-neutral-500" />
+              <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 bg-neutral-50 hover:bg-neutral-100">
+                <X className="h-4 w-4 text-neutral-400" />
               </Button>
             </DialogClose>
           </div>
 
-          <div className="space-y-6 flex-1">
+          <div className="space-y-7 flex-1 overflow-y-auto hide-scrollbar">
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Nom du projet</label>
+              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Nom du projet</label>
               <Input 
-                placeholder="Ex: Voyage à Paris"
+                placeholder="Ex: iPhone 16 Pro"
                 value={name}
                 onChange={e => setName(e.target.value)}
                 required
-                className="h-14 text-lg font-bold bg-neutral-50 border-none shadow-none rounded-2xl px-5"
+                className="h-14 text-base font-bold bg-neutral-50 border-none rounded-2xl px-5 focus:bg-neutral-100 transition-colors"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Objectif financier</label>
+              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Objectif financier (FCFA)</label>
               <Input 
                 type="number"
-                placeholder="0.00"
+                inputMode="decimal"
+                placeholder="0"
                 value={target}
                 onChange={e => setTarget(e.target.value)}
                 required
-                className="h-14 text-2xl font-[1000] tracking-tighter bg-neutral-50 border-none shadow-none rounded-2xl px-5 tabular-nums"
+                className="h-14 text-2xl font-[1000] tracking-tighter bg-neutral-50 border-none rounded-2xl px-5 tabular-nums focus:bg-neutral-100 transition-colors"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Date cible (facultatif)</label>
+              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Date cible</label>
               <div className="relative">
-                <CalendarIcon className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-400 pointer-events-none" />
+                <CalendarIcon className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-300 pointer-events-none" />
                 <Input 
                   type="date"
-                  value={date ? format(date, 'yyyy-MM-dd') : ''}
-                  onChange={e => setDate(e.target.value ? new Date(e.target.value) : undefined)}
-                  className="h-14 pl-14 bg-neutral-50 border-none shadow-none rounded-2xl pr-5 font-bold"
+                  value={date}
+                  onChange={e => setDate(e.target.value)}
+                  className="h-14 pl-14 bg-neutral-50 border-none rounded-2xl pr-5 font-bold focus:bg-neutral-100 transition-colors"
                 />
               </div>
             </div>
 
-            <div className="space-y-4 pt-4">
-              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Catégorie</label>
-              <div className="grid grid-cols-5 gap-3">
+            <div className="space-y-4 pt-2">
+              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Catégorie</label>
+              <div className="grid grid-cols-5 gap-2">
                 {CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
                   const isActive = category === cat.id;
@@ -137,22 +139,22 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
                     >
                       <motion.div
                         animate={{ 
-                          scale: isActive ? 1.1 : 1,
-                          backgroundColor: isActive ? 'rgb(255, 149, 0)' : 'rgb(245, 245, 245)' 
+                          scale: isActive ? 1.05 : 1,
+                          backgroundColor: isActive ? 'rgb(255, 149, 0)' : 'rgb(249, 249, 249)' 
                         }}
                         className={cn(
-                          "h-12 w-12 rounded-2xl flex items-center justify-center transition-all",
+                          "h-12 w-12 rounded-[18px] flex items-center justify-center transition-all",
                           isActive && "shadow-lg shadow-orange-500/20"
                         )}
                       >
                         <Icon className={cn(
                           "h-5 w-5",
-                          isActive ? "text-white" : "text-neutral-400"
+                          isActive ? "text-white" : "text-neutral-300"
                         )} />
                       </motion.div>
                       <span className={cn(
-                        "text-[8px] font-black uppercase tracking-widest",
-                        isActive ? "text-orange-500" : "text-neutral-300"
+                        "text-[7px] font-black uppercase tracking-widest",
+                        isActive ? "text-orange-500" : "text-neutral-200"
                       )}>{cat.id}</span>
                     </button>
                   );
@@ -161,12 +163,12 @@ export function AddGoalDialog({ onAddGoal }: AddGoalDialogProps) {
             </div>
           </div>
 
-          <div className="pt-6 pb-2">
+          <div className="pt-6">
             <Button 
               type="submit" 
-              className="w-full h-14 rounded-2xl text-base font-black shadow-xl orange-gradient border border-white/20"
+              className="w-full h-15 rounded-[22px] text-sm font-black uppercase tracking-widest shadow-xl orange-gradient"
             >
-              Créer le projet
+              Lancer le projet
             </Button>
           </div>
         </form>
