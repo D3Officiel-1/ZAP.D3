@@ -55,7 +55,7 @@ export default function DashboardPage() {
   const recentTransactions = transactions.slice(0, 5);
 
   return (
-    <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30 hide-scrollbar overflow-y-auto">
+    <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
       
       {/* STICKY HEADER - PURE BLACK */}
       <motion.div 
@@ -109,9 +109,9 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {/* MAIN CONTENT AREA */}
-      <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-10 hide-scrollbar">
-        <div className="max-w-md mx-auto space-y-12 pt-10">
+      {/* MAIN CONTENT AREA - FUSED WITH SAFE AREA */}
+      <main className="relative z-20 px-6 -mt-16 flex-1 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)] pb-safe hide-scrollbar overflow-visible">
+        <div className="max-w-md mx-auto space-y-12 pt-10 pb-12">
           
           {/* Reorganized Compact Score Card */}
           <motion.div 
@@ -278,9 +278,6 @@ export default function DashboardPage() {
           )}
         </div>
       </main>
-
-      {/* Fusion area for bottom safe region */}
-      <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] min-h-[env(safe-area-inset-bottom)] w-full shrink-0 bg-white" />
     </div>
   );
 }
