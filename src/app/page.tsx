@@ -24,11 +24,11 @@ export default function DashboardPage() {
 
   const { scrollY } = useScroll();
 
-  const stickyHeaderOpacity = useTransform(scrollY, [180, 250], [0, 1]);
-  const stickyHeaderY = useTransform(scrollY, [180, 250], [-20, 0]);
+  const stickyHeaderOpacity = useTransform(scrollY, [120, 180], [0, 1]);
+  const stickyHeaderY = useTransform(scrollY, [120, 180], [-20, 0]);
   
-  const heroOpacity = useTransform(scrollY, [0, 150], [1, 0]);
-  const heroScale = useTransform(scrollY, [0, 150], [1, 0.9]);
+  const heroOpacity = useTransform(scrollY, [0, 100], [1, 0]);
+  const heroScale = useTransform(scrollY, [0, 100], [1, 0.9]);
 
   useEffect(() => {
     document.documentElement.style.overscrollBehavior = 'none';
@@ -61,7 +61,7 @@ export default function DashboardPage() {
 
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[120] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
 
-      <header className="relative h-[320px] w-full shrink-0 overflow-hidden px-6 pt-6">
+      <header className="relative h-[260px] w-full shrink-0 overflow-hidden px-6 pt-6">
         <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-orange-600/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
         
