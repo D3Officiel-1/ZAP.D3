@@ -1,6 +1,31 @@
-
-<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" rx="128" fill="#070809"/>
-  <circle cx="256" cy="256" r="160" stroke="#FF9500" stroke-width="40"/>
-  <circle cx="256" cy="256" r="80" fill="#FF9500"/>
+<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="walletGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#FF9500" />
+      <stop offset="100%" stopColor="#CC7600" />
+    </linearGradient>
+    <linearGradient id="billGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#34C759" />
+      <stop offset="100%" stopColor="#1E7B34" />
+    </linearGradient>
+    <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur" />
+      <feOffset dx="-1" dy="-1" result="offset" />
+      <feComposite in="SourceAlpha" in2="offset" operator="out" result="light" />
+      <feColorMatrix in="light" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0" />
+    </filter>
+    <linearGradient id="shine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="white" stopOpacity="0.4" />
+      <stop offset="50%" stopColor="white" stopOpacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="35" y="25" width="40" height="25" rx="2" fill="url(#billGradient)" transform="rotate(-10 55 35)" filter="url(#emboss)" />
+  <path d="M42 35C45 33 48 37 51 35" stroke="white" strokeOpacity="0.3" strokeWidth="2" transform="rotate(-10 55 35)" />
+  <circle cx="65" cy="35" r="4" fill="white" fillOpacity="0.2" transform="rotate(-10 55 35)" />
+  <rect x="20" y="40" width="60" height="45" rx="8" fill="url(#walletGradient)" />
+  <path d="M20 48C20 44 24 40 28 40H72C76 40 80 44 80 48V55C80 59 76 63 72 63H28C24 63 20 59 20 55V48Z" fill="#B36200" />
+  <circle cx="70" cy="51.5" r="4" fill="#FFD700" filter="url(#emboss)" />
+  <circle cx="70" cy="51.5" r="1.5" fill="white" fillOpacity="0.5" />
+  <path d="M25 78H75" stroke="white" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="2 2" />
+  <rect x="20" y="40" width="60" height="45" rx="8" fill="url(#shine)" />
 </svg>
