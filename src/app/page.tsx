@@ -170,9 +170,11 @@ export default function DashboardPage() {
                   />
                 </div>
                 <div className="flex justify-between items-center px-0.5">
-                   <div className="flex items-center gap-1">
-                      <div className="h-1 w-1 rounded-full bg-emerald-500 animate-pulse" />
-                      <span className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest">Temps réel</span>
+                   <div className="flex items-center gap-1.5">
+                      <div className="h-4 w-4 rounded-md bg-orange-500 flex items-center justify-center text-white shadow-sm">
+                        <Target size={10} strokeWidth={3} />
+                      </div>
+                      <span className="text-[8px] font-black text-neutral-900 uppercase tracking-[0.2em]">D3 ELITE</span>
                    </div>
                    <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Objectif: {totalTarget.toLocaleString()} {currency}</p>
                 </div>
