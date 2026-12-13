@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -45,13 +44,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useSavingsGoals } from '@/lib/savings-store';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { 
@@ -112,7 +104,7 @@ function writeValue(key: string, value: string): boolean {
 export default function SettingsPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const { currency, setCurrency, goals, transactions } = useSavingsGoals();
+  const { currency, setCurrency } = useSavingsGoals();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -170,6 +162,7 @@ export default function SettingsPage() {
       if (hasRegisteredBiometrics()) {
         setBiometrics(true);
         writeValue(STORAGE_KEYS.biometrics, 'true');
+        toast({ title: "Biométrie activée", description: "Votre coffre est désormais sécurisé." });
       } else {
         setIsSettingUpBio(true);
         setSetupStep('intro');
@@ -177,6 +170,7 @@ export default function SettingsPage() {
     } else {
       setBiometrics(false);
       writeValue(STORAGE_KEYS.biometrics, 'false');
+      toast({ title: "Biométrie désactivée" });
     }
   };
 
@@ -189,9 +183,11 @@ export default function SettingsPage() {
         setIsSettingUpBio(false);
         setBiometrics(true);
         writeValue(STORAGE_KEYS.biometrics, 'true');
+        toast({ title: "Enrôlement réussi", description: "Sécurité biométrique active." });
       }, 1500);
     } else {
       setSetupStep('error');
+      toast({ variant: 'destructive', title: "Échec de l'enrôlement" });
     }
   };
 
