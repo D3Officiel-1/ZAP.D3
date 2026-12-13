@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { differenceInDays } from 'date-fns';
 
 export default function ProjectsListPage() {
   const { goals, addGoal, currency, isLoaded } = useSavingsGoals();
@@ -86,6 +87,18 @@ export default function ProjectsListPage() {
     return result;
   }, [goals, searchQuery, sortBy, filterCategory]);
 
+  const totalDailyTarget = useMemo(() => {
+    return goals.reduce((acc, goal) => {
+      if (!goal.targetDate || goal.currentAmount >= goal.targetAmount) return acc;
+      
+      const daysLeft = differenceInDays(new Date(goal.targetDate), new Date());
+      if (daysLeft <= 0) return acc;
+      
+      const remaining = goal.targetAmount - goal.currentAmount;
+      return acc + (remaining / daysLeft);
+    }, 0);
+  }, [goals]);
+
   if (!isLoaded) return null;
 
   return (
@@ -128,9 +141,14 @@ export default function ProjectsListPage() {
               <h1 className="text-white text-5xl font-[1000] tracking-tighter leading-none drop-shadow-2xl">
                 Coffre<span className="text-orange-500">.</span>
               </h1>
-              <p className="text-neutral-400 text-[9px] font-black uppercase tracking-[0.4em]">
-                {goals.length} Objectifs Actifs
-              </p>
+              <div className="flex flex-col items-center">
+                <p className="text-neutral-400 text-[9px] font-black uppercase tracking-[0.4em] mb-1">
+                  À épargner aujourd'hui
+                </p>
+                <p className="text-orange-500 text-sm font-black uppercase tracking-widest">
+                  {Math.ceil(totalDailyTarget).toLocaleString()} {currency} / jour
+                </p>
+              </div>
             </div>
           </motion.div>
         </div>
