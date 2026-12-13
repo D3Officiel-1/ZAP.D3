@@ -141,37 +141,52 @@ export default function DashboardPage() {
           </section>
 
           {recentTransactions.length > 0 && (
-            <section className="space-y-8 pt-4">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-900 px-2">Flux de Caisse</h2>
-              <div className="space-y-2">
+            <section className="space-y-6 pt-4">
+              <div className="flex items-center justify-between px-2">
+                <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-900">Flux de Caisse</h2>
+                <button 
+                  onClick={() => router.push('/history')}
+                  className="text-[9px] font-black uppercase tracking-widest text-orange-500 hover:opacity-70"
+                >
+                  Tout voir
+                </button>
+              </div>
+              <div className="space-y-3">
                 {recentTransactions.map((t) => (
-                  <div key={t.id} className="relative pl-8 pb-8 last:pb-0">
-                    <div className="absolute left-[10px] top-2 bottom-0 w-[2px] bg-neutral-100 last:hidden" />
-                    <div className={cn(
-                      "absolute left-0 top-1.5 h-6 w-6 rounded-full border-[4px] border-white shadow-sm z-10",
-                      t.amount > 0 ? "bg-emerald-500" : "bg-rose-500"
-                    )} />
-
-                    <div className="bg-white p-5 rounded-[28px] border border-neutral-100 flex items-center justify-between shadow-sm">
-                      <div className="space-y-1">
-                        <p className="text-[11px] font-black text-neutral-900 uppercase tracking-tight">
-                          {t.amount > 0 ? 'Versement' : 'Retrait'}
-                          <span className="mx-2 text-neutral-200">•</span>
-                          <span className="text-neutral-400">{t.goalName}</span>
+                  <motion.div 
+                    key={t.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className="group bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={cn(
+                        "h-10 w-10 rounded-[18px] flex items-center justify-center transition-colors",
+                        t.amount > 0 ? "bg-emerald-50 text-emerald-500" : "bg-rose-50 text-rose-500"
+                      )}>
+                        {t.amount > 0 ? <ArrowUpRight size={18} /> : <ArrowDownRight size={18} />}
+                      </div>
+                      <div className="space-y-0.5">
+                        <p className="text-[11px] font-[1000] text-neutral-900 uppercase tracking-tight truncate max-w-[140px]">
+                          {t.goalName}
                         </p>
-                        <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">
+                        <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest">
                           {format(t.timestamp, 'dd MMM • HH:mm', { locale: fr })}
                         </p>
                       </div>
-                      <div className={cn(
-                        "flex items-center gap-2 text-sm font-[1000] tabular-nums tracking-tighter",
+                    </div>
+                    
+                    <div className="text-right">
+                      <p className={cn(
+                        "text-[15px] font-[1000] tabular-nums tracking-tighter leading-none",
                         t.amount > 0 ? "text-emerald-500" : "text-rose-500"
                       )}>
-                        {t.amount > 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
-                        {Math.abs(t.amount).toLocaleString()}
-                      </div>
+                        {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()}
+                      </p>
+                      <span className="text-[8px] font-black text-neutral-200 uppercase tracking-[0.2em]">{currency}</span>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </section>
