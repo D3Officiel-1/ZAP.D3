@@ -9,20 +9,14 @@ import {
   ChevronLeft,
   Search,
   SlidersHorizontal,
-  X
+  X,
+  ChevronDown
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { AddGoalDialog } from '@/components/AddGoalDialog';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { differenceInDays } from 'date-fns';
 
 export default function ProjectsListPage() {
@@ -182,36 +176,36 @@ export default function ProjectsListPage() {
             </div>
 
             <div className="flex gap-2">
-              <div className="flex-1">
-                <Select value={sortBy} onValueChange={(val: any) => setSortBy(val)}>
-                  <SelectTrigger className="h-10 bg-neutral-50 border-none rounded-2xl text-[10px] font-black uppercase tracking-widest text-neutral-500 px-4">
-                    <div className="flex items-center gap-2">
-                      <SlidersHorizontal size={14} className="text-orange-500" />
-                      <SelectValue placeholder="Trier par" />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent className="rounded-2xl border-none shadow-2xl">
-                    <SelectItem value="recent" className="text-[10px] font-black uppercase">Plus récents</SelectItem>
-                    <SelectItem value="progress" className="text-[10px] font-black uppercase">Progression</SelectItem>
-                    <SelectItem value="target" className="text-[10px] font-black uppercase">Plus gros montant</SelectItem>
-                    <SelectItem value="name" className="text-[10px] font-black uppercase">Nom A-Z</SelectItem>
-                  </SelectContent>
-                </Select>
+              {/* Native Sort Select */}
+              <div className="relative flex-1">
+                <SlidersHorizontal size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-500 pointer-events-none" />
+                <select 
+                  value={sortBy} 
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  className="w-full h-10 bg-neutral-50 border-none rounded-2xl text-[10px] font-black uppercase tracking-widest text-neutral-500 pl-10 pr-8 appearance-none outline-none focus:ring-1 focus:ring-orange-500/20"
+                >
+                  <option value="recent">Plus récents</option>
+                  <option value="progress">Progression</option>
+                  <option value="target">Plus gros montant</option>
+                  <option value="name">Nom A-Z</option>
+                </select>
+                <ChevronDown size={12} className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-300 pointer-events-none" />
               </div>
 
-              <div className="flex-1">
-                <Select value={filterCategory} onValueChange={setFilterCategory}>
-                  <SelectTrigger className="h-10 bg-neutral-50 border-none rounded-2xl text-[10px] font-black uppercase tracking-widest text-neutral-500 px-4">
-                    <SelectValue placeholder="Catégorie" />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-2xl border-none shadow-2xl">
-                    {categories.map(cat => (
-                      <SelectItem key={cat} value={cat} className="text-[10px] font-black uppercase">
-                        {cat === 'all' ? 'Toutes catégories' : cat}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              {/* Native Category Select */}
+              <div className="relative flex-1">
+                <select 
+                  value={filterCategory} 
+                  onChange={(e) => setFilterCategory(e.target.value)}
+                  className="w-full h-10 bg-neutral-50 border-none rounded-2xl text-[10px] font-black uppercase tracking-widest text-neutral-500 px-4 pr-8 appearance-none outline-none focus:ring-1 focus:ring-orange-500/20"
+                >
+                  {categories.map(cat => (
+                    <option key={cat} value={cat}>
+                      {cat === 'all' ? 'Toutes catégories' : cat.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={12} className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-300 pointer-events-none" />
               </div>
             </div>
           </div>
@@ -221,6 +215,7 @@ export default function ProjectsListPage() {
             <AnimatePresence mode="popLayout">
               {filteredAndSortedGoals.length === 0 ? (
                 <motion.div 
+                  key="empty"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="py-24 flex flex-col items-center text-center"
