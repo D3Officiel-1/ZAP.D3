@@ -36,7 +36,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-dvh bg-[#070809] selection:bg-orange-500/30 font-sans flex flex-col text-white">
       {/* Header section with safe area top padding */}
-      <header className="relative h-[480px] w-full overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] flex-shrink-0">
+      <header className="relative h-[420px] w-full overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] flex-shrink-0">
         {/* Animated Background Elements - Deeper/Darker theme */}
         <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-orange-600/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
@@ -53,7 +53,7 @@ export default function DashboardPage() {
             </Button>
           </div>
 
-          <div className="mt-16 relative flex flex-col items-center">
+          <div className="mt-20 relative flex flex-col items-center">
             {/* Subtle glow effect behind the balance */}
             <div className="absolute inset-0 bg-orange-500/10 blur-[80px] rounded-full scale-150 pointer-events-none" />
             
@@ -69,19 +69,6 @@ export default function DashboardPage() {
                 </h1>
                 <span className="text-orange-500 text-lg font-black uppercase tracking-widest mb-1.5 drop-shadow-lg">{currency}</span>
               </div>
-              
-              <motion.div 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="mt-10 px-5 py-2.5 rounded-[20px] bg-white/5 border border-white/10 backdrop-blur-xl flex items-center gap-3 shadow-2xl"
-              >
-                <div className="relative flex h-2.5 w-2.5">
-                  <div className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-40"></div>
-                  <div className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
-                </div>
-                <span className="text-[10px] font-black text-white/50 uppercase tracking-[0.5em] leading-none">Elite Ledger Secure</span>
-              </motion.div>
             </motion.div>
           </div>
         </div>
