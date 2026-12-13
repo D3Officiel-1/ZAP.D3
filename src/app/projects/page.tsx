@@ -145,12 +145,6 @@ export default function ProjectsListPage() {
           </AnimatePresence>
         </div>
       </main>
-
-      {/* Footer Branding */}
-      <footer className="py-12 flex flex-col items-center gap-3 opacity-20">
-        <LayoutGrid size={20} className="text-neutral-400" />
-        <p className="text-[8px] font-black uppercase tracking-[0.5em] text-neutral-400">Elite Vault Management</p>
-      </footer>
     </div>
   );
 }
