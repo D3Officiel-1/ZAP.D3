@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -76,13 +77,6 @@ export function useSavingsGoals() {
     setGoals(prev => [newGoal, ...prev]);
   };
 
-  const updateGoal = (id: string, updates: Partial<SavingsGoal>) => {
-    setGoals(prev => prev.map(g => g.id === id ? { ...g, ...updates } : g));
-    if (updates.name) {
-      setTransactions(prev => prev.map(t => t.goalId === id ? { ...t, goalName: updates.name! } : t));
-    }
-  };
-
   const updateAmount = (id: string, amountToAdd: number) => {
     const goal = goals.find(g => g.id === id);
     if (!goal) return;
@@ -108,19 +102,6 @@ export function useSavingsGoals() {
     setTransactions(prev => prev.filter(t => t.goalId !== id));
   };
 
-  const deleteTransaction = (transactionId: string) => {
-    const transaction = transactions.find(t => t.id === transactionId);
-    if (!transaction) return;
-
-    setGoals(prev => prev.map(g =>
-      g.id === transaction.goalId
-        ? { ...g, currentAmount: Math.max(0, g.currentAmount - transaction.amount) }
-        : g
-    ));
-
-    setTransactions(prev => prev.filter(t => t.id !== transactionId));
-  };
-
   const totalSaved = goals.reduce((sum, goal) => sum + goal.currentAmount, 0);
   const totalTarget = goals.reduce((sum, goal) => sum + goal.targetAmount, 0);
 
@@ -130,10 +111,8 @@ export function useSavingsGoals() {
     currency,
     setCurrency,
     addGoal, 
-    updateGoal,
     updateAmount, 
-    deleteGoal,
-    deleteTransaction,
+    deleteGoal, 
     totalSaved, 
     totalTarget, 
     isLoaded 
