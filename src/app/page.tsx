@@ -71,20 +71,9 @@ export default function DashboardPage() {
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
         
         <div className="relative z-10 flex flex-col h-full pt-[env(safe-area-inset-top)]">
-          <div className="flex items-center justify-end">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="rounded-[20px] bg-white/5 hover:bg-white/10 text-white border border-white/5 backdrop-blur-xl h-11 w-11 shadow-2xl"
-              onClick={() => router.push('/settings')}
-            >
-              <Settings size={20} />
-            </Button>
-          </div>
-
           <motion.div 
             style={{ opacity: heroOpacity, scale: heroScale }}
-            className="flex-1 flex flex-col items-center justify-center -mt-6"
+            className="flex-1 flex flex-col items-center justify-center"
           >
             <div className="relative flex flex-col items-center">
               <div className="absolute inset-0 bg-orange-500/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
@@ -144,6 +133,7 @@ export default function DashboardPage() {
                 { id: 'projects', icon: LayoutGrid, action: () => router.push('/projects') },
                 { id: 'stats', icon: PieChart, action: () => router.push('/stats') },
                 { id: 'history', icon: History, action: () => router.push('/history') },
+                { id: 'settings', icon: Settings, action: () => router.push('/settings') },
                 { id: 'elite', icon: TrendingUp, action: () => {} }
               ].map((item) => (
                 <button
