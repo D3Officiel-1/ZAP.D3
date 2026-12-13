@@ -53,7 +53,6 @@ export default function DashboardPage() {
         </div>
 
         <div className="text-center space-y-1 relative z-10">
-          <p className="text-white/70 text-[10px] font-black uppercase tracking-[0.3em]">Solde Total</p>
           <div className="flex items-baseline justify-center gap-2">
             <h1 className="text-white text-6xl font-[1000] tracking-tighter drop-shadow-sm tabular-nums">
               {totalSaved.toLocaleString()}
