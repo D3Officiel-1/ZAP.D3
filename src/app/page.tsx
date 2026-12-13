@@ -143,7 +143,9 @@ export default function DashboardPage() {
           {recentTransactions.length > 0 && (
             <section className="space-y-6 pt-4">
               <div className="flex items-center justify-between px-2">
-                <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-900">Flux de Caisse</h2>
+                <h2 className="text-sm font-[1000] tracking-tighter text-neutral-900 uppercase">
+                  Historique<span className="text-orange-500">.</span>
+                </h2>
                 <button 
                   onClick={() => router.push('/history')}
                   className="text-[9px] font-black uppercase tracking-widest text-orange-500 hover:opacity-70"
