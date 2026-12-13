@@ -1,14 +1,15 @@
+
 import { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'D3 MATH LAB',
-    short_name: 'D3 MATH',
-    description: "Calculatrice scientifique et analyse de fonctions intelligente.",
+    name: 'D3 OBJECTIF ELITE',
+    short_name: 'D3 ELITE',
+    description: "Application d'épargne intelligente et de gestion d'objectifs financiers.",
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#FF9500',
+    background_color: '#070809',
+    theme_color: '#070809',
     icons: [
       {
         src: '/logo.svg',

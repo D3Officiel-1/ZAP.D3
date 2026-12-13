@@ -35,6 +35,9 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-dvh bg-[#070809] selection:bg-orange-500/30 font-sans flex flex-col text-white">
+      {/* iPhone Status Bar Glass Overlay */}
+      <div className="fixed top-0 left-0 right-0 h-[env(safe-area-inset-top)] bg-[#070809]/40 backdrop-blur-md z-[100] pointer-events-none" />
+
       {/* Header section with safe area top padding */}
       <header className="relative h-[420px] w-full overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] flex-shrink-0">
         {/* Animated Background Elements - Deeper/Darker theme */}
@@ -55,7 +58,7 @@ export default function DashboardPage() {
 
           <div className="mt-20 relative flex flex-col items-center">
             {/* Subtle glow effect behind the balance */}
-            <div className="absolute inset-0 bg-orange-500/10 blur-[80px] rounded-full scale-150 pointer-events-none" />
+            <div className="absolute inset-0 bg-orange-500/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
             
             <motion.div 
               initial={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
@@ -64,7 +67,7 @@ export default function DashboardPage() {
               className="relative z-10 flex flex-col items-center"
             >
               <div className="flex items-baseline gap-3">
-                <h1 className="text-white text-7xl sm:text-8xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_20px_rgba(0,0,0,0.5)]">
+                <h1 className="text-white text-7xl sm:text-8xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
                   {totalSaved.toLocaleString()}
                 </h1>
                 <span className="text-orange-500 text-lg font-black uppercase tracking-widest mb-1.5 drop-shadow-lg">{currency}</span>
@@ -75,7 +78,7 @@ export default function DashboardPage() {
       </header>
 
       {/* Main Content with overscroll prevention for a more native feel */}
-      <main className="relative z-20 px-6 -mt-24 flex-1 pb-10 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.3)]">
+      <main className="relative z-20 px-6 -mt-24 flex-1 pb-10 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)]">
         <div className="max-w-md mx-auto space-y-12 pt-10">
           {/* Progression Global Card */}
           <motion.div 
