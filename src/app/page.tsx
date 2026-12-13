@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
   Plus, 
   Target, 
@@ -25,9 +25,18 @@ import { fr } from 'date-fns/locale';
 export default function DashboardPage() {
   const { goals, totalSaved, totalTarget, transactions, currency, addGoal, isLoaded } = useSavingsGoals();
   const router = useRouter();
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Configure the browser/PWA chrome on iOS. The status-bar area must be
-  // painted by the app itself rather than showing Safari's translucent layer.
+  const { scrollY } = useScroll();
+
+  // Animation constants for the sticky header
+  const stickyHeaderOpacity = useTransform(scrollY, [280, 350], [0, 1]);
+  const stickyHeaderY = useTransform(scrollY, [280, 350], [-20, 0]);
+  
+  // Animation for the main hero balance
+  const heroOpacity = useTransform(scrollY, [0, 200], [1, 0]);
+  const heroScale = useTransform(scrollY, [0, 200], [1, 0.85]);
+
   useEffect(() => {
     const setMeta = (name: string, content: string, attr: 'name' | 'property' = 'name') => {
       let element = document.querySelector<HTMLMetaElement>(`meta[${attr}="${name}"]`);
@@ -61,18 +70,39 @@ export default function DashboardPage() {
   const recentTransactions = transactions.slice(0, 5);
 
   return (
-    <div className="relative min-h-[100svh] min-h-dvh w-full overflow-x-hidden bg-[#070809] selection:bg-orange-500/30 font-sans flex flex-col text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      {/* Opaque native status-bar backing: no transparency or blur. */}
-      <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[100] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
+    <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-orange-500/30">
+      
+      {/* STICKY HEADER (Appears on scroll) */}
+      <motion.div 
+        style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
+        className="fixed top-0 left-0 right-0 z-[110] bg-[#070809]/80 backdrop-blur-2xl border-b border-white/5 px-6 flex items-center justify-between"
+        className="h-[calc(env(safe-area-inset-top)+64px)] pt-[env(safe-area-inset-top)] flex items-center justify-between"
+      >
+        <div className="flex flex-col">
+          <p className="text-[10px] font-black text-orange-500 uppercase tracking-[0.3em]">Elite Balance</p>
+          <h2 className="text-xl font-[1000] tracking-tighter tabular-nums">
+            {totalSaved.toLocaleString()} <span className="text-[10px] opacity-40 ml-1">{currency}</span>
+          </h2>
+        </div>
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="rounded-full bg-white/5 h-10 w-10"
+          onClick={() => router.push('/settings')}
+        >
+          <Settings size={18} />
+        </Button>
+      </motion.div>
 
-      {/* DEDICATED HEADER LAYOUT (DARK SECTION) */}
+      {/* Opaque status-bar backing */}
+      <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[120] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
+
+      {/* DEDICATED HERO HEADER */}
       <header className="relative h-[420px] w-full shrink-0 overflow-hidden px-6 pt-6">
-        {/* Ambient Glows */}
         <div className="absolute top-[-15%] right-[-15%] w-[400px] h-[400px] bg-orange-600/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
         
-        <div className="relative z-10 flex flex-col h-full">
-          {/* Top Actions */}
+        <div className="relative z-10 flex flex-col h-full pt-[env(safe-area-inset-top)]">
           <div className="flex items-center justify-end">
             <Button 
               variant="ghost" 
@@ -84,38 +114,35 @@ export default function DashboardPage() {
             </Button>
           </div>
 
-          {/* PERFECTLY CENTERED BALANCE AREA */}
-          <div className="flex-1 flex flex-col items-center justify-center -mt-8">
+          <motion.div 
+            style={{ opacity: heroOpacity, scale: heroScale }}
+            className="flex-1 flex flex-col items-center justify-center -mt-8"
+          >
             <div className="relative flex flex-col items-center">
-              {/* Radial background behind balance */}
               <div className="absolute inset-0 bg-orange-500/15 blur-[80px] rounded-full scale-150 pointer-events-none" />
               
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
-                animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                className="relative z-10 flex flex-col items-center"
-              >
+              <div className="relative z-10 flex flex-col items-center">
                 <h1 className="text-white text-7xl sm:text-8xl font-[1000] tracking-tighter tabular-nums leading-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
                   {totalSaved.toLocaleString()}
                 </h1>
                 <span className="text-orange-500 text-xs font-black uppercase tracking-[0.5em] mt-4 drop-shadow-lg opacity-80">
                   {currency}
                 </span>
-              </motion.div>
+              </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </header>
 
-      {/* MAIN CONTENT AREA (WHITE SECTION) */}
-      <main className="relative z-20 px-6 -mt-24 flex-1 pb-10 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)]">
+      {/* MAIN CONTENT AREA */}
+      <main className="relative z-20 px-6 -mt-24 flex-1 pb-20 bg-white rounded-t-[48px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.4)]">
         <div className="max-w-md mx-auto space-y-12 pt-10">
           
           {/* Global Score Card */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             className="bg-neutral-50 rounded-[40px] p-8 border border-neutral-100/50 shadow-sm"
           >
             <div className="flex items-center justify-between mb-8">
@@ -135,9 +162,9 @@ export default function DashboardPage() {
               <div className="relative h-3 w-full bg-neutral-200/50 rounded-full overflow-hidden">
                 <motion.div 
                   initial={{ width: 0 }}
-                  animate={{ width: `${globalProgress}%` }}
-                  className="h-full bg-orange-500 rounded-full"
+                  whileInView={{ width: `${globalProgress}%` }}
                   transition={{ duration: 1.5, ease: "easeOut" }}
+                  className="h-full bg-orange-500 rounded-full"
                 />
               </div>
               <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400">
@@ -231,7 +258,6 @@ export default function DashboardPage() {
               <div className="space-y-2">
                 {recentTransactions.map((t) => (
                   <div key={t.id} className="relative pl-8 pb-8 last:pb-0">
-                    {/* Activity Line */}
                     <div className="absolute left-[10px] top-2 bottom-0 w-[2px] bg-neutral-100 last:hidden" />
                     <div className={cn(
                       "absolute left-0 top-1.5 h-6 w-6 rounded-full border-[4px] border-white shadow-sm z-10",
@@ -265,7 +291,7 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      {/* Dedicated iPhone bottom safe area: white background behind the home indicator. */}
+      {/* Bottom safe area protection */}
       <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] min-h-[env(safe-area-inset-bottom)] w-full shrink-0 bg-white" />
     </div>
   );
