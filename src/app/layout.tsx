@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import './globals.css';
@@ -28,7 +27,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  themeColor: '#070809',
+  themeColor: '#ffffff',
 };
 
 export default function RootLayout({
@@ -38,7 +37,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body className="min-h-dvh bg-[#070809] font-sans antialiased overflow-x-hidden">
+      <body className="min-h-dvh bg-white font-sans antialiased overflow-x-hidden">
         <main className="relative flex flex-col min-h-dvh">
           {children}
         </main>
