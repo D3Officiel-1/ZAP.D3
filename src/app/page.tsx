@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
@@ -25,20 +26,23 @@ export default function SplashScreen() {
       return;
     }
 
+    // Timeline cinématique orchestrée
     const timers = [
-      setTimeout(() => setStage('reveal'), 500),
-      setTimeout(() => setStage('identity'), 1200),
-      setTimeout(() => setStage('signature'), 1800),
-      setTimeout(() => setStage('ready'), 2500)
+      setTimeout(() => setStage('reveal'), 500),    // Formation de la sphère
+      setTimeout(() => setStage('identity'), 1200),  // Révélation du titre
+      setTimeout(() => setStage('signature'), 1800), // Signature finale
+      setTimeout(() => setStage('ready'), 2500)      // Prêt pour la transition
     ];
 
     return () => timers.forEach(clearTimeout);
   }, [reduceMotion]);
 
   useEffect(() => {
+    // Transition de sortie une fois que tout est prêt (Animation + Firebase)
     if (stage === 'ready' && !loading) {
       const exitSequence = setTimeout(() => {
         setStage('exit');
+        // Redirection après l'onde de choc 3D
         setTimeout(() => {
           router.replace(user ? '/home' : '/welcome');
         }, 800);
@@ -57,7 +61,7 @@ export default function SplashScreen() {
           className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-white dark:bg-neutral-950 select-none touch-none"
         >
           {/* Moteur 3D WebGL */}
-          <SplashCanvas />
+          <SplashCanvas stage={stage} />
 
           <div className="relative z-10 flex flex-col items-center">
             {/* Logo avec profondeur Spring */}
@@ -87,7 +91,7 @@ export default function SplashScreen() {
             </motion.div>
 
             {/* Identité Typographique */}
-            <div className="h-32 flex flex-col items-center text-center">
+            <div className="h-32 flex flex-col items-center text-center text-neutral-900 dark:text-white">
               <div className="flex items-center mb-5">
                 {letters.map((letter, i) => (
                   <motion.span
@@ -104,7 +108,7 @@ export default function SplashScreen() {
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     className={cn(
-                      "text-4xl font-[1000] tracking-tighter text-neutral-900 dark:text-white",
+                      "text-4xl font-[1000] tracking-tighter",
                       letter === " " ? "mr-4" : ""
                     )}
                   >
