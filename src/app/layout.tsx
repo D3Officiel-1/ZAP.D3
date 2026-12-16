@@ -1,13 +1,15 @@
+
 import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeUpdater } from '@/lib/theme';
 import { AuthOverlay } from '@/components/AuthOverlay';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'D3 OBJECTIF ELITE',
-  description: 'Application d\'épargne intelligente et de gestion d\'objectifs financiers.',
+  description: 'Système complet d\'épargne intelligente et de protection financière.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
@@ -42,14 +44,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body className="min-h-dvh bg-white font-sans antialiased overflow-x-hidden">
-        <ThemeUpdater />
-        <AuthOverlay>
-          <main className="relative flex flex-col min-h-dvh bg-white">
-            {children}
-          </main>
-        </AuthOverlay>
-        <Toaster />
+      <body className="min-h-dvh bg-[#070809] font-sans antialiased overflow-x-hidden">
+        <FirebaseClientProvider>
+          <ThemeUpdater />
+          <AuthOverlay>
+            <main className="relative flex flex-col min-h-dvh bg-white">
+              {children}
+            </main>
+          </AuthOverlay>
+          <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );

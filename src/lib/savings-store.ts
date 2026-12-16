@@ -1,7 +1,20 @@
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { 
+  collection, 
+  onSnapshot, 
+  doc, 
+  setDoc, 
+  updateDoc, 
+  deleteDoc, 
+  query, 
+  where,
+  writeBatch
+} from 'firebase/firestore';
+import { firestore, auth } from '@/firebase/config';
+import { useUser } from '@/firebase/auth/use-user';
 
 export type Transaction = {
   id: string;
@@ -21,83 +34,63 @@ export type SavingsGoal = {
   targetDate?: number;
 };
 
-const STORAGE_KEY = 'savings-goals-local';
-const HISTORY_KEY = 'savings-history-local';
 const CURRENCY_KEY = 'app-currency';
 
-// Taux de change fixes (Base FCFA)
 const EXCHANGE_RATES: Record<string, number> = {
   'FCFA': 1,
   'EUR': 655.957,
-  'USD': 610, // Taux approximatif
+  'USD': 610,
 };
 
 export function useSavingsGoals() {
+  const { user, loading: userLoading } = useUser();
   const [rawGoals, setRawGoals] = useState<SavingsGoal[]>([]);
   const [rawTransactions, setRawTransactions] = useState<Transaction[]>([]);
   const [currency, setCurrency] = useState('FCFA');
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Initial Load
+  // Sync Currency from LocalStorage
   useEffect(() => {
-    const savedGoals = localStorage.getItem(STORAGE_KEY);
-    const savedHistory = localStorage.getItem(HISTORY_KEY);
     const savedCurrency = localStorage.getItem(CURRENCY_KEY);
-    
-    if (savedGoals) {
-      try {
-        setRawGoals(JSON.parse(savedGoals));
-      } catch (e) {
-        console.error("Erreur chargement objectifs", e);
-      }
-    }
-    if (savedHistory) {
-      try {
-        setRawTransactions(JSON.parse(savedHistory));
-      } catch (e) {
-        console.error("Erreur chargement historique", e);
-      }
-    }
-    if (savedCurrency) {
-      setCurrency(savedCurrency);
-    }
-    setIsLoaded(true);
+    if (savedCurrency) setCurrency(savedCurrency);
   }, []);
 
-  // Sync across tabs
   useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (!isLoaded) return;
-      try {
-        if (e.key === STORAGE_KEY && e.newValue) {
-          setRawGoals(JSON.parse(e.newValue));
-        }
-        if (e.key === HISTORY_KEY && e.newValue) {
-          setRawTransactions(JSON.parse(e.newValue));
-        }
-        if (e.key === CURRENCY_KEY && e.newValue) {
-          setCurrency(e.newValue);
-        }
-      } catch (err) {
-        console.error("Erreur de synchronisation multi-onglets", err);
-      }
-    };
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, [isLoaded]);
+    localStorage.setItem(CURRENCY_KEY, currency);
+  }, [currency]);
 
-  // Save to localStorage on change
+  // Real-time Sync with Firestore
   useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(rawGoals));
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(rawTransactions));
-      localStorage.setItem(CURRENCY_KEY, currency);
+    if (userLoading) return;
+    if (!user) {
+      setRawGoals([]);
+      setRawTransactions([]);
+      setIsLoaded(true);
+      return;
     }
-  }, [rawGoals, rawTransactions, currency, isLoaded]);
+
+    const goalsRef = collection(firestore, 'users', user.uid, 'goals');
+    const transRef = collection(firestore, 'users', user.uid, 'transactions');
+
+    const unsubscribeGoals = onSnapshot(goalsRef, (snapshot) => {
+      const goalsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SavingsGoal));
+      setRawGoals(goalsData);
+    });
+
+    const unsubscribeTrans = onSnapshot(transRef, (snapshot) => {
+      const transData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
+      setRawTransactions(transData.sort((a, b) => b.timestamp - a.timestamp));
+      setIsLoaded(true);
+    });
+
+    return () => {
+      unsubscribeGoals();
+      unsubscribeTrans();
+    };
+  }, [user, userLoading]);
 
   const rate = EXCHANGE_RATES[currency] || 1;
 
-  // Conversion des données pour l'affichage
   const goals = useMemo(() => rawGoals.map(g => ({
     ...g,
     targetAmount: g.targetAmount / rate,
@@ -109,12 +102,13 @@ export function useSavingsGoals() {
     amount: t.amount / rate,
   })), [rawTransactions, rate]);
 
-  const addGoal = (name: string, targetAmountInSelectedCurrency: number, category: string, targetDate?: number) => {
-    // Conversion en FCFA avant stockage
+  const addGoal = async (name: string, targetAmountInSelectedCurrency: number, category: string, targetDate?: number) => {
+    if (!user) return;
     const targetAmountFCFA = targetAmountInSelectedCurrency * rate;
+    const id = Math.random().toString(36).substring(2, 9);
     
     const newGoal: SavingsGoal = {
-      id: Math.random().toString(36).substring(2, 9),
+      id,
       name,
       targetAmount: targetAmountFCFA,
       currentAmount: 0,
@@ -122,47 +116,63 @@ export function useSavingsGoals() {
       createdAt: Date.now(),
       targetDate,
     };
-    setRawGoals(prev => [newGoal, ...prev]);
+
+    await setDoc(doc(firestore, 'users', user.uid, 'goals', id), newGoal);
   };
 
-  const updateAmount = (id: string, amountInSelectedCurrency: number) => {
+  const updateAmount = async (id: string, amountInSelectedCurrency: number) => {
+    if (!user) return;
     const goal = rawGoals.find(g => g.id === id);
     if (!goal) return;
 
-    // Conversion en FCFA avant stockage
     const amountFCFA = amountInSelectedCurrency * rate;
+    const newAmount = Math.max(0, goal.currentAmount + amountFCFA);
 
-    setRawGoals(prev => prev.map(g => 
-      g.id === id 
-        ? { ...g, currentAmount: Math.max(0, g.currentAmount + amountFCFA) } 
-        : g
-    ));
+    const batch = writeBatch(firestore);
+    
+    // Update Goal
+    const goalRef = doc(firestore, 'users', user.uid, 'goals', id);
+    batch.update(goalRef, { currentAmount: newAmount });
 
-    const newTransaction: Transaction = {
-      id: Math.random().toString(36).substring(2, 9),
+    // Add Transaction
+    const tid = Math.random().toString(36).substring(2, 9);
+    const transRef = doc(firestore, 'users', user.uid, 'transactions', tid);
+    batch.set(transRef, {
+      id: tid,
       goalId: id,
       goalName: goal.name,
       amount: amountFCFA,
       timestamp: Date.now(),
-    };
-    setRawTransactions(prev => [newTransaction, ...prev]);
+    });
+
+    await batch.commit();
   };
 
-  const deleteGoal = (id: string) => {
-    setRawGoals(prev => prev.filter(goal => goal.id !== id));
-    setRawTransactions(prev => prev.filter(t => t.goalId !== id));
+  const deleteGoal = async (id: string) => {
+    if (!user) return;
+    await deleteDoc(doc(firestore, 'users', user.uid, 'goals', id));
+    // Optionnel : supprimer les transactions liées
   };
 
-  const deleteTransaction = (tid: string) => {
+  const deleteTransaction = async (tid: string) => {
+    if (!user) return;
     const t = rawTransactions.find(item => item.id === tid);
     if (!t) return;
     
-    setRawGoals(prev => prev.map(g => 
-      g.id === t.goalId 
-        ? { ...g, currentAmount: Math.max(0, g.currentAmount - t.amount) } 
-        : g
-    ));
-    setRawTransactions(prev => prev.filter(item => item.id !== tid));
+    const goal = rawGoals.find(g => g.id === t.goalId);
+    if (!goal) return;
+
+    const batch = writeBatch(firestore);
+    
+    // Revert Goal Amount
+    const goalRef = doc(firestore, 'users', user.uid, 'goals', t.goalId);
+    batch.update(goalRef, { currentAmount: Math.max(0, goal.currentAmount - t.amount) });
+
+    // Delete Transaction
+    const transRef = doc(firestore, 'users', user.uid, 'transactions', tid);
+    batch.delete(transRef);
+
+    await batch.commit();
   };
 
   const totalSaved = goals.reduce((sum, goal) => sum + goal.currentAmount, 0);
