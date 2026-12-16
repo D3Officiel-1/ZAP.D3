@@ -59,7 +59,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     return (
       <div className="h-dvh flex flex-col items-center justify-center py-20 text-center bg-white">
         <p className="text-sm font-bold text-neutral-400 font-sans">Projet introuvable</p>
-        <Button variant="ghost" onClick={() => router.push('/')} className="mt-4">
+        <Button variant="ghost" onClick={() => router.push('/home')} className="mt-4">
           Retour à l'accueil
         </Button>
       </div>

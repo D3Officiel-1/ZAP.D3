@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -235,7 +234,7 @@ export default function SettingsPage() {
       className="mx-auto w-full max-w-2xl space-y-8 pb-32 pt-6 px-4"
     >
       <header className="flex items-center gap-4 px-2">
-        <button onClick={() => router.push('/')} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 active:scale-90 transition-all">
+        <button onClick={() => router.push('/home')} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 active:scale-90 transition-all">
           <ArrowLeft size={18} className="text-neutral-400" />
         </button>
         <div>

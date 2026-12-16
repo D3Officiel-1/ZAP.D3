@@ -102,7 +102,7 @@ export default function ProjectsListPage() {
             className="flex-1 flex flex-col items-center justify-center pb-4"
           >
             <button 
-              onClick={() => router.push('/')}
+              onClick={() => router.push('/home')}
               className="absolute left-0 top-0 h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-90 transition-all"
             >
               <ArrowLeft size={18} className="text-white" />
@@ -123,7 +123,6 @@ export default function ProjectsListPage() {
       <main className="relative z-20 px-4 -mt-6 flex-1 bg-white rounded-t-[32px] text-neutral-900 shadow-[0_-15px_40px_rgba(0,0,0,0.4)] pb-safe overflow-visible min-h-[80dvh]">
         <div className="max-w-md mx-auto space-y-5 pt-7 pb-20">
           
-          {/* TOOLBAR - MORE COMPACT */}
           <div className="space-y-2.5">
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
@@ -171,7 +170,6 @@ export default function ProjectsListPage() {
             </div>
           </div>
 
-          {/* LIST - SLEEKER CARDS */}
           <div className="space-y-1.5">
             <AnimatePresence mode="popLayout">
               {filteredAndSortedGoals.length === 0 ? (
@@ -215,7 +213,6 @@ export default function ProjectsListPage() {
                         </div>
                       </div>
                       
-                      {/* MINI BAR - THINNER */}
                       <div className="mt-3 relative h-0.5 w-full bg-neutral-50 rounded-full overflow-hidden">
                         <motion.div initial={{ width: 0 }} animate={{ width: `${progress}%` }} className="absolute inset-y-0 left-0 bg-primary rounded-full" />
                       </div>

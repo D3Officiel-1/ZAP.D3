@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -37,7 +36,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
   const authenticatedRef = useRef(false);
   const shouldReduceMotion = useReducedMotion();
 
-  const isAuthPage = pathname === '/auth';
+  // / est le splash screen, /auth est la page de login. Les deux sont publics.
+  const isPublicPage = pathname === '/' || pathname === '/auth';
 
   const transition = shouldReduceMotion
     ? { duration: 0 }
@@ -96,14 +96,14 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
 
   // Effect 1: Core Authentication Check
   useEffect(() => {
-    if (!loading && !user && !isAuthPage) {
+    if (!loading && !user && !isPublicPage) {
       router.push('/auth');
     }
-  }, [user, loading, isAuthPage, router]);
+  }, [user, loading, isPublicPage, router]);
 
   // Effect 2: Biometric Lock Check
   useEffect(() => {
-    if (isAuthPage) {
+    if (isPublicPage) {
       setIsLocked(false);
       return;
     }
@@ -112,11 +112,11 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     if (settings.biometricsEnabled && settings.hasCredential && !authenticatedRef.current) {
       setIsLocked(true);
     }
-  }, [readSecuritySettings, isAuthPage]);
+  }, [readSecuritySettings, isPublicPage]);
 
   // Effect 3: Lifecycle lock management
   useEffect(() => {
-    if (isAuthPage) return;
+    if (isPublicPage) return;
 
     const handleVisibilityChange = () => {
       if (document.visibilityState !== 'hidden') return;
@@ -143,7 +143,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('focus', handleFocus);
     };
-  }, [readSecuritySettings, isAuthPage]);
+  }, [readSecuritySettings, isPublicPage]);
 
   if (loading) return (
     <div className="fixed inset-0 bg-[#070809] flex items-center justify-center">

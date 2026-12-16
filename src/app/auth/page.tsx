@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -46,7 +45,7 @@ export default function AuthPage() {
         await updateProfile(userCredential.user, { displayName: name });
         toast({ title: "Compte créé", description: "Votre espace sécurisé est prêt." });
       }
-      router.push('/');
+      router.push('/home');
     } catch (error: any) {
       toast({ 
         variant: 'destructive', 

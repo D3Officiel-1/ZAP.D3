@@ -88,7 +88,7 @@ export default function CombinedHistoryPage() {
     >
       <header className="flex items-center justify-between px-1">
         <div className="flex items-center gap-4">
-          <button onClick={() => router.push('/')} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 active:scale-90 transition-all">
+          <button onClick={() => router.push('/home')} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 active:scale-90 transition-all">
             <ArrowLeft size={20} className="text-neutral-400" />
           </button>
           <div className="flex flex-col">
