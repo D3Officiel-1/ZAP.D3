@@ -35,12 +35,10 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
       
-      // Position initiale : aléatoire dans un cube
       positions[i3] = (Math.random() - 0.5) * 15;
       positions[i3 + 1] = (Math.random() - 0.5) * 15;
       positions[i3 + 2] = (Math.random() - 0.5) * 15;
 
-      // Cible : Sphère de Fibonacci
       const phi = Math.acos(-1 + (2 * i) / count);
       const theta = Math.sqrt(count * Math.PI) * phi;
       const radius = 2.0;
@@ -55,42 +53,31 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
     return { positions, targets, sizes };
   }, [count]);
 
+  // Utilisation de useMemo pour créer la géométrie directement afin d'éviter les erreurs de réconciliation R3F/React 19
+  const geometry = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(particles.positions, 3));
+    geo.setAttribute('aTarget', new THREE.BufferAttribute(particles.targets, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(particles.sizes, 1));
+    return geo;
+  }, [particles]);
+
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
     uStage: { value: 0 },
   }), []);
 
   useFrame((state) => {
+    if (!pointsRef.current) return;
+    
     uniforms.uTime.value = state.clock.getElapsedTime();
     uniforms.uStage.value = THREE.MathUtils.lerp(uniforms.uStage.value, stageValue, 0.05);
     
-    if (pointsRef.current) {
-      pointsRef.current.rotation.y += 0.002;
-    }
+    pointsRef.current.rotation.y += 0.002;
   });
 
   return (
-    <points ref={pointsRef}>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          count={count}
-          array={particles.positions}
-          itemSize={3}
-        />
-        <bufferAttribute
-          attach="attributes-aTarget"
-          count={count}
-          array={particles.targets}
-          itemSize={3}
-        />
-        <bufferAttribute
-          attach="attributes-aSize"
-          count={count}
-          array={particles.sizes}
-          itemSize={1}
-        />
-      </bufferGeometry>
+    <points ref={pointsRef} geometry={geometry}>
       <shaderMaterial
         vertexShader={energyVertexShader}
         fragmentShader={energyFragmentShader}

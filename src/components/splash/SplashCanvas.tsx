@@ -13,7 +13,7 @@ interface SplashCanvasProps {
 
 export function SplashCanvas({ stage }: SplashCanvasProps) {
   return (
-    <div className="absolute inset-0 z-0 bg-white dark:bg-neutral-950 transition-colors duration-700">
+    <div className="absolute inset-0 z-0 bg-white transition-colors duration-700">
       <Canvas
         gl={{ 
           antialias: true, 
@@ -33,7 +33,7 @@ export function SplashCanvas({ stage }: SplashCanvasProps) {
       </Canvas>
       
       {/* Overlay dégradé pour adoucir les bords et favoriser la lisibilité du texte */}
-      <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-white dark:to-neutral-950 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-white pointer-events-none" />
     </div>
   );
 }
