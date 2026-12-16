@@ -33,13 +33,12 @@ export default function ProjectsListPage() {
 
   useEffect(() => {
     document.documentElement.style.overscrollBehavior = 'none';
-    document.body.style.backgroundColor = '#070809';
+    document.body.style.backgroundColor = '#ffffff';
     
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
 
     return () => {
       document.documentElement.style.overscrollBehavior = 'auto';
-      document.body.style.backgroundColor = '#ffffff';
     };
   }, []);
 
@@ -91,7 +90,7 @@ export default function ProjectsListPage() {
   if (!isLoaded) return null;
 
   return (
-    <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
+    <div ref={containerRef} className="relative min-h-dvh w-full bg-white font-sans flex flex-col text-neutral-900 selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
       
       <header className="relative h-[180px] w-full shrink-0 overflow-hidden px-6 pt-6">
         <div className="absolute top-[-20%] right-[-10%] w-[250px] h-[250px] bg-primary/5 rounded-full blur-[80px] pointer-events-none" />
@@ -103,16 +102,16 @@ export default function ProjectsListPage() {
           >
             <button 
               onClick={() => router.push('/home')}
-              className="absolute left-0 top-0 h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-90 transition-all"
+              className="absolute left-0 top-0 h-10 w-10 rounded-2xl bg-neutral-50 border border-neutral-100 flex items-center justify-center active:scale-90 transition-all"
             >
-              <ArrowLeft size={18} className="text-white" />
+              <ArrowLeft size={18} className="text-neutral-400" />
             </button>
 
             <div className="text-center space-y-1">
-              <h1 className="text-white text-3xl font-black tracking-tighter leading-none">
+              <h1 className="text-neutral-900 text-3xl font-black tracking-tighter leading-none">
                 Coffre<span className="text-primary">.</span>
               </h1>
-              <p className="text-neutral-600 text-[9px] font-black uppercase tracking-[0.2em]">
+              <p className="text-neutral-400 text-[9px] font-black uppercase tracking-[0.2em]">
                 {isPrivacyActive ? '••••' : Math.ceil(totalDailyTarget).toLocaleString()} {currency} / jour
               </p>
             </div>
@@ -120,8 +119,8 @@ export default function ProjectsListPage() {
         </div>
       </header>
 
-      <main className="relative z-20 px-4 -mt-6 flex-1 bg-white rounded-t-[32px] text-neutral-900 shadow-[0_-15px_40px_rgba(0,0,0,0.4)] pb-safe overflow-visible min-h-[80dvh]">
-        <div className="max-w-md mx-auto space-y-5 pt-7 pb-20">
+      <main className="relative z-20 px-4 flex-1 bg-white overflow-visible min-h-[80dvh]">
+        <div className="max-w-md mx-auto space-y-5 pt-0 pb-20">
           
           <div className="space-y-2.5">
             <div className="flex items-center gap-2">

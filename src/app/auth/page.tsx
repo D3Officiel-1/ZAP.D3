@@ -58,9 +58,9 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-dvh w-full bg-[#070809] flex flex-col items-center justify-center p-6 text-white font-sans overflow-hidden relative">
-      <div className="absolute top-[-20%] left-[-10%] w-[400px] h-[400px] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[300px] h-[300px] bg-primary/10 rounded-full blur-[100px] pointer-events-none" />
+    <div className="min-h-dvh w-full bg-white flex flex-col items-center justify-center p-6 text-neutral-900 font-sans overflow-hidden relative">
+      <div className="absolute top-[-20%] left-[-10%] w-[400px] h-[400px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[300px] h-[300px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
 
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
@@ -70,16 +70,16 @@ export default function AuthPage() {
         <header className="flex flex-col items-center text-center space-y-6">
           <Logo size={80} />
           <div className="space-y-2">
-            <h1 className="text-4xl font-[1000] tracking-tighter">
+            <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900">
               ELITE CORE<span className="text-primary">.</span>
             </h1>
-            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-500">
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-400">
               Système de Protection Financière
             </p>
           </div>
         </header>
 
-        <section className="bg-white/5 backdrop-blur-2xl rounded-[32px] p-8 border border-white/10 shadow-2xl space-y-6">
+        <section className="bg-neutral-50/50 backdrop-blur-2xl rounded-[32px] p-8 border border-neutral-100 shadow-xl space-y-6">
           <form onSubmit={handleAuth} className="space-y-4">
             <AnimatePresence mode="wait">
               {!isLogin && (
@@ -89,39 +89,39 @@ export default function AuthPage() {
                   exit={{ opacity: 0, height: 0 }}
                   className="relative"
                 >
-                  <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-500" />
+                  <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
                   <Input 
                     placeholder="Nom complet"
                     value={name}
                     onChange={e => setName(e.target.value)}
                     required={!isLogin}
-                    className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-neutral-600 rounded-2xl h-14"
+                    className="pl-12 bg-white border-neutral-100 text-neutral-900 placeholder:text-neutral-400 rounded-2xl h-14"
                   />
                 </motion.div>
               )}
             </AnimatePresence>
 
             <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-500" />
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
               <Input 
                 type="email"
                 placeholder="Email professionnel"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 required
-                className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-neutral-600 rounded-2xl h-14"
+                className="pl-12 bg-white border-neutral-100 text-neutral-900 placeholder:text-neutral-400 rounded-2xl h-14"
               />
             </div>
 
             <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-500" />
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
               <Input 
                 type="password"
                 placeholder="Mot de passe"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
-                className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-neutral-600 rounded-2xl h-14"
+                className="pl-12 bg-white border-neutral-100 text-neutral-900 placeholder:text-neutral-400 rounded-2xl h-14"
               />
             </div>
 
@@ -142,7 +142,7 @@ export default function AuthPage() {
           <div className="pt-4 text-center">
             <button 
               onClick={() => setIsLogin(!isLogin)}
-              className="text-[10px] font-black uppercase tracking-widest text-neutral-400 hover:text-white transition-colors"
+              className="text-[10px] font-black uppercase tracking-widest text-neutral-400 hover:text-neutral-900 transition-colors"
             >
               {isLogin ? "Pas encore de compte ? Créer" : "Déjà un compte ? Se connecter"}
             </button>
@@ -150,9 +150,9 @@ export default function AuthPage() {
         </section>
 
         <footer className="flex flex-col items-center gap-4 opacity-40">
-           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
+           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-100 border border-neutral-200">
               <ShieldCheck size={12} className="text-emerald-500" />
-              <span className="text-[8px] font-black uppercase tracking-widest text-neutral-300">Sécurité Niveau Militaire</span>
+              <span className="text-[8px] font-black uppercase tracking-widest text-neutral-500">Sécurité Niveau Militaire</span>
            </div>
         </footer>
       </motion.div>

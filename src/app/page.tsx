@@ -16,12 +16,12 @@ export default function SplashScreen() {
   }, [router]);
 
   return (
-    <div className="fixed inset-0 z-[200] bg-[#070809] flex flex-col items-center justify-center overflow-hidden select-none touch-none">
+    <div className="fixed inset-0 z-[200] bg-white flex flex-col items-center justify-center overflow-hidden select-none touch-none">
       {/* Dynamic Background Glows */}
       <motion.div 
         animate={{ 
           scale: [1, 1.2, 1],
-          opacity: [0.3, 0.5, 0.3],
+          opacity: [0.1, 0.2, 0.1],
           x: [-20, 20, -20],
           y: [-20, 20, -20]
         }}
@@ -31,7 +31,7 @@ export default function SplashScreen() {
       <motion.div 
         animate={{ 
           scale: [1.2, 1, 1.2],
-          opacity: [0.2, 0.4, 0.2],
+          opacity: [0.1, 0.15, 0.1],
           x: [20, -20, 20],
           y: [20, -20, 20]
         }}
@@ -63,9 +63,9 @@ export default function SplashScreen() {
           
           {/* Glow Pulse */}
           <motion.div 
-            animate={{ scale: [1, 1.1, 1], opacity: [0.5, 0.8, 0.5] }}
+            animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.5, 0.3] }}
             transition={{ duration: 2, repeat: Infinity }}
-            className="absolute inset-0 bg-primary/20 blur-3xl rounded-full z-0"
+            className="absolute inset-0 bg-primary/10 blur-3xl rounded-full z-0"
           />
         </motion.div>
         
@@ -76,7 +76,7 @@ export default function SplashScreen() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.8, duration: 0.8 }}
-              className="text-white text-5xl font-[1000] tracking-tighter"
+              className="text-neutral-900 text-5xl font-[1000] tracking-tighter"
             >
               ELITE CORE<span className="text-primary">.</span>
             </motion.h1>
@@ -84,7 +84,7 @@ export default function SplashScreen() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.5 }}
               transition={{ delay: 1.2 }}
-              className="text-[10px] font-black uppercase tracking-[0.6em] text-white"
+              className="text-[10px] font-black uppercase tracking-[0.6em] text-neutral-400"
             >
               System Sovereign Wealth
             </motion.p>
@@ -107,7 +107,7 @@ export default function SplashScreen() {
                  >
                    [ Initializing Neural Bridge ]
                  </motion.span>
-                 <span className="text-[7px] font-mono text-neutral-600 uppercase">
+                 <span className="text-[7px] font-mono text-neutral-400 uppercase">
                    AES-256 Quantum Encryption Active
                  </span>
                </motion.div>
@@ -116,7 +116,7 @@ export default function SplashScreen() {
         </div>
 
         {/* Loading Progress Bar */}
-        <div className="mt-8 w-48 h-[2px] bg-white/5 rounded-full overflow-hidden relative border border-white/5">
+        <div className="mt-8 w-48 h-[2px] bg-neutral-100 rounded-full overflow-hidden relative border border-neutral-50">
           <motion.div 
             initial={{ width: '0%' }}
             animate={{ width: '100%' }}
@@ -124,7 +124,7 @@ export default function SplashScreen() {
               duration: 3, 
               ease: [0.65, 0, 0.35, 1] 
             }}
-            className="absolute inset-y-0 left-0 bg-primary shadow-[0_0_10px_rgba(255,149,0,0.5)]"
+            className="absolute inset-y-0 left-0 bg-primary shadow-[0_0_10px_rgba(255,149,0,0.3)]"
           />
         </div>
       </div>
@@ -137,13 +137,13 @@ export default function SplashScreen() {
         className="absolute bottom-12 flex items-center gap-2"
       >
         <div className="h-1 w-1 rounded-full bg-emerald-500 animate-pulse" />
-        <span className="text-[8px] font-black uppercase tracking-[0.3em] text-white">
+        <span className="text-[8px] font-black uppercase tracking-[0.3em] text-neutral-900">
           Secure Core Environment v4.2.0
         </span>
       </motion.footer>
 
       {/* Noise Overlay */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
+      <div className="absolute inset-0 opacity-[0.02] pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
     </div>
   );
 }

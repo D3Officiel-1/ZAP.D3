@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     title: 'D3 ELITE',
   },
   formatDetection: {
@@ -34,7 +34,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  themeColor: '#070809',
+  themeColor: '#ffffff',
 };
 
 export default function RootLayout({
@@ -44,7 +44,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body className="min-h-dvh bg-[#070809] font-sans antialiased overflow-x-hidden">
+      <body className="min-h-dvh bg-white font-sans antialiased overflow-x-hidden">
         <FirebaseClientProvider>
           <ThemeUpdater />
           <AuthOverlay>

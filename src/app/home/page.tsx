@@ -36,7 +36,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     document.documentElement.style.overscrollBehavior = 'none';
-    document.body.style.backgroundColor = '#070809';
+    document.body.style.backgroundColor = '#ffffff';
 
     const balanceHidden = localStorage.getItem('app-balance-hidden') === 'true';
     const privacy = localStorage.getItem('app-privacy-mode') === 'true';
@@ -46,7 +46,6 @@ export default function DashboardPage() {
 
     return () => {
       document.documentElement.style.overscrollBehavior = 'auto';
-      document.body.style.backgroundColor = '#ffffff';
     };
   }, []);
 
@@ -65,21 +64,21 @@ export default function DashboardPage() {
   const isHeaderBalanceHidden = isBalanceHidden || isPrivacyActive;
 
   return (
-    <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
+    <div ref={containerRef} className="relative min-h-dvh w-full bg-white font-sans flex flex-col text-neutral-900 selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
       
       <motion.div 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
-        className="fixed top-0 left-0 right-0 z-[110] bg-[#070809] border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+56px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
+        className="fixed top-0 left-0 right-0 z-[110] bg-white border-b border-neutral-100 px-6 h-[calc(env(safe-area-inset-top)+56px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
       >
         <button onClick={toggleBalanceVisibility} className="flex items-center gap-2 active:scale-95 transition-transform">
-          <h2 className="text-base font-black tracking-tight tabular-nums text-white">
+          <h2 className="text-base font-black tracking-tight tabular-nums text-neutral-900">
             {isHeaderBalanceHidden ? '••••••' : Math.round(totalSaved).toLocaleString()}
           </h2>
-          <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest">{currency}</span>
+          <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">{currency}</span>
         </button>
       </motion.div>
 
-      <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[120] h-[env(safe-area-inset-top)] bg-[#070809] pointer-events-none" />
+      <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[120] h-[env(safe-area-inset-top)] bg-white pointer-events-none" />
 
       <header className="relative h-[200px] w-full shrink-0 overflow-hidden px-6 pt-6">
         <div className="absolute top-[-15%] right-[-15%] w-[300px] h-[300px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
@@ -90,8 +89,8 @@ export default function DashboardPage() {
             className="flex-1 flex flex-col items-center justify-center pb-6"
           >
             <button onClick={toggleBalanceVisibility} className="relative z-10 flex flex-col items-center text-center active:scale-95 transition-transform group">
-              <span className="text-neutral-600 text-[9px] font-black uppercase tracking-[0.3em] mb-3">Capital Total</span>
-              <h1 className="text-white text-5xl font-black tracking-tighter tabular-nums leading-none">
+              <span className="text-neutral-400 text-[9px] font-black uppercase tracking-[0.3em] mb-3">Capital Total</span>
+              <h1 className="text-neutral-900 text-5xl font-black tracking-tighter tabular-nums leading-none">
                 {isHeaderBalanceHidden ? '••••••' : Math.round(totalSaved).toLocaleString()}
               </h1>
               <span className="text-primary text-[9px] font-black uppercase tracking-[0.2em] mt-3">
@@ -102,14 +101,14 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="relative z-20 px-4 -mt-8 flex-1 bg-white rounded-t-[32px] text-neutral-900 shadow-[0_-15px_40px_rgba(0,0,0,0.4)] pb-safe hide-scrollbar overflow-visible">
-        <div className="max-w-md mx-auto space-y-6 pt-6 pb-12">
+      <main className="relative z-20 px-4 flex-1 bg-white pb-safe hide-scrollbar overflow-visible">
+        <div className="max-w-md mx-auto space-y-6 pt-0 pb-12">
           
           <motion.div 
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="relative bg-neutral-50/40 rounded-[28px] p-5 border border-neutral-100 shadow-sm"
+            className="relative bg-neutral-50/60 rounded-[28px] p-5 border border-neutral-100 shadow-sm"
           >
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
