@@ -11,16 +11,22 @@ interface SplashCanvasProps {
   stage: string;
 }
 
+/**
+ * Moteur de rendu WebGL pour le SplashScreen.
+ * Optimisé pour React 19 et Fiber v9.
+ */
 export function SplashCanvas({ stage }: SplashCanvasProps) {
-  // Memoize canvas settings to prevent unnecessary re-renders in React 19
+  // Memoize canvas settings for stability in React 19 concurrent mode
   const canvasConfig = useMemo(() => ({
     gl: { 
       antialias: true, 
       powerPreference: "high-performance" as const,
       alpha: true,
       stencil: false,
-      depth: true
+      depth: true,
+      preserveDrawingBuffer: false
     },
+    shadows: false,
     dpr: [1, 2] as [number, number],
   }), []);
 
@@ -28,6 +34,7 @@ export function SplashCanvas({ stage }: SplashCanvasProps) {
     <div className="absolute inset-0 z-0 bg-white transition-colors duration-700">
       <Canvas
         {...canvasConfig}
+        camera={{ position: [0, 0, 10], fov: 45 }}
       >
         <Suspense fallback={null}>
           <color attach="background" args={['#ffffff']} />

@@ -15,6 +15,7 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
   const pointsRef = useRef<THREE.Points>(null!);
   const count = 2500;
 
+  // Calcul du stage pour l'uniforme du shader
   const stageValue = useMemo(() => {
     switch (stage) {
       case 'origin': return 0.0;
@@ -27,6 +28,7 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
     }
   }, [stage]);
 
+  // Génération des données de particules stable
   const particles = useMemo(() => {
     const positions = new Float32Array(count * 3);
     const targets = new Float32Array(count * 3);
@@ -35,10 +37,12 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
       
+      // Position initiale aléatoire
       positions[i3] = (Math.random() - 0.5) * 15;
       positions[i3 + 1] = (Math.random() - 0.5) * 15;
       positions[i3 + 2] = (Math.random() - 0.5) * 15;
 
+      // Position cible (sphère)
       const phi = Math.acos(-1 + (2 * i) / count);
       const theta = Math.sqrt(count * Math.PI) * phi;
       const radius = 2.0;
@@ -53,6 +57,7 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
     return { positions, targets, sizes };
   }, [count]);
 
+  // Création de la géométrie via useMemo pour éviter les erreurs de réconciliation Fiber
   const geometry = useMemo(() => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(particles.positions, 3));
@@ -67,7 +72,7 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
   }), []);
 
   useFrame((state) => {
-    if (!pointsRef.current || !pointsRef.current.geometry) return;
+    if (!pointsRef.current) return;
     
     uniforms.uTime.value = state.clock.getElapsedTime();
     uniforms.uStage.value = THREE.MathUtils.lerp(uniforms.uStage.value, stageValue, 0.05);
@@ -75,7 +80,7 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
     pointsRef.current.rotation.y += 0.002;
   });
 
-  // Cleanup geometry on unmount
+  // Nettoyage impératif de la géométrie
   useEffect(() => {
     return () => {
       geometry.dispose();
