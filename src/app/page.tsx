@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
@@ -7,16 +6,16 @@ import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/Logo';
 import { useUser } from '@/firebase/auth/use-user';
 import { cn } from '@/lib/utils';
+import { SplashCanvas } from '@/components/splash/SplashCanvas';
 
-type Stage = 'emergence' | 'formation' | 'reveal' | 'ready' | 'exit';
+type Stage = 'origin' | 'reveal' | 'identity' | 'signature' | 'ready' | 'exit';
 
 export default function SplashScreen() {
   const router = useRouter();
   const { user, loading } = useUser();
   const reduceMotion = useReducedMotion();
-  const [stage, setStage] = useState<Stage>('emergence');
+  const [stage, setStage] = useState<Stage>('origin');
 
-  // Titre pour l'animation lettre par lettre
   const title = "ELITE CORE";
   const letters = useMemo(() => title.split(""), []);
 
@@ -26,117 +25,87 @@ export default function SplashScreen() {
       return;
     }
 
-    // Orchestration de la timeline cinématique
-    const emergenceTimer = setTimeout(() => setStage('formation'), 600);
-    const revealTimer = setTimeout(() => setStage('reveal'), 1400);
-    const readyTimer = setTimeout(() => setStage('ready'), 2200);
+    const timers = [
+      setTimeout(() => setStage('reveal'), 500),
+      setTimeout(() => setStage('identity'), 1200),
+      setTimeout(() => setStage('signature'), 1800),
+      setTimeout(() => setStage('ready'), 2500)
+    ];
 
-    return () => {
-      clearTimeout(emergenceTimer);
-      clearTimeout(revealTimer);
-      clearTimeout(readyTimer);
-    };
+    return () => timers.forEach(clearTimeout);
   }, [reduceMotion]);
 
   useEffect(() => {
-    // On attend la fin de la séquence visuelle ET le chargement Firebase
     if (stage === 'ready' && !loading) {
       const exitSequence = setTimeout(() => {
         setStage('exit');
-        // Redirection après l'animation d'expansion finale
         setTimeout(() => {
           router.replace(user ? '/home' : '/welcome');
-        }, 600);
-      }, 400);
+        }, 800);
+      }, 300);
 
       return () => clearTimeout(exitSequence);
     }
   }, [stage, loading, user, router]);
-
-  const springTransition = {
-    type: 'spring',
-    damping: 25,
-    stiffness: 120,
-    mass: 1,
-  };
 
   return (
     <AnimatePresence>
       {stage !== 'exit' && (
         <motion.main
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.05, filter: 'blur(10px)' }}
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-white select-none touch-none"
+          exit={{ opacity: 0, scale: 1.05 }}
+          className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-white dark:bg-neutral-950 select-none touch-none"
         >
-          {/* FOND : Halos organiques et Onde de sortie */}
-          <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-            <motion.div
-              animate={{
-                scale: [1, 1.1, 1],
-                opacity: [0.05, 0.08, 0.05],
-              }}
-              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,hsl(var(--primary)/0.15)_0%,transparent_70%)]"
-            />
-            
-            {/* Onde de contraction (Emergence) */}
-            {stage === 'emergence' && (
-              <motion.div
-                initial={{ scale: 2, opacity: 0 }}
-                animate={{ scale: 0.8, opacity: 0.2 }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
-                className="absolute inset-0 flex items-center justify-center"
-              >
-                <div className="w-[300px] h-[300px] rounded-full border border-primary/30" />
-              </motion.div>
-            )}
-          </div>
+          {/* Moteur 3D WebGL */}
+          <SplashCanvas />
 
           <div className="relative z-10 flex flex-col items-center">
-            
-            {/* LOGO : Formation avec profondeur et rotation subtile */}
+            {/* Logo avec profondeur Spring */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.4, rotateY: -30, z: -100 }}
+              initial={{ opacity: 0, scale: 0.5, y: 20 }}
               animate={
-                stage !== 'emergence' 
-                  ? { opacity: 1, scale: 1, rotateY: 0, z: 0 } 
+                stage !== 'origin' 
+                  ? { opacity: 1, scale: 1, y: 0 } 
                   : {}
               }
-              transition={springTransition}
-              className="mb-10 perspective-[1000px]"
+              transition={{
+                type: 'spring',
+                damping: 20,
+                stiffness: 100,
+                mass: 1,
+              }}
+              className="mb-12"
             >
               <div className="relative">
-                <Logo size={96} />
-                
-                {/* Halo de profondeur */}
+                <Logo size={100} />
                 <motion.div 
-                  animate={{ opacity: [0.2, 0.5, 0.2] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="absolute -inset-4 bg-primary/10 blur-2xl rounded-full -z-10"
+                  animate={{ opacity: [0.3, 0.6, 0.3], scale: [1, 1.1, 1] }}
+                  transition={{ duration: 3, repeat: Infinity }}
+                  className="absolute -inset-6 bg-primary/20 blur-3xl rounded-full -z-10"
                 />
               </div>
             </motion.div>
 
-            {/* TYPOGRAPHIE : Révélation lettre par lettre */}
-            <div className="h-28 flex flex-col items-center text-center">
-              <div className="flex items-center mb-4">
+            {/* Identité Typographique */}
+            <div className="h-32 flex flex-col items-center text-center">
+              <div className="flex items-center mb-5">
                 {letters.map((letter, i) => (
                   <motion.span
                     key={i}
-                    initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+                    initial={{ opacity: 0, y: 15, filter: 'blur(8px)' }}
                     animate={
-                      stage === 'reveal' || stage === 'ready'
+                      stage === 'identity' || stage === 'signature' || stage === 'ready'
                         ? { opacity: 1, y: 0, filter: 'blur(0px)' }
                         : {}
                     }
                     transition={{
-                      duration: 0.5,
-                      delay: i * 0.05,
-                      ease: [0.215, 0.61, 0.355, 1],
+                      duration: 0.6,
+                      delay: i * 0.06,
+                      ease: [0.22, 1, 0.36, 1],
                     }}
                     className={cn(
-                      "text-4xl font-[1000] tracking-tighter text-neutral-900",
-                      letter === " " ? "mr-3" : ""
+                      "text-4xl font-[1000] tracking-tighter text-neutral-900 dark:text-white",
+                      letter === " " ? "mr-4" : ""
                     )}
                   >
                     {letter}
@@ -151,32 +120,32 @@ export default function SplashScreen() {
                 ))}
               </div>
 
-              {/* SIGNATURE : Mouvement horizontal et fade */}
+              {/* Signature avec mouvement fluide */}
               <AnimatePresence>
-                {(stage === 'reveal' || stage === 'ready') && (
+                {(stage === 'signature' || stage === 'ready') && (
                   <motion.div
-                    initial={{ opacity: 0, x: -10 }}
+                    initial={{ opacity: 0, x: -15 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.8, delay: 0.8 }}
-                    className="flex flex-col items-center gap-6"
+                    transition={{ duration: 1, delay: 0.5 }}
+                    className="flex flex-col items-center gap-8"
                   >
-                    <p className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-400">
-                      Sovereign Environment
+                    <p className="text-[11px] font-black uppercase tracking-[0.5em] text-neutral-400">
+                      Sovereign Finance
                     </p>
 
-                    {/* Indicateur de chargement discret en cas d'attente Firebase */}
-                    {loading && stage === 'ready' && (
+                    {/* État Firebase discret */}
+                    {loading && (
                       <motion.div 
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 0.4 }}
-                        className="flex items-center gap-2"
+                        animate={{ opacity: 0.5 }}
+                        className="flex items-center gap-3"
                       >
                         {[0, 1, 2].map((i) => (
                           <motion.div
                             key={i}
-                            animate={{ scale: [1, 1.5, 1], opacity: [0.3, 1, 0.3] }}
-                            transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
-                            className="w-1 h-1 rounded-full bg-primary"
+                            animate={{ scale: [1, 1.6, 1], opacity: [0.4, 1, 0.4] }}
+                            transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.25 }}
+                            className="w-1.5 h-1.5 rounded-full bg-primary"
                           />
                         ))}
                       </motion.div>
@@ -187,25 +156,23 @@ export default function SplashScreen() {
             </div>
           </div>
 
-          {/* FOOTER : Version système */}
+          {/* Version Système */}
           <motion.footer
             initial={{ opacity: 0 }}
-            animate={stage === 'ready' ? { opacity: 0.2 } : {}}
-            className="absolute bottom-[max(3rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2"
+            animate={stage === 'ready' ? { opacity: 0.3 } : {}}
+            className="absolute bottom-[max(3rem,env(safe-area-inset-bottom))] text-[9px] font-black uppercase tracking-[0.6em] text-neutral-900 dark:text-white"
           >
-            <span className="text-[8px] font-black uppercase tracking-[0.6em] text-neutral-900">
-              Elite Financial Core · v4.2.0
-            </span>
+            Elite Financial Core · v4.2.0
           </motion.footer>
 
-          {/* ONDE DE TRANSITION FINALE */}
+          {/* Onde de transition finale */}
           <AnimatePresence>
             {stage === 'exit' && (
               <motion.div
                 initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 15, opacity: 1 }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 z-[300] bg-white rounded-full flex items-center justify-center pointer-events-none"
+                animate={{ scale: 18, opacity: 1 }}
+                transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 z-[300] bg-white dark:bg-neutral-950 rounded-full flex items-center justify-center pointer-events-none"
               />
             )}
           </AnimatePresence>
