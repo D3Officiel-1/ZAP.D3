@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { use, useRef, useState, useEffect } from 'react';
@@ -8,7 +7,9 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   Trash2,
-  ChevronLeft
+  ChevronLeft,
+  Calendar as CalendarIcon,
+  TrendingUp
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSavingsGoals } from '@/lib/savings-store';
@@ -257,32 +258,45 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
           <div className="max-w-xl mx-auto portrait:px-6 portrait:pb-32 landscape:p-12 space-y-12">
             
-            {/* Real-time Stats Cards */}
+            {/* Real-time Stats Cards - Fluid Metrics */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-center min-h-[80px]">
-                <div className="space-y-0 text-center">
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-center min-h-[90px]"
+              >
+                <div className="space-y-1 text-center">
                   <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 tabular-nums">
                     {isPrivacyActive ? '••••' : (dailyTarget ? dailyTarget.toLocaleString() : remainingAmount.toLocaleString())}
                     <span className="text-[10px] font-black text-neutral-300 ml-1 uppercase">{currency.slice(0, 1)}</span>
                   </p>
-                  <p className="text-[8px] font-black text-neutral-300 uppercase tracking-widest mt-1">À verser / jour</p>
+                  <p className="text-[8px] font-black text-neutral-300 uppercase tracking-widest flex items-center justify-center gap-1">
+                    <TrendingUp size={8} /> À verser / jour
+                  </p>
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-center min-h-[80px]">
-                <div className="space-y-0 text-center">
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-center min-h-[90px]"
+              >
+                <div className="space-y-1 text-center">
                   <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 tabular-nums">
                     {daysLeft !== null ? (daysLeft > 0 ? daysLeft : '0') : '∞'}
                     <span className="text-[10px] font-black text-neutral-300 ml-1 uppercase tracking-wider">
                       {daysLeft !== null ? 'Jours' : ''}
                     </span>
                   </p>
-                  <p className="text-[8px] font-black text-neutral-300 uppercase tracking-widest mt-1">Temps Restant</p>
+                  <p className="text-[8px] font-black text-neutral-300 uppercase tracking-widest flex items-center justify-center gap-1">
+                    <CalendarIcon size={8} /> Temps Restant
+                  </p>
                 </div>
-              </div>
+              </motion.div>
             </div>
 
-            {/* ACTION CENTER */}
+            {/* ACTION CENTER - Integrated Keypad Feel */}
             <div className="space-y-8">
               <div className="text-center space-y-2">
                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Saisir un montant</p>
@@ -292,7 +306,8 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                     placeholder="0" 
                     value={updateVal}
                     onChange={e => setUpdateVal(e.target.value)}
-                    className="w-full max-w-[240px] bg-transparent border-none text-6xl font-[1000] tracking-tighter text-center focus-visible:ring-0 placeholder:text-neutral-50 tabular-nums h-auto p-0"
+                    autoFocus
+                    className="w-full max-w-[280px] bg-transparent border-none text-6xl font-[1000] tracking-tighter text-center focus-visible:ring-0 placeholder:text-neutral-50 tabular-nums h-auto p-0"
                   />
                   <span className="text-sm font-black text-neutral-200 uppercase tracking-widest mt-4">{currency}</span>
                 </div>
@@ -301,14 +316,14 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               <div className="grid grid-cols-2 gap-4">
                 <Button 
                   onClick={handleDeposit}
-                  className="h-16 rounded-[24px] bg-primary text-white shadow-xl shadow-primary/10 text-sm font-black uppercase tracking-[0.2em]"
+                  className="h-16 rounded-[28px] bg-primary text-white shadow-2xl shadow-primary/20 text-sm font-black uppercase tracking-[0.2em] active:scale-95 transition-transform"
                 >
                   <ArrowUpRight className="mr-2 h-5 w-5" /> Verser
                 </Button>
                 <Button 
                   variant="outline"
                   onClick={handleWithdraw}
-                  className="h-16 rounded-[24px] border-neutral-100 bg-white hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 transition-all text-sm font-black uppercase tracking-[0.2em]"
+                  className="h-16 rounded-[28px] border-neutral-100 bg-white active:bg-rose-50 active:text-rose-500 active:border-rose-100 transition-all text-sm font-black uppercase tracking-[0.2em] active:scale-95"
                 >
                   <ArrowDownLeft className="mr-2 h-5 w-5" /> Retirer
                 </Button>
@@ -317,11 +332,11 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
             {/* Transaction Timeline */}
             <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Historique</p>
+              <div className="flex justify-between items-center px-2">
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Activité Récente</p>
                 <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">{goalTransactions.length} entrées</p>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {goalTransactions.length === 0 ? (
                   <div className="py-20 text-center bg-neutral-50/50 rounded-[40px] border border-dashed border-neutral-100">
                     <p className="text-[10px] font-black text-neutral-300 uppercase tracking-[0.3em]">Aucune activité</p>
@@ -353,7 +368,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                               removeTransaction(t.id);
                             }
                           }}
-                          className="bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm relative z-10"
+                          className="bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm relative z-10 active:bg-neutral-50 transition-colors"
                         >
                           <div className="flex items-center gap-4">
                             <div className={cn(
@@ -393,7 +408,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   router.push('/projects');
                 }
               }}
-              className="w-full text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-2xl h-14 font-black uppercase tracking-widest text-[10px]"
+              className="w-full text-rose-500 active:text-rose-600 active:bg-rose-50 rounded-2xl h-14 font-black uppercase tracking-widest text-[10px]"
             >
               <Trash2 className="mr-2 h-4 w-4" /> Supprimer le projet
             </Button>

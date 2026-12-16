@@ -8,7 +8,8 @@ import {
   PieChart,
   ArrowUpRight,
   ArrowDownRight,
-  LayoutGrid
+  LayoutGrid,
+  Plus
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
@@ -16,9 +17,10 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Logo } from '@/components/Logo';
+import { AddGoalDialog } from '@/components/AddGoalDialog';
 
 export default function DashboardPage() {
-  const { totalSaved, activeGoalsSaved, totalTarget, transactions, currency, isLoaded } = useSavingsGoals();
+  const { totalSaved, activeGoalsSaved, totalTarget, transactions, currency, isLoaded, addGoal } = useSavingsGoals();
   const [isBalanceHidden, setIsBalanceHidden] = useState(false);
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const router = useRouter();
@@ -65,7 +67,7 @@ export default function DashboardPage() {
   return (
     <div ref={containerRef} className="relative min-h-dvh w-full bg-[#070809] font-sans flex flex-col text-white selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
       
-      {/* STICKY HEADER BALANCE - OPAQUE BLACK */}
+      {/* STICKY HEADER BALANCE */}
       <motion.div 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
         className="fixed top-0 left-0 right-0 z-[110] bg-[#070809] border-b border-white/5 px-6 h-[calc(env(safe-area-inset-top)+56px)] pt-[env(safe-area-inset-top)] flex items-center justify-center"
@@ -104,7 +106,7 @@ export default function DashboardPage() {
       <main className="relative z-20 px-4 -mt-8 flex-1 bg-white rounded-t-[32px] text-neutral-900 shadow-[0_-15px_40px_rgba(0,0,0,0.4)] pb-safe hide-scrollbar overflow-visible">
         <div className="max-w-md mx-auto space-y-6 pt-6 pb-12">
           
-          {/* PERFORMANCE CARD - COMPACTED */}
+          {/* PERFORMANCE CARD */}
           <motion.div 
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -141,12 +143,29 @@ export default function DashboardPage() {
             </div>
           </motion.div>
 
-          {/* DOCK NAVIGATION - SLIMMER */}
+          {/* DOCK NAVIGATION - INTEGRATED ADD BUTTON */}
           <nav className="flex justify-center">
-            <div className="flex items-center gap-1 bg-neutral-100/50 rounded-full p-1 border border-neutral-200/50">
+            <div className="flex items-center gap-1 bg-neutral-100/50 rounded-full p-1 border border-neutral-200/50 shadow-sm">
               {[
                 { id: 'projects', icon: LayoutGrid, action: () => router.push('/projects'), label: 'Coffre' },
                 { id: 'stats', icon: PieChart, action: () => router.push('/stats'), label: 'Stats' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={item.action}
+                  className="h-10 w-10 flex items-center justify-center rounded-full text-neutral-400 active:text-primary active:bg-white active:shadow-sm transition-all active:scale-90"
+                  aria-label={item.label}
+                >
+                  <item.icon size={18} strokeWidth={2.5} />
+                </button>
+              ))}
+              
+              {/* Quick Add Button */}
+              <div className="mx-1">
+                <AddGoalDialog onAddGoal={addGoal} variant="minimal" />
+              </div>
+
+              {[
                 { id: 'history', icon: History, action: () => router.push('/history'), label: 'Historique' },
                 { id: 'settings', icon: Settings, action: () => router.push('/settings'), label: 'Réglages' }
               ].map((item) => (
@@ -162,7 +181,7 @@ export default function DashboardPage() {
             </div>
           </nav>
 
-          {/* RECENT ACTIVITY - REDUCED PADDING */}
+          {/* RECENT ACTIVITY */}
           {recentTransactions.length > 0 && (
             <section className="space-y-3 pt-1">
               <div className="flex items-center justify-between px-2">
