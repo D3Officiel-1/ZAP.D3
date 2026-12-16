@@ -4,16 +4,26 @@ import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/Logo';
+import { useUser } from '@/firebase/auth/use-user';
 
 export default function SplashScreen() {
   const router = useRouter();
+  const { user, loading } = useUser();
 
   useEffect(() => {
+    // On attend la fin de l'animation (3s) + un petit délai de sécurité
     const timer = setTimeout(() => {
-      router.push('/home');
+      if (!loading) {
+        if (user) {
+          router.push('/home');
+        } else {
+          router.push('/welcome');
+        }
+      }
     }, 3500);
+    
     return () => clearTimeout(timer);
-  }, [router]);
+  }, [router, user, loading]);
 
   return (
     <div className="fixed inset-0 z-[200] bg-white flex flex-col items-center justify-center overflow-hidden select-none touch-none">

@@ -36,8 +36,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
   const authenticatedRef = useRef(false);
   const shouldReduceMotion = useReducedMotion();
 
-  // / est le splash screen, /auth est la page de login. Les deux sont publics.
-  const isPublicPage = pathname === '/' || pathname === '/auth';
+  // Pages publiques qui ne nécessitent pas de redirection vers /auth
+  const isPublicPage = pathname === '/' || pathname === '/auth' || pathname === '/welcome';
 
   const transition = shouldReduceMotion
     ? { duration: 0 }
@@ -97,7 +97,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
   // Effect 1: Core Authentication Check
   useEffect(() => {
     if (!loading && !user && !isPublicPage) {
-      router.push('/auth');
+      router.push('/welcome');
     }
   }, [user, loading, isPublicPage, router]);
 
@@ -146,7 +146,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
   }, [readSecuritySettings, isPublicPage]);
 
   if (loading) return (
-    <div className="fixed inset-0 bg-[#070809] flex items-center justify-center">
+    <div className="fixed inset-0 bg-white flex items-center justify-center">
       <motion.div 
         animate={{ scale: [1, 1.1, 1] }} 
         transition={{ repeat: Infinity, duration: 2 }}
