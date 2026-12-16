@@ -15,33 +15,33 @@ export default function SplashScreen() {
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    // Délai minimal pour laisser l'animation d'entrée s'exprimer (sensation iOS)
+    // Délai minimal pour laisser l'animation d'entrée s'exprimer
     const timer = window.setTimeout(
       () => setAnimationComplete(true),
-      reduceMotion ? 100 : 1800
+      reduceMotion ? 100 : 1600
     );
 
     return () => window.clearTimeout(timer);
   }, [reduceMotion]);
 
   useEffect(() => {
-    // On ne redirige que si l'animation minimale est finie ET que Firebase a fini de charger
+    // Redirection après l'animation et le chargement Firebase
     if (!animationComplete || loading) return;
 
     setExiting(true);
 
     const timer = window.setTimeout(() => {
-      // replace pour éviter de revenir sur le splash avec le bouton retour
       router.replace(user ? '/home' : '/welcome');
     }, reduceMotion ? 0 : 400);
 
     return () => window.clearTimeout(timer);
   }, [animationComplete, loading, user, router, reduceMotion]);
 
-  const springConfig = {
-    type: 'spring',
+  const springTransition = {
+    type: 'spring' as const,
     damping: 25,
     stiffness: 120,
+    mass: 0.8,
   };
 
   return (
@@ -52,40 +52,43 @@ export default function SplashScreen() {
           animate={{ opacity: 1 }}
           exit={{ 
             opacity: 0, 
-            scale: reduceMotion ? 1 : 1.02,
+            scale: reduceMotion ? 1 : 1.015,
             filter: reduceMotion ? 'none' : 'blur(10px)'
           }}
-          transition={{ duration: reduceMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-white select-none touch-none"
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-white dark:bg-neutral-950 select-none touch-none"
         >
           <div className="relative flex flex-col items-center">
             
-            {/* Halo diffus presque imperceptible */}
+            {/* Halo radial organique */}
             <motion.div 
               initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 0.03, scale: 1 }}
+              animate={{ opacity: 0.05, scale: 1 }}
               transition={{ duration: 2, ease: "easeOut" }}
-              className="absolute inset-0 bg-primary blur-[100px] rounded-full -z-10"
+              className="absolute inset-0 -z-10 w-[400px] h-[400px] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              style={{
+                background: 'radial-gradient(circle, hsl(var(--primary)) 0%, transparent 70%)',
+              }}
             />
 
-            {/* Logo - Animation Spring Naturelle */}
+            {/* Logo - Animation Spring Minimaliste */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 15 }}
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={reduceMotion ? { duration: 0 } : { ...springConfig, delay: 0.1 }}
-              className="mb-10"
+              transition={reduceMotion ? { duration: 0 } : { ...springTransition, delay: 0.1 }}
+              className="mb-8"
             >
-              <Logo size={92} />
+              <Logo size={88} />
             </motion.div>
 
-            {/* Branding - Apparition élégante */}
+            {/* Branding */}
             <motion.div
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
               className="text-center space-y-3"
             >
-              <h1 className="text-neutral-900 text-3xl font-[1000] tracking-tighter">
+              <h1 className="text-neutral-900 dark:text-white text-3xl font-[1000] tracking-tighter">
                 ELITE CORE<span className="text-primary">.</span>
               </h1>
               
@@ -94,9 +97,9 @@ export default function SplashScreen() {
                   Système de Protection Financière
                 </p>
                 
-                {/* Indicateur de chargement minimaliste synchronisé */}
+                {/* Indicateur de chargement subtil */}
                 <div className="flex flex-col items-center gap-3">
-                  <div className="flex items-center gap-1.5 h-1">
+                  <div className="flex items-center gap-2 h-1">
                     {[0, 1, 2].map((i) => (
                       <motion.span
                         key={i}
@@ -105,12 +108,12 @@ export default function SplashScreen() {
                           scale: [0.9, 1.1, 0.9]
                         }}
                         transition={{
-                          duration: 1.2,
+                          duration: 1.4,
                           repeat: Infinity,
-                          delay: i * 0.15,
+                          delay: i * 0.2,
                           ease: "easeInOut"
                         }}
-                        className="w-1 h-1 rounded-full bg-primary"
+                        className="w-1.5 h-1.5 rounded-full bg-primary"
                       />
                     ))}
                   </div>
@@ -120,21 +123,21 @@ export default function SplashScreen() {
                     transition={{ delay: 1 }}
                     className="text-[8px] font-bold uppercase tracking-[0.2em] text-neutral-400"
                   >
-                    {loading ? "Vérification des accès" : "Accès autorisé"}
+                    {loading ? "Authentification" : "Accès autorisé"}
                   </motion.span>
                 </div>
               </div>
             </motion.div>
           </div>
 
-          {/* Footer de sécurité discret */}
+          {/* Footer respectant la Safe Area */}
           <motion.footer 
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.15 }}
+            animate={{ opacity: 0.2 }}
             transition={{ delay: 1.2 }}
-            className="absolute bottom-12"
+            className="absolute bottom-[max(3rem,env(safe-area-inset-bottom))]"
           >
-            <span className="text-[8px] font-black uppercase tracking-[0.3em] text-neutral-900">
+            <span className="text-[8px] font-black uppercase tracking-[0.3em] text-neutral-900 dark:text-white">
               Sovereign Environment
             </span>
           </motion.footer>
