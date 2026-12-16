@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { energyVertexShader } from '../shaders/energy.vert';
@@ -53,7 +53,6 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
     return { positions, targets, sizes };
   }, [count]);
 
-  // Utilisation de useMemo pour créer la géométrie directement afin d'éviter les erreurs de réconciliation R3F/React 19
   const geometry = useMemo(() => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(particles.positions, 3));
@@ -68,13 +67,20 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
   }), []);
 
   useFrame((state) => {
-    if (!pointsRef.current) return;
+    if (!pointsRef.current || !pointsRef.current.geometry) return;
     
     uniforms.uTime.value = state.clock.getElapsedTime();
     uniforms.uStage.value = THREE.MathUtils.lerp(uniforms.uStage.value, stageValue, 0.05);
     
     pointsRef.current.rotation.y += 0.002;
   });
+
+  // Cleanup geometry on unmount
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
 
   return (
     <points ref={pointsRef} geometry={geometry}>

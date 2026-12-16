@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { CinematicCamera } from './effects/CinematicCamera';
 import { EnergyCore } from './scenes/EnergyCore';
@@ -12,15 +12,22 @@ interface SplashCanvasProps {
 }
 
 export function SplashCanvas({ stage }: SplashCanvasProps) {
+  // Memoize canvas settings to prevent unnecessary re-renders in React 19
+  const canvasConfig = useMemo(() => ({
+    gl: { 
+      antialias: true, 
+      powerPreference: "high-performance" as const,
+      alpha: true,
+      stencil: false,
+      depth: true
+    },
+    dpr: [1, 2] as [number, number],
+  }), []);
+
   return (
     <div className="absolute inset-0 z-0 bg-white transition-colors duration-700">
       <Canvas
-        gl={{ 
-          antialias: true, 
-          powerPreference: "high-performance",
-          alpha: true 
-        }}
-        dpr={[1, 2]}
+        {...canvasConfig}
       >
         <Suspense fallback={null}>
           <color attach="background" args={['#ffffff']} />
@@ -32,7 +39,7 @@ export function SplashCanvas({ stage }: SplashCanvasProps) {
         </Suspense>
       </Canvas>
       
-      {/* Overlay dégradé pour adoucir les bords et favoriser la lisibilité du texte */}
+      {/* Visual overlay for legibility */}
       <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-white pointer-events-none" />
     </div>
   );
