@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -54,7 +53,7 @@ export default function DashboardPage() {
   if (!isLoaded) return null;
 
   const globalProgress = totalTarget > 0 ? Math.min(100, Math.max(0, (totalSaved / totalTarget) * 100)) : 0;
-  const recentTransactions = transactions.slice(0, 4);
+  const recentTransactions = transactions.slice(0, 10);
 
   const toggleBalanceVisibility = () => {
     const nextValue = !isBalanceHidden;
@@ -130,7 +129,7 @@ export default function DashboardPage() {
                   <motion.div 
                     initial={{ width: 0 }}
                     whileInView={{ width: `${globalProgress}%` }}
-                    transition={{ duration: 1.2, ease: "easeOut" }}
+                    transition={{ duration: 1.2, base: "easeOut" }}
                     className="h-full bg-primary rounded-full"
                   />
                 </div>
