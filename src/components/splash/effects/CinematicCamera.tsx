@@ -13,12 +13,13 @@ export function CinematicCamera({ stage }: { stage: string }) {
     const time = state.clock.getElapsedTime();
     
     if (stage === 'origin') {
-      // Zoom lent en entrée
-      cameraRef.current.position.z = THREE.MathUtils.lerp(cameraRef.current.position.z, 5, 0.02);
+      cameraRef.current.position.z = THREE.MathUtils.lerp(cameraRef.current.position.z, 6, 0.03);
     } else if (stage === 'reveal' || stage === 'identity') {
-      // Mouvement orbital subtil
-      cameraRef.current.position.x = Math.sin(time * 0.5) * 0.5;
-      cameraRef.current.position.y = Math.cos(time * 0.5) * 0.5;
+      // Cinematic orbit
+      const radius = 6;
+      cameraRef.current.position.x = Math.sin(time * 0.4) * radius;
+      cameraRef.current.position.z = Math.cos(time * 0.4) * radius;
+      cameraRef.current.position.y = Math.sin(time * 0.2) * 1.5;
       cameraRef.current.lookAt(0, 0, 0);
     }
   });

@@ -8,15 +8,15 @@ export function PostProcessing() {
   return (
     <EffectComposer disableNormalPass>
       <Bloom 
-        intensity={1.5} 
-        luminanceThreshold={0.2} 
-        luminanceSmoothing={0.9} 
+        intensity={2.0} 
+        luminanceThreshold={0.15} 
+        luminanceSmoothing={0.8} 
         mipmapBlur 
       />
       <ChromaticAberration 
-        offset={new Vector2(0.001, 0.001)} 
+        offset={new Vector2(0.0015, 0.0015)} 
       />
-      <Vignette eskil={false} offset={0.1} darkness={0.5} />
+      <Vignette eskil={false} offset={0.05} darkness={0.4} />
     </EffectComposer>
   );
 }

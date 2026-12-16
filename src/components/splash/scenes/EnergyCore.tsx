@@ -13,9 +13,8 @@ interface EnergyCoreProps {
 
 export function EnergyCore({ stage }: EnergyCoreProps) {
   const pointsRef = useRef<THREE.Points>(null!);
-  const count = 2500;
+  const count = 3000;
 
-  // Calcul du stage pour l'uniforme du shader
   const stageValue = useMemo(() => {
     switch (stage) {
       case 'origin': return 0.0;
@@ -23,12 +22,11 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
       case 'identity':
       case 'signature':
       case 'ready': return 1.5;
-      case 'exit': return 3.0;
+      case 'exit': return 3.5;
       default: return 0.0;
     }
   }, [stage]);
 
-  // Génération des données de particules stable
   const particles = useMemo(() => {
     const positions = new Float32Array(count * 3);
     const targets = new Float32Array(count * 3);
@@ -37,27 +35,26 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
       
-      // Position initiale aléatoire
-      positions[i3] = (Math.random() - 0.5) * 15;
-      positions[i3 + 1] = (Math.random() - 0.5) * 15;
-      positions[i3 + 2] = (Math.random() - 0.5) * 15;
+      // Initial state: Scattered
+      positions[i3] = (Math.random() - 0.5) * 12;
+      positions[i3 + 1] = (Math.random() - 0.5) * 12;
+      positions[i3 + 2] = (Math.random() - 0.5) * 12;
 
-      // Position cible (sphère)
+      // Target state: Sphere
       const phi = Math.acos(-1 + (2 * i) / count);
       const theta = Math.sqrt(count * Math.PI) * phi;
-      const radius = 2.0;
+      const radius = 2.2;
 
       targets[i3] = radius * Math.cos(theta) * Math.sin(phi);
       targets[i3 + 1] = radius * Math.sin(theta) * Math.sin(phi);
       targets[i3 + 2] = radius * Math.cos(phi);
 
-      sizes[i] = Math.random() * 2.0 + 0.5;
+      sizes[i] = Math.random() * 2.5 + 0.8;
     }
 
     return { positions, targets, sizes };
   }, [count]);
 
-  // Création de la géométrie via useMemo pour éviter les erreurs de réconciliation Fiber
   const geometry = useMemo(() => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(particles.positions, 3));
@@ -73,19 +70,11 @@ export function EnergyCore({ stage }: EnergyCoreProps) {
 
   useFrame((state) => {
     if (!pointsRef.current) return;
-    
     uniforms.uTime.value = state.clock.getElapsedTime();
-    uniforms.uStage.value = THREE.MathUtils.lerp(uniforms.uStage.value, stageValue, 0.05);
-    
-    pointsRef.current.rotation.y += 0.002;
+    uniforms.uStage.value = THREE.MathUtils.lerp(uniforms.uStage.value, stageValue, 0.06);
+    pointsRef.current.rotation.y += 0.003;
+    pointsRef.current.rotation.x += 0.001;
   });
-
-  // Nettoyage impératif de la géométrie
-  useEffect(() => {
-    return () => {
-      geometry.dispose();
-    };
-  }, [geometry]);
 
   return (
     <points ref={pointsRef} geometry={geometry}>

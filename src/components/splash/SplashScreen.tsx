@@ -26,12 +26,12 @@ export default function SplashScreen() {
       return;
     }
 
-    // Timeline orchestrée pour la 3D et l'UI
+    // Orchestrated timeline for 3D and UI
     const timeline = [
-      { time: 500, next: 'reveal' as Stage },     // Assemblage des particules
-      { time: 1300, next: 'identity' as Stage },  // Révélation typographique
-      { time: 1900, next: 'signature' as Stage }, // Signature finale
-      { time: 2500, next: 'ready' as Stage }      // Fin de la séquence visuelle
+      { time: 600, next: 'reveal' as Stage },
+      { time: 1400, next: 'identity' as Stage },
+      { time: 2100, next: 'signature' as Stage },
+      { time: 2800, next: 'ready' as Stage }
     ];
 
     const timers = timeline.map(step => 
@@ -42,14 +42,14 @@ export default function SplashScreen() {
   }, [reduceMotion]);
 
   useEffect(() => {
-    // Sortie vers l'application une fois la séquence et Firebase prêts
+    // Transition to app when visual sequence and Firebase are ready
     if (stage === 'ready' && !loading) {
       const exitTimer = setTimeout(() => {
         setStage('exit');
         setTimeout(() => {
           router.replace(user ? '/home' : '/welcome');
-        }, 800);
-      }, 300);
+        }, 900);
+      }, 400);
       return () => clearTimeout(exitTimer);
     }
   }, [stage, loading, user, router]);
@@ -59,90 +59,97 @@ export default function SplashScreen() {
       {stage !== 'exit' && (
         <motion.main
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-white dark:bg-neutral-950 select-none touch-none"
+          exit={{ opacity: 0, scale: 1.05 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-white select-none touch-none"
         >
-          {/* Moteur 3D Temps Réel */}
+          {/* Real-time 3D Engine */}
           <SplashCanvas stage={stage} />
 
           <div className="relative z-10 flex flex-col items-center">
-            {/* Logo avec physique Spring */}
+            {/* Logo with Spring physics */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.5, y: 30 }}
-              animate={stage !== 'origin' ? { opacity: 1, scale: 1, y: 0 } : {}}
+              initial={{ opacity: 0, scale: 0.4, y: 40, rotateY: 90 }}
+              animate={stage !== 'origin' ? { opacity: 1, scale: 1, y: 0, rotateY: 0 } : {}}
               transition={{
                 type: 'spring',
-                damping: 18,
-                stiffness: 90,
-                mass: 1,
+                damping: 20,
+                stiffness: 80,
+                mass: 1.2,
+                delay: 0.2
               }}
-              className="mb-14"
+              className="mb-16"
             >
               <div className="relative">
-                <Logo size={100} />
+                <Logo size={110} />
                 <motion.div 
-                  animate={{ opacity: [0.1, 0.3, 0.1], scale: [1, 1.2, 1] }}
+                  animate={{ opacity: [0.1, 0.4, 0.1], scale: [1, 1.3, 1] }}
                   transition={{ duration: 4, repeat: Infinity }}
-                  className="absolute -inset-8 bg-primary/20 blur-3xl rounded-full -z-10"
+                  className="absolute -inset-10 bg-primary/25 blur-3xl rounded-full -z-10"
                 />
               </div>
             </motion.div>
 
-            {/* Identité Typographique Animée */}
-            <div className="h-36 flex flex-col items-center text-center">
-              <div className="flex items-center mb-6">
+            {/* Animated Typographic Identity */}
+            <div className="h-40 flex flex-col items-center text-center">
+              <div className="flex items-center mb-8">
                 {letters.map((letter, i) => (
                   <motion.span
                     key={i}
-                    initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+                    initial={{ opacity: 0, y: 30, filter: 'blur(12px)' }}
                     animate={
                       ['identity', 'signature', 'ready'].includes(stage)
                         ? { opacity: 1, y: 0, filter: 'blur(0px)' }
                         : {}
                     }
                     transition={{
-                      duration: 0.8,
-                      delay: i * 0.07,
+                      duration: 0.9,
+                      delay: i * 0.08,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     className={cn(
-                      "text-4xl font-[1000] tracking-tighter text-neutral-900 dark:text-white",
-                      letter === " " ? "mr-4" : ""
+                      "text-5xl font-[1000] tracking-tighter text-neutral-900",
+                      letter === " " ? "mr-5" : ""
                     )}
                   >
                     {letter}
                     {i === letters.length - 1 && (
                       <motion.span 
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="text-primary"
+                        initial={{ opacity: 0, scale: 0 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 1.2, type: 'spring' }}
+                        className="text-primary inline-block ml-0.5"
                       >.</motion.span>
                     )}
                   </motion.span>
                 ))}
               </div>
 
-              {/* Signature finale */}
+              {/* Signature message */}
               <AnimatePresence>
                 {['signature', 'ready'].includes(stage) && (
                   <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 1.2, delay: 0.3 }}
-                    className="flex flex-col items-center gap-10"
+                    initial={{ opacity: 0, x: -30, filter: 'blur(8px)' }}
+                    animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                    transition={{ duration: 1.4, delay: 0.4, ease: "easeOut" }}
+                    className="flex flex-col items-center gap-12"
                   >
-                    <p className="text-[12px] font-black uppercase tracking-[0.6em] text-neutral-400">
-                      Sovereign Wealth
+                    <p className="text-[13px] font-black uppercase tracking-[0.7em] text-neutral-400">
+                      Sovereign Wealth Management
                     </p>
                     
                     {loading && (
-                      <div className="flex items-center gap-3 opacity-50">
+                      <div className="flex items-center gap-4 opacity-40">
                         {[0, 1, 2].map(i => (
                           <motion.div
                             key={i}
-                            animate={{ scale: [1, 1.5, 1], opacity: [0.3, 1, 0.3] }}
-                            transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.3 }}
-                            className="w-1.5 h-1.5 rounded-full bg-primary"
+                            animate={{ 
+                              scale: [1, 1.8, 1], 
+                              opacity: [0.3, 1, 0.3],
+                              backgroundColor: ["#e5e5e5", "hsl(var(--primary))", "#e5e5e5"]
+                            }}
+                            transition={{ duration: 1.8, repeat: Infinity, delay: i * 0.4 }}
+                            className="w-2 h-2 rounded-full"
                           />
                         ))}
                       </div>
@@ -155,10 +162,10 @@ export default function SplashScreen() {
 
           <motion.footer
             initial={{ opacity: 0 }}
-            animate={stage === 'ready' ? { opacity: 0.4 } : {}}
-            className="absolute bottom-[max(2.5rem,env(safe-area-inset-bottom))] text-[9px] font-black uppercase tracking-[0.8em] text-neutral-900 dark:text-white"
+            animate={stage === 'ready' ? { opacity: 0.35 } : {}}
+            className="absolute bottom-[max(2.5rem,env(safe-area-inset-bottom))] text-[10px] font-black uppercase tracking-[0.9em] text-neutral-900"
           >
-            D3 ELITE · EST. 2024
+            D3 ELITE · SOVEREIGN TECH
           </motion.footer>
         </motion.main>
       )}
