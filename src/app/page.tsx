@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -20,7 +21,7 @@ import { fr } from 'date-fns/locale';
 import { Logo } from '@/components/Logo';
 
 export default function DashboardPage() {
-  const { totalSaved, totalTarget, transactions, currency, isLoaded } = useSavingsGoals();
+  const { totalSaved, activeGoalsSaved, totalTarget, transactions, currency, isLoaded } = useSavingsGoals();
   const [isBalanceHidden, setIsBalanceHidden] = useState(false);
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const router = useRouter();
@@ -52,7 +53,8 @@ export default function DashboardPage() {
 
   if (!isLoaded) return null;
 
-  const globalProgress = totalTarget > 0 ? Math.min(100, Math.max(0, (totalSaved / totalTarget) * 100)) : 0;
+  // La progression globale est calculée sur les objectifs actifs
+  const globalProgress = totalTarget > 0 ? Math.min(100, Math.max(0, (activeGoalsSaved / totalTarget) * 100)) : 0;
   const recentTransactions = transactions.slice(0, 20);
 
   const toggleBalanceVisibility = () => {

@@ -150,8 +150,9 @@ export function useSavingsGoals() {
 
   const deleteGoal = async (id: string) => {
     if (!user) return;
+    // Supprime uniquement l'objectif. Les transactions restent dans la collection 'transactions'
+    // pour préserver l'historique financier global.
     await deleteDoc(doc(firestore, 'users', user.uid, 'goals', id));
-    // Optionnel : supprimer les transactions liées
   };
 
   const deleteTransaction = async (tid: string) => {
@@ -160,23 +161,28 @@ export function useSavingsGoals() {
     if (!t) return;
     
     const goal = rawGoals.find(g => g.id === t.goalId);
-    if (!goal) return;
-
+    
     const batch = writeBatch(firestore);
     
-    // Revert Goal Amount
-    const goalRef = doc(firestore, 'users', user.uid, 'goals', t.goalId);
-    batch.update(goalRef, { currentAmount: Math.max(0, goal.currentAmount - t.amount) });
+    // Si l'objectif existe encore, on ajuste son montant
+    if (goal) {
+      const goalRef = doc(firestore, 'users', user.uid, 'goals', t.goalId);
+      batch.update(goalRef, { currentAmount: Math.max(0, goal.currentAmount - t.amount) });
+    }
 
-    // Delete Transaction
+    // On supprime la transaction
     const transRef = doc(firestore, 'users', user.uid, 'transactions', tid);
     batch.delete(transRef);
 
     await batch.commit();
   };
 
-  const totalSaved = goals.reduce((sum, goal) => sum + goal.currentAmount, 0);
-  const totalTarget = goals.reduce((sum, goal) => sum + goal.targetAmount, 0);
+  // Capital Total = Somme de TOUTES les transactions (historique préservé même si un goal est supprimé)
+  const totalSaved = useMemo(() => transactions.reduce((sum, t) => sum + t.amount, 0), [transactions]);
+  
+  // Progression = Somme des montants des objectifs ACTIFS / Somme des cibles des objectifs ACTIFS
+  const activeGoalsSaved = useMemo(() => goals.reduce((sum, goal) => sum + goal.currentAmount, 0), [goals]);
+  const totalTarget = useMemo(() => goals.reduce((sum, goal) => sum + goal.targetAmount, 0), [goals]);
 
   return { 
     goals, 
@@ -188,6 +194,7 @@ export function useSavingsGoals() {
     deleteGoal, 
     deleteTransaction,
     totalSaved, 
+    activeGoalsSaved,
     totalTarget, 
     isLoaded 
   };
