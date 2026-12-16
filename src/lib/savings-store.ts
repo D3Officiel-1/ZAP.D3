@@ -38,6 +38,7 @@ export function useSavingsGoals() {
   const [currency, setCurrency] = useState('FCFA');
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // Initial Load
   useEffect(() => {
     const savedGoals = localStorage.getItem(STORAGE_KEY);
     const savedHistory = localStorage.getItem(HISTORY_KEY);
@@ -63,6 +64,29 @@ export function useSavingsGoals() {
     setIsLoaded(true);
   }, []);
 
+  // Sync across tabs
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (!isLoaded) return;
+      try {
+        if (e.key === STORAGE_KEY && e.newValue) {
+          setRawGoals(JSON.parse(e.newValue));
+        }
+        if (e.key === HISTORY_KEY && e.newValue) {
+          setRawTransactions(JSON.parse(e.newValue));
+        }
+        if (e.key === CURRENCY_KEY && e.newValue) {
+          setCurrency(e.newValue);
+        }
+      } catch (err) {
+        console.error("Erreur de synchronisation multi-onglets", err);
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, [isLoaded]);
+
+  // Save to localStorage on change
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(rawGoals));

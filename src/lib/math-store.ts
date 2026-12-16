@@ -17,6 +17,7 @@ export function useMathHistory() {
   const [history, setHistory] = useState<Calculation[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // Initial load
   useEffect(() => {
     const saved = localStorage.getItem(MATH_HISTORY_KEY);
     if (saved) {
@@ -29,6 +30,23 @@ export function useMathHistory() {
     setIsLoaded(true);
   }, []);
 
+  // Sync across tabs
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (!isLoaded) return;
+      if (e.key === MATH_HISTORY_KEY && e.newValue) {
+        try {
+          setHistory(JSON.parse(e.newValue));
+        } catch (err) {
+          console.error("Erreur synchronisation historique math", err);
+        }
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, [isLoaded]);
+
+  // Save to localStorage on change
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem(MATH_HISTORY_KEY, JSON.stringify(history));
