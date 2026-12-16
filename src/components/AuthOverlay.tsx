@@ -145,15 +145,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     };
   }, [readSecuritySettings, isPublicPage]);
 
-  if (loading) return (
-    <div className="fixed inset-0 bg-white flex items-center justify-center">
-      <motion.div 
-        animate={{ scale: [1, 1.1, 1] }} 
-        transition={{ repeat: Infinity, duration: 2 }}
-        className="h-12 w-12 border-2 border-primary/20 border-t-primary rounded-full"
-      />
-    </div>
-  );
+  // On ne bloque plus l'affichage du DOM pendant le chargement Firebase
+  // pour permettre au SplashScreen de s'animer immédiatement.
 
   if (isLocked) {
     return (
