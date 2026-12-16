@@ -14,6 +14,7 @@ export default function SplashScreen() {
   const { user, loading } = useUser();
   const reduceMotion = useReducedMotion();
   const [stage, setStage] = useState<Stage>('origin');
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const title = "ELITE CORE";
   const letters = useMemo(() => title.split(""), []);
@@ -42,10 +43,11 @@ export default function SplashScreen() {
     if (stage === 'ready' && !loading) {
       const exitTimer = setTimeout(() => {
         setStage('exit');
-        // Redirection après l'animation de sortie 3D
+        // On attend que l'animation 3D de sortie se termine avant de démonter et rediriger
         setTimeout(() => {
+          setIsRedirecting(true);
           router.replace(user ? '/home' : '/welcome');
-        }, 1000);
+        }, 1200);
       }, 500);
       return () => clearTimeout(exitTimer);
     }
@@ -53,18 +55,16 @@ export default function SplashScreen() {
 
   return (
     <AnimatePresence>
-      {stage !== 'exit' && (
+      {!isRedirecting && (
         <motion.main
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.8 }}
           className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-white select-none touch-none"
         >
-          {/* Le moteur 3D gère maintenant le Logo et les Particules */}
           <SplashCanvas stage={stage} />
 
           <div className="relative z-10 flex flex-col items-center mt-32">
-            {/* Typographie animée */}
             <div className="h-40 flex flex-col items-center text-center">
               <div className="flex items-center mb-6">
                 {letters.map((letter, i) => (
@@ -104,6 +104,7 @@ export default function SplashScreen() {
                   <motion.div
                     initial={{ opacity: 0, filter: 'blur(8px)' }}
                     animate={{ opacity: 1, filter: 'blur(0px)' }}
+                    exit={{ opacity: 0 }}
                     transition={{ duration: 1.2, delay: 0.3 }}
                     className="flex flex-col items-center gap-10"
                   >

@@ -2,7 +2,7 @@
 
 import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Float, Html } from '@react-three/drei';
+import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { Logo } from '@/components/Logo';
 
@@ -28,42 +28,43 @@ export function Logo3D({ stage }: Logo3DProps) {
   useFrame((state) => {
     if (!groupRef.current) return;
     
+    // Animation de flottement manuelle pour plus de stabilité avec React 19
+    const time = state.clock.getElapsedTime();
+    const floatY = Math.sin(time * 2) * 0.1;
+    const floatRot = Math.cos(time * 0.5) * 0.05;
+
     const targetScale = scale;
     const currentScale = groupRef.current.scale.x;
     const s = THREE.MathUtils.lerp(currentScale, targetScale, 0.1);
+    
     groupRef.current.scale.set(s, s, s);
-
-    // Opacité gérée via le groupe
-    const targetOpacity = visibility;
-    const currentOpacity = (groupRef.current.children[0] as any).style?.opacity || 0;
-    // Note: On utilise le groupe pour la structure, l'opacité est gérée par le composant Logo via Framer ou CSS
+    groupRef.current.position.y = floatY;
+    groupRef.current.rotation.y = floatRot;
   });
 
   return (
     <group ref={groupRef}>
-      <Float
-        speed={2} 
-        rotationIntensity={0.5} 
-        floatIntensity={0.5}
+      {/* 
+        On garde l'élément Html stable. 
+        L'utilisation de transform est gardée car elle est gérée par Drei, 
+        mais on s'assure que le style est piloté par la prop visibility.
+      */}
+      <Html
+        transform
+        distanceFactor={10}
+        position={[0, 0, 0]}
+        style={{
+          transition: 'opacity 1s cubic-bezier(0.22, 1, 0.36, 1)',
+          opacity: visibility,
+          pointerEvents: 'none',
+        }}
       >
-        <Html
-          transform
-          distanceFactor={10}
-          position={[0, 0, 0]}
-          style={{
-            transition: 'all 1s cubic-bezier(0.22, 1, 0.36, 1)',
-            opacity: visibility,
-            transform: `scale(${visibility})`,
-            pointerEvents: 'none',
-          }}
-        >
-          <div className="relative">
-            {/* Effet de Halo lumineux 3D */}
-            <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full scale-150 -z-10" />
-            <Logo size={120} />
-          </div>
-        </Html>
-      </Float>
+        <div className="relative">
+          {/* Effet de Halo lumineux 3D */}
+          <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full scale-150 -z-10" />
+          <Logo size={120} />
+        </div>
+      </Html>
     </group>
   );
 }
