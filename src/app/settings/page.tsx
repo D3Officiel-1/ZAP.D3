@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -10,12 +11,11 @@ import {
 } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
-  Bell,
-  Download,
   EyeOff,
   Fingerprint,
   Lock,
   Trash2,
+  Download,
   Upload,
   Wallet,
   Scan,
@@ -66,7 +66,6 @@ type SettingItemProps = {
 const STORAGE_KEYS = {
   goals: 'savings-goals-local',
   history: 'savings-history-local',
-  mathHistory: 'd3-math-history',
   theme: 'app-theme-colors',
   currency: 'app-currency',
   biometrics: 'app-biometrics',
@@ -74,7 +73,6 @@ const STORAGE_KEYS = {
   privacyMode: 'app-privacy-mode',
   advancedStats: 'app-advanced-stats',
   balanceHidden: 'app-balance-hidden',
-  webauthnId: 'app-webauthn-credential-id'
 } as const;
 
 const THEME_ACCENTS = [
@@ -136,38 +134,29 @@ export default function SettingsPage() {
     setHydrated(true);
   }, []);
 
-  useEffect(() => {
-    if (!hydrated) return;
-    document.documentElement.classList.toggle('privacy-mode-active', privacyMode);
-  }, [hydrated, privacyMode]);
-
-  const savePreference = useCallback(
-    (key: string, value: any, update: (next: any) => void) => {
-      update(value);
-      writeValue(key, String(value));
-    },
-    [],
-  );
+  const savePreference = useCallback((key: string, value: any, update: (next: any) => void) => {
+    update(value);
+    writeValue(key, String(value));
+  }, []);
 
   const handleThemeChange = (color: string) => {
     setThemeColor(color);
     const newTheme = { primary: color, background: '#FFFFFF' };
     saveThemeColors(newTheme);
     applyTheme(newTheme);
-    toast({ title: "Thème mis à jour", description: `Nouvel accent appliqué.` });
+    toast({ title: "Thème mis à jour" });
   };
 
   const handleToggleBio = async (enabled: boolean) => {
     if (enabled) {
       const available = await isWebAuthnAvailable();
       if (!available) {
-        toast({ variant: 'destructive', title: "Non supporté", description: "Votre appareil ne supporte pas la biométrie." });
+        toast({ variant: 'destructive', title: "Non supporté" });
         return;
       }
       if (hasRegisteredBiometrics()) {
         setBiometrics(true);
         writeValue(STORAGE_KEYS.biometrics, 'true');
-        toast({ title: "Biométrie activée", description: "Votre coffre est désormais sécurisé." });
       } else {
         setIsSettingUpBio(true);
         setSetupStep('intro');
@@ -175,7 +164,6 @@ export default function SettingsPage() {
     } else {
       setBiometrics(false);
       writeValue(STORAGE_KEYS.biometrics, 'false');
-      toast({ title: "Biométrie désactivée" });
     }
   };
 
@@ -188,11 +176,9 @@ export default function SettingsPage() {
         setIsSettingUpBio(false);
         setBiometrics(true);
         writeValue(STORAGE_KEYS.biometrics, 'true');
-        toast({ title: "Enrôlement réussi", description: "Sécurité biométrique active." });
-      }, 1500);
+      }, 1000);
     } else {
       setSetupStep('error');
-      toast({ variant: 'destructive', title: "Échec de l'enrôlement" });
     }
   };
 
@@ -203,85 +189,41 @@ export default function SettingsPage() {
         exportedAt: new Date().toISOString(),
         data: {}
       };
-
-      // Collect all relevant data from localStorage
       Object.entries(STORAGE_KEYS).forEach(([_, key]) => {
         const value = window.localStorage.getItem(key);
         if (value !== null) {
-          try {
-            backup.data[key] = JSON.parse(value);
-          } catch {
-            backup.data[key] = value;
-          }
+          try { backup.data[key] = JSON.parse(value); } catch { backup.data[key] = value; }
         }
       });
-
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const anchor = document.createElement('a');
       anchor.href = URL.createObjectURL(blob);
-      anchor.download = `d3-elite-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      anchor.download = `d3-backup-${new Date().toISOString().slice(0, 10)}.json`;
       anchor.click();
-      
-      toast({ 
-        title: 'Sauvegarde exportée', 
-        description: 'Vos données ont été téléchargées avec succès.' 
-      });
+      toast({ title: 'Sauvegarde exportée' });
     } catch (error) {
-      console.error('Export error:', error);
-      toast({ 
-        variant: 'destructive', 
-        title: 'Erreur export', 
-        description: 'Une erreur est survenue lors de la création du fichier.' 
-      });
+      toast({ variant: 'destructive', title: 'Erreur export' });
     }
   };
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     if (!file) return;
-    
     setIsImporting(true);
     try {
       const text = await file.text();
       const backup = JSON.parse(text);
-
-      if (!backup.data || typeof backup.data !== 'object') {
-        throw new Error('Format de fichier invalide');
-      }
-
-      // Restore each key
       Object.entries(backup.data).forEach(([key, value]) => {
         const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
         window.localStorage.setItem(key, stringValue);
       });
-
-      toast({ 
-        title: 'Importation réussie', 
-        description: 'L\'application va redémarrer pour appliquer les changements.' 
-      });
-
-      setTimeout(() => {
-        window.location.reload();
-      }, 1500);
+      toast({ title: 'Importation réussie' });
+      setTimeout(() => window.location.reload(), 1000);
     } catch (error) {
-      console.error('Import error:', error);
-      toast({ 
-        variant: 'destructive', 
-        title: 'Échec de l\'importation', 
-        description: 'Le fichier est corrompu ou invalide.' 
-      });
+      toast({ variant: 'destructive', title: 'Fichier invalide' });
     } finally {
       setIsImporting(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
     }
-  };
-
-  const handleClearAll = () => {
-    localStorage.clear();
-    toast({ title: 'Coffre réinitialisé' });
-    setTimeout(() => {
-      window.location.assign('/');
-    }, 500);
   };
 
   if (!hydrated) return null;
@@ -292,75 +234,61 @@ export default function SettingsPage() {
       animate={{ opacity: 1, y: 0 }}
       className="mx-auto w-full max-w-2xl space-y-8 pb-32 pt-6 px-4"
     >
-      <header className="flex items-center gap-4 px-1">
+      <header className="flex items-center gap-4 px-2">
         <button onClick={() => router.push('/')} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 active:scale-90 transition-all">
-          <ArrowLeft size={20} className="text-neutral-400" />
+          <ArrowLeft size={18} className="text-neutral-400" />
         </button>
         <div>
-          <h1 className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">RÉGLAGES<span className="text-primary">.</span></h1>
+          <h1 className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">Réglages<span className="text-primary">.</span></h1>
           <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mt-1">Préférences système</p>
         </div>
       </header>
 
       <input ref={fileInputRef} type="file" onChange={handleFileChange} accept=".json" className="sr-only" />
 
-      {/* Biometric Setup Modal */}
+      {/* Bio Dialog - Cleaner */}
       <Dialog open={isSettingUpBio} onOpenChange={setIsSettingUpBio}>
-        <DialogContent className="rounded-[40px] p-8 max-w-[90vw] border-none bg-white shadow-3xl flex flex-col items-center text-center [&>button]:hidden">
+        <DialogContent className="rounded-[32px] p-8 max-w-[90vw] border-none bg-white flex flex-col items-center text-center [&>button]:hidden">
           <AnimatePresence mode="wait">
             {setupStep === 'intro' && (
-              <motion.div key="intro" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="space-y-6 w-full">
-                <div className="h-20 w-20 bg-primary/10 rounded-[28px] flex items-center justify-center mx-auto">
-                  <Fingerprint className="h-10 w-10 text-primary" />
+              <motion.div key="intro" className="space-y-6 w-full">
+                <div className="h-16 w-16 bg-primary/10 rounded-[20px] flex items-center justify-center mx-auto text-primary">
+                  <Fingerprint size={32} />
                 </div>
-                <div className="space-y-2">
-                  <h3 className="text-xl font-[1000] tracking-tighter">Sécurité Biométrique</h3>
-                  <p className="text-sm text-neutral-500">Activez FaceID ou TouchID pour protéger votre coffre.</p>
+                <div className="space-y-1">
+                  <h3 className="text-xl font-[1000] tracking-tighter">Biométrie</h3>
+                  <p className="text-xs text-neutral-400">Sécurisez l'accès avec FaceID ou TouchID.</p>
                 </div>
-                <Button onClick={startBioSetup} className="w-full h-14 rounded-2xl bg-primary text-white font-black">Lancer l'enrôlement</Button>
-                <Button variant="ghost" onClick={() => setIsSettingUpBio(false)} className="w-full text-xs font-bold text-neutral-400">Plus tard</Button>
+                <Button onClick={startBioSetup} className="w-full h-14 rounded-2xl bg-primary text-white font-black uppercase tracking-widest text-[11px]">Enrôler</Button>
+                <Button variant="ghost" onClick={() => setIsSettingUpBio(false)} className="w-full text-[10px] font-bold text-neutral-300 uppercase">Plus tard</Button>
               </motion.div>
             )}
             {setupStep === 'scanning' && (
-              <motion.div key="scanning" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8 py-4 w-full">
-                <div className="relative h-24 w-24 mx-auto">
-                  <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }} className="absolute inset-0 border-4 border-primary/20 border-t-primary rounded-full" />
-                  <div className="absolute inset-0 flex items-center justify-center"><Scan className="h-10 w-10 text-primary animate-pulse" /></div>
+              <div key="scanning" className="space-y-8 py-4 w-full">
+                <div className="relative h-16 w-16 mx-auto">
+                  <motion.div animate={{ rotate: 360 }} transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }} className="absolute inset-0 border-2 border-primary/20 border-t-primary rounded-full" />
+                  <div className="absolute inset-0 flex items-center justify-center"><Scan size={24} className="text-primary animate-pulse" /></div>
                 </div>
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary animate-pulse">Signature en cours...</p>
-              </motion.div>
-            )}
-            {setupStep === 'success' && (
-              <motion.div key="success" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="space-y-6 w-full">
-                <div className="h-20 w-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto"><CheckCircle2 className="h-10 w-10 text-emerald-500" /></div>
-                <h3 className="text-xl font-[1000] tracking-tighter text-emerald-600">Dispositif lié !</h3>
-              </motion.div>
-            )}
-            {setupStep === 'error' && (
-              <motion.div key="error" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="space-y-6 w-full">
-                <div className="h-20 w-20 bg-rose-500/10 rounded-full flex items-center justify-center mx-auto"><AlertCircle className="h-10 w-10 text-rose-500" /></div>
-                <h3 className="text-xl font-[1000] tracking-tighter text-rose-600">Erreur</h3>
-                <Button onClick={() => setIsSettingUpBio(false)} className="w-full h-14 rounded-2xl bg-neutral-100 font-black">Fermer</Button>
-              </motion.div>
+                <p className="text-[9px] font-black uppercase tracking-[0.3em] text-primary animate-pulse">Signature...</p>
+              </div>
             )}
           </AnimatePresence>
         </DialogContent>
       </Dialog>
 
-      <div className="space-y-7">
-        <SettingsSection title="Apparence">
+      <div className="space-y-6">
+        <SettingsSection title="Visuel">
           <SettingsItem 
             icon={Palette} 
             label="Accent" 
-            description="Personnalisation visuelle"
             right={
-              <div className="flex gap-1.5 p-1 bg-neutral-50 rounded-xl border border-neutral-100/50">
+              <div className="flex gap-1.5 p-1 bg-neutral-50 rounded-xl">
                 {THEME_ACCENTS.map((acc) => (
                   <button
                     key={acc.color}
                     onClick={() => handleThemeChange(acc.color)}
                     className={cn(
-                      "h-5 w-5 rounded-full border-2 transition-all active:scale-90",
+                      "h-5 w-5 rounded-full border-2 transition-all",
                       themeColor === acc.color ? "border-neutral-900 scale-110 shadow-sm" : "border-transparent"
                     )}
                     style={{ backgroundColor: acc.color }}
@@ -372,16 +300,16 @@ export default function SettingsPage() {
           <SettingsItem 
             icon={EyeOff} 
             label="Confidentialité" 
-            description="Masquer tous les montants"
+            description="Masquer les montants"
             right={<Switch checked={privacyMode} onCheckedChange={(val) => savePreference(STORAGE_KEYS.privacyMode, val, setPrivacyMode)} />}
           />
         </SettingsSection>
 
-        <SettingsSection title="Intelligence Locale">
+        <SettingsSection title="Intelligence">
           <SettingsItem 
             icon={TrendingUp} 
-            label="Analyses Avancées" 
-            description="Tendances et prévisions locales"
+            label="Analyses" 
+            description="Calculs prédictifs locaux"
             right={<Switch checked={advancedStats} onCheckedChange={(val) => savePreference(STORAGE_KEYS.advancedStats, val, setAdvancedStats)} />}
           />
           <SettingsItem 
@@ -391,11 +319,11 @@ export default function SettingsPage() {
               <select 
                 value={currency} 
                 onChange={(e) => setCurrency(e.target.value)}
-                className="h-9 rounded-xl bg-primary/10 border-none text-[10px] font-black uppercase tracking-widest text-primary px-3 outline-none"
+                className="h-8 rounded-lg bg-primary/10 text-[9px] font-black uppercase tracking-widest text-primary px-2 outline-none"
               >
                 <option value="FCFA">FCFA</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
               </select>
             }
           />
@@ -404,66 +332,52 @@ export default function SettingsPage() {
         <SettingsSection title="Sécurité">
           <SettingsItem 
             icon={ShieldCheck} 
-            label="FaceID / TouchID" 
-            description="Accès sécurisé"
+            label="Biométrie" 
             right={<Switch checked={biometrics} onCheckedChange={handleToggleBio} />}
           />
           <SettingsItem 
             icon={Lock} 
             label="Verrouillage Auto" 
-            description="Dès la mise en arrière-plan"
             right={<Switch checked={autoLock} onCheckedChange={(val) => savePreference(STORAGE_KEYS.autoLock, val, setAutoLock)} />}
           />
           <SettingsItem 
             icon={RefreshCcw} 
             label="Ré-enrôler" 
-            description="Mettre à jour les clés"
             onClick={() => { setIsSettingUpBio(true); setSetupStep('intro'); }}
           />
         </SettingsSection>
 
-        <SettingsSection title="Données">
-          <SettingsItem icon={Download} label="Exporter" description="Sauvegarde JSON" onClick={handleExport} />
-          <SettingsItem icon={Upload} label={isImporting ? 'Import...' : 'Importer'} description="Restaurer" onClick={() => fileInputRef.current?.click()} disabled={isImporting} />
-          
+        <SettingsSection title="Maintenance">
+          <SettingsItem icon={Download} label="Exporter" onClick={handleExport} />
+          <SettingsItem icon={Upload} label="Importer" onClick={() => fileInputRef.current?.click()} />
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <button className="group flex w-full items-center justify-between px-5 py-4 text-left hover:bg-rose-50/50 transition-colors active:bg-rose-100/30">
+              <button className="flex w-full items-center justify-between px-5 py-4 active:bg-rose-50/50 transition-colors">
                 <span className="flex items-center gap-4">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
-                    <Trash2 className="h-5 w-5" />
-                  </span>
-                  <span className="space-y-0.5">
-                    <span className="block text-sm font-bold text-rose-600">Tout effacer</span>
-                    <span className="block text-[10px] text-neutral-400 font-medium">Réinitialiser le coffre</span>
-                  </span>
+                  <div className="h-9 w-9 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">
+                    <Trash2 size={18} />
+                  </div>
+                  <span className="text-[13px] font-bold text-rose-600 uppercase tracking-tight">Réinitialiser</span>
                 </span>
-                <ChevronRight className="h-4 w-4 text-rose-200" />
+                <ChevronRight size={14} className="text-rose-200" />
               </button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="rounded-[40px] p-8 border-none bg-white shadow-3xl">
+            <AlertDialogContent className="rounded-[32px] p-8 border-none bg-white">
               <AlertDialogHeader>
-                <div className="mx-auto mb-4 h-16 w-16 rounded-3xl bg-rose-50 flex items-center justify-center"><Trash2 className="h-8 w-8 text-rose-500" /></div>
-                <AlertDialogTitle className="text-center text-xl font-[1000] tracking-tighter">Confirmation</AlertDialogTitle>
-                <AlertDialogDescription className="text-center font-medium leading-relaxed">
-                  Cette action supprimera définitivement vos archives, vos objectifs et vos préférences.
-                </AlertDialogDescription>
+                <h3 className="text-center text-xl font-[1000] tracking-tighter">Confirmation</h3>
+                <p className="text-center text-xs text-neutral-400 leading-relaxed uppercase tracking-wider">Toutes les données seront supprimées.</p>
               </AlertDialogHeader>
               <AlertDialogFooter className="mt-8 flex flex-col gap-3">
-                <AlertDialogAction onClick={handleClearAll} className="w-full h-14 rounded-2xl bg-rose-500 font-black text-white hover:bg-rose-600 shadow-xl shadow-rose-500/20">Confirmer</AlertDialogAction>
-                <AlertDialogCancel className="w-full h-12 rounded-2xl bg-neutral-100 font-black border-none text-neutral-400">Annuler</AlertDialogCancel>
+                <AlertDialogAction onClick={() => { localStorage.clear(); window.location.assign('/'); }} className="w-full h-14 rounded-2xl bg-rose-500 font-black text-white text-[11px] uppercase tracking-widest">Confirmer</AlertDialogAction>
+                <AlertDialogCancel className="w-full h-12 rounded-2xl bg-neutral-100 font-bold border-none text-[10px] uppercase tracking-widest">Annuler</AlertDialogCancel>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
         </SettingsSection>
       </div>
-
-      <footer className="py-8 text-center space-y-2">
-        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-300">D3 OBJECTIF ELITE</p>
-        <div className="flex items-center justify-center gap-2">
-           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-           <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest">Version 4.2.0 • Stockage Local Protégé</p>
-        </div>
+      
+      <footer className="py-12 text-center">
+        <p className="text-[8px] font-black uppercase tracking-[0.4em] text-neutral-200">Elite Financial Core v4.2</p>
       </footer>
     </motion.main>
   );
@@ -471,28 +385,28 @@ export default function SettingsPage() {
 
 function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-2.5">
-      <h2 className="px-5 text-[9px] font-black uppercase tracking-[0.2em] text-neutral-400">{title}</h2>
-      <div className="mx-4 overflow-hidden rounded-[28px] border border-neutral-100 bg-white shadow-sm divide-y divide-neutral-50">{children}</div>
-    </section>
+    <div className="space-y-2">
+      <h2 className="px-4 text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300">{title}</h2>
+      <div className="overflow-hidden rounded-[28px] border border-neutral-100 bg-white divide-y divide-neutral-50">{children}</div>
+    </div>
   );
 }
 
 function SettingsItem({ icon: Icon, label, description, right, onClick, disabled = false }: SettingItemProps) {
   const content = (
     <>
-      <span className="flex items-center gap-4 min-w-0">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-neutral-50 group-active:bg-primary/10 transition-colors">
-          <Icon className="h-5 w-5 text-neutral-400 group-active:text-primary transition-colors" />
-        </span>
-        <span className="min-w-0 space-y-0.5">
-          <span className="block text-sm font-bold tracking-tight text-neutral-900">{label}</span>
-          {description && <span className="block text-[10px] text-neutral-400 font-medium leading-tight">{description}</span>}
-        </span>
-      </span>
+      <div className="flex items-center gap-4 min-w-0">
+        <div className="h-9 w-9 flex items-center justify-center rounded-xl bg-neutral-50 group-active:bg-primary/5 transition-colors">
+          <Icon size={18} className="text-neutral-400 group-active:text-primary transition-colors" />
+        </div>
+        <div className="space-y-0.5">
+          <p className="text-[13px] font-bold tracking-tight text-neutral-900">{label}</p>
+          {description && <p className="text-[9px] text-neutral-300 font-bold uppercase tracking-widest">{description}</p>}
+        </div>
+      </div>
       <div className="flex items-center gap-2">
         {right}
-        {onClick && !right && <ChevronRight className="h-4 w-4 text-neutral-200" />}
+        {onClick && !right && <ChevronRight size={14} className="text-neutral-200" />}
       </div>
     </>
   );
