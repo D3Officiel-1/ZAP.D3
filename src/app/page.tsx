@@ -53,7 +53,7 @@ export default function DashboardPage() {
   if (!isLoaded) return null;
 
   const globalProgress = totalTarget > 0 ? Math.min(100, Math.max(0, (totalSaved / totalTarget) * 100)) : 0;
-  const recentTransactions = transactions.slice(0, 10);
+  const recentTransactions = transactions.slice(0, 20);
 
   const toggleBalanceVisibility = () => {
     const nextValue = !isBalanceHidden;
@@ -106,7 +106,7 @@ export default function DashboardPage() {
       <main className="relative z-20 px-4 -mt-10 flex-1 bg-white rounded-t-[40px] text-neutral-900 shadow-[0_-20px_50px_rgba(0,0,0,0.5)] pb-safe hide-scrollbar overflow-visible">
         <div className="max-w-md mx-auto space-y-8 pt-8 pb-12">
           
-          {/* PERFORMANCE CARD - SLEEKER */}
+          {/* PERFORMANCE CARD */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -129,7 +129,7 @@ export default function DashboardPage() {
                   <motion.div 
                     initial={{ width: 0 }}
                     whileInView={{ width: `${globalProgress}%` }}
-                    transition={{ duration: 1.2, base: "easeOut" }}
+                    transition={{ duration: 1.2, ease: "easeOut" }}
                     className="h-full bg-primary rounded-full"
                   />
                 </div>
@@ -164,7 +164,7 @@ export default function DashboardPage() {
             </div>
           </nav>
 
-          {/* RECENT ACTIVITY - REFINED TYPO */}
+          {/* RECENT ACTIVITY */}
           {recentTransactions.length > 0 && (
             <section className="space-y-4 pt-2">
               <div className="flex items-center justify-between px-2">
