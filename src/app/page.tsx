@@ -7,8 +7,8 @@ import { SplashCanvas } from '@/components/splash/SplashCanvas';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 /**
- * Point d'entrée "D3 Wallet" Premium.
- * Séquence orchestrée : Portefeuille -> Billets -> Branding.
+ * Expérience "D3 Wallet" Premium - Point d'entrée synchronisé.
+ * Orchestration : Portefeuille (0s) -> Ouverture (0.7s) -> Billets & Branding (1.6s) -> Fin (3.8s).
  */
 export default function EntryPage() {
   const router = useRouter();
@@ -34,7 +34,7 @@ export default function EntryPage() {
     };
   }, []);
 
-  // Navigation automatique après l'animation
+  // Navigation automatique après l'animation ET vérification Firebase
   useEffect(() => {
     if (!isFinished || loading || navigationStarted.current) return;
 
@@ -43,7 +43,7 @@ export default function EntryPage() {
 
     const timer = window.setTimeout(() => {
       router.replace(user ? '/home' : '/welcome');
-    }, reduceMotion ? 0 : 650);
+    }, reduceMotion ? 0 : 600);
 
     return () => window.clearTimeout(timer);
   }, [isFinished, loading, user, router, reduceMotion]);
@@ -63,35 +63,35 @@ export default function EntryPage() {
             key="d3-wallet-experience"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.05, filter: 'blur(15px)' }}
+            exit={{ opacity: 0, scale: 1.01 }}
             transition={{
               duration: reduceMotion ? 0 : 0.8,
               ease: [0.22, 1, 0.36, 1],
             }}
             className="absolute inset-0 overflow-hidden"
           >
-            {/* SCÈNE 3D WEBGL (Portefeuille) */}
+            {/* SCÈNE 3D WEBGL (Portefeuille & Billets) */}
             <div className="absolute inset-0">
               <SplashCanvas
                 onComplete={() => setIsFinished(true)}
               />
             </div>
 
-            {/* IDENTITÉ DE MARQUE HTML */}
-            <div className="absolute inset-0 flex flex-col items-center justify-end pb-[15vh] pointer-events-none">
+            {/* IDENTITÉ DE MARQUE HTML - Synchronisée avec la sortie des billets (1.6s) */}
+            <div className="absolute inset-0 flex flex-col items-center justify-end pb-[20dvh] pointer-events-none">
               
               <motion.div
                 initial={{ opacity: 0, y: 15, filter: 'blur(10px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{
-                  delay: reduceMotion ? 0 : 3.0,
+                  delay: reduceMotion ? 0 : 1.6, // Départ synchrone avec les billets
                   duration: 0.8,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="text-center px-5"
+                className="text-center px-6"
               >
                 <h1
-                  className="text-[clamp(32px,10vw,48px)] font-black tracking-[-0.07em] leading-none"
+                  className="text-[clamp(32px,10vw,46px)] font-black tracking-[-0.07em] leading-none"
                   style={{
                     color: '#168FFF'
                   }}
@@ -103,7 +103,7 @@ export default function EntryPage() {
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 3.4, duration: 0.6 }}
+                  transition={{ delay: 2.0, duration: 0.6 }}
                   className="mt-4 text-[10px] font-bold uppercase text-[#86BFE5] tracking-[0.4em]"
                 >
                   VOTRE ÉPARGNE, EN MOUVEMENT
@@ -112,14 +112,14 @@ export default function EntryPage() {
 
             </div>
 
-            {/* INDICATEUR DE SÉCURITÉ DISCRET */}
+            {/* INDICATEUR DE SÉCURITÉ BAS DE PAGE */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.4 }}
-              transition={{ delay: 1.0, duration: 1 }}
-              className="absolute top-[env(safe-area-inset-top)] left-0 right-0 pt-8 flex justify-center"
+              transition={{ delay: 2.8, duration: 1 }}
+              className="absolute bottom-[max(34px,env(safe-area-inset-bottom))] left-0 right-0 flex justify-center"
             >
-               <span className="text-[8px] font-black tracking-[0.3em] text-[#A7C8DD] uppercase">
+               <span className="text-[8px] font-black tracking-[0.35em] text-[#A7C8DD] uppercase">
                   Protection Financière Souveraine
                 </span>
             </motion.div>
@@ -127,15 +127,15 @@ export default function EntryPage() {
         )}
       </AnimatePresence>
 
-      {/* TRANSITION FINALE */}
+      {/* TRANSITION FINALE BLANCHE (PURETÉ) */}
       <AnimatePresence>
         {isExiting && (
           <motion.div
             key="exit-veil"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            className="absolute inset-0 z-[2001] pointer-events-none bg-white"
+            transition={{ duration: 0.5 }}
+            className="absolute inset-0 z-[2001] pointer-events-none bg-[#F7FCFF]"
           />
         )}
       </AnimatePresence>

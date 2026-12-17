@@ -38,41 +38,43 @@ export function Scene({ onComplete }: { onComplete: () => void }) {
       const progress = Math.min(t / 0.7, 1);
       const scale = easeOutBack(progress);
       walletGroup.current.scale.setScalar(scale);
-      // Légère inclinaison initiale
-      walletGroup.current.rotation.x = THREE.MathUtils.lerp(0.2, 0, progress);
+      // Légère inclinaison initiale stable
+      walletGroup.current.rotation.x = THREE.MathUtils.lerp(0.15, 0, progress);
     } else {
       walletGroup.current.scale.setScalar(1);
     }
 
-    // 2. OUVERTURE RÉALISTE DU RABAT (0.7 - 1.6s)
-    // Le pivot est situé en haut du panneau arrière (y = 1.0)
+    // 2. OUVERTURE MÉCANIQUE DU RABAT (0.7 - 1.6s)
+    // Le pivot est situé précisément en haut du panneau arrière
     if (t > 0.7 && t < 1.6) {
       const progress = (t - 0.7) / 0.9;
-      flapGroup.current.rotation.x = -progress * Math.PI * 0.75;
+      flapGroup.current.rotation.x = -progress * Math.PI * 0.72;
     } else if (t >= 1.6) {
-      flapGroup.current.rotation.x = -Math.PI * 0.75;
+      flapGroup.current.rotation.x = -Math.PI * 0.72;
     }
 
-    // 3. SORTIE DES BILLETS FCFA (1.6 - 2.8s)
+    // 3. SORTIE ÉLÉGANTE DES BILLETS FCFA (1.6 - 2.8s)
     if (t > 1.6 && t < 2.8) {
       const progress = (t - 1.6) / 1.2;
       const eased = easeInOutCubic(progress);
-      bills.current.position.y = eased * 1.35;
+      
+      // Mouvement vertical fluide
+      bills.current.position.y = eased * 1.4;
       bills.current.position.z = -eased * 0.15;
       bills.current.scale.setScalar(0.4 + eased * 0.6);
       
-      // Animation individuelle des billets (staggered)
+      // Animation individuelle des billets pour plus de réalisme
       bills.current.children.forEach((bill, i) => {
-        const offset = i * 0.15;
+        const offset = i * 0.12;
         const individualProgress = Math.max(0, Math.min(1, (progress - offset) / 0.8));
-        bill.rotation.x = (i - 1) * 0.1 + Math.sin(t * 2 + i) * 0.05;
+        bill.rotation.x = (i - 1) * 0.08 + Math.sin(t * 1.5 + i) * 0.04;
       });
     } else if (t >= 2.8) {
-      bills.current.position.y = 1.35;
+      bills.current.position.y = 1.4;
       bills.current.scale.setScalar(1);
     }
 
-    // 4. SIGNAL DE FIN (3.8s)
+    // 4. SIGNAL DE FIN (3.8s) - Garantit la durée totale pour EntryPage
     if (t > 3.8 && !completed.current) {
       completed.current = true;
       onComplete();
@@ -83,76 +85,77 @@ export function Scene({ onComplete }: { onComplete: () => void }) {
     <>
       <color attach="background" args={['#F7FCFF']} />
       
-      {/* Éclairage Studio Doux */}
-      <ambientLight intensity={1.2} />
-      <directionalLight position={[5, 10, 5]} intensity={1.5} color={WHITE} />
-      <pointLight position={[-3, 2, 5]} intensity={1.0} color={SKY} />
-      <spotLight position={[0, 15, 0]} angle={0.3} penumbra={1} intensity={2} castShadow />
+      {/* Éclairage Studio Doux et Premium */}
+      <ambientLight intensity={1.4} />
+      <directionalLight position={[5, 8, 5]} intensity={1.8} color={WHITE} />
+      <pointLight position={[-4, 3, 5]} intensity={1.2} color={SKY} />
+      <spotLight position={[0, 12, 0]} angle={0.25} penumbra={1} intensity={2.5} castShadow />
 
-      <group ref={walletGroup} scale={0} position={[0, -0.5, 0]}>
-        <Float speed={1.2} rotationIntensity={0.1} floatIntensity={0.3}>
+      <group ref={walletGroup} scale={0} position={[0, -0.6, 0]}>
+        <Float speed={1.1} rotationIntensity={0.05} floatIntensity={0.2}>
           
-          {/* CORPS DU PORTEFEUILLE (PANNEAU ARRIÈRE) */}
+          {/* PANNEAU ARRIÈRE DU PORTEFEUILLE */}
           <mesh position={[0, 0, -0.1]}>
-            <RoundedBox args={[2.8, 2.0, 0.2]} radius={0.12} smoothness={4}>
+            <RoundedBox args={[2.8, 2.0, 0.22]} radius={0.14} smoothness={4}>
               <meshPhysicalMaterial 
                 color={WHITE} 
-                roughness={0.15} 
-                metalness={0.05}
+                roughness={0.1} 
+                metalness={0.02}
                 clearcoat={1}
               />
             </RoundedBox>
           </mesh>
 
-          {/* DOUBLURE INTÉRIEURE BLEU CIEL */}
-          <mesh position={[0, 0, 0]}>
-            <RoundedBox args={[2.6, 1.8, 0.12]} radius={0.1} smoothness={4}>
+          {/* DOUBLURE INTÉRIEURE (BLEU SKY) */}
+          <mesh position={[0, 0, 0.01]}>
+            <RoundedBox args={[2.6, 1.85, 0.12]} radius={0.12} smoothness={4}>
               <meshBasicMaterial color={SKY} />
             </RoundedBox>
           </mesh>
 
-          {/* BILLET DE BANQUE FCFA */}
+          {/* BILLETS DE BANQUE FCFA (DÉPLOIEMENT) */}
           <group ref={bills} position={[0, 0, 0]} scale={0}>
-            {[0.3, 0, -0.3].map((x, i) => (
-              <group key={i} position={[x, 0, -i * 0.12]} rotation={[0, 0, (i - 1) * 0.12]}>
+            {[0.35, 0, -0.35].map((x, i) => (
+              <group key={i} position={[x, 0, -i * 0.14]} rotation={[0, 0, (i - 1) * 0.1]}>
                 {/* Papier du billet */}
                 <mesh castShadow>
-                  <boxGeometry args={[1.3, 0.75, 0.01]} />
+                  <boxGeometry args={[1.4, 0.78, 0.01]} />
                   <meshPhysicalMaterial 
-                    color={i === 1 ? WHITE : '#EBF8FF'} 
-                    roughness={0.4}
+                    color={i === 1 ? WHITE : '#F0F9FF'} 
+                    roughness={0.35}
+                    metalness={0.05}
                   />
                 </mesh>
-                {/* Symbole FCFA épuré */}
+                {/* Symbole FCFA Stylisé */}
                 <mesh position={[0, 0, 0.01]}>
-                  <boxGeometry args={[0.5, 0.04, 0.005]} />
-                  <meshBasicMaterial color={BLUE} transparent opacity={0.5} />
+                  <boxGeometry args={[0.55, 0.045, 0.005]} />
+                  <meshBasicMaterial color={BLUE} transparent opacity={0.45} />
                 </mesh>
-                <mesh position={[0, -0.1, 0.01]}>
-                  <boxGeometry args={[0.3, 0.04, 0.005]} />
+                <mesh position={[0, -0.12, 0.01]}>
+                  <boxGeometry args={[0.35, 0.045, 0.005]} />
                   <meshBasicMaterial color={BLUE} transparent opacity={0.3} />
                 </mesh>
               </group>
             ))}
           </group>
 
-          {/* MÉCANIQUE DU RABAT (HINGE LOGIC) */}
-          <group ref={flapGroup} position={[0, 1.0, 0.1]}>
-            {/* Le rabat est un enfant du pivot situé en haut [0, 1, 0.1] */}
-            <mesh position={[0, -1.0, 0.05]}>
-              <RoundedBox args={[2.8, 2.0, 0.12]} radius={0.12} smoothness={4}>
+          {/* RABAT AVEC PIVOT RÉALISTE (HINGE) */}
+          <group ref={flapGroup} position={[0, 1.0, 0.12]}>
+            {/* Le rabat pivote autour de y=1.0 */}
+            <mesh position={[0, -1.0, 0.06]}>
+              <RoundedBox args={[2.8, 2.0, 0.12]} radius={0.14} smoothness={4}>
                 <meshPhysicalMaterial 
                   color={WHITE} 
-                  roughness={0.15}
-                  metalness={0.05}
+                  roughness={0.1}
+                  metalness={0.02}
                   clearcoat={1}
                 />
               </RoundedBox>
               
-              {/* FERMOIR MÉTALLIQUE */}
-              <mesh position={[0, -0.85, 0.08]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.15, 0.15, 0.08, 32]} />
-                <meshPhysicalMaterial color={SKY} metalness={0.6} roughness={0.1} />
+              {/* FERMOIR LUXE (MÉTAL SKY) */}
+              <mesh position={[0, -0.82, 0.08]} rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.16, 0.16, 0.09, 48]} />
+                <meshPhysicalMaterial color={SKY} metalness={0.7} roughness={0.08} />
               </mesh>
             </mesh>
           </group>
@@ -160,15 +163,15 @@ export function Scene({ onComplete }: { onComplete: () => void }) {
         </Float>
       </group>
 
-      {/* Ombres de contact douces au sol */}
+      {/* Ombre de contact douce calibrée */}
       <ContactShadows 
-        opacity={0.15} 
-        scale={10} 
-        blur={2.5} 
-        far={4.5} 
-        resolution={256} 
+        opacity={0.12} 
+        scale={12} 
+        blur={2.8} 
+        far={4} 
+        resolution={512} 
         color="#168FFF" 
-        position={[0, -2.5, 0]}
+        position={[0, -2.6, 0]}
       />
     </>
   );
