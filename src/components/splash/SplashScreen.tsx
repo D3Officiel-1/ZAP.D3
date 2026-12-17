@@ -21,7 +21,7 @@ export default function SplashScreen() {
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   const idx = STAGE_INDEX[stage];
-  const letters = useMemo(() => 'ELITE CORE'.split(''), []);
+  const letters = useMemo(() => 'D3 EPARGNE'.split(''), []);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -75,9 +75,9 @@ export default function SplashScreen() {
 
           <div className="relative z-10 flex flex-col items-center text-center">
             <h1
-              aria-label="ELITE CORE"
+              aria-label="D3 EPARGNE"
               className="flex items-baseline font-black leading-none tracking-[-0.07em]"
-              style={{ fontSize: 'clamp(3rem, 12vw, 9rem)' }}
+              style={{ fontSize: 'clamp(2.5rem, 10vw, 8rem)' }}
             >
               {letters.map((l, i) => (
                 <span
