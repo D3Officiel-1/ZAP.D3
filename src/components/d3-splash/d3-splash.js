@@ -26,11 +26,11 @@
   }
 
   function populate(){
-    /* pile de 9 pièces */
-    var stack=root.querySelector('.d3s-stack'), N=9, T=3, BASE=46;
+    /* pile de 9 pièces - tightened spread and adjusted landing heights */
+    var stack=root.querySelector('.d3s-stack'), N=9, T=2, BASE=10;
     for(var i=0;i<N;i++){
       var d=document.createElement('div'); d.className='d3s-drop';
-      d.style.cssText='--y:'+u(BASE-i*T)+';--x:'+u(R(-36,36).toFixed(1))+';--z:'+u(R(-34,34).toFixed(1))+
+      d.style.cssText='--y:'+u(BASE-i*T)+';--x:'+u(R(-14,14).toFixed(1))+';--z:'+u(R(-12,12).toFixed(1))+
         ';--rx:'+Math.round(R(540,1080))+'deg;--ry:'+Math.round(R(-360,360))+'deg;--sp:'+Math.round(R(-40,40))+
         'deg;--dl:'+(0.3+i*0.14).toFixed(2)+'s';
       var s='';

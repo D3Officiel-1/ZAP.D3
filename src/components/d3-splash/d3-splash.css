@@ -139,9 +139,9 @@
 @keyframes d3s-beamIn{from{opacity:0}to{opacity:.6}}
 @keyframes d3s-fall{
   0%{transform:translate3d(var(--x),calc(var(--u)*-150),var(--z));animation-timing-function:cubic-bezier(.45,0,.85,.6)}
-  68%{transform:translate3d(0,var(--y),0);animation-timing-function:ease-out}
-  80%{transform:translate3d(0,calc(var(--y) - var(--u)*3),0);animation-timing-function:ease-in}
-  100%{transform:translate3d(0,var(--y),0)}
+  68%{transform:translate3d(var(--x),var(--y),var(--z));animation-timing-function:ease-out}
+  80%{transform:translate3d(var(--x),calc(var(--y) - var(--u)*3),var(--z));animation-timing-function:ease-in}
+  100%{transform:translate3d(var(--x),var(--y),var(--z))}
 }
 @keyframes d3s-tumble{
   0%{transform:rotateX(var(--rx)) rotateY(var(--ry));animation-timing-function:cubic-bezier(.3,.5,.4,1)}

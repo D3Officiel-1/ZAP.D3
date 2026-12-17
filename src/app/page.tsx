@@ -10,25 +10,25 @@ export default function EntryPage() {
   const isRedirecting = useRef(false);
 
   useEffect(() => {
-    // Initialisation du Splash Screen à partir du JS du dossier d3-splash
     const runSplash = () => {
-      // @ts-ignore - On injecte la logique JS fournie dans le dossier d3-splash
+      // @ts-ignore
       (function() {
         if (window.D3Splash) return;
         const root = document.getElementById('d3-splash');
         if (!root) return;
 
-        function R(a, b) { return a + Math.random() * (b - a); }
-        function u(n) { return 'calc(var(--u) * ' + n + ')'; }
+        function R(a: number, b: number) { return a + Math.random() * (b - a); }
+        function u(n: string | number) { return 'calc(var(--u) * ' + n + ')'; }
 
         // Markup
         root.innerHTML = '<div class="d3s-camera" aria-hidden="true"><div class="d3s-orbit"><div class="d3s-sway"><div class="d3s-floor"></div><div class="d3s-pool"></div><div class="d3s-rays"></div><div class="d3s-glow"></div><div class="d3s-dust"></div><div class="d3s-stack"></div><div class="d3s-ring"></div><div class="d3s-ring"></div><div class="d3s-beam"></div><div class="d3s-mono"><div class="d3s-float"><div class="d3s-extrude"></div></div></div><div class="d3s-sparks"></div></div></div></div>';
 
-        // Populate
+        // Populate Stack with tightened spread
         const stack = root.querySelector('.d3s-stack');
         for (let i = 0; i < 9; i++) {
           const d = document.createElement('div'); d.className = 'd3s-drop';
-          d.style.cssText = '--y:' + u(46 - i * 3) + ';--x:' + u(R(-36, 36).toFixed(1)) + ';--z:' + u(R(-34, 34).toFixed(1)) + ';--rx:' + Math.round(R(540, 1080)) + 'deg;--ry:' + Math.round(R(-360, 360)) + 'deg;--sp:' + Math.round(R(-40, 40)) + 'deg;--dl:' + (0.3 + i * 0.14).toFixed(2) + 's';
+          // BASE adjusted to land closer to the center, X/Z range reduced for a tighter cluster
+          d.style.cssText = '--y:' + u(10 - i * 2) + ';--x:' + u(R(-14, 14).toFixed(1)) + ';--z:' + u(R(-12, 12).toFixed(1)) + ';--rx:' + Math.round(R(540, 1080)) + 'deg;--ry:' + Math.round(R(-360, 360)) + 'deg;--sp:' + Math.round(R(-40, 40)) + 'deg;--dl:' + (0.3 + i * 0.14).toFixed(2) + 's';
           let s = '';
           for (let k = 0; k < 8; k++) {
             const cls = k === 7 ? 'd3s-slice d3s-face' : (k === 0 ? 'd3s-slice d3s-back' : 'd3s-slice d3s-rim' + (k % 2));
@@ -66,7 +66,6 @@ export default function EntryPage() {
 
         root.classList.add('d3s-play');
 
-        // Gestion automatique de la sortie
         setTimeout(() => {
           root.classList.add('d3s-exit');
           document.dispatchEvent(new CustomEvent('d3splash:hide'));

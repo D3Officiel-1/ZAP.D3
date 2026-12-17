@@ -187,7 +187,12 @@ input, textarea {
 @keyframes d3s-glowIn { from { opacity: 0; transform: translateZ(calc(var(--u) * -20)) scale(.6) } to { opacity: .8; transform: translateZ(calc(var(--u) * -20)) scale(1) } }
 @keyframes d3s-breathe { from { opacity: .8; transform: translateZ(calc(var(--u) * -20)) scale(1) } to { opacity: 1; transform: translateZ(calc(var(--u) * -20)) scale(1.08) } }
 @keyframes d3s-beamIn { from { opacity: 0 } to { opacity: .6 } }
-@keyframes d3s-fall { 0% { transform: translate3d(var(--x), calc(var(--u) * -150), var(--z)); animation-timing-function: cubic-bezier(.45, 0, .85, .6) } 68% { transform: translate3d(0, var(--y), 0); animation-timing-function: ease-out } 80% { transform: translate3d(0, calc(var(--y) - var(--u) * 3), 0); animation-timing-function: ease-in } 100% { transform: translate3d(0, var(--y), 0) } }
+@keyframes d3s-fall { 
+  0% { transform: translate3d(var(--x), calc(var(--u) * -150), var(--z)); animation-timing-function: cubic-bezier(.45, 0, .85, .6) } 
+  68% { transform: translate3d(var(--x), var(--y), var(--z)); animation-timing-function: ease-out } 
+  80% { transform: translate3d(var(--x), calc(var(--y) - var(--u) * 3), var(--z)); animation-timing-function: ease-in } 
+  100% { transform: translate3d(var(--x), var(--y), var(--z)) } 
+}
 @keyframes d3s-tumble { 0% { transform: rotateX(var(--rx)) rotateY(var(--ry)); animation-timing-function: cubic-bezier(.3, .5, .4, 1) } 68%, 100% { transform: rotateX(0) rotateY(0) } }
 @keyframes d3s-rise { 0% { visibility: hidden; transform: translate3d(0, calc(var(--u) * 34), 0) rotateY(-540deg) scale(.15) } .1% { visibility: visible; transform: translate3d(0, calc(var(--u) * 34), 0) rotateY(-540deg) scale(.15) } 70% { visibility: visible; transform: translate3d(0, calc(var(--u) * -19), 0) rotateY(8deg) scale(1.08) } 100% { visibility: visible; transform: translate3d(0, calc(var(--u) * -14), 0) rotateY(0) scale(1) } }
 @keyframes d3s-bob { from { transform: translateY(calc(var(--u) * -1.2)) } to { transform: translateY(calc(var(--u) * 1.2)) } }
