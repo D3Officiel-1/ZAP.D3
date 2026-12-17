@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { Suspense } from 'react';
@@ -6,7 +7,7 @@ import { Scene } from './Scene';
 
 /**
  * Conteneur du Splash Screen D3 ÉPARGNE.
- * Utilise un rendu haute performance optimisé.
+ * Utilise un rendu haute performance optimisé pour la thématique sombre.
  */
 export function SplashCanvas({ onComplete }: { onComplete: () => void }) {
   return (
@@ -17,7 +18,7 @@ export function SplashCanvas({ onComplete }: { onComplete: () => void }) {
           alpha: true,
           powerPreference: "high-performance"
         }}
-        camera={{ position: [0, 0, 5], fov: 45 }}
+        camera={{ position: [0, 0, 6], fov: 45 }}
         dpr={[1, 2]}
       >
         <Suspense fallback={null}>
@@ -25,7 +26,7 @@ export function SplashCanvas({ onComplete }: { onComplete: () => void }) {
         </Suspense>
       </Canvas>
       
-      {/* Overlay de secours pour s'assurer que le fond est toujours correct */}
+      {/* Overlay de sécurité pour le fond bleu nuit initial */}
       <div className="absolute inset-0 bg-[#050B18] -z-10" />
     </div>
   );
