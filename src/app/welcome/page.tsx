@@ -66,8 +66,8 @@ export default function WelcomePage() {
 
       <main className="relative z-10 flex-1 flex flex-col pt-[max(60px,env(safe-area-inset-top))] px-6 pb-40 max-w-2xl mx-auto w-full">
         
-        {/* EN-TÊTE CINÉMATIQUE */}
-        <header className="flex flex-col items-start mb-20">
+        {/* EN-TÊTE CINÉMATIQUE CENTRÉ */}
+        <header className="flex flex-col items-center text-center mb-20">
           <motion.div
             initial={{ opacity: 0, scale: 0.8, filter: 'blur(10px)' }}
             animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
@@ -77,7 +77,7 @@ export default function WelcomePage() {
             <Logo size={100} />
           </motion.div>
           
-          <div className="space-y-6">
+          <div className="space-y-6 flex flex-col items-center">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
@@ -97,7 +97,7 @@ export default function WelcomePage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 1, ease: appleEasing }}
-              className="text-lg font-medium text-neutral-400 max-w-[340px] leading-relaxed"
+              className="text-lg font-medium text-neutral-400 max-w-[340px] leading-relaxed mx-auto"
             >
               Le coffre souverain conçu pour la croissance absolue et la protection totale de votre capital.
             </motion.p>
@@ -121,7 +121,7 @@ export default function WelcomePage() {
                 <item.icon size={26} className={item.color} />
               </div>
               
-              <div className="flex-1 space-y-1 relative z-10">
+              <div className="flex-1 space-y-1 relative z-10 text-left">
                 <h3 className="text-[13px] font-black uppercase tracking-widest text-neutral-900">{item.title}</h3>
                 <p className="text-[11px] font-medium text-neutral-400 leading-snug pr-4">{item.desc}</p>
               </div>
@@ -141,7 +141,7 @@ export default function WelcomePage() {
           className="relative h-44 w-full bg-white/60 backdrop-blur-xl rounded-[40px] border border-white shadow-sm overflow-hidden flex flex-col justify-between p-8 group"
         >
           <div className="flex justify-between items-start">
-             <div className="space-y-1">
+             <div className="space-y-1 text-left">
                 <p className="text-[8px] font-black uppercase tracking-[0.3em] text-neutral-300">Indice de Croissance</p>
                 <p className="text-2xl font-[1000] tracking-tighter text-neutral-900">+12.4%</p>
              </div>
