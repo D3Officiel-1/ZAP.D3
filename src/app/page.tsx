@@ -13,28 +13,26 @@ export default function EntryPage() {
   const [isFinished, setIsFinished] = useState(false);
 
   useEffect(() => {
-    // Timer de sécurité pour la redirection si l'animation 3D est terminée
     if (isFinished && !loading) {
       const timer = setTimeout(() => {
         router.replace(user ? '/home' : '/welcome');
-      }, 800);
+      }, 500);
       return () => clearTimeout(timer);
     }
   }, [isFinished, loading, user, router]);
 
   return (
-    <main className="fixed inset-0 z-[2000] bg-white overflow-hidden flex items-center justify-center">
-      <Suspense fallback={null}>
+    <main className="fixed inset-0 z-[2000] bg-white overflow-hidden">
+      <Suspense fallback={<div className="w-full h-full bg-white" />}>
         <SplashCanvas onComplete={() => setIsFinished(true)} />
       </Suspense>
 
-      {/* Overlay de fondu final */}
       <AnimatePresence>
         {isFinished && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, ease: "easeInOut" }}
+            transition={{ duration: 0.6 }}
             className="absolute inset-0 bg-white pointer-events-none z-[2001]"
           />
         )}
