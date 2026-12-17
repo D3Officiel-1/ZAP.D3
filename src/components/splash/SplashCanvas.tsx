@@ -25,21 +25,28 @@ export function SplashCanvas({ stage }: SplashCanvasProps) {
   }), []);
 
   return (
-    <div className="absolute inset-0 z-0 bg-white">
+    <div className="absolute inset-0 z-0 bg-[#070809]">
       <Canvas
         {...canvasConfig}
-        camera={{ position: [0, 0, 10], fov: 45 }}
+        camera={{ position: [0, 0, 15], fov: 45 }}
       >
         <Suspense fallback={null}>
-          <color attach="background" args={['#ffffff']} />
-          <ambientLight intensity={0.8} />
-          <pointLight position={[10, 10, 10]} intensity={1.5} color="#FF9500" />
+          {/* Environnement Dark Premium */}
+          <color attach="background" args={['#070809']} />
+          
+          <ambientLight intensity={0.2} />
+          
+          {/* Lumières Volumétriques Cinématiques */}
+          <pointLight position={[10, 10, 10]} intensity={2} color="#FF9500" />
+          <pointLight position={[-10, -10, -10]} intensity={1} color="#5856D6" />
+          
           <spotLight 
-            position={[0, 5, 10]} 
-            angle={0.3} 
+            position={[0, 15, 5]} 
+            angle={0.2} 
             penumbra={1} 
-            intensity={2} 
+            intensity={4} 
             castShadow 
+            color="#FFD700"
           />
           
           <CinematicCamera stage={stage} />
@@ -53,8 +60,8 @@ export function SplashCanvas({ stage }: SplashCanvasProps) {
         </Suspense>
       </Canvas>
       
-      {/* Overlay doux pour la lisibilité typographique */}
-      <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-white/40 pointer-events-none" />
+      {/* Vignetage radial pour le focus central */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(7,8,9,0.8)_80%,#070809_100%)] pointer-events-none" />
     </div>
   );
 }
