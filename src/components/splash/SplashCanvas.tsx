@@ -1,28 +1,32 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Scene } from './Scene';
 
 /**
- * Conteneur du Splash Screen cinématique D3 ÉPARGNE.
- * Fond bleu nuit #050B18.
+ * Conteneur du Splash Screen D3 ÉPARGNE.
+ * Utilise un rendu haute performance optimisé.
  */
 export function SplashCanvas({ onComplete }: { onComplete: () => void }) {
   return (
     <div className="w-full h-full relative bg-[#050B18] flex items-center justify-center overflow-hidden">
       <Canvas
         gl={{ 
-          antialias: true,
+          antialias: true, 
           alpha: true,
-          powerPreference: "high-performance",
+          powerPreference: "high-performance"
         }}
-        dpr={[1, 2]} // Optimisation mobile : pas de 3x
-        camera={{ position: [0, 0, 5], fov: 38 }}
+        camera={{ position: [0, 0, 5], fov: 45 }}
+        dpr={[1, 2]}
       >
-        <color attach="background" args={['#050B18']} />
-        <Scene onComplete={onComplete} />
+        <Suspense fallback={null}>
+          <Scene onComplete={onComplete} />
+        </Suspense>
       </Canvas>
+      
+      {/* Overlay de secours pour s'assurer que le fond est toujours correct */}
+      <div className="absolute inset-0 bg-[#050B18] -z-10" />
     </div>
   );
 }
