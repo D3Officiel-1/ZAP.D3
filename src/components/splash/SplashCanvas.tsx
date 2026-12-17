@@ -14,31 +14,38 @@ export function SplashCanvas({ onComplete }: SplashCanvasProps) {
   return (
     <div className="w-full h-full relative bg-white">
       <Canvas
-        camera={{ position: [0, 0, 12], fov: 35 }}
-        dpr={[1, 2]}
+        camera={{ position: [0, 0, 10], fov: 40 }}
+        dpr={[1, 2]} // Optimisé pour Retina/iPhone
         gl={{ 
           antialias: true,
           alpha: true,
-          powerPreference: "high-performance"
+          powerPreference: "high-performance",
+          stencil: false,
+          depth: true
         }}
       >
         <color attach="background" args={['#ffffff']} />
         
         <Suspense fallback={null}>
           <Scene onComplete={onComplete} />
-          {/* Preset stable pour garantir les reflets sur mobile */}
-          <Environment preset="apartment" />
           
-          <ambientLight intensity={0.8} />
-          <spotLight position={[8, 12, 8]} angle={0.25} penumbra={1} intensity={1.5} />
-          <pointLight position={[-8, -8, -8]} intensity={1} color="#FF9500" />
+          {/* Éclairage Studio Premium */}
+          <Environment preset="studio" />
+          
+          <ambientLight intensity={0.6} />
+          <spotLight 
+            position={[10, 10, 10]} 
+            angle={0.15} 
+            penumbra={1} 
+            intensity={2} 
+            color="#FFD700"
+          />
+          <pointLight position={[-10, -10, -10]} intensity={1} color="#ffffff" />
         </Suspense>
       </Canvas>
       
-      {/* Indicateur de chargement discret au cas où WebGL tarde à s'initialiser */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
-        <div className="w-10 h-10 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
-      </div>
+      {/* Background overlay subtile */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/5 to-white/20 pointer-events-none" />
     </div>
   );
 }
