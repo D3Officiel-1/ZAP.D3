@@ -6,11 +6,12 @@ import * as THREE from 'three';
 import { Text, MeshTransmissionMaterial, Float } from '@react-three/drei';
 
 /**
- * Scène Splash Screen Cinématique Complète
+ * Scène Splash Screen Cinématique AAA - D3 ÉPARGNE
  * Scène 1 (0-0.8s) : L'Éveil
- * Scène 2 (0.8-1.8s) : La formation du symbole
- * Scène 3 (1.8-3.0s) : L'énergie financière
- * Scène 4 (3.0-4.0s) : Révélation de la marque (Branding)
+ * Scène 2 (0.8-1.8s) : Formation du symbole cristallin
+ * Scène 3 (1.8-3.0s) : Énergie financière (Orbitale)
+ * Scène 4 (3.0-4.0s) : Révélation Branding
+ * Scène 5 (4.0-5.0s) : Signature Finale & Onde de Transition
  */
 export function Scene({ onComplete }: { onComplete: () => void }) {
   const particlesRef = useRef<THREE.Points>(null!);
@@ -18,19 +19,21 @@ export function Scene({ onComplete }: { onComplete: () => void }) {
   const lightSweepRef = useRef<THREE.Mesh>(null!);
   const reflectionLightRef = useRef<THREE.SpotLight>(null!);
   
-  // Refs Scène 3
+  // Scène 3 & 4 Refs
   const ringRef = useRef<THREE.Mesh>(null!);
   const pulseRef = useRef<THREE.Mesh>(null!);
   const orbitGroupRef = useRef<THREE.Group>(null!);
-
-  // Refs Scène 4 (Branding)
   const brandingGroupRef = useRef<THREE.Group>(null!);
   const brandTextRef = useRef<any>(null!);
   const sloganTextRef = useRef<any>(null!);
 
+  // Scène 5 Refs (Signature Finale)
+  const finalWaveRef = useRef<THREE.Mesh>(null!);
+  const finalGlowRef = useRef<THREE.PointLight>(null!);
+
   const hasCompleted = useRef(false);
 
-  // Configuration des particules initiales (Scène 1)
+  // Particules Scène 1
   const count = 1000;
   const particles = useMemo(() => {
     const pos = new Float32Array(count * 3);
@@ -45,8 +48,8 @@ export function Scene({ onComplete }: { onComplete: () => void }) {
     return pos;
   }, []);
 
-  // Configuration des particules orbitales (Scène 3)
-  const orbitCount = 50;
+  // Particules Scène 3
+  const orbitCount = 60;
   const orbitParticles = useMemo(() => {
     const pos = new Float32Array(orbitCount * 3);
     for (let i = 0; i < orbitCount; i++) {
@@ -61,11 +64,11 @@ export function Scene({ onComplete }: { onComplete: () => void }) {
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
 
-    // --- SCÈNE 1 & 2: CONVERGENCE DES PARTICULES ---
+    // --- SCÈNE 1 & 2: CONVERGENCE & LOGO ---
     if (particlesRef.current) {
       const positions = particlesRef.current.geometry.attributes.position.array as Float32Array;
       const material = particlesRef.current.material as THREE.PointsMaterial;
-      const convergenceSpeed = t < 0.8 ? 0.97 : 0.94;
+      const convergenceSpeed = t < 0.8 ? 0.96 : 0.92;
       
       for (let i = 0; i < count; i++) {
         const i3 = i * 3;
@@ -74,102 +77,78 @@ export function Scene({ onComplete }: { onComplete: () => void }) {
         positions[i3 + 2] *= convergenceSpeed;
       }
       particlesRef.current.geometry.attributes.position.needsUpdate = true;
-      if (t > 0.8) material.opacity = Math.max(0, 0.8 - (t - 0.8) * 1.5);
+      if (t > 0.8) material.opacity = Math.max(0, 0.8 - (t - 0.8) * 2);
     }
 
-    // --- SCÈNE 1: BALAYAGE LUMINEUX ---
-    if (lightSweepRef.current && t < 1.0) {
-      lightSweepRef.current.position.x = -10 + t * 20;
-      const sweepMaterial = lightSweepRef.current.material as THREE.MeshBasicMaterial;
-      sweepMaterial.opacity = Math.max(0, 0.3 - (t - 0.5));
-    }
-
-    // --- SCÈNE 2: MATÉRIALISATION DU LOGO ---
-    if (t >= 0.8) {
-      if (logoGroupRef.current) {
-        logoGroupRef.current.visible = true;
-        const progress = Math.min(1, (t - 0.8) / 1.0);
-        
-        // Stabilisation progressive (Scène 4)
-        if (t >= 3.0) {
-          logoGroupRef.current.scale.setScalar(1.0);
-          logoGroupRef.current.rotation.y = THREE.MathUtils.lerp(logoGroupRef.current.rotation.y, 0, 0.1);
-          logoGroupRef.current.position.y = THREE.MathUtils.lerp(logoGroupRef.current.position.y, 0.4, 0.05);
-        } else {
-          logoGroupRef.current.scale.setScalar(0.9 + progress * 0.1);
-          logoGroupRef.current.rotation.y = Math.sin(t * 0.8) * 0.15;
-        }
-      }
-
-      if (reflectionLightRef.current && t <= 1.8) {
-        reflectionLightRef.current.intensity = 5 * Math.sin((t - 0.8) * Math.PI);
-        reflectionLightRef.current.position.x = -5 + (t - 0.8) * 10;
+    if (t >= 0.8 && logoGroupRef.current) {
+      logoGroupRef.current.visible = true;
+      const progress = Math.min(1, (t - 0.8) / 1.0);
+      
+      if (t < 3.0) {
+        logoGroupRef.current.scale.setScalar(0.85 + progress * 0.15);
+        logoGroupRef.current.rotation.y = Math.sin(t * 0.5) * 0.2;
+      } else if (t < 4.0) {
+        logoGroupRef.current.position.y = THREE.MathUtils.lerp(logoGroupRef.current.position.y, 0.5, 0.05);
+        logoGroupRef.current.rotation.y = THREE.MathUtils.lerp(logoGroupRef.current.rotation.y, 0, 0.1);
+      } else {
+        // SCÈNE 5: Impulsion et fondu final
+        const finalT = Math.min(1, (t - 4.0) / 1.0);
+        const pulse = 1 + Math.sin(finalT * Math.PI) * 0.1;
+        logoGroupRef.current.scale.setScalar(pulse * (1 - finalT));
+        if (finalGlowRef.current) finalGlowRef.current.intensity = Math.sin(finalT * Math.PI) * 15;
       }
     }
 
-    // --- SCÈNE 3: ÉNERGIE FINANCIÈRE (1.8s - 3.0s) ---
-    if (t >= 1.8) {
-      // Anneau lumineux orbital
+    // --- SCÈNE 3: ÉNERGIE ORBITALE ---
+    if (t >= 1.8 && t < 4.0) {
       if (ringRef.current) {
-        if (t < 3.0) {
-          ringRef.current.visible = true;
-          const ringT = t - 1.8;
-          const rotSpeed = Math.max(0.01, 0.15 - ringT * 0.05);
-          ringRef.current.rotation.z += rotSpeed;
-          const ringMat = ringRef.current.material as THREE.MeshBasicMaterial;
-          ringMat.opacity = Math.min(0.8, ringT * 1.5);
-        } else {
-          // Disparition progressive de l'anneau (Scène 4)
-          const fadeOut = Math.max(0, 1 - (t - 3.0) * 2);
-          (ringRef.current.material as THREE.MeshBasicMaterial).opacity = fadeOut * 0.8;
-          if (fadeOut === 0) ringRef.current.visible = false;
-        }
+        ringRef.current.visible = true;
+        ringRef.current.rotation.z += 0.05;
+        (ringRef.current.material as THREE.MeshBasicMaterial).opacity = Math.min(0.6, (t - 1.8) * 2);
       }
-
-      // Particules en orbite
       if (orbitGroupRef.current) {
         orbitGroupRef.current.visible = true;
-        orbitGroupRef.current.rotation.z += 0.015;
-        const orbitMat = (orbitGroupRef.current.children[0] as THREE.Points).material as THREE.PointsMaterial;
-        if (t < 3.0) {
-          orbitMat.opacity = Math.min(0.6, (t - 1.8) * 1.2);
-        } else {
-          orbitMat.opacity = Math.max(0, 0.6 - (t - 3.0) * 1.5);
-        }
+        orbitGroupRef.current.rotation.z += 0.02;
+        const mat = (orbitGroupRef.current.children[0] as THREE.Points).material as THREE.PointsMaterial;
+        mat.opacity = Math.min(0.6, (t - 1.8) * 1.5);
       }
-
-      // Impulsion lumineuse centrale (Pulse)
-      if (pulseRef.current && t >= 2.2 && t <= 2.8) {
-        pulseRef.current.visible = true;
-        const pulseT = (t - 2.2) / 0.6;
-        pulseRef.current.scale.setScalar(pulseT * 5);
-        const pulseMat = pulseRef.current.material as THREE.MeshBasicMaterial;
-        pulseMat.opacity = (1 - pulseT) * 0.4;
-      } else if (pulseRef.current) {
-        pulseRef.current.visible = false;
+    } else {
+      if (ringRef.current) (ringRef.current.material as THREE.MeshBasicMaterial).opacity *= 0.8;
+      if (orbitGroupRef.current) {
+         const mat = (orbitGroupRef.current.children[0] as THREE.Points).material as THREE.PointsMaterial;
+         mat.opacity *= 0.8;
       }
     }
 
-    // --- SCÈNE 4: RÉVÉLATION DE LA MARQUE (3.0s - 4.5s) ---
+    // --- SCÈNE 4: BRANDING ---
     if (t >= 3.0) {
       if (brandingGroupRef.current) {
         brandingGroupRef.current.visible = true;
-        const brandingT = Math.min(1, (t - 3.0) / 1.0);
+        const brandT = Math.min(1, (t - 3.0) / 1.0);
         
-        // Mouvement vertical et opacité
-        brandingGroupRef.current.position.y = -0.5 + brandingT * 0.3;
-        
-        if (brandTextRef.current) brandTextRef.current.fillOpacity = brandingT;
-        if (sloganTextRef.current) sloganTextRef.current.fillOpacity = brandingT * 0.6;
-
-        // Reflet sur les lettres
-        if (reflectionLightRef.current) {
-          reflectionLightRef.current.visible = true;
-          reflectionLightRef.current.intensity = 2;
-          reflectionLightRef.current.position.x = -8 + (t - 3.0) * 16;
-          reflectionLightRef.current.position.y = -0.2;
+        if (t < 4.0) {
+          brandingGroupRef.current.position.y = -0.6 + brandT * 0.2;
+          if (brandTextRef.current) brandTextRef.current.fillOpacity = brandT;
+          if (sloganTextRef.current) sloganTextRef.current.fillOpacity = brandT * 0.7;
+        } else {
+          // SCÈNE 5: Fondu branding
+          const finalT = Math.min(1, (t - 4.0) / 1.0);
+          if (brandTextRef.current) brandTextRef.current.fillOpacity = 1 - finalT;
+          if (sloganTextRef.current) sloganTextRef.current.fillOpacity = (1 - finalT) * 0.7;
         }
       }
+    }
+
+    // --- SCÈNE 5: ONDE CIRCULAIRE FINALE ---
+    if (t >= 4.0 && finalWaveRef.current) {
+      finalWaveRef.current.visible = true;
+      const waveT = (t - 4.0) / 1.0;
+      finalWaveRef.current.scale.setScalar(1 + waveT * 12);
+      const waveMat = finalWaveRef.current.material as THREE.MeshBasicMaterial;
+      waveMat.opacity = (1 - waveT) * 0.4;
+      
+      // Éclaircissement du fond
+      state.scene.background = new THREE.Color('#050B18').lerp(new THREE.Color('#0A1528'), waveT * 0.5);
     }
 
     // --- FINALISATION ---
@@ -181,16 +160,16 @@ export function Scene({ onComplete }: { onComplete: () => void }) {
 
   return (
     <>
-      <ambientLight intensity={0.4} color="#4488ff" />
-      <pointLight position={[0, 0, 5]} intensity={0.8} color="#00ffff" />
+      <ambientLight intensity={0.5} />
+      <pointLight position={[0, 2, 5]} intensity={1.5} color="#44ccff" />
+      <pointLight ref={finalGlowRef} position={[0, 0.5, 1]} intensity={0} color="#00ffff" />
       
-      {/* Reflet Mobile Scène 2 & 4 */}
       <spotLight
         ref={reflectionLightRef}
         position={[-5, 2, 2]}
         angle={0.4}
         penumbra={1}
-        intensity={0}
+        intensity={2}
         color="#ffffff"
       />
 
@@ -199,55 +178,53 @@ export function Scene({ onComplete }: { onComplete: () => void }) {
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" count={count} array={particles} itemSize={3} />
         </bufferGeometry>
-        <pointsMaterial size={0.035} color="#44ccff" transparent opacity={0.8} blending={THREE.AdditiveBlending} sizeAttenuation />
+        <pointsMaterial size={0.03} color="#44ccff" transparent opacity={0.8} blending={THREE.AdditiveBlending} />
       </points>
 
       {/* Logo Cristal D3 */}
-      <group ref={logoGroupRef} visible={false}>
-        <Float speed={1.5} rotationIntensity={0.2} floatIntensity={0.5}>
+      <group ref={logoGroupRef} visible={false} position={[0, 0, 0]}>
+        <Float speed={2} rotationIntensity={0.1} floatIntensity={0.4}>
           <Text
-            fontSize={1.4}
+            fontSize={1.2}
             font="https://fonts.gstatic.com/s/unbounded/v8/Y4NoZjon9pS733_X8-mZ23mP.woff"
             anchorX="center"
             anchorY="middle"
-            letterSpacing={-0.05}
           >
             D3
             <MeshTransmissionMaterial
               backside
-              samples={10}
-              thickness={0.6}
+              samples={8}
+              thickness={0.5}
               roughness={0.1}
               transmission={1}
-              ior={1.25}
-              chromaticAberration={0.04}
-              anisotropy={0.1}
+              ior={1.2}
+              chromaticAberration={0.05}
               color="#44ccff"
             />
           </Text>
         </Float>
       </group>
 
-      {/* Scène 4: Branding (Nom + Slogan) */}
-      <group ref={brandingGroupRef} visible={false} position={[0, -0.5, 0]}>
+      {/* Branding */}
+      <group ref={brandingGroupRef} visible={false} position={[0, -0.6, 0]}>
         <Text
           ref={brandTextRef}
-          fontSize={0.45}
+          fontSize={0.4}
           font="https://fonts.gstatic.com/s/unbounded/v8/Y4NoZjon9pS733_X8-mZ23mP.woff"
           anchorX="center"
-          position={[0, -0.8, 0]}
+          position={[0, -0.7, 0]}
           letterSpacing={0.1}
           fillOpacity={0}
         >
           ÉPARGNE
-          <meshStandardMaterial color="#ffffff" metalness={0.8} roughness={0.2} />
+          <meshStandardMaterial color="#ffffff" metalness={0.9} roughness={0.1} />
         </Text>
         <Text
           ref={sloganTextRef}
-          fontSize={0.12}
+          fontSize={0.11}
           font="https://fonts.gstatic.com/s/manrope/v15/xn7_cKi9G9F_A9P_YVXS.woff"
           anchorX="center"
-          position={[0, -1.1, 0]}
+          position={[0, -1.0, 0]}
           letterSpacing={0.4}
           fillOpacity={0}
         >
@@ -256,32 +233,31 @@ export function Scene({ onComplete }: { onComplete: () => void }) {
         </Text>
       </group>
 
-      {/* Scène 3: Anneau orbital */}
-      <mesh ref={ringRef} visible={false} position={[0, 0.4, 0.1]} rotation={[Math.PI / 2.5, 0, 0]}>
-        <ringGeometry args={[1.5, 1.55, 64]} />
-        <meshBasicMaterial color="#00ffff" transparent opacity={0} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
+      {/* Éléments Scène 3 (Orbit) */}
+      <mesh ref={ringRef} visible={false} position={[0, 0, 0]} rotation={[Math.PI / 2.2, 0, 0]}>
+        <ringGeometry args={[1.5, 1.54, 64]} />
+        <meshBasicMaterial color="#00ffff" transparent opacity={0} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Scène 3: Particules en orbite */}
-      <group ref={orbitGroupRef} visible={false} position={[0, 0.4, 0]}>
+      <group ref={orbitGroupRef} visible={false}>
         <points>
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" count={orbitCount} array={orbitParticles} itemSize={3} />
           </bufferGeometry>
-          <pointsMaterial size={0.05} color="#00ffff" transparent opacity={0} blending={THREE.AdditiveBlending} />
+          <pointsMaterial size={0.04} color="#00ffff" transparent opacity={0} blending={THREE.AdditiveBlending} />
         </points>
       </group>
 
-      {/* Scène 3: Impulsion centrale */}
-      <mesh ref={pulseRef} visible={false} position={[0, 0.4, 0]}>
-        <ringGeometry args={[0, 1, 64]} />
-        <meshBasicMaterial color="#44ccff" transparent opacity={0} blending={THREE.AdditiveBlending} />
+      {/* Onde Finale Scène 5 */}
+      <mesh ref={finalWaveRef} visible={false} position={[0, 0.3, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.1, 0.15, 128]} />
+        <meshBasicMaterial color="#44ccff" transparent opacity={0} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
       </mesh>
 
-      {/* Scène 1: Balayage lumineux */}
-      <mesh ref={lightSweepRef} rotation={[0, 0, Math.PI / 2]} position={[0, 0, 1]}>
-        <planeGeometry args={[15, 0.2]} />
-        <meshBasicMaterial color="#2266ff" transparent opacity={0} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} />
+      {/* Lueur d'éveil Scène 1 */}
+      <mesh ref={lightSweepRef} rotation={[0, 0, Math.PI / 2]} position={[0, 0, 0.5]}>
+        <planeGeometry args={[10, 0.1]} />
+        <meshBasicMaterial color="#2266ff" transparent opacity={0.1} blending={THREE.AdditiveBlending} />
       </mesh>
     </>
   );

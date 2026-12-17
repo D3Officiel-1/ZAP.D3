@@ -7,8 +7,8 @@ import { SplashCanvas } from '@/components/splash/SplashCanvas';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /**
- * Page d'entrée de l'application gérant le nouveau Splash Screen AAA.
- * Séquence complète des Scènes 1 à 4.
+ * Page d'entrée de l'application gérant le Splash Screen AAA.
+ * Gère la séquence complète (1 à 5) et la transition vers l'app.
  */
 export default function EntryPage() {
   const router = useRouter();
@@ -23,7 +23,7 @@ export default function EntryPage() {
       // Transition finale vers l'app
       const timer = setTimeout(() => {
         router.replace(user ? '/home' : '/welcome');
-      }, 800);
+      }, 500); // Délai court pour laisser l'onde de choc se terminer
       return () => {
         clearTimeout(timer);
         document.body.style.overflow = 'auto';
@@ -32,7 +32,7 @@ export default function EntryPage() {
   }, [isFinished, loading, user, router]);
 
   return (
-    <main className="fixed inset-0 z-[2000] bg-black overflow-hidden touch-none select-none">
+    <main className="fixed inset-0 z-[2000] bg-[#050B18] overflow-hidden touch-none select-none">
       <AnimatePresence mode="wait">
         {!isFinished ? (
           <motion.div
@@ -40,7 +40,7 @@ export default function EntryPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1.2, ease: "easeInOut" }}
+            transition={{ duration: 0.8, ease: "easeInOut" }}
             className="absolute inset-0"
           >
             <SplashCanvas onComplete={() => setIsFinished(true)} />
@@ -50,7 +50,8 @@ export default function EntryPage() {
             key="transition-out"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="absolute inset-0 bg-[#050B18] z-[2001] pointer-events-none"
+            className="absolute inset-0 bg-white z-[2001] pointer-events-none"
+            transition={{ duration: 0.8, ease: "easeOut" }}
           />
         )}
       </AnimatePresence>
