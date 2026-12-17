@@ -15,7 +15,7 @@ export function SplashCanvas({ onComplete }: SplashCanvasProps) {
     <div className="w-full h-full relative bg-white">
       <Canvas
         camera={{ position: [0, 0, 12], fov: 35 }}
-        dpr={[1, 1.5]} // Limite le DPR pour soulager les processeurs mobiles
+        dpr={[1, 2]}
         gl={{ 
           antialias: true,
           alpha: true,
@@ -35,9 +35,9 @@ export function SplashCanvas({ onComplete }: SplashCanvasProps) {
         </Suspense>
       </Canvas>
       
-      {/* Indicateur de chargement très léger en cas de latence WebGL */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="w-12 h-12 border-2 border-primary/10 border-t-primary rounded-full animate-spin opacity-0 group-data-[loading=true]:opacity-100 transition-opacity" />
+      {/* Indicateur de chargement discret au cas où WebGL tarde à s'initialiser */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+        <div className="w-10 h-10 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
       </div>
     </div>
   );

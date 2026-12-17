@@ -27,6 +27,14 @@ export default function EntryPage() {
     }
   }, [isFinished, loading, user, router]);
 
+  // Sécurité : Si après 6 secondes rien ne se passe, on force la redirection
+  useEffect(() => {
+    const safetyTimer = setTimeout(() => {
+      if (!isFinished) setIsFinished(true);
+    }, 6000);
+    return () => clearTimeout(safetyTimer);
+  }, [isFinished]);
+
   return (
     <main className="fixed inset-0 z-[2000] bg-white overflow-hidden touch-none">
       <Suspense fallback={<div className="w-full h-full bg-white" />}>
@@ -38,7 +46,7 @@ export default function EntryPage() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, ease: "easeInOut" }}
+            transition={{ duration: 0.6, ease: "easeInOut" }}
             className="absolute inset-0 bg-white pointer-events-none z-[2001]"
           />
         )}
