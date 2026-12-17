@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -15,45 +16,45 @@ export default function Page() {
 
   useEffect(() => {
     const sequence = async () => {
-      // 1. Écran blanc pur initial
-      await new Promise(r => setTimeout(r, 600));
+      // 1. Écran blanc pur absolu
+      await new Promise(r => setTimeout(r, 800));
       setStatus('drawing');
       
-      // 2. Durée du dessin ligne par ligne
+      // 2. Temps du tracé expert
       await new Promise(r => setTimeout(r, 2200));
       setStatus('pause');
       
-      // 3. Pause marquée
-      await new Promise(r => setTimeout(r, 800));
+      // 3. Pause contemplative
+      await new Promise(r => setTimeout(r, 1000));
       setStatus('morph');
       
       // 4. Métamorphose vers D3
-      await new Promise(r => setTimeout(r, 800));
+      await new Promise(r => setTimeout(r, 1000));
       setStatus('text');
       
-      // 5. Redirection une fois Firebase prêt
+      // 5. Finalisation et redirection
       if (!loading) {
-        await new Promise(r => setTimeout(r, 1500));
+        await new Promise(r => setTimeout(r, 1800));
         setStatus('exit');
         setTimeout(() => {
           router.replace(user ? '/home' : '/welcome');
-        }, 800);
+        }, 1000);
       }
     };
 
     sequence();
   }, [loading, user, router]);
 
-  const textVariants = {
-    hidden: { opacity: 0, x: -15, filter: 'blur(8px)' },
+  const charVariants = {
+    hidden: { opacity: 0, y: 10, filter: 'blur(10px)' },
     visible: (i: number) => ({
       opacity: 1,
-      x: 0,
+      y: 0,
       filter: 'blur(0px)',
       transition: {
         delay: i * 0.08,
         duration: 0.8,
-        ease: [0.22, 1, 0.36, 1]
+        ease: [0.215, 0.61, 0.355, 1]
       }
     })
   };
@@ -63,91 +64,93 @@ export default function Page() {
       <AnimatePresence mode="wait">
         {status !== 'exit' && (
           <motion.div
-            key="content-wrapper"
+            key="master-wrapper"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex flex-col items-center justify-center"
+            exit={{ opacity: 0, transition: { duration: 0.8 } }}
+            className="flex flex-col items-center justify-center w-full h-full"
           >
             <div className="relative flex items-center justify-center">
               
-              {/* PHASE 1 & 2: DESSIN DU LOGO */}
+              {/* PHASES 1 & 2 : LE TRACÉ SOUVERAIN */}
               <AnimatePresence>
                 {(status === 'drawing' || status === 'pause') && (
                   <motion.div
-                    key="drawing-logo"
+                    key="sketch-phase"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ 
-                      scale: 0.8, 
+                      scale: 0.7, 
                       opacity: 0, 
-                      filter: 'blur(20px)',
-                      transition: { duration: 0.6, ease: "easeInOut" }
+                      filter: 'blur(30px)',
+                      transition: { duration: 0.9, ease: [0.4, 0, 0.2, 1] }
                     }}
                   >
-                    <Logo size={120} status={status === 'drawing' ? 'drawing' : 'visible'} />
+                    <Logo size={140} status={status === 'drawing' ? 'drawing' : 'visible'} />
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              {/* PHASE 3 & 4: MÉTAMORPHOSE ET TEXTE */}
+              {/* PHASES 3 & 4 : LA MÉTAMORPHOSE ET L'IDENTITÉ */}
               {(status === 'morph' || status === 'text') && (
                 <motion.div 
-                  className="flex items-center"
+                  className="flex items-center justify-center"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                 >
-                  {/* Le D Souverain émergeant de la métamorphose */}
-                  <motion.span
-                    initial={{ scale: 0.5, opacity: 0, filter: 'blur(15px)' }}
+                  {/* Le D3 central émergeant du néant */}
+                  <motion.div
+                    initial={{ scale: 0.4, opacity: 0, filter: 'blur(20px)' }}
                     animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }}
-                    transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                    className="text-7xl font-[1000] tracking-tighter text-neutral-900"
+                    transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex items-baseline"
                   >
-                    D<span className="text-primary">3</span>
-                  </motion.span>
+                    <span className="text-8xl font-[1000] tracking-tighter text-neutral-900 leading-none">
+                      D<span className="text-primary">3</span>
+                    </span>
 
-                  {/* Apparition du texte ÉPARGNE */}
-                  <AnimatePresence>
-                    {status === 'text' && (
-                      <motion.div className="flex ml-5">
-                        {["É", "P", "A", "R", "G", "N", "E"].map((char, i) => (
+                    {/* Déploiement du texte ÉPARGNE */}
+                    <AnimatePresence>
+                      {status === 'text' && (
+                        <motion.div className="flex ml-6 overflow-hidden">
+                          {["É", "P", "A", "R", "G", "N", "E"].map((char, i) => (
+                            <motion.span
+                              key={i}
+                              custom={i}
+                              variants={charVariants}
+                              initial="hidden"
+                              animate="visible"
+                              className="text-5xl font-[1000] tracking-tighter text-neutral-900"
+                            >
+                              {char}
+                            </motion.span>
+                          ))}
                           <motion.span
-                            key={i}
-                            custom={i}
-                            variants={textVariants}
-                            initial="hidden"
-                            animate="visible"
-                            className="text-4xl font-[1000] tracking-tighter text-neutral-900"
+                            initial={{ opacity: 0, scale: 0 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ delay: 1.2, duration: 0.5 }}
+                            className="ml-1 text-primary text-5xl font-black"
                           >
-                            {char}
+                            .
                           </motion.span>
-                        ))}
-                        <motion.span
-                          initial={{ opacity: 0, scale: 0 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: 1.2 }}
-                          className="ml-1 text-primary text-4xl font-black"
-                        >
-                          .
-                        </motion.span>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
                 </motion.div>
               )}
             </div>
 
-            {/* Slogan final discret */}
+            {/* Slogan de bas de page ultra-discret */}
             <AnimatePresence>
               {status === 'text' && (
                 <motion.div
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 0.25, y: 0 }}
-                  transition={{ delay: 1.4, duration: 1 }}
-                  className="absolute bottom-16 text-center"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 0.3, y: 0 }}
+                  transition={{ delay: 1.5, duration: 1.2 }}
+                  className="absolute bottom-12 text-center"
                 >
-                  <p className="text-[9px] font-black uppercase tracking-[0.6em] text-neutral-900">
-                    Sovereign Wealth Core
+                  <p className="text-[10px] font-black uppercase tracking-[0.8em] text-neutral-900">
+                    SOVEREIGN WEALTH
                   </p>
                 </motion.div>
               )}

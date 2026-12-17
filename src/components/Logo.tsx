@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -11,21 +12,25 @@ interface LogoProps {
 }
 
 export function Logo({ className, size = 80, status = 'visible' }: LogoProps) {
-  // Variantes pour le dessin au trait ultra-fluide
+  // Variantes pour le dessin au trait ultra-fluide et stylisé
   const draw = {
     hidden: { pathLength: 0, opacity: 0 },
     drawing: (i: number) => ({
       pathLength: 1,
       opacity: 1,
       transition: {
-        pathLength: { delay: i * 0.25, type: "spring", duration: 1.8, bounce: 0 },
-        opacity: { delay: i * 0.25, duration: 0.3 }
+        pathLength: { 
+          delay: i * 0.3, 
+          duration: 1.5, 
+          ease: [0.43, 0.13, 0.23, 0.96] 
+        },
+        opacity: { delay: i * 0.3, duration: 0.4 }
       }
     }),
     visible: { 
       pathLength: 1, 
       opacity: 1,
-      transition: { duration: 0.5 }
+      transition: { duration: 0.8 }
     }
   };
 
@@ -53,7 +58,7 @@ export function Logo({ className, size = 80, status = 'visible' }: LogoProps) {
         <motion.rect
           x="35" y="25" width="40" height="20" rx="2"
           stroke="currentColor"
-          strokeWidth="1.5"
+          strokeWidth="1.2"
           className="text-neutral-200"
           variants={draw}
           custom={0}
@@ -62,7 +67,7 @@ export function Logo({ className, size = 80, status = 'visible' }: LogoProps) {
 
         {/* Corps du portefeuille (Trait 2) */}
         <motion.rect
-          x="20" y="40" width="60" height="45" rx="8"
+          x="20" y="40" width="60" height="45" rx="10"
           stroke="url(#logoGradient)"
           strokeWidth="2.5"
           variants={draw}
@@ -80,10 +85,10 @@ export function Logo({ className, size = 80, status = 'visible' }: LogoProps) {
 
         {/* Bouton de fermeture (Trait 4) */}
         <motion.circle
-          cx="70" cy="51.5" r="4"
+          cx="70" cy="51.5" r="3.5"
           stroke="currentColor"
           strokeWidth="1.5"
-          className="text-amber-400"
+          className="text-primary"
           variants={draw}
           custom={3}
         />
