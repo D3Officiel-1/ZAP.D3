@@ -1,10 +1,8 @@
-
 'use client';
 
-import React, { Suspense } from 'react';
+import React from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Scene } from './Scene';
-import { Environment } from '@react-three/drei';
 
 interface SplashCanvasProps {
   onComplete: () => void;
@@ -12,40 +10,29 @@ interface SplashCanvasProps {
 
 export function SplashCanvas({ onComplete }: SplashCanvasProps) {
   return (
-    <div className="w-full h-full relative bg-white">
+    <div className="w-full h-full relative bg-white flex items-center justify-center">
+      {/* On n'utilise plus Suspense ici pour garantir l'affichage immédiat du Canvas */}
       <Canvas
-        camera={{ position: [0, 0, 10], fov: 40 }}
-        dpr={[1, 2]} // Optimisé pour Retina/iPhone
         gl={{ 
           antialias: true,
           alpha: true,
-          powerPreference: "high-performance",
-          stencil: false,
-          depth: true
+          powerPreference: "high-performance"
         }}
+        dpr={[1, 2]}
       >
         <color attach="background" args={['#ffffff']} />
-        
-        <Suspense fallback={null}>
-          <Scene onComplete={onComplete} />
-          
-          {/* Éclairage Studio Premium */}
-          <Environment preset="studio" />
-          
-          <ambientLight intensity={0.6} />
-          <spotLight 
-            position={[10, 10, 10]} 
-            angle={0.15} 
-            penumbra={1} 
-            intensity={2} 
-            color="#FFD700"
-          />
-          <pointLight position={[-10, -10, -10]} intensity={1} color="#ffffff" />
-        </Suspense>
+        <Scene onComplete={onComplete} />
       </Canvas>
       
-      {/* Background overlay subtile */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/5 to-white/20 pointer-events-none" />
+      {/* Overlay Texte 2D Fail-safe - Ne bloquera jamais le rendu */}
+      <div className="absolute inset-x-0 bottom-20 flex flex-col items-center pointer-events-none">
+        <h1 className="text-4xl font-[1000] tracking-[-0.05em] text-neutral-900 mb-2">
+          D3 ÉPARGNE<span className="text-primary">.</span>
+        </h1>
+        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-300">
+          Système Financier Souverain
+        </p>
+      </div>
     </div>
   );
 }
