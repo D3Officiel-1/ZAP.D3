@@ -1,19 +1,20 @@
+
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  LockKeyhole, 
   ArrowRight, 
   Mail, 
   Lock, 
   User as UserIcon,
   Loader2,
-  ShieldCheck
+  ShieldCheck,
+  Sparkles
 } from 'lucide-react';
 import { 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword,
+  EmailAuthProvider,
+  linkWithCredential,
   updateProfile 
 } from 'firebase/auth';
 import { auth } from '@/firebase/config';
@@ -22,40 +23,83 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/Logo';
+import { useUser } from '@/firebase/auth/use-user';
 
 export default function AuthPage() {
-  const [isLogin, setIsLogin] = useState(true);
+  const { user, loading: userLoading } = useUser();
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleAuth = async (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!userLoading && !user) {
+      router.replace('/welcome');
+    }
+    if (user?.displayName) {
+      setName(user.displayName);
+    }
+  }, [user, userLoading, router]);
+
+  const handleFinalizeProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) return;
+    
     setLoading(true);
 
     try {
-      if (isLogin) {
-        await signInWithEmailAndPassword(auth, email, password);
-        toast({ title: "Connexion réussie", description: "Bienvenue dans votre coffre." });
+      // Mettre à jour le profil (Nom)
+      await updateProfile(user, { displayName: name });
+
+      // Si l'utilisateur a rempli email/password, on lie le compte pour le sécuriser
+      if (email && password) {
+        const credential = EmailAuthProvider.credential(email, password);
+        await linkWithCredential(user, credential);
+        toast({ title: "Compte sécurisé", description: "Vos informations sont désormais liées à votre email." });
       } else {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        await updateProfile(userCredential.user, { displayName: name });
-        toast({ title: "Compte créé", description: "Votre espace sécurisé est prêt." });
+        toast({ title: "Profil mis à jour", description: "Bienvenue, " + name });
       }
+      
       router.push('/home');
     } catch (error: any) {
-      toast({ 
-        variant: 'destructive', 
-        title: "Erreur d'authentification", 
-        description: error.message 
-      });
+      // Si l'erreur est que l'email est déjà utilisé, on prévient l'utilisateur
+      if (error.code === 'auth/email-already-in-use') {
+        toast({ 
+          variant: 'destructive', 
+          title: "Email déjà utilisé", 
+          description: "Cet email est déjà associé à un autre compte." 
+        });
+      } else {
+        toast({ 
+          variant: 'destructive', 
+          title: "Erreur de configuration", 
+          description: error.message 
+        });
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  const skipSecurity = async () => {
+    if (!user || !name) {
+      toast({ variant: 'destructive', title: "Information manquante", description: "Veuillez entrer votre nom avant de continuer." });
+      return;
+    }
+    setLoading(true);
+    try {
+      await updateProfile(user, { displayName: name });
+      router.push('/home');
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: "Erreur", description: error.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (userLoading) return null;
 
   return (
     <div className="min-h-dvh w-full bg-white flex flex-col items-center justify-center p-6 text-neutral-900 font-sans overflow-hidden relative">
@@ -74,55 +118,55 @@ export default function AuthPage() {
               ELITE CORE<span className="text-primary">.</span>
             </h1>
             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-400">
-              Système de Protection Financière
+              Finalisation du Profil
             </p>
           </div>
         </header>
 
         <section className="bg-neutral-50/50 backdrop-blur-2xl rounded-[32px] p-8 border border-neutral-100 shadow-xl space-y-6">
-          <form onSubmit={handleAuth} className="space-y-4">
-            <AnimatePresence mode="wait">
-              {!isLogin && (
-                <motion.div 
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="relative"
-                >
-                  <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
-                  <Input 
-                    placeholder="Nom complet"
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                    required={!isLogin}
-                    className="pl-12 bg-white border-neutral-100 text-neutral-900 placeholder:text-neutral-400 rounded-2xl h-14"
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
+          <div className="flex items-center gap-2 px-3 py-2 bg-primary/10 rounded-2xl text-primary mb-2">
+            <Sparkles size={14} />
+            <span className="text-[10px] font-black uppercase tracking-widest">Session active initialisée</span>
+          </div>
 
+          <form onSubmit={handleFinalizeProfile} className="space-y-4">
             <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
               <Input 
-                type="email"
-                placeholder="Email professionnel"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
+                placeholder="Votre nom complet"
+                value={name}
+                onChange={e => setName(e.target.value)}
                 required
                 className="pl-12 bg-white border-neutral-100 text-neutral-900 placeholder:text-neutral-400 rounded-2xl h-14"
               />
             </div>
 
-            <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
-              <Input 
-                type="password"
-                placeholder="Mot de passe"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-                className="pl-12 bg-white border-neutral-100 text-neutral-900 placeholder:text-neutral-400 rounded-2xl h-14"
-              />
+            <div className="pt-4 space-y-4">
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-400 text-center px-4">
+                Optionnel : Sécurisez votre accès pour retrouver vos données
+              </p>
+              
+              <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+                <Input 
+                  type="email"
+                  placeholder="Email de récupération"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  className="pl-12 bg-white border-neutral-100 text-neutral-900 placeholder:text-neutral-400 rounded-2xl h-14"
+                />
+              </div>
+
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+                <Input 
+                  type="password"
+                  placeholder="Mot de passe"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  className="pl-12 bg-white border-neutral-100 text-neutral-900 placeholder:text-neutral-400 rounded-2xl h-14"
+                />
+              </div>
             </div>
 
             <Button 
@@ -132,27 +176,29 @@ export default function AuthPage() {
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (
                 <span className="flex items-center gap-2">
-                  {isLogin ? 'Accéder au Coffre' : 'Initialiser le Compte'}
+                  Sauvegarder & Entrer
                   <ArrowRight size={14} />
                 </span>
               )}
             </Button>
           </form>
 
-          <div className="pt-4 text-center">
-            <button 
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-[10px] font-black uppercase tracking-widest text-neutral-400 hover:text-neutral-900 transition-colors"
-            >
-              {isLogin ? "Pas encore de compte ? Créer" : "Déjà un compte ? Se connecter"}
-            </button>
-          </div>
+          {!email && (
+            <div className="pt-2 text-center">
+              <button 
+                onClick={skipSecurity}
+                className="text-[10px] font-black uppercase tracking-widest text-neutral-400 hover:text-neutral-900 transition-colors"
+              >
+                Passer la sécurité pour le moment
+              </button>
+            </div>
+          )}
         </section>
 
         <footer className="flex flex-col items-center gap-4 opacity-40">
            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-100 border border-neutral-200">
               <ShieldCheck size={12} className="text-emerald-500" />
-              <span className="text-[8px] font-black uppercase tracking-widest text-neutral-500">Sécurité Niveau Militaire</span>
+              <span className="text-[8px] font-black uppercase tracking-widest text-neutral-500">Protection D3 Active</span>
            </div>
         </footer>
       </motion.div>
