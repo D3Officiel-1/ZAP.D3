@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -8,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 /**
  * EntryPage - Version Signature.
- * Seul le logo reste stable pendant que le branding textuel s'efface pour la transition.
+ * Le logo est centré au milieu de l'écran, le titre est juste en dessous.
  */
 export default function EntryPage() {
   const router = useRouter();
@@ -39,37 +40,40 @@ export default function EntryPage() {
 
   return (
     <main className="fixed inset-0 z-[2000] flex items-center justify-center bg-white overflow-hidden">
-      <div className="flex flex-col items-center">
-        {/* Le Logo reste fixe et stable pendant toute la durée de la page */}
+      <div className="relative flex flex-col items-center">
+        {/* Le Logo est l'ancre centrale de la page */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
         >
-          <Logo size={130} status="drawing" className="mb-10" />
+          <Logo size={130} status="drawing" />
         </motion.div>
         
-        <AnimatePresence>
-          {!isExiting && (
-            <motion.div
-              key="branding-text"
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ 
-                opacity: 0, 
-                y: 10, 
-                filter: 'blur(8px)',
-                transition: { duration: 0.5, ease: "easeIn" } 
-              }}
-              transition={{ delay: 1.2, duration: 0.8, ease: "easeOut" }}
-              className="text-center"
-            >
-              <h1 className="text-3xl font-[1000] tracking-tighter text-neutral-900">
-                D3 ÉPARGNE<span className="text-primary">.</span>
-              </h1>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Le titre est positionné de manière absolue en dessous pour ne pas bouger le logo lors de sa sortie */}
+        <div className="absolute top-full mt-10 w-max">
+          <AnimatePresence>
+            {!isExiting && (
+              <motion.div
+                key="branding-text"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ 
+                  opacity: 0, 
+                  y: 10, 
+                  filter: 'blur(8px)',
+                  transition: { duration: 0.5, ease: "easeIn" } 
+                }}
+                transition={{ delay: 1.2, duration: 0.8, ease: "easeOut" }}
+                className="text-center"
+              >
+                <h1 className="text-3xl font-[1000] tracking-tighter text-neutral-900">
+                  D3 ÉPARGNE<span className="text-primary">.</span>
+                </h1>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </main>
   );
