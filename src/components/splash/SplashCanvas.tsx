@@ -2,7 +2,7 @@
 
 import React, { Suspense, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
+import { Environment, ContactShadows } from '@react-three/drei';
 import { CinematicCamera } from './effects/CinematicCamera';
 import { PostProcessing } from './effects/PostProcessing';
 import { ParticleField } from './scenes/ParticleField';
@@ -11,14 +11,13 @@ import { IVORY, Stage } from '../stage';
 
 /**
  * Configuration du Canvas optimisée pour iPhone.
- * Désactivation de l'antialias natif car nous utilisons l'EffectComposer.
  */
 export function SplashCanvas({ stage }: { stage: Stage }) {
   const glConfig = useMemo(
     () => ({
-      antialias: false, // Désactivé pour de meilleures perfs avec PostProcessing
+      antialias: false, 
       powerPreference: 'high-performance' as const,
-      alpha: false,
+      alpha: true,
       stencil: false,
       depth: true,
     }),
@@ -26,30 +25,35 @@ export function SplashCanvas({ stage }: { stage: Stage }) {
   );
 
   return (
-    <div className="absolute inset-0 z-0" style={{ background: IVORY }}>
+    <div className="absolute inset-0 z-0 bg-white">
       <Canvas
         gl={glConfig}
-        dpr={[1, 2]} // Capping à 2 pour éviter le lag sur les écrans Retina 3x
-        camera={{ position: [0, 0, 28], fov: 45, near: 0.1, far: 100 }}
+        dpr={[1, 2]} 
+        camera={{ position: [0, 0, 20], fov: 45, near: 0.1, far: 100 }}
       >
-        <color attach="background" args={[IVORY]} />
-        <fog attach="fog" args={[IVORY, 15, 45]} />
+        <color attach="background" args={['#ffffff']} />
+        <fog attach="fog" args={['#ffffff', 10, 40]} />
 
         <Suspense fallback={null}>
-          <ambientLight intensity={0.8} />
-          <directionalLight position={[5, 5, 5]} intensity={1.2} color="#FFF3E0" />
-          <pointLight position={[-10, -5, 5]} intensity={20} color="#5856D6" />
-          <pointLight position={[10, 5, 5]} intensity={20} color="#FF9500" />
-
-          <Environment resolution={128}>
-            <Lightformer form="rect" intensity={4} position={[0, 7, -4]} scale={[16, 4, 1]} color="#ffffff" />
-            <Lightformer form="rect" intensity={2} position={[0, -6, 2]} scale={[14, 3, 1]} color="#FFF1DC" />
-            <Lightformer form="ring" intensity={3} position={[-6, 0, 3]} scale={4} color="#FFB347" />
-          </Environment>
+          <ambientLight intensity={1.5} />
+          <spotLight position={[10, 20, 10]} angle={0.15} penumbra={1} intensity={2} color="#ffffff" castShadow />
+          <pointLight position={[-10, -10, -10]} intensity={1} color="#FF9500" />
+          
+          <Environment preset="studio" />
 
           <CinematicCamera stage={stage} />
           <ParticleField stage={stage} />
           <GlassRing stage={stage} />
+          
+          <ContactShadows 
+            position={[0, -4, 0]} 
+            opacity={0.15} 
+            scale={20} 
+            blur={2.5} 
+            far={10} 
+            color="#000000" 
+          />
+
           <PostProcessing />
         </Suspense>
       </Canvas>

@@ -10,5 +10,5 @@ export const STAGE_INDEX: Record<Stage, number> = {
   exit: 5,
 };
 
-export const INK = '#0E0E12';
+export const INK = '#000000';
 export const IVORY = '#FFFFFF';

@@ -2,32 +2,34 @@
 
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { Stage } from '../../stage';
+import { Stage, STAGE_INDEX } from '../../stage';
 
 export function CinematicCamera({ stage }: { stage: Stage }) {
   useFrame((state, dt) => {
     const cam = state.camera as THREE.PerspectiveCamera;
     const t = state.clock.elapsedTime;
-    const px = state.pointer.x;
-    const py = state.pointer.y;
+    const idx = STAGE_INDEX[stage];
 
-    let tx = 0, ty = 0, tz = 20, fov = 45, lookY = 0, lambda = 2.2;
+    let tx = 0, ty = 0, tz = 25, fov = 45, lambda = 1.8;
 
     switch (stage) {
       case 'origin':
-        tz = 24; tx = Math.sin(t * 0.3) * 1.5; ty = 1;
+        tz = 30; tx = Math.sin(t * 0.2) * 2;
         break;
       case 'reveal':
-        tz = 14; tx = Math.sin(t * 0.9) * 3; ty = Math.cos(t * 0.9) * 2; lambda = 1.6;
+        tz = 18; fov = 40; lambda = 1.2;
         break;
       case 'identity':
       case 'signature':
       case 'ready':
-        tz = stage === 'identity' ? 13 : 11.5;
-        tx = px * 1.6; ty = 0.6 + py * 0.8; lookY = 0.2; lambda = 2.6;
+        tz = 14; 
+        tx = state.pointer.x * 2;
+        ty = state.pointer.y * 1.5;
+        fov = 38;
+        lambda = 2.5;
         break;
       case 'exit':
-        tz = 0.8; fov = 125; lambda = 3.2;
+        tz = 1; fov = 130; lambda = 3.5;
         break;
     }
 
@@ -36,12 +38,12 @@ export function CinematicCamera({ stage }: { stage: Stage }) {
     cam.position.z = THREE.MathUtils.damp(cam.position.z, tz, lambda, dt);
 
     const nextFov = THREE.MathUtils.damp(cam.fov, fov, lambda, dt);
-    if (Math.abs(nextFov - cam.fov) > 0.001) {
+    if (Math.abs(nextFov - cam.fov) > 0.01) {
       cam.fov = nextFov;
       cam.updateProjectionMatrix();
     }
 
-    cam.lookAt(0, lookY, 0);
+    cam.lookAt(0, 0, 0);
   });
 
   return null;
