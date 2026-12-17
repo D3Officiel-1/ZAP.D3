@@ -14,8 +14,8 @@ export function SplashCanvas({ onComplete }: SplashCanvasProps) {
   return (
     <div className="w-full h-full relative bg-white">
       <Canvas
-        camera={{ position: [0, 0, 12], fov: 40 }}
-        dpr={[1, 2]}
+        camera={{ position: [0, 0, 12], fov: 35 }}
+        dpr={[1, 1.5]} // Limite le DPR pour soulager les processeurs mobiles
         gl={{ 
           antialias: true,
           alpha: true,
@@ -26,17 +26,18 @@ export function SplashCanvas({ onComplete }: SplashCanvasProps) {
         
         <Suspense fallback={null}>
           <Scene onComplete={onComplete} />
-          <Environment preset="city" />
+          {/* Preset stable pour garantir les reflets sur mobile */}
+          <Environment preset="apartment" />
           
-          <ambientLight intensity={1} />
-          <spotLight position={[10, 15, 10]} angle={0.3} penumbra={1} intensity={2} />
-          <pointLight position={[-10, -10, -10]} intensity={1.5} color="#FF9500" />
+          <ambientLight intensity={0.8} />
+          <spotLight position={[8, 12, 8]} angle={0.25} penumbra={1} intensity={1.5} />
+          <pointLight position={[-8, -8, -8]} intensity={1} color="#FF9500" />
         </Suspense>
       </Canvas>
       
-      {/* Loader discret en cas de chargement lent des polices */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
-        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      {/* Indicateur de chargement très léger en cas de latence WebGL */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div className="w-12 h-12 border-2 border-primary/10 border-t-primary rounded-full animate-spin opacity-0 group-data-[loading=true]:opacity-100 transition-opacity" />
       </div>
     </div>
   );
