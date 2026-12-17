@@ -4,9 +4,6 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Stage } from '../../stage';
 
-/**
- * Caméra pilotée par damping (indépendant du framerate).
- */
 export function CinematicCamera({ stage }: { stage: Stage }) {
   useFrame((state, dt) => {
     const cam = state.camera as THREE.PerspectiveCamera;

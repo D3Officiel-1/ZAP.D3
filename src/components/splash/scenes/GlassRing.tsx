@@ -7,10 +7,6 @@ import * as THREE from 'three';
 import { Logo } from '@/components/Logo';
 import { Stage, STAGE_INDEX } from '../../stage';
 
-/**
- * Cœur de la scène : un anneau de verre (transmission + aberration chromatique)
- * qui réfracte les particules, un filet d'or intérieur et le logo en son centre.
- */
 export function GlassRing({ stage }: { stage: Stage }) {
   const group = useRef<THREE.Group>(null!);
   const gold = useRef<THREE.Mesh>(null!);
@@ -23,7 +19,6 @@ export function GlassRing({ stage }: { stage: Stage }) {
     const s = THREE.MathUtils.damp(group.current.scale.x, target, 2.4, dt);
     group.current.scale.setScalar(s);
 
-    // Rotation d'entrée spectaculaire puis stabilisation face caméra
     const spinTarget = idx < 2 ? Math.PI * 2 : 0;
     group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, spinTarget, 1.8, dt);
     group.current.rotation.y = THREE.MathUtils.damp(
@@ -40,7 +35,6 @@ export function GlassRing({ stage }: { stage: Stage }) {
   return (
     <Float speed={1.3} rotationIntensity={0.12} floatIntensity={0.35}>
       <group ref={group} scale={0.0001}>
-        {/* Anneau de verre */}
         <mesh>
           <torusGeometry args={[2.1, 0.55, 96, 256]} />
           <MeshTransmissionMaterial
@@ -61,19 +55,16 @@ export function GlassRing({ stage }: { stage: Stage }) {
           />
         </mesh>
 
-        {/* Filet d'or */}
         <mesh ref={gold}>
           <torusGeometry args={[1.38, 0.022, 24, 256]} />
           <meshStandardMaterial color="#C9A24B" metalness={1} roughness={0.18} />
         </mesh>
 
-        {/* Filet orange fin */}
         <mesh rotation={[0, 0, 0]}>
           <torusGeometry args={[1.18, 0.008, 16, 256]} />
           <meshBasicMaterial color="#FF9500" />
         </mesh>
 
-        {/* Logo au centre */}
         <Html transform distanceFactor={6} position={[0, 0, 0]} style={{ pointerEvents: 'none' }}>
           <div
             style={{

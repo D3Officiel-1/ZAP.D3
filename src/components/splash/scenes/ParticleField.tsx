@@ -5,10 +5,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Stage, STAGE_INDEX } from '../../stage';
 
-/**
- * Nuée de particules en LIGHT MODE.
- */
-
 const vertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uSphere;
@@ -117,25 +113,13 @@ export function ParticleField({ stage, count }: Props) {
       sphere[i3 + 1] = r * Math.sin(theta) * Math.sin(phi);
       sphere[i3 + 2] = r * Math.cos(phi);
 
-      if (Math.random() < 0.55) {
-        const u = Math.random() * Math.PI * 2;
-        const v = Math.random() * Math.PI * 2;
-        const R = 3.9;
-        const tube = 0.95 * Math.sqrt(Math.random());
-        ring[i3] = (R + tube * Math.cos(v)) * Math.cos(u);
-        ring[i3 + 1] = (R + tube * Math.cos(v)) * Math.sin(u);
-        ring[i3 + 2] = tube * Math.sin(v);
-      } else {
-        const k = Math.floor(Math.random() * 3);
-        const radius = 5.3 + k * 0.95;
-        const ang = Math.random() * Math.PI * 2;
-        const tilt = 0.25 + k * 0.38;
-        const x = radius * Math.cos(ang);
-        const y = radius * Math.sin(ang);
-        ring[i3] = x + (Math.random() - 0.5) * 0.08;
-        ring[i3 + 1] = y * Math.cos(tilt) + (Math.random() - 0.5) * 0.08;
-        ring[i3 + 2] = y * Math.sin(tilt) + (Math.random() - 0.5) * 0.08;
-      }
+      const u = Math.random() * Math.PI * 2;
+      const v = Math.random() * Math.PI * 2;
+      const R = 3.9;
+      const tube = 0.95 * Math.sqrt(Math.random());
+      ring[i3] = (R + tube * Math.cos(v)) * Math.cos(u);
+      ring[i3 + 1] = (R + tube * Math.cos(v)) * Math.sin(u);
+      ring[i3 + 2] = tube * Math.sin(v);
 
       sizes[i] = 0.55 + Math.pow(Math.random(), 3) * 2.4;
       const c = palette[Math.floor(Math.random() * palette.length)];
@@ -160,6 +144,7 @@ export function ParticleField({ stage, count }: Props) {
   );
 
   useFrame((state, dt) => {
+    if (!pointsRef.current) return;
     const idx = STAGE_INDEX[stage];
     const u = uniforms;
     u.uTime.value = state.clock.elapsedTime;
@@ -171,7 +156,6 @@ export function ParticleField({ stage, count }: Props) {
 
     const spin = idx < 2 ? 0.25 : 0.04;
     pointsRef.current.rotation.y += dt * spin;
-    pointsRef.current.rotation.y *= idx >= 2 ? 1 - Math.min(dt * 1.2, 1) : 1;
     pointsRef.current.rotation.x = THREE.MathUtils.damp(
       pointsRef.current.rotation.x,
       idx >= 2 ? -state.pointer.y * 0.18 : 0.2,

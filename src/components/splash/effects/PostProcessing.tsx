@@ -4,10 +4,6 @@ import { EffectComposer, Vignette, ChromaticAberration, Noise } from '@react-thr
 import { BlendFunction } from 'postprocessing';
 import { Vector2 } from 'three';
 
-/**
- * Post-process version claire : pas de Bloom (il lave l'ivoire),
- * mais grain argentique en soft-light, aberration radiale et vignette très légère.
- */
 export function PostProcessing() {
   return (
     <EffectComposer disableNormalPass multisampling={4}>

@@ -36,7 +36,6 @@ export function SplashCanvas({ stage }: { stage: Stage }) {
           <pointLight position={[-8, -4, 6]} intensity={30} color="#5856D6" />
           <pointLight position={[8, 2, 4]} intensity={30} color="#FF9500" />
 
-          {/* Studio photo procédural : aucun HDR distant à charger */}
           <Environment resolution={256}>
             <Lightformer form="rect" intensity={5} position={[0, 7, -4]} scale={[16, 4, 1]} color="#ffffff" />
             <Lightformer form="rect" intensity={2.5} position={[0, -6, 2]} scale={[14, 3, 1]} color="#FFF1DC" />

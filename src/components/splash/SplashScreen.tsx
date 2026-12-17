@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase/auth/use-user';
 import { Stage, STAGE_INDEX, INK, IVORY } from '../stage';
 
-// WebGL uniquement côté client
 const SplashCanvas = dynamic(() => import('./SplashCanvas').then((m) => m.SplashCanvas), {
   ssr: false,
 });
@@ -26,7 +25,6 @@ export default function SplashScreen() {
   const idx = STAGE_INDEX[stage];
   const letters = useMemo(() => 'ELITE CORE'.split(''), []);
 
-  // Compteur 000 → 100
   const count = useMotionValue(0);
   const counter = useTransform(count, (v) => Math.round(v).toString().padStart(3, '0'));
 
@@ -77,16 +75,15 @@ export default function SplashScreen() {
     <AnimatePresence>
       {!isRedirecting && (
         <motion.main
+          key="splash-screen"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-[200] flex select-none touch-none flex-col items-center justify-end overflow-hidden"
           style={{ background: IVORY, color: INK }}
         >
-          {/* Scène 3D */}
           <SplashCanvas stage={stage} />
 
-          {/* Repères éditoriaux (coins) */}
           <motion.header
             initial={{ opacity: 0 }}
             animate={{ opacity: idx >= 1 ? 1 : 0 }}
@@ -99,7 +96,6 @@ export default function SplashScreen() {
             </motion.span>
           </motion.header>
 
-          {/* Filet de progression */}
           <div className="absolute inset-x-6 top-14 z-10 h-px bg-black/10 sm:inset-x-10">
             <motion.div
               className="h-full origin-left bg-[#FF9500]"
@@ -107,7 +103,6 @@ export default function SplashScreen() {
             />
           </div>
 
-          {/* Titre : masques par lettre */}
           <div className="relative z-10 mb-28 flex flex-col items-center text-center sm:mb-32">
             <h1
               aria-label="ELITE CORE"
@@ -172,7 +167,6 @@ export default function SplashScreen() {
             </AnimatePresence>
           </div>
 
-          {/* Pied de page */}
           <motion.footer
             initial={{ opacity: 0 }}
             animate={{ opacity: idx >= STAGE_INDEX.ready ? 0.45 : 0 }}
@@ -183,13 +177,11 @@ export default function SplashScreen() {
             <span>Vault Secured</span>
           </motion.footer>
 
-          {/* Grain papier (inline, sans requête réseau) */}
           <div
             className="pointer-events-none absolute inset-0 z-20 opacity-[0.06] mix-blend-multiply"
             style={{ backgroundImage: GRAIN }}
           />
 
-          {/* Voile de sortie : fondu vers le blanc pendant la plongée */}
           <motion.div
             className="pointer-events-none absolute inset-0 z-30 bg-white"
             initial={{ opacity: 0 }}
