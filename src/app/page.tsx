@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -8,7 +7,8 @@ import { SplashCanvas } from '@/components/splash/SplashCanvas';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /**
- * Page d'entrée de l'application gérant le Splash Screen AAA.
+ * Page d'entrée de l'application gérant le nouveau Splash Screen AAA.
+ * Séquence 1 : L'Éveil (0 à 0.8s)
  */
 export default function EntryPage() {
   const router = useRouter();
@@ -31,24 +31,25 @@ export default function EntryPage() {
   }, [isFinished, loading, user, router]);
 
   return (
-    <main className="fixed inset-0 z-[2000] bg-white overflow-hidden touch-none select-none">
+    <main className="fixed inset-0 z-[2000] bg-black overflow-hidden touch-none select-none">
       <AnimatePresence mode="wait">
         {!isFinished ? (
           <motion.div
             key="splash"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.05 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
             className="absolute inset-0"
           >
             <SplashCanvas onComplete={() => setIsFinished(true)} />
           </motion.div>
         ) : (
           <motion.div
-            key="white-out"
+            key="transition-out"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="absolute inset-0 bg-white z-[2001] pointer-events-none"
+            className="absolute inset-0 bg-[#050B18] z-[2001] pointer-events-none"
           />
         )}
       </AnimatePresence>
