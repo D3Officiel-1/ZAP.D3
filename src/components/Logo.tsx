@@ -8,35 +8,41 @@ import { cn } from '@/lib/utils';
 interface LogoProps {
   className?: string;
   size?: number;
-  animated?: boolean;
+  status?: 'drawing' | 'visible' | 'morphing' | 'hidden';
 }
 
-export function Logo({ className, size = 80, animated = false }: LogoProps) {
+export function Logo({ className, size = 80, status = 'visible' }: LogoProps) {
+  // Variantes pour le dessin au trait
   const draw = {
     hidden: { pathLength: 0, opacity: 0 },
-    visible: (i: number) => {
-      const delay = 1 + i * 0.5;
-      return {
-        pathLength: 1,
-        opacity: 1,
-        transition: {
-          pathLength: { delay, type: "spring", duration: 1.5, bounce: 0 },
-          opacity: { delay, duration: 0.01 }
-        }
-      };
-    }
+    drawing: (i: number) => ({
+      pathLength: 1,
+      opacity: 1,
+      transition: {
+        pathLength: { delay: i * 0.2, type: "spring", duration: 1.5, bounce: 0 },
+        opacity: { delay: i * 0.2, duration: 0.2 }
+      }
+    }),
+    morphing: {
+      pathLength: 1,
+      opacity: 0,
+      scale: 0.5,
+      transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+    },
+    visible: { pathLength: 1, opacity: 1 }
   };
 
   return (
     <div 
-      className={cn("flex items-center justify-center select-none pointer-events-none", className)}
+      className={cn("relative flex items-center justify-center select-none pointer-events-none", className)}
       style={{ width: size, height: size }}
     >
-      <svg
+      <motion.svg
         viewBox="0 0 100 100"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-full"
+        animate={status}
       >
         <defs>
           <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -51,9 +57,8 @@ export function Logo({ className, size = 80, animated = false }: LogoProps) {
           stroke="currentColor"
           strokeWidth="1.5"
           className="text-neutral-200"
-          variants={animated ? draw : {}}
+          variants={draw}
           initial="hidden"
-          animate="visible"
           custom={0}
           style={{ rotate: -10, transformOrigin: '55px 35px' }}
         />
@@ -62,10 +67,9 @@ export function Logo({ className, size = 80, animated = false }: LogoProps) {
         <motion.rect
           x="20" y="40" width="60" height="45" rx="8"
           stroke="url(#logoGradient)"
-          strokeWidth="2"
-          variants={animated ? draw : {}}
+          strokeWidth="2.5"
+          variants={draw}
           initial="hidden"
-          animate="visible"
           custom={1}
         />
 
@@ -73,10 +77,9 @@ export function Logo({ className, size = 80, animated = false }: LogoProps) {
         <motion.path
           d="M20 48C20 44 24 40 28 40H72C76 40 80 44 80 48V55C80 59 76 63 72 63H28C24 63 20 59 20 55V48Z"
           stroke="url(#logoGradient)"
-          strokeWidth="2"
-          variants={animated ? draw : {}}
+          strokeWidth="2.5"
+          variants={draw}
           initial="hidden"
-          animate="visible"
           custom={2}
         />
 
@@ -86,25 +89,11 @@ export function Logo({ className, size = 80, animated = false }: LogoProps) {
           stroke="currentColor"
           strokeWidth="1.5"
           className="text-amber-400"
-          variants={animated ? draw : {}}
+          variants={draw}
           initial="hidden"
-          animate="visible"
           custom={3}
         />
-
-        {/* Couture décorative */}
-        <motion.path
-          d="M25 78H75"
-          stroke="currentColor"
-          strokeWidth="1"
-          strokeDasharray="2 2"
-          className="text-neutral-200"
-          variants={animated ? draw : {}}
-          initial="hidden"
-          animate="visible"
-          custom={4}
-        />
-      </svg>
+      </motion.svg>
     </div>
   );
 }
