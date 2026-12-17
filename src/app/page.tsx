@@ -7,8 +7,8 @@ import { SplashCanvas } from '@/components/splash/SplashCanvas';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 /**
- * Point d'entrée "D3 Wallet".
- * Direction Artistique : Pureté, Argent et Mouvement.
+ * Point d'entrée "D3 Wallet" Premium.
+ * Séquence orchestrée : Portefeuille -> Billets -> Branding.
  */
 export default function EntryPage() {
   const router = useRouter();
@@ -20,6 +20,7 @@ export default function EntryPage() {
 
   const navigationStarted = useRef(false);
 
+  // Verrouillage du scroll et de l'overscroll pendant l'expérience
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     const previousOverscroll = document.body.style.overscrollBehavior;
@@ -33,6 +34,7 @@ export default function EntryPage() {
     };
   }, []);
 
+  // Navigation automatique après l'animation
   useEffect(() => {
     if (!isFinished || loading || navigationStarted.current) return;
 
@@ -61,7 +63,7 @@ export default function EntryPage() {
             key="d3-wallet-experience"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.05, filter: 'blur(20px)' }}
+            exit={{ opacity: 0, scale: 1.05, filter: 'blur(15px)' }}
             transition={{
               duration: reduceMotion ? 0 : 0.8,
               ease: [0.22, 1, 0.36, 1],
@@ -79,10 +81,10 @@ export default function EntryPage() {
             <div className="absolute inset-0 flex flex-col items-center justify-end pb-[15vh] pointer-events-none">
               
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 15, filter: 'blur(10px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{
-                  delay: reduceMotion ? 0 : 2.5,
+                  delay: reduceMotion ? 0 : 3.0,
                   duration: 0.8,
                   ease: [0.16, 1, 0.3, 1],
                 }}
@@ -101,7 +103,7 @@ export default function EntryPage() {
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 3.0, duration: 0.6 }}
+                  transition={{ delay: 3.4, duration: 0.6 }}
                   className="mt-4 text-[10px] font-bold uppercase text-[#86BFE5] tracking-[0.4em]"
                 >
                   VOTRE ÉPARGNE, EN MOUVEMENT
@@ -110,7 +112,7 @@ export default function EntryPage() {
 
             </div>
 
-            {/* INDICATEUR DE SÉCURITÉ */}
+            {/* INDICATEUR DE SÉCURITÉ DISCRET */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.4 }}
@@ -118,7 +120,7 @@ export default function EntryPage() {
               className="absolute top-[env(safe-area-inset-top)] left-0 right-0 pt-8 flex justify-center"
             >
                <span className="text-[8px] font-black tracking-[0.3em] text-[#A7C8DD] uppercase">
-                  Système de Protection Financière
+                  Protection Financière Souveraine
                 </span>
             </motion.div>
           </motion.div>
