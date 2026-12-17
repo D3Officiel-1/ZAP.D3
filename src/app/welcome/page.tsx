@@ -202,22 +202,6 @@ export default function WelcomePage() {
               transition={{ duration: 0.6 }}
             />
           </Button>
-          
-          <div className="mt-8 flex flex-col items-center space-y-3 opacity-40">
-            <p className="text-[8px] font-black uppercase tracking-[0.6em] text-neutral-400">
-              SÉCURITÉ D'ÉTAT CHIFFRÉE
-            </p>
-            <div className="flex gap-2.5">
-               {[0, 1, 2].map(i => (
-                 <motion.div 
-                   key={i}
-                   animate={{ opacity: [0.3, 1, 0.3], scale: [1, 1.2, 1] }}
-                   transition={{ duration: 2, repeat: Infinity, delay: i * 0.2 }}
-                   className="w-1 h-1 rounded-full bg-primary" 
-                 />
-               ))}
-            </div>
-          </div>
         </motion.div>
       </footer>
     </div>
