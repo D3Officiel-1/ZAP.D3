@@ -8,12 +8,12 @@ export function PostProcessing() {
   return (
     <EffectComposer disableNormalPass multisampling={4}>
       <ChromaticAberration
-        offset={new Vector2(0.0012, 0.0012)}
+        offset={new Vector2(0.0008, 0.0008)}
         radialModulation
-        modulationOffset={0.4}
+        modulationOffset={0.5}
       />
-      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.35} />
-      <Vignette eskil={false} offset={0.35} darkness={0.28} />
+      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.15} />
+      <Vignette eskil={false} offset={0.4} darkness={0.2} />
     </EffectComposer>
   );
 }
