@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
@@ -23,6 +23,7 @@ export default function SplashScreen() {
   const idx = STAGE_INDEX[stage];
   const letters = useMemo(() => 'D3 EPARGNE'.split(''), []);
 
+  // Gestion de la timeline d'animation
   useEffect(() => {
     if (reduceMotion) {
       setStage('ready');
@@ -40,19 +41,29 @@ export default function SplashScreen() {
     return () => timers.forEach(clearTimeout);
   }, [reduceMotion]);
 
+  // Redirection sécurisée après l'animation
   useEffect(() => {
     if (stage !== 'ready' || loading) return;
 
+    let exitTimer: ReturnType<typeof setTimeout>;
     let redirectTimer: ReturnType<typeof setTimeout>;
-    const exitTimer = setTimeout(() => {
+
+    // Petit délai de confort avant l'exit
+    const startExit = setTimeout(() => {
       setStage('exit');
+      
+      // On attend que l'animation "exit" du Canvas (zoom fov) se termine
       redirectTimer = setTimeout(() => {
         setIsRedirecting(true);
-        router.replace(user ? '/home' : '/welcome');
+        // Utiliser une petite attente pour laisser React 19 finir ses rendus
+        setTimeout(() => {
+          router.replace(user ? '/home' : '/welcome');
+        }, 50);
       }, 1200);
     }, 500);
 
     return () => {
+      clearTimeout(startExit);
       clearTimeout(exitTimer);
       clearTimeout(redirectTimer);
     };
@@ -61,7 +72,7 @@ export default function SplashScreen() {
   const showTitle = idx >= STAGE_INDEX.identity;
 
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       {!isRedirecting && (
         <motion.main
           key="splash-screen"
@@ -71,6 +82,7 @@ export default function SplashScreen() {
           className="fixed inset-0 z-[200] flex select-none touch-none flex-col items-center justify-center overflow-hidden"
           style={{ background: IVORY, color: INK }}
         >
+          {/* Le Canvas reste monté jusqu'à la fin de la timeline */}
           <SplashCanvas stage={stage} />
 
           <div className="relative z-10 flex flex-col items-center text-center">
@@ -125,6 +137,7 @@ export default function SplashScreen() {
             )}
           </div>
 
+          {/* Flash blanc final pour une transition fluide */}
           <motion.div
             className="pointer-events-none absolute inset-0 z-30 bg-white"
             initial={{ opacity: 0 }}
