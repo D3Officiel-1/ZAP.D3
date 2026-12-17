@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 /**
  * Page d'entrée de l'application gérant le nouveau Splash Screen AAA.
- * Séquence 1 : L'Éveil (0 à 0.8s)
+ * Séquence complète des Scènes 1 à 4.
  */
 export default function EntryPage() {
   const router = useRouter();
@@ -20,9 +20,10 @@ export default function EntryPage() {
     document.body.style.overflow = 'hidden';
     
     if (isFinished && !loading) {
+      // Transition finale vers l'app
       const timer = setTimeout(() => {
         router.replace(user ? '/home' : '/welcome');
-      }, 500);
+      }, 800);
       return () => {
         clearTimeout(timer);
         document.body.style.overflow = 'auto';
@@ -39,7 +40,7 @@ export default function EntryPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            transition={{ duration: 1.2, ease: "easeInOut" }}
             className="absolute inset-0"
           >
             <SplashCanvas onComplete={() => setIsFinished(true)} />
