@@ -75,7 +75,7 @@ export default function WelcomePage() {
 
       <main className="relative z-10 flex flex-col items-center justify-center w-full px-8 flex-1">
         
-        {/* TEXTE "welcome" SCRIPT */}
+        {/* TEXTE "bienvenue" SCRIPT */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
           animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
@@ -83,13 +83,13 @@ export default function WelcomePage() {
           className="relative"
         >
           <h1 
-            className="text-[clamp(68px,20vw,120px)] font-normal leading-none text-primary/70 drop-shadow-[0_4px_20px_rgba(22,143,255,0.15)]"
+            className="text-[clamp(58px,18vw,110px)] font-normal leading-none text-primary/70 drop-shadow-[0_4px_20px_rgba(22,143,255,0.15)]"
             style={{ 
               fontFamily: "'Dancing Script', 'Brush Script MT', cursive",
               letterSpacing: '-0.02em'
             }}
           >
-            welcome
+            bienvenue
           </h1>
         </motion.div>
 
@@ -106,12 +106,12 @@ export default function WelcomePage() {
             onClick={() => router.push('/auth')}
             className="w-full h-16 rounded-full bg-white/70 backdrop-blur-3xl border border-primary/20 text-neutral-800 text-[16px] font-bold shadow-[0_20px_50px_rgba(22,143,255,0.1)] active:scale-[0.97] transition-all hover:bg-white/90 hover:border-primary/30"
           >
-            Get Started
+            Commencer
           </Button>
         </motion.div>
       </footer>
 
-      {/* Import de la police cursive pour le style "welcome" */}
+      {/* Import de la police cursive pour le style "bienvenue" */}
       <style jsx global>{`
         @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap');
       `}</style>
