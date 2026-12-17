@@ -7,13 +7,13 @@ import { AuthOverlay } from '@/components/AuthOverlay';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'D3 OBJECTIF ELITE',
+  title: 'D3 ÉPARGNE ELITE',
   description: 'Système complet d\'épargne intelligente et de protection financière.',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'D3 ELITE',
+    title: 'D3 ÉPARGNE',
   },
   formatDetection: {
     telephone: false,
@@ -44,7 +44,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body className="min-h-dvh bg-white font-sans antialiased overflow-x-hidden">
+      <body className="min-h-dvh bg-white font-sans antialiased overflow-x-hidden selection:bg-primary/20">
         <FirebaseClientProvider>
           <ThemeUpdater />
           <AuthOverlay>
