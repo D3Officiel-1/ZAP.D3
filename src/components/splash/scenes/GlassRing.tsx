@@ -8,7 +8,8 @@ import { Logo } from '@/components/Logo';
 import { Stage, STAGE_INDEX } from '../../stage';
 
 /**
- * Cœur de la scène : un anneau de verre avec le logo D3 ÉPARGNE
+ * Cœur de la scène : un anneau de verre optimisé pour mobile.
+ * Réduction des samples et de la résolution pour garantir 60fps sur iPhone.
  */
 export function GlassRing({ stage }: { stage: Stage }) {
   const group = useRef<THREE.Group>(null!);
@@ -24,7 +25,7 @@ export function GlassRing({ stage }: { stage: Stage }) {
     // Échelle dynamique selon l'étape
     let targetScale = 1;
     if (idx < 2) targetScale = 0.0001;
-    else if (idx === 5) targetScale = 2.6; // Exit zoom
+    else if (idx === 5) targetScale = 2.8; // Exit zoom plus prononcé
     else if (idx >= 3) targetScale = 1.05;
 
     const s = THREE.MathUtils.damp(group.current.scale.x, targetScale, 2.4, dt);
@@ -35,43 +36,43 @@ export function GlassRing({ stage }: { stage: Stage }) {
     group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, spinTarget, 1.8, dt);
     group.current.rotation.y = THREE.MathUtils.damp(
       group.current.rotation.y,
-      state.pointer.x * 0.35,
+      state.pointer.x * 0.25, // Réduction de l'amplitude pour mobile
       3,
       dt
     );
-    group.current.rotation.z += dt * 0.12;
+    group.current.rotation.z += dt * 0.1;
 
-    if (gold.current) gold.current.rotation.z -= dt * 0.5;
+    if (gold.current) gold.current.rotation.z -= dt * 0.4;
   });
 
   return (
-    <Float speed={1.3} rotationIntensity={0.12} floatIntensity={0.35}>
+    <Float speed={1.2} rotationIntensity={0.1} floatIntensity={0.3}>
       <group ref={group} scale={0.0001}>
-        {/* Anneau de Verre Principal */}
+        {/* Anneau de Verre Principal - Optimisé pour Mobile */}
         <mesh>
-          <torusGeometry args={[2.1, 0.55, 96, 256]} />
+          <torusGeometry args={[2.1, 0.55, 64, 128]} />
           <MeshTransmissionMaterial
             backside
-            samples={6}
-            resolution={512}
-            thickness={0.9}
-            roughness={0.04}
-            ior={1.35}
-            chromaticAberration={0.7}
-            anisotropy={0.3}
-            distortion={0.25}
-            distortionScale={0.4}
-            temporalDistortion={0.08}
+            samples={3} // Réduit de 6 à 3 pour mobile
+            resolution={256} // Réduit de 512 à 256 pour mobile
+            thickness={0.8}
+            roughness={0.05}
+            ior={1.3}
+            chromaticAberration={0.5}
+            anisotropy={0.2}
+            distortion={0.2}
+            distortionScale={0.3}
+            temporalDistortion={0.05}
             color="#ffffff"
             attenuationColor="#FFE2B8"
-            attenuationDistance={4}
+            attenuationDistance={5}
           />
         </mesh>
 
         {/* Anneau d'Or Interne */}
         <mesh ref={gold}>
-          <torusGeometry args={[1.38, 0.022, 24, 256]} />
-          <meshStandardMaterial color="#C9A24B" metalness={1} roughness={0.18} />
+          <torusGeometry args={[1.38, 0.02, 16, 128]} />
+          <meshStandardMaterial color="#C9A24B" metalness={1} roughness={0.2} />
         </mesh>
 
         {/* Logo Central via HTML Rendu en 3D */}
@@ -81,19 +82,18 @@ export function GlassRing({ stage }: { stage: Stage }) {
           position={[0, 0, 0]} 
           style={{ 
             pointerEvents: 'none',
-            // Empêcher les rendus inutiles pendant l'exit
             display: idx === 5 ? 'none' : 'block'
           }}
         >
           <div
             style={{
               opacity: isVisible ? 1 : 0,
-              filter: isVisible ? 'blur(0px)' : 'blur(14px)',
-              transform: `scale(${idx >= 3 ? 1 : 0.7})`,
-              transition: 'opacity 1s ease, filter 1s ease, transform 1.2s cubic-bezier(0.23,1,0.32,1)',
+              filter: isVisible ? 'blur(0px)' : 'blur(12px)',
+              transform: `scale(${idx >= 3 ? 1 : 0.75})`,
+              transition: 'opacity 0.8s ease, filter 0.8s ease, transform 1s cubic-bezier(0.23,1,0.32,1)',
             }}
           >
-            <Logo size={72} />
+            <Logo size={70} />
           </div>
         </Html>
       </group>

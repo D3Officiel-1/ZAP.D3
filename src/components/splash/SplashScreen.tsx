@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
@@ -23,7 +23,7 @@ export default function SplashScreen() {
   const idx = STAGE_INDEX[stage];
   const letters = useMemo(() => 'D3 EPARGNE'.split(''), []);
 
-  // Gestion de la timeline d'animation
+  // Timeline d'animation
   useEffect(() => {
     if (reduceMotion) {
       setStage('ready');
@@ -31,42 +31,36 @@ export default function SplashScreen() {
     }
 
     const timeline: Array<[number, Stage]> = [
-      [600, 'reveal'],
-      [1800, 'identity'],
-      [2800, 'signature'],
-      [4000, 'ready'],
+      [500, 'reveal'],
+      [1500, 'identity'],
+      [2500, 'signature'],
+      [3500, 'ready'],
     ];
     const timers = timeline.map(([t, s]) => setTimeout(() => setStage(s), t));
 
     return () => timers.forEach(clearTimeout);
   }, [reduceMotion]);
 
-  // Redirection sécurisée après l'animation
+  // Redirection avec gestion du délai de sortie WebGL
   useEffect(() => {
     if (stage !== 'ready' || loading) return;
 
-    let exitTimer: ReturnType<typeof setTimeout>;
-    let redirectTimer: ReturnType<typeof setTimeout>;
-
-    // Petit délai de confort avant l'exit
     const startExit = setTimeout(() => {
       setStage('exit');
       
-      // On attend que l'animation "exit" du Canvas (zoom fov) se termine
-      redirectTimer = setTimeout(() => {
+      // On laisse le temps à l'animation de sortie WebGL (FOV zoom) de se terminer
+      const redirectTimer = setTimeout(() => {
         setIsRedirecting(true);
-        // Utiliser une petite attente pour laisser React 19 finir ses rendus
+        // Délai de sécurité pour iPhone (permet au moteur de rendu de se mettre en pause)
         setTimeout(() => {
           router.replace(user ? '/home' : '/welcome');
-        }, 50);
-      }, 1200);
-    }, 500);
+        }, 150);
+      }, 1000);
 
-    return () => {
-      clearTimeout(startExit);
-      clearTimeout(exitTimer);
-      clearTimeout(redirectTimer);
-    };
+      return () => clearTimeout(redirectTimer);
+    }, 400);
+
+    return () => clearTimeout(startExit);
   }, [stage, loading, user, router]);
 
   const showTitle = idx >= STAGE_INDEX.identity;
@@ -78,18 +72,17 @@ export default function SplashScreen() {
           key="splash-screen"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: EASE_EXPO }}
+          transition={{ duration: 0.6, ease: EASE_EXPO }}
           className="fixed inset-0 z-[200] flex select-none touch-none flex-col items-center justify-center overflow-hidden"
           style={{ background: IVORY, color: INK }}
         >
-          {/* Le Canvas reste monté jusqu'à la fin de la timeline */}
           <SplashCanvas stage={stage} />
 
           <div className="relative z-10 flex flex-col items-center text-center">
             <h1
               aria-label="D3 EPARGNE"
               className="flex items-baseline font-black leading-none tracking-[-0.07em]"
-              style={{ fontSize: 'clamp(2.5rem, 10vw, 8rem)' }}
+              style={{ fontSize: 'clamp(2.2rem, 9vw, 7rem)' }}
             >
               {letters.map((l, i) => (
                 <span
@@ -102,7 +95,7 @@ export default function SplashScreen() {
                     className="inline-block"
                     initial={{ y: '100%', rotate: 5 }}
                     animate={showTitle ? { y: '0%', rotate: 0 } : {}}
-                    transition={{ duration: 1, delay: i * 0.04, ease: EASE_EXPO }}
+                    transition={{ duration: 0.8, delay: i * 0.03, ease: EASE_EXPO }}
                   >
                     {l === ' ' ? '\u00A0' : l}
                   </motion.span>
@@ -112,7 +105,7 @@ export default function SplashScreen() {
                 aria-hidden
                 initial={{ scale: 0, opacity: 0 }}
                 animate={showTitle ? { scale: 1, opacity: 1 } : {}}
-                transition={{ delay: 0.8, type: 'spring', stiffness: 200, damping: 15 }}
+                transition={{ delay: 0.7, type: 'spring', stiffness: 200, damping: 15 }}
                 className="ml-[0.05em] inline-block text-[#FF9500]"
               >
                 .
@@ -123,26 +116,25 @@ export default function SplashScreen() {
               <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="mt-8 flex items-center gap-1.5"
+                className="mt-6 flex items-center gap-1"
               >
                 {[0, 1, 2].map((i) => (
                   <motion.span
                     key={i}
-                    className="h-1 w-1 rounded-full bg-[#FF9500]"
-                    animate={{ scale: [1, 1.5, 1], opacity: [0.2, 1, 0.2] }}
-                    transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}
+                    className="h-0.5 w-0.5 rounded-full bg-[#FF9500]"
+                    animate={{ scale: [1, 1.5, 1], opacity: [0.3, 1, 0.3] }}
+                    transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
                   />
                 ))}
               </motion.div>
             )}
           </div>
 
-          {/* Flash blanc final pour une transition fluide */}
           <motion.div
             className="pointer-events-none absolute inset-0 z-30 bg-white"
             initial={{ opacity: 0 }}
             animate={{ opacity: stage === 'exit' ? 1 : 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: EASE_EXPO }}
+            transition={{ duration: 0.6, delay: 0.4, ease: EASE_EXPO }}
           />
         </motion.main>
       )}
