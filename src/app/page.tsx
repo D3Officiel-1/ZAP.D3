@@ -7,8 +7,8 @@ import { SplashCanvas } from '@/components/splash/SplashCanvas';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 /**
- * Point d'entrée avec Splash Screen SKY VAULT.
- * Direction Artistique : Blanc Polaire, Cristal Liquide et Lumière Douce.
+ * Point d'entrée "D3 Wallet".
+ * Direction Artistique : Pureté, Argent et Mouvement.
  */
 export default function EntryPage() {
   const router = useRouter();
@@ -20,7 +20,6 @@ export default function EntryPage() {
 
   const navigationStarted = useRef(false);
 
-  // Verrouillage du scroll et gestion du cycle de vie du body
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     const previousOverscroll = document.body.style.overscrollBehavior;
@@ -34,7 +33,6 @@ export default function EntryPage() {
     };
   }, []);
 
-  // Attendre la fin de l'animation ET le chargement Firebase
   useEffect(() => {
     if (!isFinished || loading || navigationStarted.current) return;
 
@@ -50,9 +48,8 @@ export default function EntryPage() {
 
   return (
     <main
-      className="fixed inset-0 z-[2000] overflow-hidden select-none touch-none"
+      className="fixed inset-0 z-[2000] overflow-hidden select-none touch-none bg-[#F7FCFF]"
       style={{
-        background: '#F7FCFF',
         height: '100dvh',
         width: '100%',
         WebkitUserSelect: 'none',
@@ -61,129 +58,83 @@ export default function EntryPage() {
       <AnimatePresence mode="sync">
         {!isExiting && (
           <motion.div
-            key="sky-vault"
+            key="d3-wallet-experience"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.025 }}
+            exit={{ opacity: 0, scale: 1.05, filter: 'blur(20px)' }}
             transition={{
-              duration: reduceMotion ? 0 : 0.9,
+              duration: reduceMotion ? 0 : 0.8,
               ease: [0.22, 1, 0.36, 1],
             }}
             className="absolute inset-0 overflow-hidden"
           >
-            {/* FOND LUMINEUX */}
-            <div className="absolute inset-0 bg-[#F7FCFF]" />
-
-            {/* HALO SUPÉRIEUR DYNAMIQUE */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.7 }}
-              animate={{ opacity: [0.3, 0.65, 0.4], scale: [0.9, 1.1, 1] }}
-              transition={{
-                duration: 5,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              className="absolute left-1/2 top-[22%] -translate-x-1/2"
-              style={{
-                width: 'min(85vw, 420px)',
-                height: 'min(85vw, 420px)',
-                background: 'radial-gradient(circle, rgba(101,201,255,0.19), rgba(101,201,255,0.04) 50%, transparent 72%)',
-                filter: 'blur(25px)',
-              }}
-            />
-
-            {/* SCÈNE 3D WEBGL */}
+            {/* SCÈNE 3D WEBGL (Portefeuille) */}
             <div className="absolute inset-0">
               <SplashCanvas
                 onComplete={() => setIsFinished(true)}
               />
             </div>
 
-            {/* IDENTITÉ DE MARQUE HTML (Précision Typographique) */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              {/* ESPACE RÉSERVÉ AU LOGO 3D (Optimisation Responsive) */}
-              <div className="h-[min(65vw,320px)] w-full" />
-
-              {/* TITRE INSTITUTIONNEL */}
+            {/* IDENTITÉ DE MARQUE HTML */}
+            <div className="absolute inset-0 flex flex-col items-center justify-end pb-[15vh] pointer-events-none">
+              
               <motion.div
-                initial={{ opacity: 0, y: 22, filter: 'blur(12px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  delay: reduceMotion ? 0 : 3.15,
-                  duration: 1,
+                  delay: reduceMotion ? 0 : 2.5,
+                  duration: 0.8,
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 className="text-center px-5"
               >
                 <h1
-                  className="text-[clamp(30px,9vw,43px)] font-black tracking-[-0.075em] leading-none"
+                  className="text-[clamp(32px,10vw,48px)] font-black tracking-[-0.07em] leading-none"
                   style={{
-                    background: 'linear-gradient(110deg, #168FFF 10%, #65C9FF 65%, #168FFF 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
+                    color: '#168FFF'
                   }}
                 >
                   D3 ÉPARGNE
                   <span style={{ color: '#65C9FF' }}>.</span>
                 </h1>
+
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 3.0, duration: 0.6 }}
+                  className="mt-4 text-[10px] font-bold uppercase text-[#86BFE5] tracking-[0.4em]"
+                >
+                  VOTRE ÉPARGNE, EN MOUVEMENT
+                </motion.p>
               </motion.div>
 
-              {/* SLOGAN SOUVERAIN */}
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  delay: reduceMotion ? 0 : 3.5,
-                  duration: 0.9,
-                }}
-                className="mt-4 text-[9px] sm:text-[10px] font-bold uppercase text-[#86BFE5] tracking-[0.32em] text-center"
-              >
-                VOTRE ÉPARGNE, EN MOUVEMENT
-              </motion.p>
             </div>
 
-            {/* SIGNATURE BASSE DE SÉCURITÉ */}
+            {/* INDICATEUR DE SÉCURITÉ */}
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 4.1, duration: 1 }}
-              className="absolute bottom-[max(34px,env(safe-area-inset-bottom))] left-0 right-0 flex justify-center"
+              animate={{ opacity: 0.4 }}
+              transition={{ delay: 1.0, duration: 1 }}
+              className="absolute top-[env(safe-area-inset-top)] left-0 right-0 pt-8 flex justify-center"
             >
-              <div className="flex items-center gap-2">
-                <motion.div
-                  animate={reduceMotion ? {} : { scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="w-1.5 h-1.5 rounded-full bg-[#65C9FF]"
-                />
-                <span className="text-[8px] font-semibold tracking-[0.3em] text-[#A7C8DD] uppercase">
-                  L'avenir commence maintenant
+               <span className="text-[8px] font-black tracking-[0.3em] text-[#A7C8DD] uppercase">
+                  Système de Protection Financière
                 </span>
-              </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* TRANSITION FINALE DE RÉVÉLATION */}
+      {/* TRANSITION FINALE */}
       <AnimatePresence>
         {isExiting && (
           <motion.div
-            key="final-transition"
+            key="exit-veil"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.65,
-              ease: [0.22, 1, 0.36, 1],
-            }}
+            transition={{ duration: 0.6 }}
             className="absolute inset-0 z-[2001] pointer-events-none bg-white"
-          >
-            <div
-              className="absolute inset-0"
-              style={{
-                background: 'radial-gradient(circle at 50% 45%, #E4F6FF 0%, #FFFFFF 65%)',
-              }}
-            />
-          </motion.div>
+          />
         )}
       </AnimatePresence>
     </main>
