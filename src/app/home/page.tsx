@@ -4,13 +4,9 @@ import React, { useLayoutEffect, useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   History,
-  PieChart,
   ArrowUpRight,
   ArrowDownRight,
-  Home,
   ArrowLeftRight,
-  User,
-  CreditCard,
   ArrowRight
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
@@ -18,10 +14,10 @@ import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { AddGoalDialog } from '@/components/AddGoalDialog';
+import { NavigationDock } from '@/components/NavigationDock';
 
 export default function DashboardPage() {
-  const { activeGoalsSaved, transactions, currency, isLoaded, addGoal } = useSavingsGoals();
+  const { activeGoalsSaved, transactions, currency, isLoaded } = useSavingsGoals();
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const router = useRouter();
 
@@ -51,7 +47,7 @@ export default function DashboardPage() {
     <div className="relative min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-28 overflow-y-auto ios-scroll">
       
       {/* HEADER SECTION (BLUE) - IMMERSIF */}
-      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+5rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
+      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+6rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
         <div className="absolute top-[-20%] right-[-10%] w-[280px] h-[280px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col items-center text-center space-y-1">
@@ -163,29 +159,7 @@ export default function DashboardPage() {
       </main>
 
       {/* BOTTOM NAVIGATION BAR */}
-      <nav className="fixed bottom-0 left-0 right-0 z-[100] bg-white/90 backdrop-blur-2xl border-t border-neutral-100 pt-5 pb-[calc(env(safe-area-inset-bottom)+0.8rem)] px-6">
-        <div className="max-w-md mx-auto flex items-center justify-between">
-          <button className="flex items-center justify-center text-primary active:scale-90 transition-transform">
-            <Home size={26} strokeWidth={2.5} />
-          </button>
-          
-          <button onClick={() => router.push('/stats')} className="flex items-center justify-center text-neutral-300 active:text-primary active:scale-90 transition-all">
-            <PieChart size={26} strokeWidth={2.5} />
-          </button>
-
-          <div className="-mt-14">
-            <AddGoalDialog onAddGoal={addGoal} variant="minimal" />
-          </div>
-
-          <button onClick={() => router.push('/history')} className="flex items-center justify-center text-neutral-300 active:text-primary active:scale-90 transition-all">
-            <CreditCard size={26} strokeWidth={2.5} />
-          </button>
-
-          <button onClick={() => router.push('/settings')} className="flex items-center justify-center text-neutral-300 active:text-primary active:scale-90 transition-all">
-            <User size={26} strokeWidth={2.5} />
-          </button>
-        </div>
-      </nav>
+      <NavigationDock />
     </div>
   );
 }
