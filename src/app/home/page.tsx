@@ -58,7 +58,6 @@ export default function DashboardPage() {
         <div className="absolute top-[-20%] right-[-10%] w-[280px] h-[280px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col items-center text-center space-y-1">
-          <p className="text-white/60 text-[10px] font-black uppercase tracking-[0.2em]">Votre Solde Global</p>
           <h1 className="text-white text-4xl font-[1000] tracking-tighter tabular-nums">
             {Math.round(totalSaved).toLocaleString()}<span className="text-xl ml-1 opacity-40">{currency}</span>
           </h1>
