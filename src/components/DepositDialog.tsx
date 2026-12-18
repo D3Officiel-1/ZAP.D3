@@ -116,18 +116,16 @@ export function DepositDialog() {
         <div className="relative z-10 flex flex-1 flex-col pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1rem)]">
           
           {/* Header */}
-          <header className="flex justify-between items-center px-6 mb-4">
-            <div className="space-y-0.5">
-              <h2 className="text-xl font-[1000] tracking-tighter text-white uppercase">
+          <header className="flex flex-col items-center text-center px-6 mb-4">
+            <div className="space-y-2">
+              <h2 className="text-base font-bold text-white uppercase tracking-wider">
                 {step === 'select' ? 'Destination' : 'Montant'}
               </h2>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-center gap-2">
                 <div className={cn("h-1 w-8 rounded-full transition-all", step === 'select' ? "bg-accent" : "bg-white/20")} />
                 <div className={cn("h-1 w-8 rounded-full transition-all", step === 'amount' ? "bg-accent" : "bg-white/20")} />
               </div>
             </div>
-            {/* Header spacer instead of X button */}
-            <div className="h-10 w-10" />
           </header>
 
           <AnimatePresence mode="wait">
