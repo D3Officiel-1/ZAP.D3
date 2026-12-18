@@ -130,10 +130,6 @@ export function TransactionSuccess({
                 <span className="text-neutral-900">{format(new Date(), "d MMM yyyy, HH:mm", { locale: fr })}</span>
               </div>
               <div className="flex justify-between items-center text-[11px] uppercase tracking-widest font-black text-neutral-300">
-                <span>Frais</span>
-                <span className="text-emerald-500">Gratuit</span>
-              </div>
-              <div className="flex justify-between items-center text-[11px] uppercase tracking-widest font-black text-neutral-300">
                 <span>ID Référence</span>
                 <span className="text-neutral-900">{refId}</span>
               </div>
