@@ -6,10 +6,10 @@ import {
   Mail, 
   Lock, 
   Loader2,
-  ChevronLeft,
   ScanFace,
   Eye,
-  EyeOff
+  EyeOff,
+  ChevronLeft
 } from 'lucide-react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/firebase/config';
@@ -45,7 +45,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8">
+    <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
       <header className="pt-12 pb-10 space-y-6">
         <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -55,8 +55,8 @@ export default function LoginPage() {
           </svg>
         </div>
         <div className="space-y-2">
-          <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Welcome back</h1>
-          <p className="text-neutral-400 font-medium text-[15px]">Sign in to continue to D3 Épargne</p>
+          <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Bon retour</h1>
+          <p className="text-neutral-400 font-medium text-[15px]">Connectez-vous pour accéder à votre coffre.</p>
         </div>
       </header>
 
@@ -71,14 +71,14 @@ export default function LoginPage() {
                 placeholder="votre@email.com"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="pl-12 h-14 bg-neutral-50 border-none rounded-2xl text-[15px] font-medium placeholder:text-neutral-300 focus:bg-white transition-all"
+                className="pl-12 h-14 bg-neutral-50 border-none rounded-2xl text-[15px] font-medium placeholder:text-neutral-300 focus:bg-white transition-all shadow-none"
                 required
               />
             </div>
           </div>
 
           <div className="space-y-2.5">
-            <label className="text-[13px] font-bold text-neutral-900 ml-1">Password</label>
+            <label className="text-[13px] font-bold text-neutral-900 ml-1">Mot de passe</label>
             <div className="relative">
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-300" />
               <Input 
@@ -86,7 +86,7 @@ export default function LoginPage() {
                 placeholder="••••••••"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                className="pl-12 pr-12 h-14 bg-neutral-50 border-none rounded-2xl text-[15px] font-medium placeholder:text-neutral-300 focus:bg-white transition-all"
+                className="pl-12 pr-12 h-14 bg-neutral-50 border-none rounded-2xl text-[15px] font-medium placeholder:text-neutral-300 focus:bg-white transition-all shadow-none"
                 required
               />
               <button 
@@ -102,7 +102,7 @@ export default function LoginPage() {
 
         <div className="text-right mt-4">
           <button type="button" className="text-[13px] font-semibold text-primary active:opacity-60 transition-opacity">
-            Forgot password?
+            Mot de passe oublié ?
           </button>
         </div>
 
@@ -112,12 +112,12 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full h-14 rounded-2xl bg-primary text-white font-bold text-[16px] shadow-xl shadow-primary/20 active:scale-[0.98] transition-transform"
           >
-            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Sign In'}
+            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Se connecter'}
           </Button>
 
           <div className="relative flex items-center justify-center">
             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-neutral-100"></div></div>
-            <span className="relative px-4 bg-white text-[11px] font-bold text-neutral-300 uppercase tracking-widest">or continue with</span>
+            <span className="relative px-4 bg-white text-[11px] font-bold text-neutral-300 uppercase tracking-widest">ou continuer avec</span>
           </div>
 
           <Button 
@@ -126,19 +126,19 @@ export default function LoginPage() {
             className="w-full h-14 rounded-2xl border-neutral-100 bg-white text-neutral-900 font-bold text-[15px] active:bg-neutral-50 transition-all flex items-center justify-center gap-3"
           >
             <ScanFace className="h-5 w-5 text-primary" />
-            Use Face ID
+            Face ID
           </Button>
         </div>
 
         <div className="mt-auto py-8 text-center">
           <p className="text-[14px] font-medium text-neutral-400">
-            Don't have an account?{' '}
+            Nouveau ici ?{' '}
             <button 
               type="button"
               onClick={() => router.push('/auth/register')}
               className="text-primary font-bold active:opacity-60 transition-opacity"
             >
-              Sign up
+              S'inscrire
             </button>
           </p>
         </div>
