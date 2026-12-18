@@ -200,7 +200,7 @@ export function DepositDialog() {
                 className="flex-1 flex flex-col w-full"
               >
                 {/* Zone Haute: Affichage Montant */}
-                <div className="h-[35%] flex flex-col justify-center items-center px-6">
+                <div className="h-[30%] flex flex-col justify-center items-center px-6">
                   <div className="flex items-baseline justify-center gap-2 drop-shadow-2xl">
                     <span className="text-7xl font-[1000] tracking-tighter text-white tabular-nums">
                       {displayValue}
@@ -209,19 +209,19 @@ export function DepositDialog() {
                   </div>
                 </div>
 
-                {/* Zone Basse: Couche Blanche avec Clavier */}
+                {/* Zone Basse: Couche Blanche avec Clavier Immersif */}
                 <motion.div 
                   initial={{ y: "100%" }}
                   animate={{ y: 0 }}
                   transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                  className="flex-1 w-full bg-white rounded-t-[48px] shadow-[0_-20px_60px_rgba(0,0,0,0.1)] p-8 flex flex-col items-center"
+                  className="flex-1 w-full bg-white rounded-t-[48px] shadow-[0_-20px_60px_rgba(0,0,0,0.1)] p-6 flex flex-col items-center justify-center"
                 >
-                  <div className="w-full max-w-[280px] grid grid-cols-3 gap-y-4 gap-x-6 justify-items-center">
+                  <div className="w-full max-w-sm grid grid-cols-3 gap-4 sm:gap-6 justify-items-center">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
                       <button
                         key={num}
                         onClick={() => handleKeyPress(num.toString())}
-                        className="h-16 w-16 rounded-full flex items-center justify-center text-2xl font-bold text-neutral-900 active:bg-neutral-100 transition-colors"
+                        className="aspect-square w-full max-w-[90px] rounded-3xl flex items-center justify-center text-3xl font-bold text-neutral-900 active:bg-neutral-50 transition-colors"
                       >
                         {num}
                       </button>
@@ -230,23 +230,23 @@ export function DepositDialog() {
                     <button
                       onClick={handleConfirm}
                       disabled={displayValue === '0'}
-                      className="h-16 w-16 rounded-full flex items-center justify-center bg-accent text-neutral-900 disabled:opacity-30 disabled:grayscale transition-all active:scale-90 shadow-lg shadow-accent/20"
+                      className="aspect-square w-full max-w-[90px] rounded-3xl flex items-center justify-center bg-accent text-neutral-900 disabled:opacity-30 disabled:grayscale transition-all active:scale-95 shadow-xl shadow-accent/20"
                     >
-                      <Check size={28} strokeWidth={3} />
+                      <Check size={32} strokeWidth={3} />
                     </button>
 
                     <button
                       onClick={() => handleKeyPress('0')}
-                      className="h-16 w-16 rounded-full flex items-center justify-center text-2xl font-bold text-neutral-900 active:bg-neutral-100 transition-colors"
+                      className="aspect-square w-full max-w-[90px] rounded-3xl flex items-center justify-center text-3xl font-bold text-neutral-900 active:bg-neutral-50 transition-colors"
                     >
                       0
                     </button>
 
                     <button
                       onClick={() => handleKeyPress('DEL')}
-                      className="h-16 w-16 rounded-full flex items-center justify-center text-neutral-400 active:bg-rose-50 active:text-rose-500 transition-colors"
+                      className="aspect-square w-full max-w-[90px] rounded-3xl flex items-center justify-center text-neutral-400 active:bg-rose-50 active:text-rose-500 transition-colors"
                     >
-                      <Delete size={24} />
+                      <Delete size={32} />
                     </button>
                   </div>
                 </motion.div>
