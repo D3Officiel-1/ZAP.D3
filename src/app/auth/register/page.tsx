@@ -33,16 +33,17 @@ export default function RegisterPage() {
 
   const handleNext = () => {
     if (step === 1 && !name.trim()) return;
-    setStep(2);
+    if (step === 2 && !email.trim()) return;
+    setStep(prev => prev + 1);
   };
 
   const handleBack = () => {
-    setStep(1);
+    setStep(prev => Math.max(1, prev - 1));
   };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (step === 1) {
+    if (step < 3) {
       handleNext();
       return;
     }
@@ -100,7 +101,7 @@ export default function RegisterPage() {
     <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
       <header className="pt-10 pb-12 flex flex-col items-center text-center relative">
         <AnimatePresence mode="wait">
-          {step === 2 && (
+          {step > 1 && (
             <motion.button 
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
@@ -114,7 +115,7 @@ export default function RegisterPage() {
         </AnimatePresence>
         
         <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">
-          {step === 1 ? 'Bienvenue' : 'Sécurité'}
+          {step === 1 ? 'Bienvenue' : step === 2 ? 'Email' : 'Sécurité'}
         </h1>
       </header>
 
@@ -155,7 +156,7 @@ export default function RegisterPage() {
                 Continuer <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </motion.div>
-          ) : (
+          ) : step === 2 ? (
             <motion.div
               key="step2"
               custom={step}
@@ -164,7 +165,7 @@ export default function RegisterPage() {
               animate="center"
               exit="exit"
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-6 w-full"
+              className="space-y-8 w-full"
             >
               <div className="space-y-2.5">
                 <label className="text-[13px] font-bold text-neutral-900 ml-1">Email</label>
@@ -182,6 +183,26 @@ export default function RegisterPage() {
                 </div>
               </div>
 
+              <Button 
+                type="button"
+                onClick={handleNext}
+                disabled={!email.trim()}
+                className="w-full h-14 rounded-2xl bg-primary text-white font-bold text-[16px] shadow-xl shadow-primary/20 active:scale-[0.98] transition-transform mt-4"
+              >
+                Continuer <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="step3"
+              custom={step}
+              variants={variants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-8 w-full"
+            >
               <div className="space-y-2.5">
                 <label className="text-[13px] font-bold text-neutral-900 ml-1">Mot de passe</label>
                 <div className="relative">
@@ -193,6 +214,7 @@ export default function RegisterPage() {
                     onChange={e => setPassword(e.target.value)}
                     className="pl-12 pr-12 h-14 bg-neutral-50 border-none rounded-2xl text-[15px] font-medium placeholder:text-neutral-300 focus:bg-white transition-all shadow-none"
                     required
+                    autoFocus
                   />
                   <button 
                     type="button"
@@ -206,7 +228,7 @@ export default function RegisterPage() {
 
               <Button 
                 type="submit"
-                disabled={loading || !email || !password}
+                disabled={loading || !password}
                 className="w-full h-14 rounded-2xl bg-primary text-white font-bold text-[16px] shadow-xl shadow-primary/20 active:scale-[0.98] transition-transform mt-4"
               >
                 {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Créer mon accès'}
@@ -236,6 +258,10 @@ export default function RegisterPage() {
             <div className={cn(
               "h-1.5 rounded-full transition-all duration-300",
               step === 2 ? "w-6 bg-primary" : "w-1.5 bg-neutral-100"
+            )} />
+            <div className={cn(
+              "h-1.5 rounded-full transition-all duration-300",
+              step === 3 ? "w-6 bg-primary" : "w-1.5 bg-neutral-100"
             )} />
           </div>
         </div>
