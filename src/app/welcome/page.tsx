@@ -79,19 +79,6 @@ export default function WelcomePage() {
     <div 
       className="relative isolate flex h-svh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black pt-safe pb-safe"
     >
-
-      {/* BACKGROUND DECORATIONS */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute -right-40 -top-36 h-[420px] w-[420px] rounded-full bg-[#70C5FF]/30 blur-[100px]" />
-        <div className="absolute -bottom-40 -left-40 h-[400px] w-[400px] rounded-full bg-[#005BCB]/40 blur-[100px]" />
-        <div className="absolute right-[-100px] top-[12%] h-[300px] w-[300px] rounded-full border border-white/[0.10]" />
-        <div className="absolute right-[-65px] top-[17%] h-[230px] w-[230px] rounded-full border border-white/[0.10]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/[0.04] via-transparent to-[#0055B8]/20" />
-      </div>
-
       {/* HERO / 3D CARDS */}
       <section className="relative flex min-h-[300px] flex-1 flex-col items-center justify-center px-6 py-4">
         <motion.div
@@ -104,12 +91,6 @@ export default function WelcomePage() {
           className="relative w-full max-w-[280px] sm:max-w-[310px]"
           style={{ perspective: 1200 }}
         >
-          {/* UNDER-CARD GLOW */}
-          <div
-            aria-hidden="true"
-            className="absolute left-[15%] top-[25%] h-[180px] w-[200px] rounded-full bg-[#FFEE00]/20 blur-[60px]"
-          />
-
           <div className="relative aspect-[4/5] w-full">
             {/* YELLOW CARD */}
             <motion.div
@@ -329,7 +310,6 @@ export default function WelcomePage() {
           </Button>
         </motion.div>
       </main>
-
     </div>
   );
 }
