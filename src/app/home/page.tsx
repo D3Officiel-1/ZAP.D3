@@ -141,7 +141,7 @@ export default function DashboardPage() {
         <section className="space-y-5">
           <div className="flex items-center justify-between px-1">
             <div className="space-y-0.5">
-              <h2 className="text-lg font-bold text-neutral-900">Activités</h2>
+              <h2 className="text-lg font-bold text-neutral-900">Historique</h2>
             </div>
             
             <button 
