@@ -73,7 +73,6 @@ export default function DashboardPage() {
           onClick={togglePrivacy}
           className="flex flex-col text-left outline-none active:opacity-70 transition-opacity"
         >
-          <p className="text-[9px] font-black text-white/50 uppercase tracking-widest">Solde Global</p>
           <div className="flex items-baseline gap-1">
             <span className="text-lg font-[1000] tracking-tighter tabular-nums text-white">
               {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'}
