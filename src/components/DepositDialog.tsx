@@ -179,9 +179,9 @@ export function DepositDialog() {
               <motion.div 
                 key="amount-step"
                 initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, y: 0 }}
+                animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, y: 20 }}
-                className="flex-1 flex flex-col"
+                className="flex-1 flex flex-col w-full"
               >
                 {/* Zone Haute: Affichage Montant */}
                 <div className="h-[35%] flex flex-col justify-center items-center px-6">
@@ -205,7 +205,7 @@ export function DepositDialog() {
                   initial={{ y: "100%" }}
                   animate={{ y: 0 }}
                   transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                  className="flex-1 bg-white rounded-t-[48px] shadow-[0_-20px_60px_rgba(0,0,0,0.1)] p-8 flex flex-col items-center"
+                  className="flex-1 w-full bg-white rounded-t-[48px] shadow-[0_-20px_60px_rgba(0,0,0,0.1)] p-8 flex flex-col items-center"
                 >
                   <div className="w-full max-w-[280px] grid grid-cols-3 gap-y-4 gap-x-6 justify-items-center">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
