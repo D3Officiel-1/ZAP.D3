@@ -19,7 +19,6 @@ import { TransactionSuccess } from '@/components/TransactionSuccess';
 
 export default function TransferPage() {
   const router = useRouter();
-  const [step, setStep] = useState(1); 
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [destId, setDestId] = useState<string | null>(null);
   const [displayValue, setDisplayValue] = useState('0');
@@ -36,7 +35,7 @@ export default function TransferPage() {
 
   const isExceedingSource = sourceGoal ? currentVal > sourceGoal.currentAmount : false;
   const remainingInDest = destGoal ? Math.max(0, destGoal.targetAmount - destGoal.currentAmount) : 0;
-  const isExceedingDest = destGoal ? currentVal > remainingInDest && remainingInDest > 0 : false;
+  const isExceedingDest = destGoal ? (destGoal.targetAmount > 0 && currentVal > remainingInDest) : false;
   const isInvalid = isExceedingSource || isExceedingDest;
 
   const handleKeyPress = (val: string) => {
@@ -65,7 +64,6 @@ export default function TransferPage() {
     setSourceId(null);
     setDestId(null);
     setDisplayValue('0');
-    setStep(1);
   };
 
   return (
@@ -82,15 +80,14 @@ export default function TransferPage() {
 
       <header className="px-6 py-4 flex items-center justify-between border-b border-neutral-50 bg-white">
         <button 
-          onClick={() => step === 1 ? router.back() : setStep(1)} 
+          onClick={() => router.back()} 
           className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all shrink-0"
         >
           <ChevronLeft size={20} className="text-neutral-400" />
         </button>
         
-        {/* SELECTEURS DANS LE HEADER */}
         <div className="flex items-center gap-2 flex-1 justify-center px-2">
-          {/* DEPUIS */}
+          {/* SOURCE */}
           <div className="relative flex-1 max-w-[120px]">
             <div className={cn(
               "h-9 px-2.5 rounded-xl border flex items-center justify-between gap-1 transition-all",
@@ -103,7 +100,10 @@ export default function TransferPage() {
             </div>
             <select 
               value={sourceId || ''}
-              onChange={(e) => setSourceId(e.target.value)}
+              onChange={(e) => {
+                setSourceId(e.target.value);
+                if (e.target.value === destId) setDestId(null);
+              }}
               className="absolute inset-0 opacity-0 w-full h-full cursor-pointer appearance-none"
             >
               <option value="" disabled>Depuis</option>
@@ -117,7 +117,7 @@ export default function TransferPage() {
 
           <ArrowRight size={12} className="text-neutral-200 shrink-0" />
 
-          {/* VERS */}
+          {/* DESTINATION */}
           <div className="relative flex-1 max-w-[120px]">
             <div className={cn(
               "h-9 px-2.5 rounded-xl border flex items-center justify-between gap-1 transition-all",
@@ -151,89 +151,67 @@ export default function TransferPage() {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col relative px-6 overflow-hidden">
-        <AnimatePresence mode="wait">
-          {step === 1 ? (
-            <motion.div 
-              key="step-selection"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10, filter: 'blur(10px)' }}
-              transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-              className="flex-1 flex flex-col space-y-8 pt-10"
-            >
-              <div className="text-center space-y-1">
-                <h2 className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">Flux Interne</h2>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300">Configurez l'itinéraire en haut</p>
+      <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
+        <section className="flex-1 flex flex-col items-center justify-center space-y-6 pt-10">
+          <div className="text-center space-y-1">
+            <div className="flex flex-col items-center">
+              <span className={cn(
+                "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
+                isInvalid ? "text-rose-500" : "text-neutral-900"
+              )}>{displayValue}</span>
+              <div className="mt-2 flex justify-center w-full">
+                <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">{currency}</span>
               </div>
-
-              <section className="flex-1 flex flex-col justify-center items-center py-4">
-                 <div className="relative h-48 w-48 flex items-center justify-center">
-                    <div className="absolute inset-0 bg-neutral-50 rounded-[48px] rotate-6" />
-                    <div className="absolute inset-0 bg-primary/5 rounded-[48px] -rotate-3 animate-pulse" />
-                    <ArrowLeftRight size={64} className="text-neutral-200 relative z-10" />
-                 </div>
-              </section>
-
-              <div className="mt-auto pb-10">
-                <Button 
-                  onClick={() => setStep(2)}
-                  disabled={!sourceId || !destId}
-                  className="w-full h-14 rounded-2xl bg-primary text-white text-[14px] font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 group"
-                >
-                  Définir le montant <ArrowRight size={18} />
-                </Button>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div 
-              key="step-amount"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-              className="flex-1 flex flex-col space-y-8 pt-8"
-            >
-              <div className="flex-1 flex flex-col items-center justify-center space-y-2">
-                <span className={cn(
-                  "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
-                  isInvalid ? "text-rose-500" : "text-neutral-900"
-                )}>{displayValue}</span>
-                <div className="mt-2 flex justify-center w-full">
-                  <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">{currency}</span>
-                </div>
+            </div>
+            
+            <div className="h-6 mt-4">
+              <AnimatePresence>
                 {isExceedingSource && (
-                    <p className="text-[10px] font-bold text-rose-400 tracking-widest animate-pulse mt-4">
-                      <span className="uppercase opacity-60">Max disponible:</span> {Math.round(sourceGoal?.currentAmount || 0).toLocaleString()} {currency}
-                    </p>
+                  <motion.p 
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="text-[10px] font-bold text-rose-400 tracking-widest animate-pulse"
+                  >
+                    SOLDE SOURCE INSUFFISANT ({Math.round(sourceGoal?.currentAmount || 0).toLocaleString()} {currency})
+                  </motion.p>
                 )}
-              </div>
+                {isExceedingDest && (
+                  <motion.p 
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="text-[10px] font-bold text-rose-400 tracking-widest animate-pulse"
+                  >
+                    CAPACITÉ DU DESTINATAIRE DÉPASSÉE
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </section>
 
-              <section className="grid grid-cols-3 gap-y-4 gap-x-12 items-center justify-items-center w-full max-w-xs mx-auto pb-10">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-                  <button key={num} onClick={() => handleKeyPress(num.toString())} className="text-2xl font-bold p-4 active:scale-90 transition-transform">{num}</button>
-                ))}
-                <div className="w-12 h-12" />
-                <button onClick={() => handleKeyPress('0')} className="text-2xl font-bold p-4 active:scale-90 transition-transform">0</button>
-                <button onClick={() => handleKeyPress('DEL')} className="p-4 active:scale-90 transition-transform text-neutral-300">
-                  <Delete size={24} />
-                </button>
-              </section>
-
-              <div className="pb-6">
-                <Button 
-                  onClick={handleConfirm} 
-                  disabled={isInvalid || displayValue === '0'}
-                  className="w-full h-14 rounded-2xl bg-primary text-white text-[14px] font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 group"
-                >
-                  Valider le transfert <Check size={20} strokeWidth={3} />
-                </Button>
-              </div>
-            </motion.div>
-          )
-        }
-        </AnimatePresence>
+        <section className="grid grid-cols-3 gap-y-4 gap-x-12 items-center justify-items-center w-full max-w-xs mx-auto pb-10">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+            <button key={num} onClick={() => handleKeyPress(num.toString())} className="text-2xl font-bold p-4 active:scale-90 transition-transform">{num}</button>
+          ))}
+          <div className="w-12 h-12" />
+          <button onClick={() => handleKeyPress('0')} className="text-2xl font-bold p-4 active:scale-90 transition-transform">0</button>
+          <button onClick={() => handleKeyPress('DEL')} className="p-4 active:scale-90 transition-transform text-neutral-300">
+            <Delete size={24} />
+          </button>
+        </section>
       </main>
+
+      <footer className="px-6 pb-6 pt-2">
+        <Button 
+          onClick={handleConfirm}
+          disabled={!sourceId || !destId || displayValue === '0' || isInvalid}
+          className="w-full h-14 rounded-2xl bg-primary text-white text-[14px] font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 group"
+        >
+          Valider le transfert <Check size={20} strokeWidth={3} />
+        </Button>
+      </footer>
     </div>
   );
 }
