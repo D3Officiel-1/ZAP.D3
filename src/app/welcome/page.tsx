@@ -61,11 +61,7 @@ export default function WelcomePage() {
 
   return (
     <div 
-      className="relative isolate flex h-svh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black"
-      style={{
-        paddingTop: 'env(safe-area-inset-top, 0px)',
-        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-      }}
+      className="relative isolate flex h-svh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black pt-safe pb-safe"
     >
 
       {/* BACKGROUND DECORATIONS */}

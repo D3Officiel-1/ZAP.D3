@@ -43,32 +43,31 @@
 
   html {
     width: 100%;
-    min-height: 100%;
+    height: 100%;
     margin: 0;
     padding: 0;
-    overflow-x: clip;
+    overflow: hidden; /* Désactive le scroll global pour éviter le rebond */
     background: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    /* Désactive le rebond sur HTML */
     overscroll-behavior: none;
   }
 
   body {
     width: 100%;
     min-width: 0;
+    height: 100%;
     min-height: 100svh;
     margin: 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    overflow-x: clip;
+    overflow: hidden; /* Désactive le scroll global */
     background: #F7FCFF;
     color: hsl(var(--foreground));
     font-family: inherit;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    /* Désactive le rebond sur le corps du document */
+    -moz-osx-smoothing: grayscale;
     overscroll-behavior: none;
     user-select: none;
     -webkit-user-select: none;
@@ -99,12 +98,11 @@
 .pb-safe { padding-bottom: var(--safe-bottom); }
 
 .ios-scroll {
-  overflow-x: clip;
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  /* Désactive le rebond sur les conteneurs de scroll spécifiques */
-  overscroll-behavior: none;
+  overscroll-behavior-y: contain; /* Empêche le rebond sur le parent */
 }
 .ios-scroll::-webkit-scrollbar { display: none; }
 

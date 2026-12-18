@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  viewportFit: 'cover',
+  viewportFit: 'cover', // Permet l'immersion mais nécessite la gestion Safe Area
   themeColor: '#168FFF',
 };
 
@@ -51,17 +51,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="ios-scroll">
+    <html lang="fr">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" />
       </head>
-      <body className="font-sans antialiased selection:bg-primary/20 bg-background text-foreground overflow-x-hidden">
+      <body className="font-sans antialiased selection:bg-primary/20 bg-background text-foreground overflow-hidden">
         <FirebaseClientProvider>
           <ThemeUpdater />
           <AuthOverlay>
-            <main id="app-content" className="relative flex w-full min-w-0 flex-1 flex-col min-h-svh">
+            <main id="app-content" className="relative flex w-full min-w-0 flex-1 flex-col h-full overflow-hidden">
               {children}
             </main>
           </AuthOverlay>
