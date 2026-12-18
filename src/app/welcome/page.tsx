@@ -1,238 +1,397 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { ChevronRight, ShieldCheck, Zap, Brain } from 'lucide-react';
+
+const FEATURES = [
+  { label: 'Sécurisé', icon: ShieldCheck },
+  { label: 'Rapide', icon: Zap },
+  { label: 'Intelligent', icon: Brain },
+] as const;
 
 export default function WelcomePage() {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
 
-  const handleStart = () => {
+  const reduced = Boolean(shouldReduceMotion);
+
+  const handleStart = useCallback(() => {
     router.push('/auth/register');
-  };
+  }, [router]);
+
+  const handleLogin = useCallback(() => {
+    router.push('/auth/login');
+  }, [router]);
 
   const entrance = {
-    hidden: shouldReduceMotion
-      ? { opacity: 1 }
-      : { opacity: 0, y: 20 },
+    hidden: { opacity: 0, y: reduced ? 0 : 22 },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
-        duration: shouldReduceMotion ? 0 : 0.6,
+        duration: reduced ? 0 : 0.65,
+        ease: [0.22, 1, 0.36, 1] as const,
+        staggerChildren: reduced ? 0 : 0.12,
+      },
+    },
+  };
+
+  const itemEntrance = {
+    hidden: { opacity: 0, y: reduced ? 0 : 14 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: reduced ? 0 : 0.5,
         ease: 'easeOut' as const,
       },
     },
   };
 
-  const floatingTransition = shouldReduceMotion
-    ? { duration: 0 }
-    : {
-        duration: 4,
-        repeat: Infinity,
-        ease: 'easeInOut' as const,
-      };
+  const floatTransition = {
+    duration: reduced ? 0 : 5,
+    repeat: reduced ? 0 : Infinity,
+    repeatType: 'mirror' as const,
+    ease: 'easeInOut' as const,
+  };
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-[#168FFF] font-sans text-white select-none">
+    <div className="relative isolate flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black">
 
-      {/* Décoration arrière-plan */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-[10%] -top-[5%] h-[300px] w-[300px] rounded-full border border-white/10"
-      />
+      {/* BACKGROUND */}
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-[5%] top-[2%] h-[250px] w-[250px] rounded-full border border-white/10"
-      />
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      >
+        <div className="absolute -right-40 -top-36 h-[420px] w-[420px] rounded-full bg-[#70C5FF]/30 blur-[100px]" />
 
-      {/* Cartes 3D */}
-      <section className="relative flex min-h-[380px] flex-1 flex-col items-center justify-center px-8 pt-[max(3rem,env(safe-area-inset-top))] [perspective:1000px] sm:min-h-[430px]">
+        <div className="absolute -bottom-40 -left-40 h-[400px] w-[400px] rounded-full bg-[#005BCB]/40 blur-[100px]" />
 
-        <div className="relative aspect-[4/5] w-full max-w-[280px] [transform-style:preserve-3d]">
+        <div className="absolute right-[-100px] top-[12%] h-[300px] w-[300px] rounded-full border border-white/[0.10]" />
 
-          {/* Carte jaune */}
-          <motion.div
-            initial={
-              shouldReduceMotion
-                ? false
-                : {
-                    opacity: 0,
-                    rotateX: 20,
-                    rotateY: -20,
-                    rotateZ: -15,
-                    x: 20,
-                    y: 20,
-                  }
-            }
-            animate={{
-              opacity: 1,
-              rotateX: shouldReduceMotion ? 0 : 10,
-              rotateY: shouldReduceMotion ? 0 : -15,
-              rotateZ: shouldReduceMotion ? 0 : -10,
-              x: shouldReduceMotion ? 0 : 10,
-              y: shouldReduceMotion ? 0 : [0, -10, 0],
-            }}
-            transition={{
-              opacity: { duration: 0.7 },
-              duration: shouldReduceMotion ? 0 : 1,
-              delay: 0.2,
-              y: floatingTransition,
-            }}
-            whileHover={
-              shouldReduceMotion
-                ? undefined
-                : { rotateY: -5, scale: 1.03 }
-            }
-            className="absolute right-0 top-0 z-0 aspect-[1.6/1] w-[90%] overflow-hidden rounded-3xl bg-[#FFEE00] shadow-[20px_20px_60px_rgba(0,0,0,0.2)]"
-          >
-            <div className="flex h-full flex-col justify-between p-5">
-              <div className="h-8 w-8 rounded-lg bg-black/5" />
+        <div className="absolute right-[-65px] top-[17%] h-[230px] w-[230px] rounded-full border border-white/[0.10]" />
 
-              <div className="space-y-1">
-                <div className="h-1 w-12 rounded-full bg-black/10" />
-                <div className="h-1 w-20 rounded-full bg-black/10" />
-              </div>
-            </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-white/[0.04] via-transparent to-[#0055B8]/20" />
+      </div>
 
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent" />
-          </motion.div>
+      {/* HERO / CARTES */}
 
-          {/* Carte navy */}
-          <motion.div
-            initial={
-              shouldReduceMotion
-                ? false
-                : {
-                    opacity: 0,
-                    rotateX: -10,
-                    rotateY: 20,
-                    rotateZ: 0,
-                    x: -20,
-                    y: 40,
-                  }
-            }
-            animate={{
-              opacity: 1,
-              rotateX: shouldReduceMotion ? 0 : 5,
-              rotateY: shouldReduceMotion ? 0 : 15,
-              rotateZ: shouldReduceMotion ? 0 : -5,
-              x: shouldReduceMotion ? 0 : -10,
-              y: shouldReduceMotion ? 0 : [30, 40, 30],
-            }}
-            transition={{
-              opacity: { duration: 0.7 },
-              duration: shouldReduceMotion ? 0 : 1,
-              delay: 0.4,
-              y: {
-                ...floatingTransition,
-                delay: 0.5,
-                duration: shouldReduceMotion ? 0 : 5,
-              },
-            }}
-            whileHover={
-              shouldReduceMotion
-                ? undefined
-                : { rotateY: 5, scale: 1.03 }
-            }
-            className="absolute left-0 top-10 z-10 aspect-[1.6/1] w-[95%] rounded-3xl border border-white/5 bg-[#0A1F44] shadow-[30px_30px_70px_rgba(0,0,0,0.3)]"
-          >
-            <div className="flex h-full flex-col justify-between p-5">
-              <div className="flex items-start justify-between">
-                <div className="h-8 w-8 rounded-lg bg-white/10" />
-
-                <span className="text-[10px] font-black uppercase tracking-widest opacity-40">
-                  D3 Elite
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                <div className="font-mono text-sm tracking-widest text-white/80">
-                  •••• •••• •••• 4821
-                </div>
-
-                <div className="text-[9px] font-black uppercase tracking-widest text-white/30">
-                  D3 Épargne
-                </div>
-              </div>
-            </div>
-
-            <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-br from-white/10 via-transparent to-black/20" />
-          </motion.div>
-
-        </div>
-      </section>
-
-      {/* Contenu */}
-      <main className="relative z-20 space-y-7 px-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10">
+      <section className="relative flex min-h-[370px] flex-1 flex-col items-center justify-center px-6 pb-5 pt-[max(3rem,env(safe-area-inset-top))] sm:min-h-[430px]">
 
         <motion.div
-          variants={entrance}
-          initial="hidden"
-          animate="visible"
-          transition={{ delay: shouldReduceMotion ? 0 : 0.6 }}
-          className="space-y-6"
+          initial={reduced ? false : { opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            duration: reduced ? 0 : 0.9,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="relative w-full max-w-[310px]"
+          style={{ perspective: 1200 }}
         >
-          {/* Badges */}
-          <div className="flex flex-wrap gap-2">
-            {['Sécurisé', 'Rapide', 'Intelligent'].map((tag) => (
-              <Badge
-                key={tag}
-                variant="glass"
-                className="border-white/10 px-3 py-1 lowercase"
-              >
-                {tag}
-              </Badge>
-            ))}
-          </div>
 
-          {/* Titre */}
-          <div className="space-y-2">
-            <h1 className="text-4xl font-[900] leading-[1.1] tracking-tighter text-white sm:text-5xl">
-              Épargnez mieux,
-              <br />
-              vivez libre.
-            </h1>
+          {/* LUMIÈRE SOUS LES CARTES */}
 
-            <p className="max-w-[280px] text-sm font-medium leading-relaxed text-white/70">
-              Gérez vos projets, vos versements et votre épargne au même
-              endroit, avec des analyses en temps réel.
-            </p>
+          <div
+            aria-hidden="true"
+            className="absolute left-[15%] top-[25%] h-[200px] w-[220px] rounded-full bg-[#FFEE00]/20 blur-[65px]"
+          />
+
+          <div className="relative aspect-[4/5] w-full">
+
+            {/* CARTE JAUNE */}
+
+            <motion.div
+              initial={
+                reduced
+                  ? false
+                  : {
+                      opacity: 0,
+                      rotateX: 22,
+                      rotateY: -24,
+                      rotateZ: -15,
+                      x: 35,
+                      y: 20,
+                    }
+              }
+              animate={{
+                opacity: 1,
+                rotateX: reduced ? 0 : 10,
+                rotateY: reduced ? 0 : -14,
+                rotateZ: reduced ? 0 : -11,
+                x: reduced ? 0 : 12,
+                y: reduced ? 0 : [0, -9, 0],
+              }}
+              transition={{
+                opacity: { duration: 0.7 },
+                default: {
+                  duration: reduced ? 0 : 1.1,
+                  ease: [0.22, 1, 0.36, 1],
+                },
+                y: floatTransition,
+              }}
+              whileHover={
+                reduced
+                  ? undefined
+                  : {
+                      rotateY: -8,
+                      scale: 1.035,
+                      transition: { duration: 0.35 },
+                    }
+              }
+              className="absolute right-0 top-0 z-0 aspect-[1.6/1] w-[89%] overflow-hidden rounded-[25px] border border-white/30 bg-gradient-to-br from-[#FFF66A] via-[#FFEE00] to-[#F6C900] shadow-[0_25px_65px_rgba(0,0,0,0.20)] [transform-style:preserve-3d] will-change-transform sm:rounded-[30px]"
+            >
+
+              <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
+
+                <div className="flex items-start justify-between">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/[0.07]">
+                    <div className="h-3 w-3 rounded-full bg-black/60" />
+                  </div>
+
+                  <span className="text-[9px] font-black uppercase tracking-[0.25em] text-black/35">
+                    D3 OBJECTIF
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="h-[3px] w-12 rounded-full bg-black/15" />
+                  <div className="h-[3px] w-20 rounded-full bg-black/15" />
+                </div>
+              </div>
+
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/40 via-transparent to-white/10" />
+
+              <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full border border-white/40" />
+
+            </motion.div>
+
+            {/* CARTE D3 ÉPARGNE */}
+
+            <motion.div
+              initial={
+                reduced
+                  ? false
+                  : {
+                      opacity: 0,
+                      rotateX: -12,
+                      rotateY: 25,
+                      rotateZ: -2,
+                      x: -30,
+                      y: 45,
+                    }
+              }
+              animate={{
+                opacity: 1,
+                rotateX: reduced ? 0 : 5,
+                rotateY: reduced ? 0 : 13,
+                rotateZ: reduced ? 0 : -5,
+                x: reduced ? 0 : -9,
+                y: reduced ? 0 : [30, 39, 30],
+              }}
+              transition={{
+                opacity: { duration: 0.7, delay: 0.15 },
+                default: {
+                  duration: reduced ? 0 : 1.1,
+                  delay: 0.15,
+                  ease: [0.22, 1, 0.36, 1],
+                },
+                y: {
+                  ...floatTransition,
+                  delay: 0.4,
+                  duration: reduced ? 0 : 5.5,
+                },
+              }}
+              whileHover={
+                reduced
+                  ? undefined
+                  : {
+                      rotateY: 7,
+                      scale: 1.035,
+                      transition: { duration: 0.35 },
+                    }
+              }
+              className="absolute left-0 top-10 z-10 aspect-[1.6/1] w-[95%] overflow-hidden rounded-[25px] border border-white/[0.14] bg-gradient-to-br from-[#183B70] via-[#0A1F44] to-[#06152F] shadow-[0_35px_80px_rgba(0,0,0,0.35)] [transform-style:preserve-3d] will-change-transform sm:rounded-[30px]"
+            >
+
+              <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
+
+                <div className="flex items-start justify-between">
+
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.09] shadow-inner">
+                    <div className="h-3 w-3 rounded-full bg-[#FFEE00] shadow-[0_0_15px_rgba(255,238,0,0.5)]" />
+                  </div>
+
+                  <div className="text-right">
+                    <p className="text-[11px] font-black uppercase tracking-[0.22em] text-white">
+                      D3 ELITE
+                    </p>
+                    <p className="mt-1 text-[8px] font-medium tracking-widest text-white/35">
+                      ÉPARGNE INTELLIGENTE
+                    </p>
+                  </div>
+
+                </div>
+
+                <div className="space-y-3">
+
+                  <div className="font-mono text-[13px] tracking-[0.22em] text-white/75 sm:text-sm">
+                    •••• •••• •••• 4821
+                  </div>
+
+                  <div className="flex items-end justify-between">
+
+                    <div>
+                      <p className="text-[8px] font-bold uppercase tracking-[0.25em] text-white/35">
+                        Votre patrimoine
+                      </p>
+
+                      <p className="mt-1 text-[10px] font-semibold text-white/80">
+                        D3 Épargne
+                      </p>
+                    </div>
+
+                    <div className="flex -space-x-2">
+                      <div className="h-6 w-6 rounded-full border border-white/20 bg-[#FFEE00]/90" />
+                      <div className="h-6 w-6 rounded-full border border-white/20 bg-[#168FFF]" />
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              {/* REFLETS */}
+
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.13] via-transparent to-black/30" />
+
+              <div className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full border border-white/[0.08]" />
+
+              <div className="pointer-events-none absolute -bottom-20 -left-16 h-44 w-44 rounded-full bg-[#168FFF]/10 blur-2xl" />
+
+            </motion.div>
+
           </div>
         </motion.div>
 
-        {/* Actions */}
+      </section>
+
+      {/* CONTENU PRINCIPAL */}
+
+      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-7 px-7 pb-[calc(env(safe-area-inset-bottom)+1.75rem)] pt-3 sm:px-10">
+
+        {/* BADGES */}
+
         <motion.div
           variants={entrance}
           initial="hidden"
           animate="visible"
-          transition={{ delay: shouldReduceMotion ? 0 : 0.8 }}
+          className="flex flex-wrap gap-2"
+        >
+          {FEATURES.map(({ label, icon: Icon }) => (
+            <motion.div key={label} variants={itemEntrance}>
+              <Badge
+                variant="glass"
+                className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.10] px-3 py-1.5 text-[10px] font-semibold tracking-wide text-white shadow-sm backdrop-blur-xl"
+              >
+                <Icon size={12} strokeWidth={2.2} />
+                {label}
+              </Badge>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* TITRE */}
+
+        <motion.div
+          variants={entrance}
+          initial="hidden"
+          animate="visible"
+          className="space-y-3"
+        >
+
+          <motion.h1
+            variants={itemEntrance}
+            className="text-[40px] font-black leading-[1.06] tracking-[-0.055em] text-white sm:text-5xl"
+          >
+            Épargnez mieux,
+            <br />
+            <span className="text-[#FFEE00]">
+              vivez libre.
+            </span>
+          </motion.h1>
+
+          <motion.p
+            variants={itemEntrance}
+            className="max-w-[330px] text-[14px] font-medium leading-[1.75] text-white/75 sm:text-[15px]"
+          >
+            Gérez vos projets, vos versements et votre épargne au même endroit, avec des analyses en temps réel.
+          </motion.p>
+
+        </motion.div>
+
+        {/* ACTIONS */}
+
+        <motion.div
+          initial={reduced ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: reduced ? 0 : 0.6,
+            delay: reduced ? 0 : 0.45,
+            ease: 'easeOut',
+          }}
           className="flex flex-col gap-3"
         >
+
           <Button
             onClick={handleStart}
-            className="h-16 w-full rounded-2xl border-none bg-[#FFEE00] text-sm font-black uppercase tracking-widest text-black shadow-xl transition-colors hover:bg-[#FFEE00]/90 active:scale-[0.98]"
+            className="group relative h-[62px] w-full overflow-hidden rounded-[20px] border-0 bg-[#FFEE00] text-[12px] font-black uppercase tracking-[0.16em] text-[#07152D] shadow-[0_12px_35px_rgba(0,0,0,0.16)] transition-all duration-300 hover:bg-[#FFF36A] hover:shadow-[0_16px_40px_rgba(0,0,0,0.22)] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#168FFF]"
           >
-            <span className="flex items-center gap-2">
+            <span className="flex items-center justify-center gap-3">
               Commencer
-              <ChevronRight size={18} strokeWidth={3} />
+
+              <ChevronRight
+                size={19}
+                strokeWidth={2.8}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
             </span>
           </Button>
 
           <Button
             variant="ghost"
-            onClick={() => router.push('/auth/login')}
-            className="h-14 w-full rounded-2xl text-xs font-bold uppercase tracking-widest text-white hover:bg-white/10"
+            onClick={handleLogin}
+            className="h-[56px] w-full rounded-[18px] border border-white/10 bg-white/[0.06] text-[11px] font-bold uppercase tracking-[0.13em] text-white transition-all duration-300 hover:border-white/20 hover:bg-white/[0.13] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white"
           >
             J'ai déjà un compte
           </Button>
+
         </motion.div>
+
+        {/* SIGNATURE */}
+
+        <motion.div
+          initial={reduced ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduced ? 0 : 0.8, delay: reduced ? 0 : 0.8 }}
+          className="flex items-center justify-center gap-2 pb-1 pt-1"
+        >
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/20" />
+
+          <span className="text-[9px] font-bold uppercase tracking-[0.28em] text-white/40">
+            D3 ÉPARGNE
+          </span>
+
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/20" />
+        </motion.div>
+
       </main>
+
     </div>
   );
 }
