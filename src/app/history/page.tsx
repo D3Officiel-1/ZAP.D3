@@ -6,20 +6,21 @@ import {
   History as HistoryIcon,
   Search,
   X,
-  Variable,
-  Calculator,
   ArrowUpRight,
-  ArrowDownRight,
-  ArrowLeft
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ChevronLeft,
+  SlidersHorizontal,
+  Plus
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { useMathHistory } from '@/lib/math-store';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
-import { useToast } from '@/hooks/use-toast';
-import { AnimatedDeleteButton } from '@/components/ui/animated-delete-button';
 import { useRouter } from 'next/navigation';
+import { NavigationDock } from '@/components/NavigationDock';
+
+type FilterType = 'all' | 'deposit' | 'withdraw' | 'transfer';
 
 function getDateLabel(timestamp: number) {
   const date = new Date(timestamp);
@@ -29,199 +30,182 @@ function getDateLabel(timestamp: number) {
   return format(date, 'd MMMM yyyy', { locale: fr });
 }
 
-export default function CombinedHistoryPage() {
-  const { history: mathHistory, clearHistory: clearMathHistory, isLoaded: mathLoaded } = useMathHistory();
-  const { transactions, currency, isLoaded: savingsLoaded } = useSavingsGoals();
-  const { toast } = useToast();
+export default function TransactionsHistoryPage() {
+  const { transactions, currency, isLoaded } = useSavingsGoals();
   const router = useRouter();
   const reduceMotion = useReducedMotion();
-  const [query, setQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<'savings' | 'math'>('savings');
+  const [filter, setFilter] = useState<FilterType>('all');
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
 
   useEffect(() => {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
   }, []);
 
-  const filteredData = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (activeTab === 'savings') {
-      return transactions.filter(t => 
-        t.goalName.toLowerCase().includes(q) || 
-        String(t.amount).includes(q)
-      ).map(t => ({ ...t, type: 'savings' as const }));
-    } else {
-      return mathHistory.filter(item => 
-        item.expression.toLowerCase().includes(q) || 
-        item.result.toLowerCase().includes(q)
-      ).map(item => ({ ...item, type: 'math' as const }));
-    }
-  }, [activeTab, transactions, mathHistory, query]);
+  // Calcul des totaux pour les cartes du haut
+  const stats = useMemo(() => {
+    const income = transactions
+      .filter(t => t.amount > 0)
+      .reduce((sum, t) => sum + t.amount, 0);
+    const expense = transactions
+      .filter(t => t.amount < 0)
+      .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+    return { income, expense };
+  }, [transactions]);
+
+  const filteredTransactions = useMemo(() => {
+    if (filter === 'all') return transactions;
+    if (filter === 'deposit') return transactions.filter(t => t.amount > 0);
+    if (filter === 'withdraw') return transactions.filter(t => t.amount < 0);
+    // Pour simplifier, on considère ici les transferts comme une catégorie à part si on avait un tag, 
+    // sinon on affiche tout pour 'all'.
+    return transactions;
+  }, [transactions, filter]);
 
   const groupedData = useMemo(() => {
     const groups = new Map<string, any[]>();
-    for (const item of filteredData) {
+    for (const item of filteredTransactions) {
       const label = getDateLabel(item.timestamp);
       const group = groups.get(label) ?? [];
       group.push(item);
       groups.set(label, group);
     }
     return Array.from(groups.entries());
-  }, [filteredData]);
+  }, [filteredTransactions]);
 
-  const handleClear = () => {
-    if (activeTab === 'math') {
-      clearMathHistory();
-      toast({ title: "Historique Math effacé" });
-    } else {
-      toast({ variant: 'destructive', title: "Action restreinte", description: "L'historique des transactions ne peut être effacé que par la suppression des projets." });
-    }
-  };
-
-  if (!mathLoaded || !savingsLoaded) return null;
+  if (!isLoaded) return null;
 
   return (
-    <motion.main
-      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="mx-auto w-full max-w-2xl space-y-6 pb-28 pt-6 px-4"
-    >
-      <header className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-4">
-          <button onClick={() => router.push('/home')} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 active:scale-90 transition-all">
-            <ArrowLeft size={20} className="text-neutral-400" />
-          </button>
-          <div className="flex flex-col">
-            <h1 className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">
-              ARCHIVES<span className="text-primary">.</span>
-            </h1>
-            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mt-1">
-              {activeTab === 'savings' ? 'Transactions financières' : 'Calculs & Analyses'}
+    <div className="min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-32 overflow-y-auto ios-scroll">
+      
+      {/* HEADER */}
+      <header className="px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between bg-[#F8FAFC]">
+        <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-full bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
+          <ChevronLeft size={20} className="text-neutral-400" />
+        </button>
+        <h1 className="text-lg font-bold tracking-tight">Transactions</h1>
+        <button className="h-10 w-10 flex items-center justify-center rounded-full bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
+          <SlidersHorizontal size={18} className="text-neutral-400" />
+        </button>
+      </header>
+
+      <main className="px-5 space-y-6">
+        
+        {/* TABS FILTERS */}
+        <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar -mx-5 px-5 py-2">
+          {[
+            { id: 'all', label: 'Tout' },
+            { id: 'deposit', label: 'Dépôts' },
+            { id: 'withdraw', label: 'Retraits' },
+            { id: 'transfer', label: 'Transferts' }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setFilter(tab.id as FilterType)}
+              className={cn(
+                "px-6 py-2.5 rounded-full text-[13px] font-bold transition-all shrink-0",
+                filter === tab.id 
+                  ? "bg-primary text-white shadow-lg shadow-primary/20" 
+                  : "bg-white text-neutral-400 border border-neutral-100"
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* SUMMARY CARDS */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-primary rounded-[28px] p-5 text-white shadow-xl shadow-primary/10 relative overflow-hidden">
+            <div className="absolute top-[-20%] right-[-10%] w-24 h-24 bg-white/10 rounded-full blur-2xl" />
+            <div className="flex items-center gap-2 mb-3">
+              <div className="h-6 w-6 rounded-lg bg-white/20 flex items-center justify-center">
+                <ArrowDownLeft size={14} className="text-white" />
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-widest opacity-70">Dépôts</span>
+            </div>
+            <p className="text-xl font-[1000] tracking-tighter tabular-nums truncate">
+              {isPrivacyActive ? '••••••' : stats.income.toLocaleString()} <span className="text-[10px] opacity-40 uppercase">{currency}</span>
+            </p>
+          </div>
+
+          <div className="bg-accent rounded-[28px] p-5 text-neutral-900 shadow-xl shadow-accent/10 relative overflow-hidden">
+            <div className="absolute top-[-20%] right-[-10%] w-24 h-24 bg-black/5 rounded-full blur-2xl" />
+            <div className="flex items-center gap-2 mb-3">
+              <div className="h-6 w-6 rounded-lg bg-black/10 flex items-center justify-center">
+                <ArrowUpRight size={14} className="text-neutral-900" />
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-widest opacity-50">Retraits</span>
+            </div>
+            <p className="text-xl font-[1000] tracking-tighter tabular-nums truncate">
+              {isPrivacyActive ? '••••••' : stats.expense.toLocaleString()} <span className="text-[10px] opacity-30 uppercase">{currency}</span>
             </p>
           </div>
         </div>
-        {activeTab === 'math' && mathHistory.length > 0 && (
-          <AnimatedDeleteButton onDelete={handleClear} label="Effacer" className="scale-90" />
-        )}
-      </header>
 
-      {/* Tabs */}
-      <div className="flex p-1 bg-neutral-100 rounded-2xl">
-        <button 
-          onClick={() => setActiveTab('savings')}
-          className={cn(
-            "flex-1 h-10 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-            activeTab === 'savings' ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-400"
-          )}
-        >
-          Coffre
-        </button>
-        <button 
-          onClick={() => setActiveTab('math')}
-          className={cn(
-            "flex-1 h-10 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-            activeTab === 'math' ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-400"
-          )}
-        >
-          Math Lab
-        </button>
-      </div>
-
-      {/* Search Bar */}
-      <section className="bg-white rounded-[2rem] border border-neutral-100 p-2 shadow-sm">
-        <div className="flex items-center gap-2 rounded-xl bg-neutral-50 px-3 h-11 border border-neutral-100 shadow-none">
-          <Search size={16} className="shrink-0 text-neutral-300" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={activeTab === 'savings' ? "Rechercher un projet..." : "Rechercher un calcul..."}
-            className="flex-1 bg-transparent text-sm font-bold outline-none placeholder:text-neutral-300 text-neutral-900"
-          />
-          {query && (
-            <button onClick={() => setQuery('')} className="p-1 text-neutral-400">
-              <X size={12} />
-            </button>
+        {/* TRANSACTIONS LIST */}
+        <div className="space-y-8 pb-10">
+          {groupedData.length === 0 ? (
+            <div className="py-20 text-center flex flex-col items-center gap-3">
+              <div className="h-16 w-16 rounded-[32px] bg-neutral-50 flex items-center justify-center text-neutral-100">
+                <HistoryIcon size={28} />
+              </div>
+              <p className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">Aucun mouvement</p>
+            </div>
+          ) : (
+            groupedData.map(([date, items]) => (
+              <div key={date} className="space-y-4">
+                <h2 className="text-[11px] font-black uppercase tracking-[0.2em] text-neutral-300 px-1">{date}</h2>
+                
+                <div className="space-y-3">
+                  <AnimatePresence mode="popLayout">
+                    {items.map((t) => (
+                      <motion.div
+                        key={t.id}
+                        layout={!reduceMotion}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="bg-white p-4 rounded-[28px] border border-neutral-100/50 shadow-sm flex items-center justify-between active:scale-[0.98] transition-all cursor-pointer group"
+                        onClick={() => router.push(`/goal/${t.goalId}`)}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className={cn(
+                            "h-12 w-12 rounded-[20px] flex items-center justify-center text-lg font-black uppercase shrink-0",
+                            t.amount > 0 ? "bg-blue-50 text-primary" : "bg-accent/10 text-accent-foreground"
+                          )}>
+                            {t.goalName.charAt(0)}
+                          </div>
+                          <div className="space-y-0.5">
+                            <p className="text-[14px] font-black tracking-tight text-neutral-900 truncate max-w-[140px]">
+                              {t.goalName}
+                            </p>
+                            <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest">
+                              {t.amount > 0 ? 'Versement' : 'Retrait'}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="text-right">
+                          <p className={cn(
+                            "text-[16px] font-[1000] tabular-nums tracking-tighter leading-none",
+                            t.amount > 0 ? "text-emerald-500" : "text-neutral-900"
+                          )}>
+                            {isPrivacyActive ? '••••' : (t.amount > 0 ? '+' : '-') + Math.abs(Math.round(t.amount)).toLocaleString()}
+                          </p>
+                          <p className="text-[9px] font-black text-neutral-200 uppercase tracking-widest mt-1">
+                            {t.amount > 0 ? 'Dépôt' : 'Retrait'}
+                          </p>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              </div>
+            ))
           )}
         </div>
-      </section>
+      </main>
 
-      {/* List */}
-      <section className="space-y-6">
-        {groupedData.length === 0 ? (
-          <div className="flex flex-col items-center px-5 py-20 text-center rounded-[2.5rem] border border-dashed border-neutral-100 bg-neutral-50/30">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-[1.8rem] bg-white shadow-sm text-neutral-200">
-              <HistoryIcon size={24} strokeWidth={1.5} />
-            </div>
-            <h2 className="text-[10px] font-black uppercase tracking-widest text-neutral-300">
-              Aucune donnée trouvée
-            </h2>
-          </div>
-        ) : (
-          groupedData.map(([date, items]) => (
-            <div key={date} className="space-y-3">
-              <div className="flex items-center gap-2 px-1 py-1">
-                <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300">
-                  {date}
-                </h2>
-                <div className="h-px flex-1 bg-neutral-50" />
-              </div>
-
-              <div className="space-y-2">
-                <AnimatePresence initial={false} mode="popLayout">
-                  {items.map((item) => (
-                    <motion.div
-                      key={item.id}
-                      layout={!reduceMotion}
-                      initial={{ opacity: 0, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, x: -100 }}
-                      className="relative overflow-hidden rounded-[1.5rem] bg-white border border-neutral-100 p-4 shadow-sm group active:bg-neutral-50 transition-colors"
-                    >
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-4 min-w-0">
-                          <div className={cn(
-                            "h-10 w-10 rounded-2xl flex items-center justify-center shrink-0",
-                            item.type === 'savings' 
-                              ? (item.amount > 0 ? 'bg-emerald-50 text-emerald-500' : 'bg-rose-50 text-rose-500')
-                              : (item.type === 'analysis' ? 'bg-orange-50 text-orange-500' : 'bg-neutral-50 text-neutral-400')
-                          )}>
-                            {item.type === 'savings' ? (
-                              item.amount > 0 ? <ArrowUpRight size={18} /> : <ArrowDownRight size={18} />
-                            ) : (
-                              item.type === 'analysis' ? <Variable size={18} /> : <Calculator size={18} />
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-sm font-[1000] tracking-tight text-neutral-900 truncate">
-                              {item.type === 'savings' ? item.goalName : item.expression}
-                            </p>
-                            <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest mt-0.5">
-                              {format(item.timestamp, 'HH:mm')} • {item.type === 'savings' ? 'Transaction' : 'Calcul'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <p className={cn(
-                            "text-lg font-[1000] tracking-tighter tabular-nums",
-                            item.type === 'savings' 
-                              ? (item.amount > 0 ? 'text-emerald-500' : 'text-rose-500')
-                              : 'text-primary'
-                          )}>
-                            {isPrivacyActive ? '••••' : (item.type === 'savings' ? (item.amount > 0 ? '+' : '') + item.amount.toLocaleString() : item.result)}
-                          </p>
-                          {item.type === 'savings' && (
-                            <span className="text-[8px] font-black text-neutral-200 uppercase tracking-widest">{currency}</span>
-                          )}
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
-            </div>
-          ))
-        )}
-      </section>
-    </motion.main>
+      <NavigationDock />
+    </div>
   );
 }
