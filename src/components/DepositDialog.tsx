@@ -121,14 +121,17 @@ export function DepositDialog() {
             </div>
 
             {step === 'select' ? (
-              <h2 className="text-[14px] font-bold text-white uppercase tracking-widest">
+              <h2 className="text-[14px] font-bold text-white uppercase tracking-widest text-center">
                 Destination
               </h2>
             ) : (
               <motion.button 
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                onClick={() => setStep('select')}
+                onClick={() => {
+                  setStep('select');
+                  setSelectedGoalId(null);
+                }}
                 className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/10 backdrop-blur-md active:scale-95 active:bg-white/20 transition-all group"
               >
                 <Target size={12} className="text-accent group-active:text-white" />
@@ -224,13 +227,12 @@ export function DepositDialog() {
                       </button>
                     ))}
                     
-                    {/* BOUTON VALIDER À GAUCHE DU 0 */}
                     <button
                       onClick={handleConfirm}
                       disabled={displayValue === '0'}
-                      className="h-16 w-16 rounded-full flex items-center justify-center text-[10px] font-black uppercase tracking-tighter bg-accent text-neutral-900 disabled:opacity-30 disabled:grayscale transition-all active:scale-90"
+                      className="h-16 w-16 rounded-full flex items-center justify-center bg-accent text-neutral-900 disabled:opacity-30 disabled:grayscale transition-all active:scale-90 shadow-lg shadow-accent/20"
                     >
-                      Valider
+                      <Check size={28} strokeWidth={3} />
                     </button>
 
                     <button
@@ -252,8 +254,19 @@ export function DepositDialog() {
             )}
           </AnimatePresence>
 
-          {/* Bottom Close Button (uniquement sur l'étape de sélection) */}
-          <div className="absolute bottom-0 left-0 right-0 py-10 flex flex-col items-center">
+          {/* Bottom Close Button / Step Indicator */}
+          <div className="absolute bottom-0 left-0 right-0 py-10 flex flex-col items-center gap-4">
+            <div className="flex items-center justify-center gap-2">
+              <div className={cn(
+                "h-1 rounded-full transition-all duration-300",
+                step === 'select' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
+              )} />
+              <div className={cn(
+                "h-1 rounded-full transition-all duration-300",
+                step === 'amount' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
+              )} />
+            </div>
+            
             {step === 'select' && (
               <DialogClose asChild>
                 <button className="h-12 w-12 rounded-full bg-white/10 flex items-center justify-center text-white active:scale-90 transition-all border border-white/10 shadow-xl backdrop-blur-xl">
