@@ -41,8 +41,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
   const authenticatedRef = useRef(false);
   const shouldReduceMotion = useReducedMotion();
 
-  // Public pages list
-  const isPublicPage = pathname === '/' || pathname === '/welcome' || pathname.startsWith('/auth/login') || pathname.startsWith('/auth/register');
+  // Pages publiques
+  const isPublicPage = pathname === '/' || pathname === '/welcome' || pathname.startsWith('/auth');
 
   const transition = shouldReduceMotion
     ? { duration: 0 }
@@ -99,12 +99,19 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     }
   }, []);
 
-  // Effect 1: Core Authentication
+  // Effet de redirection et chargement
   useEffect(() => {
     if (loading) return;
 
+    // Si non connecté sur une page privée -> Welcome
     if (!user && !isPublicPage) {
-      router.push('/welcome');
+      router.replace('/welcome');
+      return;
+    }
+
+    // Si CONNECTÉ sur une page publique -> Home (empêche le retour en arrière)
+    if (user && isPublicPage && pathname !== '/') {
+      router.replace('/home');
       return;
     }
 
@@ -119,7 +126,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     }
   }, [user, loading, isPublicPage, router, firestore, pathname]);
 
-  // Effect 2: Biometric Lock Check
+  // Gestion du verrouillage biométrique
   useEffect(() => {
     if (isPublicPage) {
       setIsLocked(false);
@@ -132,7 +139,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     }
   }, [readSecuritySettings, isPublicPage]);
 
-  // Effect 3: Lifecycle lock management
+  // Cycle de vie du verrouillage
   useEffect(() => {
     if (isPublicPage) return;
 
