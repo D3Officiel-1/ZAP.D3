@@ -117,15 +117,9 @@ export function DepositDialog() {
           
           {/* Header */}
           <header className="flex flex-col items-center text-center px-6 mb-4">
-            <div className="space-y-2">
-              <h2 className="text-base font-bold text-white uppercase tracking-wider">
-                {step === 'select' ? 'Destination' : 'Montant'}
-              </h2>
-              <div className="flex items-center justify-center gap-2">
-                <div className={cn("h-1 w-8 rounded-full transition-all", step === 'select' ? "bg-accent" : "bg-white/20")} />
-                <div className={cn("h-1 w-8 rounded-full transition-all", step === 'amount' ? "bg-accent" : "bg-white/20")} />
-              </div>
-            </div>
+            <h2 className="text-base font-medium text-white uppercase tracking-wider">
+              {step === 'select' ? 'Destination' : 'Montant'}
+            </h2>
           </header>
 
           <AnimatePresence mode="wait">
@@ -244,13 +238,25 @@ export function DepositDialog() {
             )}
           </AnimatePresence>
 
-          {/* Centered Bottom Close Button */}
-          <div className="mt-auto py-6 flex justify-center shrink-0">
+          {/* Bottom Controls Section */}
+          <div className="mt-auto py-6 flex flex-col items-center gap-6 shrink-0">
             <DialogClose asChild>
               <button className="h-14 w-14 rounded-full bg-white/10 flex items-center justify-center text-white active:scale-90 transition-all border border-white/10 shadow-2xl backdrop-blur-xl">
                 <X size={26} strokeWidth={2.5} />
               </button>
             </DialogClose>
+
+            {/* Subtle Step Indicator */}
+            <div className="flex items-center gap-1.5">
+              <div className={cn(
+                "h-1 rounded-full transition-all duration-300",
+                step === 'select' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
+              )} />
+              <div className={cn(
+                "h-1 rounded-full transition-all duration-300",
+                step === 'amount' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
+              )} />
+            </div>
           </div>
         </div>
       </DialogContent>
