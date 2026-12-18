@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, 
   Target,
   Check,
   ChevronRight,
-  Delete,
   ArrowUpRight
 } from 'lucide-react';
 import { 
@@ -35,21 +34,6 @@ export function DepositDialog() {
     setStep('amount');
   };
 
-  const handleKeyPress = (key: string) => {
-    if (key === 'backspace') {
-      setDisplayValue(prev => prev.length > 1 ? prev.slice(0, -1) : '0');
-      return;
-    }
-
-    if (key === '.') {
-      if (displayValue.includes('.')) return;
-      setDisplayValue(prev => prev + '.');
-      return;
-    }
-
-    setDisplayValue(prev => prev === '0' ? key : prev + key);
-  };
-
   const handleConfirm = () => {
     if (!selectedGoalId || displayValue === '0') return;
 
@@ -75,9 +59,6 @@ export function DepositDialog() {
   };
 
   const selectedGoal = goals.find(g => g.id === selectedGoalId);
-
-  // Keypad buttons configuration
-  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'backspace'];
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen} modal={true}>
@@ -115,7 +96,7 @@ export function DepositDialog() {
 
         <div className="relative z-10 flex flex-1 flex-col pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1rem)]">
           
-          {/* Header Centered & Dynamic Content */}
+          {/* Header Dynamic Content */}
           <header className="flex flex-col items-center text-center px-6 mb-2">
             {step === 'select' ? (
               <h2 className="text-[10px] font-semibold text-white/50 uppercase tracking-[0.25em]">
@@ -176,7 +157,6 @@ export function DepositDialog() {
                         <div className="h-8 w-8 rounded-full bg-white/5 flex items-center justify-center text-white/40 group-active:text-white transition-colors">
                           <ChevronRight size={18} />
                         </div>
-                        {/* Progress mini bar */}
                         <div className="absolute bottom-0 left-0 h-1 bg-white/10 w-full">
                            <div 
                              className="h-full bg-accent" 
@@ -194,69 +174,63 @@ export function DepositDialog() {
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
-                className="flex-1 flex flex-col"
+                className="flex-1 flex flex-col justify-center items-center"
               >
-                {/* Amount Display Section */}
-                <div className="px-6 pt-4 pb-2 text-center space-y-4 flex-1 flex flex-col justify-center items-center">
-                  <div className="flex items-baseline justify-center gap-2 relative">
-                    <motion.span 
-                      key={displayValue}
-                      initial={{ y: 5, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      className="text-7xl font-[1000] tracking-tighter text-white tabular-nums leading-none drop-shadow-xl"
-                    >
-                      {displayValue}
-                    </motion.span>
+                <div className="px-6 text-center space-y-8 w-full flex flex-col items-center">
+                  <div className="flex items-baseline justify-center gap-2 relative w-full">
+                    <input
+                      type="number"
+                      value={displayValue === '0' ? '' : displayValue}
+                      onChange={(e) => setDisplayValue(e.target.value || '0')}
+                      placeholder="0"
+                      autoFocus
+                      className="bg-transparent border-none text-7xl font-[1000] tracking-tighter text-white tabular-nums leading-none drop-shadow-2xl text-center focus:ring-0 outline-none w-full max-w-[280px] placeholder:text-white/10"
+                    />
                     <span className="text-xl font-black text-accent uppercase tracking-widest">{currency}</span>
                   </div>
-                </div>
 
-                {/* Custom Numeric Keypad Area */}
-                <div className="bg-white/5 backdrop-blur-3xl rounded-t-[40px] border-t border-white/10 p-6 pb-4 shadow-[0_-15px_40px_rgba(0,0,0,0.15)]">
-                  <div className="grid grid-cols-3 gap-x-6 gap-y-4 max-w-sm mx-auto">
-                    {keys.map((key) => (
-                      <button
-                        key={key}
-                        onClick={() => handleKeyPress(key)}
-                        className={cn(
-                          "h-14 flex items-center justify-center text-2xl font-bold text-white active:scale-75 active:bg-white/10 rounded-full transition-all relative overflow-hidden group",
-                          key === 'backspace' && "text-accent"
-                        )}
-                      >
-                        {key === 'backspace' ? <Delete size={24} /> : key}
-                        <div className="absolute inset-0 bg-white/0 group-active:bg-white/5 transition-colors rounded-full" />
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="mt-6 space-y-3">
-                    <Button 
-                      onClick={handleConfirm}
-                      disabled={displayValue === '0'}
-                      className="w-full h-16 rounded-[24px] bg-accent text-neutral-900 text-[13px] font-black uppercase tracking-[0.2em] shadow-[0_15px_30px_rgba(255,238,0,0.15)] active:scale-95 transition-all border-none"
-                    >
-                      Confirmer <Check className="ml-2 h-5 w-5 stroke-[3]" />
-                    </Button>
-                    
-                    <button 
-                      onClick={() => setStep('select')}
-                      className="w-full text-[9px] font-black text-white/20 uppercase tracking-[0.3em] py-1.5 hover:text-white transition-colors"
-                    >
-                      Retour
-                    </button>
-                  </div>
+                  <button 
+                    onClick={() => setStep('select')}
+                    className="text-[10px] font-black text-white/30 uppercase tracking-[0.3em] py-2 hover:text-white transition-colors"
+                  >
+                    Changer de destination
+                  </button>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Bottom Controls Section */}
-          <div className="mt-auto py-4 flex flex-col items-center gap-4 shrink-0">
-            <DialogClose asChild>
-              <button className="h-12 w-12 rounded-full bg-white/10 flex items-center justify-center text-white active:scale-90 transition-all border border-white/10 shadow-xl backdrop-blur-xl">
-                <X size={22} strokeWidth={2.5} />
-              </button>
-            </DialogClose>
+          {/* Bottom Controls Section with FAB Transformation */}
+          <div className="mt-auto py-8 flex flex-col items-center gap-6 shrink-0 relative">
+            <AnimatePresence mode="wait">
+              {step === 'select' ? (
+                <motion.div 
+                  key="close-btn" 
+                  initial={{ scale: 0, opacity: 0 }} 
+                  animate={{ scale: 1, opacity: 1 }} 
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={{ type: "spring", damping: 20 }}
+                >
+                  <DialogClose asChild>
+                    <button className="h-12 w-12 rounded-full bg-white/10 flex items-center justify-center text-white active:scale-90 transition-all border border-white/10 shadow-xl backdrop-blur-xl">
+                      <X size={22} strokeWidth={2.5} />
+                    </button>
+                  </DialogClose>
+                </motion.div>
+              ) : (
+                <motion.button
+                  key="confirm-fab"
+                  initial={{ scale: 0, y: 50 }}
+                  animate={{ scale: 1, y: 0 }}
+                  exit={{ scale: 0, y: 50 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                  onClick={handleConfirm}
+                  className="h-20 w-20 rounded-full bg-accent text-neutral-900 flex items-center justify-center shadow-[0_20px_50px_rgba(255,238,0,0.3)] active:scale-90 transition-all"
+                >
+                  <Check size={32} strokeWidth={3} />
+                </motion.button>
+              )}
+            </AnimatePresence>
 
             {/* Subtle Step Indicator */}
             <div className="flex items-center gap-2">
