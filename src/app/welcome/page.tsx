@@ -296,20 +296,6 @@ export default function WelcomePage() {
             J'ai déjà un compte
           </Button>
         </motion.div>
-
-        {/* BRAND SIGNATURE */}
-        <motion.div
-          initial={reduced ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: reduced ? 0 : 0.8, delay: 0.8 }}
-          className="flex items-center justify-center gap-2 pt-2"
-        >
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/20" />
-          <span className="text-[8px] font-bold uppercase tracking-[0.28em] text-white/40">
-            D3 ÉPARGNE
-          </span>
-          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/20" />
-        </motion.div>
       </main>
 
     </div>
