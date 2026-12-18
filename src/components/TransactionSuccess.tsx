@@ -157,11 +157,6 @@ export function TransactionSuccess({
             >
               Retour à l'accueil
             </Button>
-            
-            <button className="w-full flex items-center justify-center gap-2 text-primary font-black uppercase tracking-widest text-[10px] active:scale-95 transition-transform">
-              <Share2 size={16} />
-              Partager le reçu
-            </button>
           </div>
         </motion.div>
       )}
