@@ -11,13 +11,12 @@ import {
   Home, 
   Plane,
   Calendar as CalendarIcon,
-  ChevronRight,
-  ArrowLeftRight
+  ChevronRight
 } from 'lucide-react';
 import { 
   Dialog, 
   DialogContent, 
-  DialogTrigger,
+  DialogTrigger, 
   DialogClose
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -62,7 +61,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
       <DialogTrigger asChild>
         {variant === 'minimal' ? (
           <button className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center active:scale-90 transition-all border-[8px] border-[#F8FAFC] shadow-none">
-            <ArrowLeftRight size={26} strokeWidth={2.5} />
+            <Plus size={28} strokeWidth={3} />
           </button>
         ) : (
           <Button className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center p-0 shadow-lg shadow-primary/20 active:scale-95 transition-all">
