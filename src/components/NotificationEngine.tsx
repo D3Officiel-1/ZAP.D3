@@ -22,14 +22,14 @@ export function NotificationEngine() {
       const lastDaily = localStorage.getItem('last-notif-daily');
       if (!lastDaily || !isSameDay(new Date(parseInt(lastDaily)), now)) {
         notificationManager.send({
-          title: 'D3 ÉPARGNE • Rappel',
+          title: 'Rappel d’épargne',
           body: "Avez-vous pensé à mettre un peu de côté aujourd'hui ? Chaque petit pas compte.",
           tag: 'daily-reminder'
         });
         localStorage.setItem('last-notif-daily', now.getTime().toString());
       }
 
-      // 2. Rapport Hebdomadaire (Le Lundi ou tous les 7 jours)
+      // 2. Rapport Hebdomadaire
       const lastWeekly = localStorage.getItem('last-notif-weekly');
       if (!lastWeekly || !isSameWeek(new Date(parseInt(lastWeekly)), now)) {
         notificationManager.send({
@@ -55,8 +55,8 @@ export function NotificationEngine() {
       });
     };
 
-    // Vérifier au montage
-    const timer = setTimeout(checkReminders, 5000); // Délai pour ne pas spammer au chargement
+    // Vérifier au montage après un court délai
+    const timer = setTimeout(checkReminders, 5000);
 
     return () => clearTimeout(timer);
   }, [isLoaded, goals, activeGoalsSaved, currency]);
