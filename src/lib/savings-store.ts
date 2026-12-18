@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
@@ -16,12 +15,15 @@ import {
 import { firestore, auth } from '@/firebase/config';
 import { useUser } from '@/firebase/auth/use-user';
 
+export type TransactionType = 'deposit' | 'withdraw' | 'transfer';
+
 export type Transaction = {
   id: string;
   goalId: string;
   goalName: string;
   amount: number; // Toujours stocké en FCFA
   timestamp: number;
+  type?: TransactionType;
 };
 
 export type SavingsGoal = {
@@ -143,6 +145,7 @@ export function useSavingsGoals() {
       goalName: goal.name,
       amount: amountFCFA,
       timestamp: Date.now(),
+      type: amountFCFA > 0 ? 'deposit' : 'withdraw'
     });
 
     await batch.commit();
@@ -175,6 +178,7 @@ export function useSavingsGoals() {
       goalName: sourceGoal.name,
       amount: -amountFCFA,
       timestamp: Date.now(),
+      type: 'transfer'
     });
 
     const tid2 = Math.random().toString(36).substring(2, 9);
@@ -185,6 +189,7 @@ export function useSavingsGoals() {
       goalName: destGoal.name,
       amount: amountFCFA,
       timestamp: Date.now() + 1,
+      type: 'transfer'
     });
 
     await batch.commit();

@@ -56,7 +56,8 @@ export default function DashboardPage() {
 
   const recentTransactions = useMemo(() => {
     if (!isLoaded) return [];
-    return transactions.slice(0, 8);
+    // Affiche désormais les 20 dernières transactions
+    return transactions.slice(0, 20);
   }, [transactions, isLoaded]);
 
   return (
@@ -139,8 +140,8 @@ export default function DashboardPage() {
         <section className="space-y-5">
           <div className="flex items-center justify-between px-1">
             <div className="space-y-0.5">
-              <h2 className="text-lg font-bold text-neutral-900">Historique</h2>
-              <p className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">Activité récente</p>
+              <h2 className="text-lg font-bold text-neutral-900">Activités</h2>
+              <p className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">20 derniers mouvements</p>
             </div>
             
             <button 
@@ -158,46 +159,65 @@ export default function DashboardPage() {
               ))
             ) : recentTransactions.length > 0 ? (
               <AnimatePresence mode="popLayout">
-                {recentTransactions.map((t) => (
-                  <motion.div 
-                    key={t.id}
-                    layout
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    onClick={() => router.push(`/goal/${t.goalId}`)}
-                    className="bg-white p-4 rounded-[24px] border border-neutral-100 shadow-sm flex items-center justify-between active:scale-[0.97] transition-all cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-4">
+                {recentTransactions.map((t) => {
+                  const isPositive = t.amount > 0;
+                  const isTransfer = t.type === 'transfer';
+                  
+                  return (
+                    <motion.div 
+                      key={t.id}
+                      layout
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      onClick={() => router.push(`/goal/${t.goalId}`)}
+                      className="bg-white p-4 rounded-[28px] border border-neutral-100 shadow-sm flex items-center justify-between active:scale-[0.97] transition-all cursor-pointer group relative overflow-hidden"
+                    >
+                      {/* Left vertical indicator */}
                       <div className={cn(
-                        "h-11 w-11 rounded-[16px] flex items-center justify-center text-[15px] font-black uppercase shrink-0 shadow-inner",
-                        t.amount > 0 ? "bg-blue-50 text-primary" : "bg-neutral-50 text-neutral-300"
-                      )}>
-                        {t.goalName.charAt(0)}
+                        "absolute left-0 top-5 bottom-5 w-1.5 rounded-r-full transition-colors",
+                        isTransfer ? "bg-primary" : isPositive ? "bg-emerald-500" : "bg-neutral-300"
+                      )} />
+
+                      <div className="flex items-center gap-4 ml-2">
+                        <div className={cn(
+                          "h-12 w-12 rounded-[20px] flex items-center justify-center shrink-0 shadow-inner transition-colors",
+                          isTransfer ? "bg-blue-50 text-primary" : isPositive ? "bg-emerald-50 text-emerald-600" : "bg-neutral-50 text-neutral-400"
+                        )}>
+                          {isTransfer ? <ArrowLeftRight size={22} strokeWidth={2.5} /> : isPositive ? <ArrowUpRight size={22} strokeWidth={2.5} /> : <ArrowDownRight size={22} strokeWidth={2.5} />}
+                        </div>
+                        <div className="space-y-0.5">
+                          <p className="text-[15px] font-[1000] tracking-tight text-neutral-900 truncate max-w-[150px]">
+                            {t.goalName}
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <span className={cn(
+                              "text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md",
+                              isTransfer ? "bg-primary/10 text-primary" : isPositive ? "bg-emerald-100/50 text-emerald-700" : "bg-neutral-100 text-neutral-500"
+                            )}>
+                              {isTransfer ? 'Transfert' : isPositive ? 'Dépôt' : 'Retrait'}
+                            </span>
+                            <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">
+                              {format(t.timestamp, 'dd MMM', { locale: fr })}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                      <div className="space-y-0.5">
-                        <p className="text-[14px] font-black tracking-tight text-neutral-900 truncate max-w-[140px]">
-                          {t.goalName}
+                      
+                      <div className="text-right">
+                        <p className={cn(
+                          "text-[18px] font-[1000] tabular-nums tracking-tighter leading-none",
+                          isTransfer ? "text-neutral-900" : isPositive ? "text-emerald-500" : "text-neutral-900"
+                        )}>
+                          {(isPositive && !isTransfer ? '+' : '') + Math.round(t.amount).toLocaleString()}
                         </p>
-                        <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">
-                          {t.amount > 0 ? 'Dépôt' : 'Retrait'} • {format(t.timestamp, 'dd MMM', { locale: fr })}
+                        <p className="text-[8px] font-black text-neutral-200 uppercase tracking-[0.2em] mt-1">
+                          {currency}
                         </p>
                       </div>
-                    </div>
-                    
-                    <div className="text-right">
-                      <p className={cn(
-                        "text-[16px] font-[1000] tabular-nums tracking-tighter leading-none",
-                        t.amount > 0 ? "text-emerald-500" : "text-neutral-900"
-                      )}>
-                        {(t.amount > 0 ? '+' : '') + Math.round(t.amount).toLocaleString()}
-                      </p>
-                      <p className="text-[8px] font-black text-neutral-200 uppercase tracking-[0.2em] mt-1">
-                        {currency}
-                      </p>
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  );
+                })}
               </AnimatePresence>
             ) : (
               <div className="py-20 text-center flex flex-col items-center gap-4 bg-white rounded-[32px] border border-dashed border-neutral-100">
