@@ -50,6 +50,10 @@ export function DepositDialog() {
     setDisplayValue(prev => prev === '0' ? key : prev + key);
   };
 
+  const handleQuickAdd = (val: number) => {
+    setDisplayValue(prev => (parseFloat(prev) + val).toString());
+  };
+
   const handleConfirm = () => {
     if (!selectedGoalId || displayValue === '0') return;
 
@@ -91,7 +95,7 @@ export function DepositDialog() {
       </DialogTrigger>
       
       <DialogContent className="p-0 border-none bg-primary max-w-none w-screen h-dvh flex flex-col rounded-none overflow-hidden [&>button]:hidden z-[900]">
-        {/* Animated Background Elements - Optimized for Elite Blue */}
+        {/* Animated Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div 
             animate={{ 
@@ -115,9 +119,9 @@ export function DepositDialog() {
 
         <div className="relative z-10 flex flex-1 flex-col pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1rem)]">
           
-          {/* Header */}
+          {/* Header Centered & Standard Typography */}
           <header className="flex flex-col items-center text-center px-6 mb-4">
-            <h2 className="text-base font-medium text-white uppercase tracking-wider">
+            <h2 className="text-sm font-semibold text-white/70 uppercase tracking-[0.25em]">
               {step === 'select' ? 'Destination' : 'Montant'}
             </h2>
           </header>
@@ -183,54 +187,78 @@ export function DepositDialog() {
                 exit={{ opacity: 0, y: 20 }}
                 className="flex-1 flex flex-col"
               >
-                {/* Amount Display */}
-                <div className="px-6 py-8 text-center space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-primary text-[10px] font-black uppercase tracking-widest shadow-xl">
-                    <Target size={12} /> {selectedGoal?.name}
+                {/* REINVENTED Amount Display Section */}
+                <div className="px-6 pt-10 pb-6 text-center space-y-6 flex-1 flex flex-col justify-center">
+                  <div className="space-y-2">
+                    <motion.div 
+                      layoutId="goal-badge"
+                      className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 border border-white/10 text-white/80 text-[11px] font-bold uppercase tracking-widest backdrop-blur-md"
+                    >
+                      <Target size={12} className="text-accent" /> {selectedGoal?.name}
+                    </motion.div>
+                    <p className="text-[10px] font-medium text-white/40 uppercase tracking-[0.3em]">Saisir le montant</p>
                   </div>
                   
                   <div className="flex flex-col items-center justify-center">
-                    <div className="flex items-baseline gap-2">
+                    <div className="flex items-baseline gap-3 relative">
                       <motion.span 
                         key={displayValue}
-                        initial={{ scale: 0.95, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className="text-7xl font-[1000] tracking-tighter text-white tabular-nums leading-none"
+                        initial={{ y: 10, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        className="text-8xl font-[1000] tracking-tighter text-white tabular-nums leading-none drop-shadow-2xl"
                       >
                         {displayValue}
                       </motion.span>
-                      <span className="text-2xl font-black text-white/40 uppercase tracking-widest">{currency}</span>
+                      <span className="text-2xl font-black text-accent uppercase tracking-widest">{currency}</span>
                     </div>
+                  </div>
+
+                  {/* Quick Add Suggestions */}
+                  <div className="flex items-center justify-center gap-3 pt-4">
+                    {[500, 1000, 5000].map((val) => (
+                      <button
+                        key={val}
+                        onClick={() => handleQuickAdd(val)}
+                        className="px-4 py-2 rounded-2xl bg-white/5 border border-white/5 text-white/60 text-[10px] font-black uppercase tracking-widest active:bg-accent active:text-neutral-900 transition-all"
+                      >
+                        +{val}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                {/* Custom Numeric Keypad */}
-                <div className="mt-auto bg-black/10 backdrop-blur-2xl rounded-t-[40px] border-t border-white/10 p-8 pb-4">
-                  <div className="grid grid-cols-3 gap-x-8 gap-y-6 max-w-sm mx-auto">
+                {/* REINVENTED Custom Numeric Keypad Area */}
+                <div className="bg-white/5 backdrop-blur-3xl rounded-t-[50px] border-t border-white/10 p-10 pb-6 shadow-[0_-20px_50px_rgba(0,0,0,0.2)]">
+                  <div className="grid grid-cols-3 gap-x-10 gap-y-8 max-w-sm mx-auto">
                     {keys.map((key) => (
                       <button
                         key={key}
                         onClick={() => handleKeyPress(key)}
-                        className="h-16 flex items-center justify-center text-3xl font-bold text-white active:scale-90 active:bg-white/10 rounded-2xl transition-all"
+                        className={cn(
+                          "h-16 flex items-center justify-center text-3xl font-bold text-white active:scale-75 active:bg-white/10 rounded-full transition-all relative overflow-hidden group",
+                          key === 'backspace' && "text-accent"
+                        )}
                       >
-                        {key === 'backspace' ? <Delete size={28} className="text-accent" /> : key}
+                        {key === 'backspace' ? <Delete size={28} /> : key}
+                        <div className="absolute inset-0 bg-white/0 group-active:bg-white/5 transition-colors rounded-full" />
                       </button>
                     ))}
                   </div>
 
-                  <div className="mt-8 space-y-3">
+                  <div className="mt-10 space-y-4">
                     <Button 
                       onClick={handleConfirm}
                       disabled={displayValue === '0'}
-                      className="w-full h-16 rounded-[28px] bg-accent text-neutral-900 text-[13px] font-[1000] uppercase tracking-[0.2em] shadow-2xl shadow-accent/20 active:scale-95 transition-transform border-none"
+                      className="w-full h-20 rounded-[30px] bg-accent text-neutral-900 text-[14px] font-black uppercase tracking-[0.25em] shadow-[0_20px_40px_rgba(255,238,0,0.2)] active:scale-95 transition-all border-none"
                     >
-                      Confirmer le dépôt <Check className="ml-2 h-5 w-5" />
+                      Confirmer le dépôt <Check className="ml-2 h-6 w-6 stroke-[3]" />
                     </Button>
+                    
                     <button 
                       onClick={() => setStep('select')}
-                      className="w-full text-[10px] font-black text-white/50 uppercase tracking-widest py-2 hover:text-white transition-colors"
+                      className="w-full text-[10px] font-black text-white/30 uppercase tracking-[0.4em] py-2 hover:text-white transition-colors"
                     >
-                      Changer de destination
+                      Retour aux projets
                     </button>
                   </div>
                 </div>
@@ -247,14 +275,14 @@ export function DepositDialog() {
             </DialogClose>
 
             {/* Subtle Step Indicator */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <div className={cn(
                 "h-1 rounded-full transition-all duration-300",
-                step === 'select' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
+                step === 'select' ? "w-8 bg-accent" : "w-2 bg-white/20"
               )} />
               <div className={cn(
                 "h-1 rounded-full transition-all duration-300",
-                step === 'amount' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
+                step === 'amount' ? "w-8 bg-accent" : "w-2 bg-white/20"
               )} />
             </div>
           </div>
