@@ -16,12 +16,14 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { SuccessCelebration } from '@/components/SuccessCelebration';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -32,7 +34,12 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      router.push('/home');
+      setIsSuccess(true);
+      
+      // Utilisation de replace pour empêcher le retour en arrière
+      setTimeout(() => {
+        router.replace('/home');
+      }, 2200);
     } catch (error: any) {
       setLoading(false);
       toast({
@@ -45,6 +52,8 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
+      <SuccessCelebration show={isSuccess} />
+      
       <header className="pt-10 pb-12 flex flex-col items-center text-center space-y-2">
         <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Bon retour</h1>
         <p className="text-neutral-400 font-medium text-[15px]">Connectez-vous pour accéder à votre coffre.</p>

@@ -26,6 +26,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/Logo';
 import { useUser } from '@/firebase/auth/use-user';
 import { cn } from '@/lib/utils';
+import { SuccessCelebration } from '@/components/SuccessCelebration';
 
 type Step = 'identity' | 'security' | 'finalizing';
 
@@ -81,9 +82,11 @@ export default function AuthPage() {
       }
 
       setStep('finalizing');
+      
+      // Utilisation de replace pour empêcher le retour en arrière
       setTimeout(() => {
-        router.push('/home');
-      }, 2000);
+        router.replace('/home');
+      }, 2500);
     } catch (error: any) {
       setLoading(false);
       const message = error.code === 'auth/email-already-in-use' 
@@ -120,6 +123,8 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-dvh w-full bg-white flex flex-col items-center justify-center p-6 text-neutral-900 font-sans overflow-hidden relative">
+      <SuccessCelebration show={step === 'finalizing'} />
+
       <motion.div 
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -236,23 +241,6 @@ export default function AuthPage() {
                     Passer cette étape
                   </button>
                 </div>
-              </motion.div>
-            )}
-
-            {step === 'finalizing' && (
-              <motion.div
-                key="finalizing-step"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="flex-1 flex flex-col items-center justify-center text-center space-y-4"
-              >
-                <div className="h-20 w-20 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500 mb-2">
-                  <CheckCircle2 size={40} className="animate-in zoom-in duration-500" />
-                </div>
-                <h3 className="text-xl font-black tracking-tight">Accès Autorisé</h3>
-                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest leading-relaxed">
-                  Redirection vers votre coffre personnel...
-                </p>
               </motion.div>
             )}
           </AnimatePresence>

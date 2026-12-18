@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { SuccessCelebration } from '@/components/SuccessCelebration';
 
 export default function RegisterPage() {
   const [step, setStep] = useState(1);
@@ -28,6 +29,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -64,7 +66,12 @@ export default function RegisterPage() {
         createdAt: serverTimestamp(),
       });
 
-      router.push('/home');
+      setIsSuccess(true);
+
+      // Utilisation de replace pour empêcher le retour en arrière
+      setTimeout(() => {
+        router.replace('/home');
+      }, 2200);
     } catch (error: any) {
       setLoading(false);
       let message = "Impossible de créer le compte.";
@@ -99,6 +106,12 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
+      <SuccessCelebration 
+        show={isSuccess} 
+        title="Compte Créé" 
+        subtitle="Déploiement de votre interface Elite..." 
+      />
+
       <header className="pt-10 pb-12 flex flex-col items-center text-center relative">
         <AnimatePresence mode="wait">
           {step > 1 && (
