@@ -11,7 +11,8 @@ import {
   Home, 
   Plane,
   Calendar as CalendarIcon,
-  ChevronRight
+  ChevronRight,
+  ArrowLeftRight
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -51,7 +52,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
     e.preventDefault();
     if (!name || !target) return;
     onAddGoal(name, parseFloat(target), category, date ? new Date(date).getTime() : undefined);
-    toast({ title: "Projet lancé 🇨Ì" });
+    toast({ title: "Projet lancé 🚀" });
     setName(''); setTarget(''); setCategory('Perso'); setDate('');
     setIsOpen(false);
   };
@@ -60,8 +61,8 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         {variant === 'minimal' ? (
-          <button className="h-10 w-10 rounded-full bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/20 active:scale-90 transition-all">
-            <Plus size={20} strokeWidth={3} />
+          <button className="h-16 w-16 rounded-full bg-primary text-white flex items-center justify-center shadow-[0_15px_30px_rgba(22,143,255,0.4)] active:scale-90 transition-all border-[6px] border-[#F8FAFC]">
+            <ArrowLeftRight size={26} strokeWidth={2.5} />
           </button>
         ) : (
           <Button className="h-10 w-10 rounded-2xl bg-primary text-white flex items-center justify-center p-0 shadow-lg shadow-primary/20 active:scale-95 transition-all">
@@ -74,7 +75,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col pt-[calc(env(safe-area-inset-top)+1rem)] px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
           <div className="flex justify-between items-center mb-8">
             <div className="space-y-0.5">
-              <h2 className="text-3xl font-[1000] tracking-tighter text-neutral-900">Nouvel Objectif</h2>
+              <h2 className="text-3xl font-[1000] tracking-tighter text-neutral-900">Nouveau Projet</h2>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300">Phase d'initialisation</p>
             </div>
             <DialogClose asChild>
@@ -85,7 +86,6 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
           </div>
 
           <div className="space-y-8 flex-1 overflow-y-auto hide-scrollbar">
-            {/* Project Type Selector - More Visual */}
             <div className="space-y-4">
               <label className="text-[9px] font-black uppercase tracking-[0.3em] text-neutral-300 ml-1">Catégorie du projet</label>
               <div className="flex items-center gap-3 overflow-x-auto pb-2 -mx-1 px-1 hide-scrollbar">
@@ -161,7 +161,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
               type="submit" 
               className="w-full h-16 rounded-[28px] text-[12px] font-black uppercase tracking-[0.3em] shadow-2xl shadow-primary/20 bg-primary text-white active:scale-95 transition-transform"
             >
-              Lancer l'opération <ChevronRight className="ml-2 h-4 w-4" />
+              Lancer le projet <ChevronRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </form>
