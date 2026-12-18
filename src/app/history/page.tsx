@@ -93,6 +93,8 @@ export default function TransactionsHistoryPage() {
 
   if (!isLoaded) return null;
 
+  const showSummary = !isFocused && !searchQuery;
+
   return (
     <div className="min-h-dvh w-full bg-white font-sans flex flex-col text-neutral-900 pb-10 overflow-y-auto ios-scroll">
       
@@ -152,32 +154,44 @@ export default function TransactionsHistoryPage() {
           </div>
         </div>
 
-        {/* SUMMARY CARDS */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="bg-primary rounded-2xl p-4 text-white shadow-lg shadow-primary/10 relative overflow-hidden">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="h-5 w-5 rounded-lg bg-white/20 flex items-center justify-center">
-                <ArrowUpRight size={12} className="text-white" />
-              </div>
-              <span className="text-[9px] font-black uppercase tracking-widest opacity-60">Dépôts</span>
-            </div>
-            <p className="text-lg font-black tracking-tighter tabular-nums truncate">
-              {Math.round(stats.income).toLocaleString()} <span className="text-[9px] opacity-40 uppercase">{currency}</span>
-            </p>
-          </div>
+        {/* SUMMARY CARDS - Hides when searching */}
+        <AnimatePresence initial={false}>
+          {showSummary && (
+            <motion.div 
+              initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+              animate={{ opacity: 1, height: 'auto', marginBottom: 24 }}
+              exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-primary rounded-2xl p-4 text-white shadow-lg shadow-primary/10 relative overflow-hidden">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="h-5 w-5 rounded-lg bg-white/20 flex items-center justify-center">
+                      <ArrowUpRight size={12} className="text-white" />
+                    </div>
+                    <span className="text-[9px] font-black uppercase tracking-widest opacity-60">Dépôts</span>
+                  </div>
+                  <p className="text-lg font-black tracking-tighter tabular-nums truncate">
+                    {Math.round(stats.income).toLocaleString()} <span className="text-[9px] opacity-40 uppercase">{currency}</span>
+                  </p>
+                </div>
 
-          <div className="bg-white rounded-2xl p-4 text-neutral-900 border border-neutral-100 shadow-sm relative overflow-hidden">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="h-5 w-5 rounded-lg bg-rose-50 flex items-center justify-center">
-                <ArrowDownRight size={12} className="text-rose-500" />
+                <div className="bg-white rounded-2xl p-4 text-neutral-900 border border-neutral-100 shadow-sm relative overflow-hidden">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="h-5 w-5 rounded-lg bg-rose-50 flex items-center justify-center">
+                      <ArrowDownRight size={12} className="text-rose-500" />
+                    </div>
+                    <span className="text-[9px] font-black uppercase tracking-widest text-neutral-300">Retraits</span>
+                  </div>
+                  <p className="text-lg font-black tracking-tighter tabular-nums truncate text-neutral-900">
+                    {Math.round(stats.expense).toLocaleString()} <span className="text-[9px] opacity-20 uppercase">{currency}</span>
+                  </p>
+                </div>
               </div>
-              <span className="text-[9px] font-black uppercase tracking-widest text-neutral-300">Retraits</span>
-            </div>
-            <p className="text-lg font-black tracking-tighter tabular-nums truncate text-neutral-900">
-              {Math.round(stats.expense).toLocaleString()} <span className="text-[9px] opacity-20 uppercase">{currency}</span>
-            </p>
-          </div>
-        </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* TRANSACTIONS LIST */}
         <div className="space-y-8 pb-10">
