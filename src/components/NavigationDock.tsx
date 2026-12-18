@@ -30,7 +30,7 @@ export function NavigationDock() {
               <div key="action-btn" className="-mt-14">
                 <button 
                   onClick={() => router.push('/create')}
-                  className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center active:scale-90 transition-all border-[8px] border-[#F8FAFC] shadow-xl shadow-primary/20"
+                  className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center active:scale-90 transition-all border-[8px] border-[#F8FAFC] shadow-none"
                 >
                   <Plus size={28} strokeWidth={3} />
                 </button>
