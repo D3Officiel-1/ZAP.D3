@@ -1,11 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Home, PieChart, CreditCard, User } from 'lucide-react';
+import { Home, PieChart, CreditCard, User, Plus } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { AddGoalDialog } from '@/components/AddGoalDialog';
-import { useSavingsGoals } from '@/lib/savings-store';
 
 /**
  * NavigationDock - Barre de navigation basse réutilisable.
@@ -14,7 +12,6 @@ import { useSavingsGoals } from '@/lib/savings-store';
 export function NavigationDock() {
   const router = useRouter();
   const pathname = usePathname();
-  const { addGoal } = useSavingsGoals();
 
   const navItems = [
     { icon: Home, path: '/home', label: 'Accueil' },
@@ -31,7 +28,12 @@ export function NavigationDock() {
           if (item.type === 'spacer') {
             return (
               <div key="action-btn" className="-mt-14">
-                <AddGoalDialog onAddGoal={addGoal} variant="minimal" />
+                <button 
+                  onClick={() => router.push('/create')}
+                  className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center active:scale-90 transition-all border-[8px] border-[#F8FAFC] shadow-xl shadow-primary/20"
+                >
+                  <Plus size={28} strokeWidth={3} />
+                </button>
               </div>
             );
           }
