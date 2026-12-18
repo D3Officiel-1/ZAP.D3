@@ -51,8 +51,6 @@ export default function DepositPage() {
     setIsSuccess(true);
   };
 
-  const quickAmounts = [50, 100, 250, 500];
-
   return (
     <div className="min-h-svh w-full bg-white flex flex-col font-sans text-neutral-900 pb-safe pt-safe overflow-hidden">
       <TransactionSuccess 
@@ -112,22 +110,6 @@ export default function DepositPage() {
                 Cible: {Math.round(selectedGoal.targetAmount).toLocaleString()} {currency}
               </p>
             )}
-          </div>
-
-          {/* QUICK CHIPS */}
-          <div className="flex gap-2.5">
-            {quickAmounts.map((amt) => (
-              <button 
-                key={amt}
-                onClick={() => setDisplayValue(amt.toString())}
-                className={cn(
-                  "px-6 py-2.5 rounded-full text-[12px] font-black transition-all active:scale-95 border",
-                  displayValue === amt.toString() ? "bg-accent border-accent text-neutral-900" : "bg-neutral-50 border-neutral-100 text-neutral-400"
-                )}
-              >
-                {amt}
-              </button>
-            ))}
           </div>
         </section>
 
