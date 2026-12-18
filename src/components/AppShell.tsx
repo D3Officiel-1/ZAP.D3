@@ -25,7 +25,7 @@ export function AppShell({
         id="main-content"
         className={cn(
           'relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto',
-          'overscroll-y-contain scroll-smooth',
+          'overscroll-none scroll-smooth',
           'pb-[env(safe-area-inset-bottom)]',
         )}
       >

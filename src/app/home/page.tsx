@@ -64,7 +64,7 @@ export default function DashboardPage() {
   return (
     <div 
       ref={containerRef}
-      className="relative h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 overflow-y-auto ios-scroll"
+      className="relative h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 overflow-y-auto overscroll-none ios-scroll"
     >
       {/* STICKY HEADER (Apparaît au scroll - Bleu Elite Opaque) */}
       <motion.header 
