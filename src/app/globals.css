@@ -50,6 +50,8 @@
     background: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* Désactive le rebond sur HTML */
+    overscroll-behavior: none;
   }
 
   body {
@@ -66,7 +68,8 @@
     font-family: inherit;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overscroll-behavior-x: none;
+    /* Désactive le rebond sur le corps du document */
+    overscroll-behavior: none;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -100,10 +103,20 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  /* Désactive le rebond sur les conteneurs de scroll spécifiques */
+  overscroll-behavior: none;
 }
 .ios-scroll::-webkit-scrollbar { display: none; }
 
 .orange-gradient {
   background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
   color: hsl(var(--primary-foreground));
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
 }
