@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -14,16 +13,6 @@ export default function WelcomePage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isConnecting, setIsConnecting] = useState(false);
-
-  // Génération de positions et propriétés aléatoires pour les pièces
-  const coins = Array.from({ length: 15 }).map((_, i) => ({
-    id: i,
-    size: Math.random() * 45 + 25,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    duration: Math.random() * 15 + 20,
-    delay: Math.random() * -20,
-  }));
 
   const handleStart = async () => {
     setIsConnecting(true);
@@ -43,52 +32,7 @@ export default function WelcomePage() {
   return (
     <div className="min-h-dvh w-full bg-white flex flex-col items-center justify-center font-sans text-neutral-900 overflow-hidden relative select-none">
       
-      {/* ANIMATION D'ARRIÈRE-PLAN : PIÈCES FLOTTANTES */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-primary/5 rounded-full blur-[140px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-accent/5 rounded-full blur-[120px]" />
-
-        {coins.map((coin) => (
-          <motion.div
-            key={coin.id}
-            initial={{ 
-              x: `${coin.x}vw`, 
-              y: `${coin.y}vh`, 
-              opacity: 0,
-              rotate: 0,
-              scale: 0.8
-            }}
-            animate={{ 
-              y: [`${coin.y}vh`, `${coin.y - 20}vh`, `${coin.y}vh`],
-              x: [`${coin.x}vw`, `${coin.x + 8}vw`, `${coin.x}vw`],
-              rotate: [0, 180, 360],
-              opacity: [0, 0.35, 0.15, 0.35, 0],
-              scale: [0.8, 1.1, 0.8]
-            }}
-            transition={{ 
-              duration: coin.duration, 
-              repeat: Infinity, 
-              delay: coin.delay,
-              ease: "linear"
-            }}
-            className="absolute flex items-center justify-center"
-          >
-            <div 
-              style={{ width: coin.size, height: coin.size }}
-              className="rounded-full bg-gradient-to-br from-white/40 to-primary/10 border border-primary/20 backdrop-blur-[3px] shadow-[0_4px_12px_rgba(22,143,255,0.05)] flex items-center justify-center overflow-hidden"
-            >
-              <div className="w-[75%] h-[75%] rounded-full border border-primary/15 flex items-center justify-center">
-                <div className="w-[30%] h-[30%] rounded-full bg-primary/20" />
-              </div>
-              <motion.div 
-                animate={{ x: [-100, 100] }}
-                transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent w-[200%] -skew-x-12"
-              />
-            </div>
-          </motion.div>
-        ))}
-      </div>
+      {/* L'arrière-plan est désormais blanc pur, sans éléments décoratifs animés */}
 
       <main className="relative z-10 flex flex-col items-center justify-center w-full px-8 flex-1">
         <motion.div
@@ -98,7 +42,7 @@ export default function WelcomePage() {
           className="relative"
         >
           <h1 
-            className="text-[clamp(58px,18vw,110px)] font-normal leading-none text-primary/70 drop-shadow-[0_4px_20px_rgba(22,143,255,0.15)]"
+            className="text-[clamp(58px,18vw,110px)] font-normal leading-none text-primary/70 drop-shadow-[0_4px_20px_rgba(22,143,255,0.1)]"
             style={{ 
               fontFamily: "'Dancing Script', 'Brush Script MT', cursive",
               letterSpacing: '-0.02em'
@@ -113,14 +57,14 @@ export default function WelcomePage() {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.4, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ delay: 0.8, duration: 1, ease: [0.22, 1, 0.36, 1] }}
         >
           <Button 
             onClick={handleStart}
             disabled={isConnecting}
-            className="w-full h-16 rounded-full bg-white/70 backdrop-blur-3xl border border-primary/20 text-neutral-800 text-[16px] font-bold shadow-[0_20px_50px_rgba(22,143,255,0.1)] active:scale-[0.97] transition-all hover:bg-white/90 hover:border-primary/30"
+            className="w-full h-16 rounded-full bg-white/70 backdrop-blur-3xl border border-neutral-100 text-neutral-800 text-[16px] font-bold shadow-[0_20px_50px_rgba(0,0,0,0.05)] active:scale-[0.97] transition-all hover:bg-neutral-50 hover:border-neutral-200"
           >
-            {isConnecting ? <Loader2 className="animate-spin" /> : 'Commencer'}
+            {isConnecting ? <Loader2 className="animate-spin text-primary" /> : 'Commencer'}
           </Button>
         </motion.div>
       </footer>
