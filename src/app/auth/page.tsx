@@ -18,7 +18,8 @@ import {
   linkWithCredential,
   updateProfile 
 } from 'firebase/auth';
-import { auth } from '@/firebase/config';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, firestore } from '@/firebase/config';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -61,10 +62,19 @@ export default function AuthPage() {
     setLoading(true);
 
     try {
-      // 1. Update Profile Name
+      // 1. Update Profile Name in Auth
       await updateProfile(user, { displayName: name });
 
-      // 2. Link Email if provided
+      // 2. Save to Firestore
+      const userRef = doc(firestore, 'users', user.uid);
+      await setDoc(userRef, {
+        name: name,
+        setupComplete: true,
+        email: email || user.email || null,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      // 3. Link Email if provided
       if (email && password) {
         const credential = EmailAuthProvider.credential(email, password);
         await linkWithCredential(user, credential);
@@ -111,7 +121,6 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-dvh w-full bg-white flex flex-col items-center justify-center p-6 text-neutral-900 font-sans overflow-hidden relative">
-      {/* Background Elements */}
       <div className="absolute top-[-20%] left-[-10%] w-[400px] h-[400px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[300px] h-[300px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
 

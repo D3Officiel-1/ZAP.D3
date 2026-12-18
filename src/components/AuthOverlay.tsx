@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -11,12 +12,14 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import {
   authenticateBiometrics,
   hasRegisteredBiometrics,
 } from '@/lib/webauthn';
 import { useUser } from '@/firebase/auth/use-user';
+import { useFirestore } from '@/firebase/provider';
 
 type AuthOverlayProps = {
   children: React.ReactNode;
@@ -24,6 +27,7 @@ type AuthOverlayProps = {
 
 export function AuthOverlay({ children }: AuthOverlayProps) {
   const { user, loading } = useUser();
+  const firestore = useFirestore();
   const pathname = usePathname();
   const router = useRouter();
   
@@ -31,12 +35,15 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [isProfileComplete, setIsProfileComplete] = useState(false);
 
   const requestInProgress = useRef(false);
   const authenticatedRef = useRef(false);
   const shouldReduceMotion = useReducedMotion();
 
-  // Pages publiques qui ne nécessitent pas de redirection vers /auth
+  // Public pages that don't require profile completion check
   const isPublicPage = pathname === '/' || pathname === '/auth' || pathname === '/welcome';
 
   const transition = shouldReduceMotion
@@ -94,12 +101,33 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     }
   }, []);
 
-  // Effect 1: Core Authentication Check
+  // Effect 1: Core Authentication & Profile Check
   useEffect(() => {
-    if (!loading && !user && !isPublicPage) {
+    if (loading) return;
+
+    if (!user && !isPublicPage) {
       router.push('/welcome');
+      return;
     }
-  }, [user, loading, isPublicPage, router]);
+
+    if (user && !isPublicPage) {
+      // Check Firestore profile status
+      const userRef = doc(firestore, 'users', user.uid);
+      const unsub = onSnapshot(userRef, (snap) => {
+        const data = snap.data();
+        const complete = snap.exists() && !!data?.name;
+        setIsProfileComplete(complete);
+        setProfileLoading(false);
+
+        if (!complete && pathname !== '/auth') {
+          router.push('/auth');
+        }
+      });
+      return () => unsub();
+    } else {
+      setProfileLoading(false);
+    }
+  }, [user, loading, isPublicPage, router, firestore, pathname]);
 
   // Effect 2: Biometric Lock Check
   useEffect(() => {
@@ -145,8 +173,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     };
   }, [readSecuritySettings, isPublicPage]);
 
-  // On ne bloque plus l'affichage du DOM pendant le chargement Firebase
-  // pour permettre au SplashScreen de s'animer immédiatement.
+  if (loading || profileLoading) return null;
 
   if (isLocked) {
     return (

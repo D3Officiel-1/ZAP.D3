@@ -1,6 +1,18 @@
 
 {
   "entities": {
+    "UserProfile": {
+      "title": "Profil Utilisateur",
+      "description": "Informations de base sur l'utilisateur",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "setupComplete": { "type": "boolean" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
     "Calculation": {
       "title": "Calcul",
       "description": "Historique d'un calcul effectué",
@@ -15,9 +27,13 @@
     }
   },
   "auth": {
-    "providers": ["password"]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Document de profil de l'utilisateur"
+    },
     "users/{userId}/history/{calcId}": {
       "schema": "Calculation",
       "description": "Historique des calculs de l'utilisateur"
