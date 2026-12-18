@@ -92,33 +92,14 @@ export default function DepositPage() {
       </header>
 
       <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
-        {/* RECIPIENT SECTION */}
-        <section className="space-y-4 pt-2">
-          <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-6 px-6 hide-scrollbar">
-            {goals.map((goal) => (
-              <button 
-                key={goal.id} 
-                onClick={() => setSelectedGoalId(goal.id)}
-                className="flex flex-col items-center gap-2 shrink-0 group"
-              >
-                <div className={cn(
-                  "h-14 w-14 rounded-full flex items-center justify-center text-xl font-black transition-all active:scale-95",
-                  selectedGoalId === goal.id ? "bg-accent text-neutral-900 ring-2 ring-accent ring-offset-2" : "bg-blue-50 text-primary"
-                )}>
-                  {goal.name.charAt(0)}
-                </div>
-                <span className={cn(
-                  "text-[10px] font-bold uppercase transition-colors",
-                  selectedGoalId === goal.id ? "text-primary" : "text-neutral-400"
-                )}>{goal.name.split(' ')[0]}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
         {/* AMOUNT SECTION */}
         <section className="flex-1 flex flex-col items-center justify-center space-y-6">
           <div className="text-center space-y-1">
+            {selectedGoal && (
+              <p className="text-[11px] font-black text-primary uppercase tracking-[0.2em] mb-4">
+                Vers: {selectedGoal.name}
+              </p>
+            )}
             <div className="flex items-baseline justify-center gap-2">
               <span className={cn(
                 "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
@@ -127,7 +108,7 @@ export default function DepositPage() {
               <span className="text-lg font-black text-neutral-200 uppercase tracking-widest">{currency}</span>
             </div>
             {selectedGoal && (
-              <p className="text-[10px] font-bold text-primary uppercase tracking-widest">
+              <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest">
                 Cible: {Math.round(selectedGoal.targetAmount).toLocaleString()} {currency}
               </p>
             )}
