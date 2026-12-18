@@ -95,7 +95,6 @@ export default function DashboardPage() {
               {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'}
               <span className="text-xl opacity-40 group-active:opacity-100 transition-opacity">{currency}</span>
             </h1>
-            <p className="text-white/40 text-[10px] font-black uppercase tracking-[0.3em] mt-1">Capital Total</p>
           </button>
         </div>
 
