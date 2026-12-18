@@ -6,7 +6,6 @@ import {
   Mail, 
   Lock, 
   Loader2,
-  ScanFace,
   Eye,
   EyeOff,
   ArrowRight,
@@ -147,15 +146,6 @@ export default function LoginPage() {
                   className="w-full h-14 rounded-2xl bg-primary text-white font-bold text-[16px] shadow-xl shadow-primary/20 active:scale-[0.98] transition-transform"
                 >
                   Continuer <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-
-                <Button 
-                  type="button"
-                  variant="outline"
-                  className="w-full h-14 rounded-2xl border-neutral-100 bg-white text-neutral-900 font-bold text-[15px] active:bg-neutral-50 transition-all flex items-center justify-center gap-3"
-                >
-                  <ScanFace className="h-5 w-5 text-primary" />
-                  Face ID
                 </Button>
               </div>
             </motion.div>
