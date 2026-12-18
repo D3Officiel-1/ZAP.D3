@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export default function RegisterPage() {
   const [step, setStep] = useState(1);
@@ -97,7 +98,7 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
-      <header className="pt-4 pb-12 flex flex-col items-center text-center relative">
+      <header className="pt-10 pb-12 flex flex-col items-center text-center relative">
         <AnimatePresence mode="wait">
           {step === 2 && (
             <motion.button 
@@ -105,7 +106,7 @@ export default function RegisterPage() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -10 }}
               onClick={handleBack}
-              className="absolute left-0 top-6 p-2 text-neutral-300 active:text-primary transition-colors"
+              className="absolute left-0 top-12 p-2 text-neutral-300 active:text-primary transition-colors"
             >
               <ChevronLeft size={24} />
             </motion.button>
@@ -115,9 +116,6 @@ export default function RegisterPage() {
         <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">
           {step === 1 ? 'Bienvenue' : 'Sécurité'}
         </h1>
-        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-300 mt-2">
-          ÉTAPE 0{step} / 02
-        </p>
       </header>
 
       <form onSubmit={handleRegister} className="flex-1 flex flex-col relative">
@@ -217,7 +215,7 @@ export default function RegisterPage() {
           )}
         </AnimatePresence>
 
-        <div className="mt-auto py-8 text-center">
+        <div className="mt-auto py-8 flex flex-col items-center gap-6">
           <p className="text-[14px] font-medium text-neutral-400">
             Déjà un compte ?{' '}
             <button 
@@ -228,6 +226,18 @@ export default function RegisterPage() {
               Se connecter
             </button>
           </p>
+
+          {/* Indicateur de progression (Dots) */}
+          <div className="flex items-center gap-2">
+            <div className={cn(
+              "h-1.5 rounded-full transition-all duration-300",
+              step === 1 ? "w-6 bg-primary" : "w-1.5 bg-neutral-100"
+            )} />
+            <div className={cn(
+              "h-1.5 rounded-full transition-all duration-300",
+              step === 2 ? "w-6 bg-primary" : "w-1.5 bg-neutral-100"
+            )} />
+          </div>
         </div>
       </form>
     </div>
