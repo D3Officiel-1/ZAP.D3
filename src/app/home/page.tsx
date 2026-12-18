@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useLayoutEffect, useState, useMemo } from 'react';
+import React, { useLayoutEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { 
   History,
@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   LayoutGrid,
-  Search,
   ArrowLeftRight,
   User,
   ChevronDown,
@@ -23,7 +22,6 @@ import { AddGoalDialog } from '@/components/AddGoalDialog';
 
 export default function DashboardPage() {
   const { totalSaved, transactions, currency, isLoaded, addGoal } = useSavingsGoals();
-  const [searchQuery, setSearchQuery] = useState('');
   const router = useRouter();
 
   // Effet d'immersion identique à la page Welcome
@@ -41,12 +39,9 @@ export default function DashboardPage() {
     };
   }, []);
 
-  const filteredTransactions = useMemo(() => {
-    if (!searchQuery) return transactions.slice(0, 15);
-    return transactions.filter(t => 
-      t.goalName.toLowerCase().includes(searchQuery.toLowerCase())
-    ).slice(0, 15);
-  }, [transactions, searchQuery]);
+  const latestTransactions = useMemo(() => {
+    return transactions.slice(0, 15);
+  }, [transactions]);
 
   if (!isLoaded) return null;
 
@@ -54,7 +49,7 @@ export default function DashboardPage() {
     <div className="relative min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-28 overflow-y-auto ios-scroll">
       
       {/* HEADER SECTION (BLUE) - IMMERSIF */}
-      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+3rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
+      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+3.5rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
         <div className="absolute top-[-20%] right-[-10%] w-[280px] h-[280px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col items-center text-center space-y-1">
@@ -91,20 +86,6 @@ export default function DashboardPage() {
       {/* MAIN CONTENT */}
       <main className="px-5 mt-6 relative z-20 space-y-6">
         
-        {/* SEARCH BAR */}
-        <div className="bg-white rounded-[24px] shadow-xl shadow-black/5 p-1 flex items-center gap-2 border border-neutral-100/50 backdrop-blur-md">
-          <div className="h-10 w-10 flex items-center justify-center text-neutral-300">
-            <Search size={18} />
-          </div>
-          <input 
-            type="text"
-            placeholder="Rechercher un mouvement..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            className="flex-1 bg-transparent border-none outline-none text-[14px] font-bold placeholder:text-neutral-200 text-neutral-900 h-10"
-          />
-        </div>
-
         {/* TRANSACTIONS SECTION */}
         <section className="space-y-4">
           <div className="flex items-center justify-between px-1">
@@ -115,8 +96,8 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-2.5">
-            {filteredTransactions.length > 0 ? (
-              filteredTransactions.map((t) => (
+            {latestTransactions.length > 0 ? (
+              latestTransactions.map((t) => (
                 <motion.div 
                   key={t.id}
                   initial={{ opacity: 0, y: 10 }}
