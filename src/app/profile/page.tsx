@@ -26,7 +26,7 @@ import { Switch } from '@/components/ui/switch';
 export default function ProfilePage() {
   const router = useRouter();
   const { user } = useUser();
-  const { goals, transactions, isLoaded, activeGoalsSaved, currency } = useSavingsGoals();
+  const { isLoaded, activeGoalsSaved, currency } = useSavingsGoals();
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -130,24 +130,6 @@ export default function ProfilePage() {
 
       {/* MAIN CONTENT Area */}
       <main className="px-6 -mt-8 relative z-20 space-y-6 pb-32">
-        {/* STATS ROW */}
-        <div className="bg-white rounded-[32px] p-6 shadow-xl shadow-neutral-200/50 border border-neutral-100 flex items-center justify-around text-center">
-          <div className="space-y-1">
-            <p className="text-xl font-black tracking-tight text-neutral-900">{isLoaded ? goals.length : '--'}</p>
-            <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">Projets</p>
-          </div>
-          <div className="h-8 w-px bg-neutral-100" />
-          <div className="space-y-1">
-            <p className="text-xl font-black tracking-tight text-neutral-900">{isLoaded ? transactions.length : '--'}</p>
-            <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">Activités</p>
-          </div>
-          <div className="h-8 w-px bg-neutral-100" />
-          <div className="space-y-1">
-            <p className="text-xl font-black tracking-tight text-neutral-900">Elite</p>
-            <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">Statut</p>
-          </div>
-        </div>
-
         {/* MENU LIST */}
         <section className="space-y-3">
           <div className="bg-white rounded-[32px] border border-neutral-100 shadow-sm overflow-hidden divide-y divide-neutral-50">
