@@ -43,9 +43,6 @@ export default function DashboardPage() {
     return transactions.slice(0, 15);
   }, [transactions]);
 
-  // On ne bloque plus tout le rendu par return null. 
-  // On affiche la structure même si les données chargent.
-
   return (
     <div className="relative min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-28 overflow-y-auto ios-scroll">
       
@@ -91,7 +88,7 @@ export default function DashboardPage() {
         {/* TRANSACTIONS SECTION */}
         <section className="space-y-4">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-[11px] font-black uppercase tracking-[0.15em] text-neutral-400">Derniers Mouvements</h2>
+            <h2 className="text-lg font-bold text-neutral-900">Historique</h2>
             <button className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-primary bg-primary/5 px-3 py-1.5 rounded-full active:scale-95 transition-all">
               Ce mois <ChevronDown size={12} strokeWidth={2.5} />
             </button>
