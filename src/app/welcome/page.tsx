@@ -37,15 +37,28 @@ export default function WelcomePage() {
       <div className="absolute top-[-5%] right-[-10%] w-[300px] h-[300px] border border-white/10 rounded-full pointer-events-none" />
       <div className="absolute top-[2%] right-[-5%] w-[250px] h-[250px] border border-white/10 rounded-full pointer-events-none" />
       
-      {/* Header / Cards Section */}
-      <section className="relative flex-1 flex flex-col items-center justify-center pt-20 px-10">
-        <div className="relative w-full max-w-[280px] aspect-[4/5]">
-          {/* Yellow Card (Background) */}
+      {/* Header / Cards Section with 3D Perspective */}
+      <section className="relative flex-1 flex flex-col items-center justify-center pt-20 px-10 [perspective:1000px]">
+        <div className="relative w-full max-w-[280px] aspect-[4/5] [transform-style:preserve-3d]">
+          {/* Yellow Card (3D Design) */}
           <motion.div
-            initial={{ opacity: 0, rotate: -15, x: 20, y: 20 }}
-            animate={{ opacity: 1, rotate: -10, x: 10, y: 0 }}
-            transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
-            className="absolute top-0 right-0 w-[90%] aspect-[1.6/1] bg-[#FFEE00] rounded-3xl shadow-2xl z-0 overflow-hidden"
+            initial={{ opacity: 0, rotateX: 20, rotateY: -20, rotateZ: -15, x: 20, y: 20 }}
+            animate={{ 
+              opacity: 1, 
+              rotateX: 10, 
+              rotateY: -15, 
+              rotateZ: -10, 
+              x: 10, 
+              y: [0, -10, 0] 
+            }}
+            transition={{ 
+              duration: 1, 
+              delay: 0.2, 
+              ease: "easeOut",
+              y: { duration: 4, repeat: Infinity, ease: "easeInOut" }
+            }}
+            whileHover={{ rotateY: -5, scale: 1.05 }}
+            className="absolute top-0 right-0 w-[90%] aspect-[1.6/1] bg-[#FFEE00] rounded-3xl shadow-[20px_20px_60px_rgba(0,0,0,0.2)] z-0 overflow-hidden"
           >
              <div className="p-5 flex flex-col h-full justify-between">
                 <div className="w-8 h-8 rounded-lg bg-black/5" />
@@ -54,14 +67,29 @@ export default function WelcomePage() {
                    <div className="w-20 h-1 bg-black/10 rounded-full" />
                 </div>
              </div>
+             {/* Gloss Effect */}
+             <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent pointer-events-none" />
           </motion.div>
 
-          {/* Navy Card (Foreground) */}
+          {/* Navy Card (3D Design) */}
           <motion.div
-            initial={{ opacity: 0, rotate: 0, x: -20, y: 40 }}
-            animate={{ opacity: 1, rotate: -5, x: -10, y: 30 }}
-            transition={{ duration: 1, delay: 0.4, ease: "easeOut" }}
-            className="absolute top-10 left-0 w-[95%] aspect-[1.6/1] bg-[#0A1F44] rounded-3xl shadow-2xl z-10 border border-white/5"
+            initial={{ opacity: 0, rotateX: -10, rotateY: 20, rotateZ: 0, x: -20, y: 40 }}
+            animate={{ 
+              opacity: 1, 
+              rotateX: 5, 
+              rotateY: 15, 
+              rotateZ: -5, 
+              x: -10, 
+              y: [30, 40, 30] 
+            }}
+            transition={{ 
+              duration: 1, 
+              delay: 0.4, 
+              ease: "easeOut",
+              y: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }
+            }}
+            whileHover={{ rotateY: 5, scale: 1.05, translateZ: 20 }}
+            className="absolute top-10 left-0 w-[95%] aspect-[1.6/1] bg-[#0A1F44] rounded-3xl shadow-[30px_30px_70px_rgba(0,0,0,0.3)] z-10 border border-white/5"
           >
              <div className="p-5 flex flex-col h-full justify-between">
                 <div className="flex justify-between items-start">
@@ -73,6 +101,8 @@ export default function WelcomePage() {
                    <div className="text-[9px] font-black uppercase tracking-widest text-white/30">Jonathan Carter</div>
                 </div>
              </div>
+             {/* Refraction Effect */}
+             <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/20 pointer-events-none" />
           </motion.div>
         </div>
       </section>
