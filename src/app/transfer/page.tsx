@@ -118,7 +118,7 @@ export default function TransferPage() {
                   <div className="flex items-center gap-3">
                     <div className={cn(
                       "px-4 py-1.5 rounded-full text-[10px] font-black transition-all",
-                      !sourceId ? "bg-primary text-white shadow-lg shadow-primary/20 uppercase tracking-[0.2em]" : "bg-neutral-50 text-neutral-300"
+                      !sourceId ? "bg-primary text-white shadow-lg shadow-primary/20 uppercase tracking-[0.2em]" : "bg-neutral-50 text-neutral-400"
                     )}>
                       {!sourceId ? 'SOURCE' : sourceGoal?.name}
                     </div>
@@ -126,7 +126,7 @@ export default function TransferPage() {
                     <div className={cn(
                       "px-4 py-1.5 rounded-full text-[10px] font-black transition-all",
                       sourceId && !destId ? "bg-accent text-neutral-900 shadow-lg shadow-accent/20 uppercase tracking-[0.2em]" : 
-                      destId ? "bg-accent text-neutral-900" : "bg-neutral-50 text-neutral-300 uppercase tracking-[0.2em]"
+                      destId ? "bg-accent text-neutral-900" : "bg-neutral-50 text-neutral-400 uppercase tracking-[0.2em]"
                     )}>
                       {destId ? destGoal?.name : 'DESTINATION'}
                     </div>
@@ -203,7 +203,7 @@ export default function TransferPage() {
                 <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-neutral-50 border border-neutral-100 shadow-sm">
                   <span className="text-[10px] font-black text-primary">{sourceGoal?.name}</span>
                   <ArrowRight size={12} className="text-neutral-300" />
-                  <span className="text-[10px] font-black text-accent-foreground bg-accent px-2 py-0.5 rounded-md">{destGoal?.name}</span>
+                  <span className="text-[10px] font-black text-neutral-900 bg-accent px-2 py-0.5 rounded-md">{destGoal?.name}</span>
                 </div>
               </div>
 
@@ -211,7 +211,7 @@ export default function TransferPage() {
                 <div className="text-center space-y-1">
                   <div className="flex flex-col items-center">
                     <span className={cn(
-                      "text-7xl font-[1000] tracking-tighter tabular-nums transition-colors",
+                      "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
                       isInvalid ? "text-rose-500" : "text-neutral-900"
                     )}>{displayValue}</span>
                     <div className="mt-2 flex justify-center w-full">
