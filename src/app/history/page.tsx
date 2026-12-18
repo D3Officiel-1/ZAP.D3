@@ -8,12 +8,14 @@ import {
   ArrowDownRight,
   ArrowLeftRight,
   ChevronLeft,
+  Search
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
+import { Input } from '@/components/ui/input';
 
 type FilterType = 'all' | 'deposit' | 'withdraw' | 'transfer';
 
@@ -30,6 +32,7 @@ export default function TransactionsHistoryPage() {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState<FilterType>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Calcul des totaux pour les cartes du haut
   const stats = useMemo(() => {
@@ -50,13 +53,21 @@ export default function TransactionsHistoryPage() {
         list = transactions.filter(t => !(t.type === 'transfer' && t.amount < 0));
     }
 
-    if (filter === 'all') return list;
-    if (filter === 'deposit') return list.filter(t => t.amount > 0 && t.type !== 'transfer');
-    if (filter === 'withdraw') return list.filter(t => t.amount < 0 && t.type !== 'transfer');
-    if (filter === 'transfer') return list.filter(t => t.type === 'transfer');
+    if (filter === 'deposit') list = list.filter(t => t.amount > 0 && t.type !== 'transfer');
+    if (filter === 'withdraw') list = list.filter(t => t.amount < 0 && t.type !== 'transfer');
+    if (filter === 'transfer') list = list.filter(t => t.type === 'transfer');
+
+    // Filtrage par recherche
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      list = list.filter(t => 
+        t.goalName.toLowerCase().includes(query) || 
+        (t.otherGoalName && t.otherGoalName.toLowerCase().includes(query))
+      );
+    }
     
     return list;
-  }, [transactions, filter]);
+  }, [transactions, filter, searchQuery]);
 
   const groupedData = useMemo(() => {
     const groups = new Map<string, any[]>();
@@ -85,6 +96,17 @@ export default function TransactionsHistoryPage() {
 
       <main className="px-5 space-y-6 pt-2">
         
+        {/* SEARCH FIELD */}
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-300" />
+          <Input 
+            placeholder="Rechercher un coffre..." 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-11 h-12 bg-neutral-50/50 border-none rounded-2xl text-sm placeholder:text-neutral-300 focus:bg-white transition-all shadow-none"
+          />
+        </div>
+
         {/* SUMMARY CARDS - COMPACT STYLE */}
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-primary rounded-2xl p-4 text-white shadow-lg shadow-primary/10 relative overflow-hidden">
