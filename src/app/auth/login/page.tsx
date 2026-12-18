@@ -8,8 +8,7 @@ import {
   Loader2,
   ScanFace,
   Eye,
-  EyeOff,
-  ChevronLeft
+  EyeOff
 } from 'lucide-react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/firebase/config';
@@ -46,18 +45,9 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
-      <header className="pt-12 pb-10 space-y-6">
-        <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M17 8L21 12L17 16" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M3 12H21" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M7 16L3 12L7 8" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </div>
-        <div className="space-y-2">
-          <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Bon retour</h1>
-          <p className="text-neutral-400 font-medium text-[15px]">Connectez-vous pour accéder à votre coffre.</p>
-        </div>
+      <header className="pt-20 pb-10 space-y-2">
+        <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Bon retour</h1>
+        <p className="text-neutral-400 font-medium text-[15px]">Connectez-vous pour accéder à votre coffre.</p>
       </header>
 
       <form onSubmit={handleLogin} className="flex-1 flex flex-col">

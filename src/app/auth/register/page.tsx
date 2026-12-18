@@ -7,10 +7,8 @@ import {
   Lock, 
   User as UserIcon,
   Loader2,
-  ScanFace,
   Eye,
-  EyeOff,
-  ChevronLeft
+  EyeOff
 } from 'lucide-react';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -64,17 +62,9 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
-      <header className="pt-12 pb-10 space-y-6">
-        <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 4V20" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M4 12H20" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </div>
-        <div className="space-y-2">
-          <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Créer un compte</h1>
-          <p className="text-neutral-400 font-medium text-[15px]">Commencez votre voyage financier dès aujourd'hui.</p>
-        </div>
+      <header className="pt-20 pb-10 space-y-2">
+        <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Créer un compte</h1>
+        <p className="text-neutral-400 font-medium text-[15px]">Commencez votre voyage financier dès aujourd'hui.</p>
       </header>
 
       <form onSubmit={handleRegister} className="flex-1 flex flex-col">
