@@ -13,11 +13,13 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { Button } from '@/components/ui/button';
+import { TransactionSuccess } from '@/components/TransactionSuccess';
 
 export default function WithdrawPage() {
   const router = useRouter();
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
   const [displayValue, setDisplayValue] = useState('0');
+  const [isSuccess, setIsSuccess] = useState(false);
   
   const { goals, updateAmount, currency, isLoaded } = useSavingsGoals();
   const { toast } = useToast();
@@ -44,14 +46,21 @@ export default function WithdrawPage() {
   const handleConfirm = () => {
     if (!selectedGoalId || displayValue === '0' || isInvalid) return;
     updateAmount(selectedGoalId, -currentVal);
-    toast({ title: "Retrait effectué ! 💸" });
-    setTimeout(() => router.push('/home'), 150);
+    setIsSuccess(true);
   };
 
   const quickAmounts = [50, 100, 250, 500];
 
   return (
     <div className="min-h-svh w-full bg-white flex flex-col font-sans text-neutral-900 pb-safe pt-safe overflow-hidden">
+      <TransactionSuccess 
+        show={isSuccess}
+        type="withdraw"
+        amount={currentVal}
+        currency={currency}
+        goalName={selectedGoal?.name || ''}
+      />
+
       {/* HEADER */}
       <header className="px-6 py-4 flex items-center justify-between">
         <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">

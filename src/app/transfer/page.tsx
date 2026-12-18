@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { Button } from '@/components/ui/button';
+import { TransactionSuccess } from '@/components/TransactionSuccess';
 
 export default function TransferPage() {
   const router = useRouter();
@@ -23,6 +24,7 @@ export default function TransferPage() {
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [destId, setDestId] = useState<string | null>(null);
   const [displayValue, setDisplayValue] = useState('0');
+  const [isSuccess, setIsSuccess] = useState(false);
   
   const { goals, transferAmount, currency, isLoaded } = useSavingsGoals();
   const { toast } = useToast();
@@ -54,8 +56,7 @@ export default function TransferPage() {
   const handleConfirm = () => {
     if (!sourceId || !destId || isInvalid || displayValue === '0') return;
     transferAmount(sourceId, destId, currentVal);
-    toast({ title: "Transfert réussi ! 💎" });
-    setTimeout(() => router.push('/home'), 150);
+    setIsSuccess(true);
   };
 
   const resetSelection = () => {
@@ -69,6 +70,15 @@ export default function TransferPage() {
 
   return (
     <div className="min-h-svh w-full bg-white flex flex-col font-sans text-neutral-900 pb-safe pt-safe overflow-hidden">
+      <TransactionSuccess 
+        show={isSuccess}
+        type="transfer"
+        amount={currentVal}
+        currency={currency}
+        goalName={destGoal?.name || ''}
+        sourceGoalName={sourceGoal?.name}
+      />
+
       {/* HEADER */}
       <header className="px-6 py-4 flex items-center justify-between">
         <button 
