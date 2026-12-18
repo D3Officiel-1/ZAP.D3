@@ -65,13 +65,6 @@ export default function DepositPage() {
         {/* RECIPIENT SECTION */}
         <section className="space-y-4 pt-2">
           <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-6 px-6 hide-scrollbar">
-            <button onClick={() => router.push('/create')} className="flex flex-col items-center gap-2 shrink-0">
-              <div className="h-14 w-14 rounded-full border-2 border-dashed border-neutral-100 flex items-center justify-center text-primary active:scale-95 transition-all">
-                <Plus size={24} />
-              </div>
-              <span className="text-[10px] font-bold text-neutral-400 uppercase">Nouveau</span>
-            </button>
-
             {goals.map((goal) => (
               <button 
                 key={goal.id} 
