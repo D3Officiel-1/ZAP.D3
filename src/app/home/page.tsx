@@ -16,6 +16,7 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { NavigationDock } from '@/components/NavigationDock';
 import { DepositDialog } from '@/components/DepositDialog';
+import { WithdrawDialog } from '@/components/WithdrawDialog';
 
 export default function DashboardPage() {
   const { activeGoalsSaved, transactions, currency, isLoaded } = useSavingsGoals();
@@ -72,13 +73,7 @@ export default function DashboardPage() {
         {/* QUICK ACTIONS BAR */}
         <div className="mt-6 bg-white/10 backdrop-blur-2xl border border-white/10 rounded-[28px] p-1.5 flex items-center justify-between">
           <DepositDialog />
-          
-          <button onClick={() => router.push('/projects')} className="flex-1 flex flex-col items-center gap-1.5 py-2 active:scale-90 transition-transform">
-            <div className="h-10 w-10 rounded-full bg-white/15 flex items-center justify-center text-white border border-white/10">
-              <ArrowDownRight size={18} />
-            </div>
-            <span className="text-white text-[9px] font-black uppercase tracking-widest">Retirer</span>
-          </button>
+          <WithdrawDialog />
 
           <button className="flex-1 flex flex-col items-center gap-1.5 py-2 active:scale-90 transition-transform">
             <div className="h-10 w-10 rounded-full bg-accent flex items-center justify-center text-neutral-900 shadow-xl shadow-accent/30">
