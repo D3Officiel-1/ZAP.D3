@@ -64,7 +64,6 @@ export default function RegisterPage() {
     <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
       <header className="pt-20 pb-10 space-y-2">
         <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Créer un compte</h1>
-        <p className="text-neutral-400 font-medium text-[15px]">Commencez votre voyage financier dès aujourd'hui.</p>
       </header>
 
       <form onSubmit={handleRegister} className="flex-1 flex flex-col">
