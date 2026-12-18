@@ -67,11 +67,11 @@ export default function DashboardPage() {
       {/* STICKY HEADER (Apparaît au scroll - Bleu Elite Opaque) */}
       <motion.header 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
-        className="fixed top-0 left-0 right-0 z-[100] bg-primary h-16 flex items-center justify-between px-6 pointer-events-auto shadow-lg"
+        className="fixed top-0 left-0 right-0 z-[100] bg-primary h-16 flex items-center justify-center px-6 pointer-events-auto shadow-lg"
       >
         <button 
           onClick={togglePrivacy}
-          className="flex flex-col text-left outline-none active:opacity-70 transition-opacity"
+          className="flex flex-col items-center outline-none active:opacity-70 transition-opacity"
         >
           <div className="flex items-baseline gap-1">
             <span className="text-lg font-[1000] tracking-tighter tabular-nums text-white">
