@@ -119,11 +119,24 @@ export function DepositDialog() {
 
         <div className="relative z-10 flex flex-1 flex-col pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1rem)]">
           
-          {/* Header Centered & Standard Typography */}
+          {/* Header Centered & Dynamic Content */}
           <header className="flex flex-col items-center text-center px-6 mb-2">
-            <h2 className="text-[10px] font-semibold text-white/50 uppercase tracking-[0.25em]">
-              {step === 'select' ? 'Destination' : 'Montant'}
-            </h2>
+            {step === 'select' ? (
+              <h2 className="text-[10px] font-semibold text-white/50 uppercase tracking-[0.25em]">
+                Destination
+              </h2>
+            ) : (
+              <motion.div 
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/10 backdrop-blur-md"
+              >
+                <Target size={12} className="text-accent" />
+                <span className="text-[10px] font-bold text-white uppercase tracking-widest">
+                  {selectedGoal?.name}
+                </span>
+              </motion.div>
+            )}
           </header>
 
           <AnimatePresence mode="wait">
@@ -190,13 +203,7 @@ export function DepositDialog() {
                 {/* COMPACT Amount Display Section */}
                 <div className="px-6 pt-4 pb-2 text-center space-y-4 flex-1 flex flex-col justify-center">
                   <div className="space-y-1">
-                    <motion.div 
-                      layoutId="goal-badge"
-                      className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/10 text-white/80 text-[10px] font-bold uppercase tracking-widest backdrop-blur-md"
-                    >
-                      <Target size={10} className="text-accent" /> {selectedGoal?.name}
-                    </motion.div>
-                    <p className="text-[9px] font-medium text-white/30 uppercase tracking-[0.3em]">Montant</p>
+                    <p className="text-[9px] font-medium text-white/30 uppercase tracking-[0.3em]">Saisir un montant</p>
                   </div>
                   
                   <div className="flex flex-col items-center justify-center">
