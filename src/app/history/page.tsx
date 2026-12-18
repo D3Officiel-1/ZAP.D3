@@ -75,10 +75,10 @@ export default function TransactionsHistoryPage() {
   if (!isLoaded) return null;
 
   return (
-    <div className="min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-32 overflow-y-auto ios-scroll">
+    <div className="min-h-dvh w-full bg-white font-sans flex flex-col text-neutral-900 pb-32 overflow-y-auto ios-scroll">
       
       {/* HEADER */}
-      <header className="px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between sticky top-0 bg-[#F8FAFC]/80 backdrop-blur-xl z-50">
+      <header className="px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between sticky top-0 bg-white/80 backdrop-blur-xl z-50">
         <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
           <ChevronLeft size={20} className="text-neutral-400" />
         </button>
