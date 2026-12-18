@@ -7,7 +7,8 @@ import {
   ArrowRight,
   Delete,
   ArrowLeftRight,
-  ChevronDown
+  Check,
+  Target
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -69,68 +70,65 @@ export default function TransferPage() {
       </header>
 
       <main className="flex-1 flex flex-col px-6 space-y-7 overflow-y-auto hide-scrollbar">
-        {/* RECIPIENT SECTION */}
-        <section className="space-y-4 pt-2">
-          <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-1 px-1 hide-scrollbar">
-            {goals.map((goal) => (
-              <button 
-                key={goal.id} 
-                disabled={goal.id === sourceId}
-                onClick={() => setDestId(goal.id)}
-                className={cn(
-                  "flex flex-col items-center gap-2 shrink-0 transition-all",
-                  goal.id === sourceId && "opacity-20 grayscale cursor-not-allowed"
-                )}
-              >
-                <div className={cn(
-                  "h-14 w-14 rounded-full flex items-center justify-center text-xl font-black transition-all active:scale-95",
-                  destId === goal.id ? "bg-accent text-neutral-900 ring-2 ring-accent ring-offset-2" : "bg-neutral-50 text-neutral-300"
-                )}>
-                  {goal.name.charAt(0)}
-                </div>
-                <span className={cn(
-                  "text-[10px] font-bold uppercase",
-                  destId === goal.id ? "text-primary" : "text-neutral-400"
-                )}>{goal.name.split(' ')[0]}</span>
-              </button>
-            ))}
+        
+        {/* SELECTION SECTION */}
+        <section className="space-y-6 pt-2">
+          {/* STEP 1: SOURCE */}
+          <div className="space-y-3">
+            <p className="text-[10px] font-black text-neutral-300 uppercase tracking-[0.2em] ml-1">Depuis</p>
+            <div className="flex items-center gap-5 overflow-x-auto py-1 -mx-1 px-1 hide-scrollbar">
+              {goals.filter(g => g.currentAmount > 0).map((goal) => (
+                <button 
+                  key={goal.id} 
+                  onClick={() => {
+                    setSourceId(goal.id);
+                    if (destId === goal.id) setDestId(null);
+                  }}
+                  className="flex flex-col items-center gap-2 shrink-0 group"
+                >
+                  <div className={cn(
+                    "h-14 w-14 rounded-full flex items-center justify-center text-xl font-black transition-all active:scale-95",
+                    sourceId === goal.id ? "bg-primary text-white ring-2 ring-primary ring-offset-2" : "bg-blue-50 text-primary"
+                  )}>
+                    {sourceId === goal.id ? <Check size={24} /> : goal.name.charAt(0)}
+                  </div>
+                  <span className={cn(
+                    "text-[10px] font-bold uppercase",
+                    sourceId === goal.id ? "text-primary" : "text-neutral-400"
+                  )}>{goal.name.split(' ')[0]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* STEP 2: DESTINATION */}
+          <div className={cn("space-y-3 transition-opacity", !sourceId && "opacity-30 pointer-events-none")}>
+            <p className="text-[10px] font-black text-neutral-300 uppercase tracking-[0.2em] ml-1">Vers</p>
+            <div className="flex items-center gap-5 overflow-x-auto py-1 -mx-1 px-1 hide-scrollbar">
+              {goals.filter(g => g.id !== sourceId).map((goal) => (
+                <button 
+                  key={goal.id} 
+                  onClick={() => setDestId(goal.id)}
+                  className="flex flex-col items-center gap-2 shrink-0 group"
+                >
+                  <div className={cn(
+                    "h-14 w-14 rounded-full flex items-center justify-center text-xl font-black transition-all active:scale-95",
+                    destId === goal.id ? "bg-accent text-neutral-900 ring-2 ring-accent ring-offset-2" : "bg-neutral-50 text-neutral-300"
+                  )}>
+                    {destId === goal.id ? <Target size={24} /> : goal.name.charAt(0)}
+                  </div>
+                  <span className={cn(
+                    "text-[10px] font-bold uppercase",
+                    destId === goal.id ? "text-primary" : "text-neutral-400"
+                  )}>{goal.name.split(' ')[0]}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* SOURCE ACCOUNT CARD (BLUE) */}
-        <section className="space-y-3">
-           <p className="text-[11px] font-bold text-neutral-300 uppercase tracking-wider ml-1">Depuis</p>
-           <div className="relative group">
-              <select 
-                value={sourceId || ''} 
-                onChange={(e) => setSourceId(e.target.value)}
-                className="absolute inset-0 w-full h-full opacity-0 z-20 cursor-pointer"
-              >
-                <option value="" disabled>Sélectionner un coffre</option>
-                {goals.filter(g => g.currentAmount > 0).map(g => (
-                  <option key={g.id} value={g.id}>{g.name}</option>
-                ))}
-              </select>
-              <div className="bg-primary rounded-[28px] p-5 flex items-center justify-between text-white shadow-xl shadow-primary/20 relative overflow-hidden transition-all group-active:scale-[0.98]">
-                <div className="absolute top-[-50%] right-[-10%] w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-                <div className="flex items-center gap-4 z-10">
-                  <div className="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center">
-                    <ArrowLeftRight size={20} />
-                  </div>
-                  <div>
-                    <p className="text-[15px] font-black tracking-tight">{sourceGoal?.name || 'Sélectionner source'}</p>
-                    <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest">
-                      {sourceGoal ? `Solde: ${Math.round(sourceGoal.currentAmount).toLocaleString()} ${currency}` : 'Cliquez pour choisir'}
-                    </p>
-                  </div>
-                </div>
-                <ChevronDown size={20} className="opacity-40 z-10" />
-              </div>
-           </div>
-        </section>
-
         {/* AMOUNT SECTION */}
-        <section className="flex-1 flex flex-col items-center justify-center space-y-6">
+        <section className={cn("flex-1 flex flex-col items-center justify-center space-y-6 transition-all", (!sourceId || !destId) && "opacity-20 blur-[2px]")}>
           <div className="text-center space-y-1">
             <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-[0.2em]">Montant du transfert</p>
             <div className="flex items-baseline justify-center gap-2">
