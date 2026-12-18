@@ -19,12 +19,6 @@ import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 type FilterType = 'all' | 'deposit' | 'withdraw' | 'transfer';
 
@@ -134,28 +128,26 @@ export default function TransactionsHistoryPage() {
                 <X size={14} strokeWidth={2.5} />
               </button>
             ) : (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className={cn(
-                    "h-7 w-7 flex items-center justify-center transition-colors rounded-lg",
-                    filter !== 'all' ? "text-primary bg-primary/10" : "text-neutral-300 active:text-primary"
-                  )}>
-                    <SlidersHorizontal size={14} strokeWidth={2.5} />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="rounded-2xl p-1.5 min-w-[140px] border-neutral-100 shadow-xl">
+              <div className="relative h-7 w-7">
+                <div className={cn(
+                  "absolute inset-0 flex items-center justify-center transition-colors rounded-lg pointer-events-none",
+                  filter !== 'all' ? "text-primary bg-primary/10" : "text-neutral-300"
+                )}>
+                  <SlidersHorizontal size={14} strokeWidth={2.5} />
+                </div>
+                <select 
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value as FilterType)}
+                  className="absolute inset-0 opacity-0 w-full h-full cursor-pointer appearance-none"
+                  aria-label="Filtrer les transactions"
+                >
                   {filterOptions.map((opt) => (
-                    <DropdownMenuItem 
-                      key={opt.id}
-                      onClick={() => setFilter(opt.id as FilterType)}
-                      className="rounded-xl px-3 py-2 text-xs font-bold uppercase tracking-wider flex items-center justify-between"
-                    >
+                    <option key={opt.id} value={opt.id}>
                       {opt.label}
-                      {filter === opt.id && <Check size={14} className="text-primary" strokeWidth={3} />}
-                    </DropdownMenuItem>
+                    </option>
                   ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </select>
+              </div>
             )}
           </div>
         </div>
