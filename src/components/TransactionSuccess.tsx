@@ -125,23 +125,23 @@ export function TransactionSuccess({
             className="w-full bg-neutral-50/50 border border-neutral-100 rounded-[32px] p-7 space-y-6 mb-12 shadow-sm"
           >
             <div className="space-y-4">
-              <div className="flex justify-between items-center text-[11px] uppercase tracking-widest font-black text-neutral-300">
-                <span>Destinataire</span>
-                <span className="text-neutral-900">{goalName}</span>
+              <div className="flex justify-between items-center text-[11px] font-black tracking-widest text-neutral-300">
+                <span className="uppercase">Destinataire</span>
+                <span className="text-neutral-900 font-bold">{goalName}</span>
               </div>
               {sourceGoalName && (
-                <div className="flex justify-between items-center text-[11px] uppercase tracking-widest font-black text-neutral-300">
-                  <span>Source</span>
-                  <span className="text-neutral-900">{sourceGoalName}</span>
+                <div className="flex justify-between items-center text-[11px] font-black tracking-widest text-neutral-300">
+                  <span className="uppercase">Source</span>
+                  <span className="text-neutral-900 font-bold">{sourceGoalName}</span>
                 </div>
               )}
-              <div className="flex justify-between items-center text-[11px] uppercase tracking-widest font-black text-neutral-300">
-                <span>Date</span>
-                <span className="text-neutral-900">{format(new Date(), "d MMM yyyy, HH:mm", { locale: fr })}</span>
+              <div className="flex justify-between items-center text-[11px] font-black tracking-widest text-neutral-300">
+                <span className="uppercase">Date</span>
+                <span className="text-neutral-900 font-bold">{format(new Date(), "d MMM yyyy, HH:mm", { locale: fr })}</span>
               </div>
-              <div className="flex justify-between items-center text-[11px] uppercase tracking-widest font-black text-neutral-300">
-                <span>ID Référence</span>
-                <span className="text-neutral-900">{refId}</span>
+              <div className="flex justify-between items-center text-[11px] font-black tracking-widest text-neutral-300">
+                <span className="uppercase">ID Référence</span>
+                <span className="text-neutral-900 font-bold">{refId}</span>
               </div>
             </div>
 

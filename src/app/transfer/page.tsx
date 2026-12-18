@@ -117,16 +117,16 @@ export default function TransferPage() {
                 <div className="flex flex-col space-y-6">
                   <div className="flex items-center gap-3">
                     <div className={cn(
-                      "px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] transition-all",
-                      !sourceId ? "bg-primary text-white shadow-lg shadow-primary/20" : "bg-neutral-50 text-neutral-300"
+                      "px-4 py-1.5 rounded-full text-[10px] font-black transition-all",
+                      !sourceId ? "bg-primary text-white shadow-lg shadow-primary/20 uppercase tracking-[0.2em]" : "bg-neutral-50 text-neutral-300"
                     )}>
                       {!sourceId ? 'Source' : sourceGoal?.name}
                     </div>
                     <ArrowRight size={14} className={cn("transition-colors", sourceId ? "text-primary" : "text-neutral-100")} />
                     <div className={cn(
-                      "px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] transition-all",
-                      sourceId && !destId ? "bg-accent text-neutral-900 shadow-lg shadow-accent/20" : 
-                      destId ? "bg-accent text-neutral-900" : "bg-neutral-50 text-neutral-300"
+                      "px-4 py-1.5 rounded-full text-[10px] font-black transition-all",
+                      sourceId && !destId ? "bg-accent text-neutral-900 shadow-lg shadow-accent/20 uppercase tracking-[0.2em]" : 
+                      destId ? "bg-accent text-neutral-900" : "bg-neutral-50 text-neutral-300 uppercase tracking-[0.2em]"
                     )}>
                       {destId ? destGoal?.name : 'Destination'}
                     </div>
@@ -170,7 +170,7 @@ export default function TransferPage() {
                             {isSource ? <Check size={32} strokeWidth={3} /> : isDest ? <Check size={32} strokeWidth={3} /> : goal.name.charAt(0)}
                           </div>
                           <span className={cn(
-                            "text-[11px] font-black uppercase tracking-[0.1em] transition-colors",
+                            "text-[11px] font-black transition-colors",
                             isSource ? "text-primary" : isDest ? "text-neutral-900" : "text-neutral-300"
                           )}>{goal.name.split(' ')[0]}</span>
                         </button>
@@ -201,9 +201,9 @@ export default function TransferPage() {
             >
               <div className="flex justify-center">
                 <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-neutral-50 border border-neutral-100 shadow-sm">
-                  <span className="text-[10px] font-black text-primary uppercase tracking-widest">{sourceGoal?.name}</span>
+                  <span className="text-[10px] font-black text-primary">{sourceGoal?.name}</span>
                   <ArrowRight size={12} className="text-neutral-300" />
-                  <span className="text-[10px] font-black text-accent-foreground bg-accent px-2 py-0.5 rounded-md uppercase tracking-widest">{destGoal?.name}</span>
+                  <span className="text-[10px] font-black text-accent-foreground bg-accent px-2 py-0.5 rounded-md">{destGoal?.name}</span>
                 </div>
               </div>
 
@@ -214,11 +214,13 @@ export default function TransferPage() {
                       "text-7xl font-[1000] tracking-tighter tabular-nums transition-colors",
                       isInvalid ? "text-rose-500" : "text-neutral-900"
                     )}>{displayValue}</span>
-                    <span className="text-[13px] font-black text-neutral-200 uppercase tracking-[0.4em] mt-2">{currency}</span>
+                    <div className="mt-2 flex justify-center w-full">
+                      <span className="text-[13px] font-black text-neutral-200 uppercase tracking-[0.4em]">{currency}</span>
+                    </div>
                   </div>
                   {isExceedingSource && (
-                      <p className="text-[10px] font-bold text-rose-400 uppercase tracking-widest animate-pulse mt-4">
-                        Max: {Math.round(sourceGoal?.currentAmount || 0).toLocaleString()} {currency}
+                      <p className="text-[10px] font-bold text-rose-400 tracking-widest animate-pulse mt-4">
+                        <span className="uppercase opacity-60">Max:</span> {Math.round(sourceGoal?.currentAmount || 0).toLocaleString()} {currency}
                       </p>
                   )}
                 </div>

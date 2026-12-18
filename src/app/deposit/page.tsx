@@ -94,8 +94,8 @@ export default function DepositPage() {
         <section className="flex-1 flex flex-col items-center justify-center space-y-6">
           <div className="text-center space-y-1">
             {selectedGoal && (
-              <p className="text-[11px] font-black text-primary uppercase tracking-[0.2em] mb-4">
-                Vers: {selectedGoal.name}
+              <p className="text-[11px] font-black text-primary tracking-[0.2em] mb-4">
+                <span className="uppercase opacity-40 mr-1">Vers:</span> {selectedGoal.name}
               </p>
             )}
             <div className="flex flex-col items-center">
@@ -103,7 +103,9 @@ export default function DepositPage() {
                 "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
                 isInvalid ? "text-rose-500" : "text-neutral-900"
               )}>{displayValue}</span>
-              <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em] mt-2">{currency}</span>
+              <div className="mt-2 flex justify-center w-full">
+                <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">{currency}</span>
+              </div>
             </div>
             {selectedGoal && (
               <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest mt-6">

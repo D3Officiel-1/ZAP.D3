@@ -87,7 +87,7 @@ export default function WithdrawPage() {
                   {goal.name.charAt(0)}
                 </div>
                 <span className={cn(
-                  "text-[10px] font-bold uppercase transition-colors",
+                  "text-[10px] font-bold transition-colors",
                   selectedGoalId === goal.id ? "text-primary" : "text-neutral-400"
                 )}>{goal.name.split(' ')[0]}</span>
               </button>
@@ -118,11 +118,13 @@ export default function WithdrawPage() {
                 "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
                 isInvalid ? "text-rose-500" : "text-neutral-900"
               )}>{displayValue}</span>
-              <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em] mt-2">{currency}</span>
+              <div className="mt-2 flex justify-center w-full">
+                <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">{currency}</span>
+              </div>
             </div>
             {selectedGoal && (
-              <p className="text-[10px] font-bold text-primary uppercase tracking-widest mt-6">
-                Disponible: {Math.round(selectedGoal.currentAmount).toLocaleString()} {currency}
+              <p className="text-[10px] font-bold text-primary tracking-widest mt-6">
+                <span className="uppercase opacity-40 mr-1">Disponible:</span> {Math.round(selectedGoal.currentAmount).toLocaleString()} {currency}
               </p>
             )}
           </div>
