@@ -1,13 +1,19 @@
+
 'use client';
 
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
   Target, 
-  ArrowLeft,
+  ChevronLeft,
   Search,
   SlidersHorizontal,
-  ChevronDown
+  ChevronDown,
+  Plus,
+  PieChart,
+  EyeOff,
+  ShieldCheck,
+  ArrowRight
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
@@ -15,37 +21,21 @@ import { cn } from '@/lib/utils';
 import { AddGoalDialog } from '@/components/AddGoalDialog';
 import { Input } from '@/components/ui/input';
 import { differenceInDays } from 'date-fns';
+import { useUser } from '@/firebase/auth/use-user';
 
 export default function ProjectsListPage() {
-  const { goals, addGoal, currency, isLoaded } = useSavingsGoals();
+  const { goals, addGoal, currency, isLoaded, activeGoalsSaved, totalTarget } = useSavingsGoals();
+  const { user } = useUser();
   const router = useRouter();
-  const containerRef = useRef<HTMLDivElement>(null);
-
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'recent' | 'progress' | 'target' | 'name'>('recent');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
 
-  const { scrollY } = useScroll();
-
-  const heroOpacity = useTransform(scrollY, [0, 60], [1, 0]);
-  const heroScale = useTransform(scrollY, [0, 60], [1, 0.98]);
-
   useEffect(() => {
-    document.documentElement.style.overscrollBehavior = 'none';
-    document.body.style.backgroundColor = '#ffffff';
-    
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
-
-    return () => {
-      document.documentElement.style.overscrollBehavior = 'auto';
-    };
   }, []);
-
-  const categories = useMemo(() => {
-    const cats = new Set(goals.map(g => g.category));
-    return ['all', ...Array.from(cats)];
-  }, [goals]);
 
   const filteredAndSortedGoals = useMemo(() => {
     let result = goals.filter(goal => {
@@ -55,174 +45,169 @@ export default function ProjectsListPage() {
     });
 
     switch (sortBy) {
-      case 'name':
-        result.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-      case 'progress':
-        result.sort((a, b) => {
-          const progA = a.targetAmount > 0 ? a.currentAmount / a.targetAmount : 0;
-          const progB = b.targetAmount > 0 ? b.currentAmount / b.targetAmount : 0;
-          return progB - progA;
-        });
-        break;
-      case 'target':
-        result.sort((a, b) => b.targetAmount - a.targetAmount);
-        break;
-      case 'recent':
-      default:
-        result.sort((a, b) => b.createdAt - a.createdAt);
-        break;
+      case 'name': result.sort((a, b) => a.name.localeCompare(b.name)); break;
+      case 'progress': result.sort((a, b) => (b.currentAmount / b.targetAmount) - (a.currentAmount / a.targetAmount)); break;
+      case 'target': result.sort((a, b) => b.targetAmount - a.targetAmount); break;
+      default: result.sort((a, b) => b.createdAt - a.createdAt); break;
     }
-
     return result;
   }, [goals, searchQuery, sortBy, filterCategory]);
 
-  const totalDailyTarget = useMemo(() => {
-    return goals.reduce((acc, goal) => {
-      if (!goal.targetDate || goal.currentAmount >= goal.targetAmount) return acc;
-      const daysLeft = differenceInDays(new Date(goal.targetDate), new Date());
-      if (daysLeft <= 0) return acc;
-      const remaining = goal.targetAmount - goal.currentAmount;
-      return acc + (remaining / daysLeft);
-    }, 0);
-  }, [goals]);
+  const globalProgress = totalTarget > 0 ? Math.min(100, (activeGoalsSaved / totalTarget) * 100) : 0;
 
   if (!isLoaded) return null;
 
   return (
-    <div ref={containerRef} className="relative min-h-dvh w-full bg-white font-sans flex flex-col text-neutral-900 selection:bg-primary/30 hide-scrollbar overflow-y-auto overflow-x-hidden">
+    <div className="min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-32 overflow-y-auto ios-scroll">
       
-      <header className="relative h-[180px] w-full shrink-0 overflow-hidden px-6 pt-6">
-        <div className="absolute top-[-20%] right-[-10%] w-[250px] h-[250px] bg-primary/5 rounded-full blur-[80px] pointer-events-none" />
-        
-        <div className="relative z-10 flex flex-col h-full pt-[env(safe-area-inset-top)]">
-          <motion.div 
-            style={{ opacity: heroOpacity, scale: heroScale }}
-            className="flex-1 flex flex-col items-center justify-center pb-4"
-          >
-            <button 
-              onClick={() => router.push('/home')}
-              className="absolute left-0 top-0 h-10 w-10 rounded-2xl bg-neutral-50 border border-neutral-100 flex items-center justify-center active:scale-90 transition-all"
-            >
-              <ArrowLeft size={18} className="text-neutral-400" />
-            </button>
-
-            <div className="text-center space-y-1">
-              <h1 className="text-neutral-900 text-3xl font-black tracking-tighter leading-none">
-                Coffre<span className="text-primary">.</span>
-              </h1>
-              <p className="text-neutral-400 text-[9px] font-black uppercase tracking-[0.2em]">
-                {isPrivacyActive ? '••••' : Math.ceil(totalDailyTarget).toLocaleString()} {currency} / jour
-              </p>
-            </div>
-          </motion.div>
-        </div>
+      {/* HEADER */}
+      <header className="px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between sticky top-0 bg-[#F8FAFC]/80 backdrop-blur-xl z-50">
+        <button onClick={() => router.push('/home')} className="h-10 w-10 flex items-center justify-center rounded-full bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
+          <ChevronLeft size={20} className="text-neutral-400" />
+        </button>
+        <h1 className="text-lg font-bold tracking-tight">Mes Coffres</h1>
+        <AddGoalDialog onAddGoal={addGoal} />
       </header>
 
-      <main className="relative z-20 px-4 flex-1 bg-white overflow-visible min-h-[80dvh]">
-        <div className="max-w-md mx-auto space-y-5 pt-0 pb-20">
-          
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-300" />
-                <Input 
-                  placeholder="Rechercher..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-9 pl-9 pr-8 bg-neutral-50 border-none rounded-xl text-[10px] font-bold"
-                />
-              </div>
-              <AddGoalDialog onAddGoal={addGoal} />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="relative">
-                <SlidersHorizontal size={11} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" />
-                <select 
-                  value={sortBy} 
-                  onChange={(e) => setSortBy(e.target.value as any)}
-                  className="w-full h-8 bg-neutral-50 border-none rounded-xl text-[8px] font-black uppercase tracking-[0.1em] text-neutral-500 pl-8 pr-6 appearance-none outline-none active:bg-neutral-100 transition-colors"
-                >
-                  <option value="recent">Tri: Date</option>
-                  <option value="progress">Tri: %</option>
-                  <option value="target">Tri: Cible</option>
-                  <option value="name">Tri: A-Z</option>
-                </select>
-                <ChevronDown size={10} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-300 pointer-events-none" />
-              </div>
-
-              <div className="relative">
-                <select 
-                  value={filterCategory} 
-                  onChange={(e) => setFilterCategory(e.target.value)}
-                  className="w-full h-8 bg-neutral-50 border-none rounded-xl text-[8px] font-black uppercase tracking-[0.1em] text-neutral-500 px-3 pr-6 appearance-none outline-none active:bg-neutral-100 transition-colors"
-                >
-                  {categories.map(cat => (
-                    <option key={cat} value={cat}>
-                      Cat: {cat === 'all' ? 'Toutes' : cat}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={10} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-300 pointer-events-none" />
-              </div>
-            </div>
+      <main className="px-5 space-y-8">
+        
+        {/* PREMIUM CARD (VIRTUAL CARD FEEL) */}
+        <section className="relative h-[220px] w-full rounded-[32px] blue-gradient shadow-2xl shadow-primary/30 overflow-hidden p-7 flex flex-col justify-between group active:scale-[0.98] transition-all">
+          <div className="absolute top-[-10%] right-[-10%] w-48 h-48 bg-white/10 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 right-0 p-6 opacity-20 group-active:opacity-40 transition-opacity">
+             <div className="flex -space-x-4">
+                <div className="h-12 w-12 rounded-full bg-white/80" />
+                <div className="h-12 w-12 rounded-full bg-[#FFEE00]" />
+             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <AnimatePresence mode="popLayout">
-              {filteredAndSortedGoals.length === 0 ? (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-20 flex flex-col items-center text-center">
-                  <Target size={24} className="text-neutral-100 mb-4" />
-                  <h3 className="text-[9px] font-black text-neutral-200 uppercase tracking-widest">Coffre vide</h3>
-                </motion.div>
-              ) : (
-                filteredAndSortedGoals.map((goal, index) => {
-                  const progress = goal.targetAmount > 0 ? Math.min(100, Math.max(0, (goal.currentAmount / goal.targetAmount) * 100)) : 0;
-                  return (
-                    <motion.div
-                      key={goal.id}
-                      layout
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.015 }}
-                      onClick={() => router.push(`/goal/${goal.id}`)}
-                      className="group relative bg-white border border-neutral-100 rounded-[24px] p-3.5 active:scale-[0.98] transition-all cursor-pointer shadow-sm"
-                    >
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="h-9 w-9 rounded-[14px] bg-primary/5 flex items-center justify-center shrink-0">
-                            <Target size={16} className="text-primary" />
-                          </div>
-                          <div className="min-w-0">
-                            <span className="text-[7px] font-black text-primary uppercase tracking-[0.2em] mb-0.5 block opacity-50">
-                              {goal.category}
-                            </span>
-                            <h3 className="text-[12px] font-bold tracking-tight text-neutral-900 truncate pr-2">{goal.name}</h3>
-                          </div>
-                        </div>
-                        
-                        <div className="text-right shrink-0">
-                          <p className="text-base font-black tracking-tighter text-neutral-900 tabular-nums leading-none">
-                            {Math.round(progress)}<span className="text-[9px] text-neutral-300 ml-0.5">%</span>
-                          </p>
-                          <p className="text-[7px] font-black text-neutral-300 uppercase tracking-widest mt-1 opacity-80">
-                            {isPrivacyActive ? '••••' : Math.round(goal.currentAmount).toLocaleString()}
-                          </p>
-                        </div>
-                      </div>
-                      
-                      <div className="mt-3 relative h-0.5 w-full bg-neutral-50 rounded-full overflow-hidden">
-                        <motion.div initial={{ width: 0 }} animate={{ width: `${progress}%` }} className="absolute inset-y-0 left-0 bg-primary rounded-full" />
-                      </div>
-                    </motion.div>
-                  );
-                })
-              )}
-            </AnimatePresence>
+          <div className="relative z-10 flex justify-between items-start">
+             <div className="space-y-1">
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-60">D3 ELITE PLATINUM</p>
+                <div className="h-8 w-11 bg-accent rounded-md flex items-center justify-center shadow-inner overflow-hidden">
+                   <div className="w-full h-[1px] bg-black/10 my-0.5" />
+                </div>
+             </div>
+             <p className="text-[10px] font-black uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full border border-white/10">Épargne</p>
           </div>
-        </div>
+
+          <div className="relative z-10 space-y-4">
+             <p className="text-2xl font-mono tracking-[0.25em] text-white/90">
+               {isPrivacyActive ? '•••• •••• •••• 8821' : '4022 1823 0922 4821'}
+             </p>
+             <div className="flex justify-between items-end">
+                <div className="space-y-1">
+                   <p className="text-[8px] font-black uppercase tracking-widest opacity-50">Solde Global</p>
+                   <p className="text-2xl font-[1000] tracking-tighter tabular-nums">
+                     {isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()} <span className="text-sm opacity-40">{currency}</span>
+                   </p>
+                </div>
+                <div className="text-right">
+                   <p className="text-[8px] font-black uppercase tracking-widest opacity-50">Membre</p>
+                   <p className="text-[11px] font-bold tracking-tight uppercase">{user?.displayName?.split(' ')[0] || 'ELITE'}</p>
+                </div>
+             </div>
+          </div>
+        </section>
+
+        {/* QUICK ACTIONS ROW */}
+        <section className="grid grid-cols-4 gap-4 px-2">
+          <ActionButton icon={PieChart} label="Analyses" onClick={() => router.push('/stats')} active />
+          <ActionButton icon={Search} label="Chercher" onClick={() => {}} />
+          <ActionButton icon={SlidersHorizontal} label="Filtrer" onClick={() => {}} />
+          <ActionButton icon={EyeOff} label="Discret" onClick={() => setIsPrivacyActive(!isPrivacyActive)} highlight={isPrivacyActive} />
+        </section>
+
+        {/* PROGRESS SECTION */}
+        <section className="bg-white rounded-[28px] border border-neutral-100 p-6 shadow-sm space-y-4">
+          <div className="flex justify-between items-center">
+             <p className="text-[11px] font-black uppercase tracking-widest text-neutral-400">Objectif Total</p>
+             <p className="text-[13px] font-bold text-primary">
+                {isPrivacyActive ? '••••' : Math.round(activeGoalsSaved).toLocaleString()} / {isPrivacyActive ? '••••' : Math.round(totalTarget).toLocaleString()} <span className="text-[9px] opacity-40">{currency}</span>
+             </p>
+          </div>
+          <div className="h-2 w-full bg-neutral-50 rounded-full overflow-hidden">
+             <motion.div 
+               initial={{ width: 0 }}
+               animate={{ width: `${globalProgress}%` }}
+               className="h-full bg-primary rounded-full shadow-[0_0_15px_rgba(22,143,255,0.4)]" 
+               transition={{ duration: 1.2, ease: "easeOut" }}
+             />
+          </div>
+          <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">
+            {Math.round(globalProgress)}% du capital total atteint • {isPrivacyActive ? '••••' : Math.round(totalTarget - activeGoalsSaved).toLocaleString()} {currency} restant
+          </p>
+        </section>
+
+        {/* PROJECT ACTIVITY LIST */}
+        <section className="space-y-6">
+          <div className="flex items-center justify-between px-2">
+            <h2 className="text-[12px] font-black uppercase tracking-[0.2em] text-neutral-400">Activité des Coffres</h2>
+            <button className="text-[10px] font-bold text-primary active:opacity-50">Voir tout</button>
+          </div>
+
+          <div className="space-y-3">
+             <AnimatePresence mode="popLayout">
+               {filteredAndSortedGoals.map((goal, idx) => {
+                 const progress = goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : 0;
+                 return (
+                   <motion.div 
+                     key={goal.id}
+                     initial={{ opacity: 0, y: 10 }}
+                     animate={{ opacity: 1, y: 0 }}
+                     transition={{ delay: idx * 0.05 }}
+                     onClick={() => router.push(`/goal/${goal.id}`)}
+                     className="bg-white p-4 rounded-[28px] border border-neutral-100 shadow-sm flex items-center justify-between active:scale-[0.98] transition-all cursor-pointer group"
+                   >
+                      <div className="flex items-center gap-4">
+                         <div className={cn(
+                           "h-12 w-12 rounded-[20px] flex items-center justify-center text-lg font-black shrink-0 shadow-inner",
+                           progress >= 100 ? "bg-emerald-50 text-emerald-500" : "bg-blue-50 text-primary"
+                         )}>
+                            {goal.name.charAt(0)}
+                         </div>
+                         <div className="space-y-0.5">
+                            <p className="text-[14px] font-black tracking-tight text-neutral-900 truncate max-w-[140px]">{goal.name}</p>
+                            <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest">{goal.category}</p>
+                         </div>
+                      </div>
+
+                      <div className="text-right space-y-1">
+                         <p className="text-[16px] font-[1000] tabular-nums tracking-tighter leading-none text-neutral-900">
+                           {isPrivacyActive ? '••••' : Math.round(goal.currentAmount).toLocaleString()}
+                         </p>
+                         <p className="text-[9px] font-black text-neutral-200 uppercase tracking-widest">{Math.round(progress)}% complété</p>
+                      </div>
+                   </motion.div>
+                 );
+               })}
+             </AnimatePresence>
+          </div>
+        </section>
+
       </main>
     </div>
+  );
+}
+
+function ActionButton({ icon: Icon, label, onClick, active = false, highlight = false }: { icon: any, label: string, onClick: () => void, active?: boolean, highlight?: boolean }) {
+  return (
+    <button 
+      onClick={onClick}
+      className="flex flex-col items-center gap-2.5 transition-all active:scale-90 group"
+    >
+      <div className={cn(
+        "h-12 w-12 rounded-2xl flex items-center justify-center shadow-sm border transition-all",
+        active ? "bg-white border-neutral-100 text-primary" : 
+        highlight ? "bg-accent text-neutral-900 border-accent" : 
+        "bg-white border-neutral-100 text-neutral-400"
+      )}>
+        <Icon size={20} strokeWidth={2.5} />
+      </div>
+      <span className={cn(
+        "text-[9px] font-black uppercase tracking-[0.1em]",
+        active || highlight ? "text-neutral-900" : "text-neutral-400"
+      )}>{label}</span>
+    </button>
   );
 }
