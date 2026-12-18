@@ -57,11 +57,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" />
       </head>
-      <body className="font-sans antialiased selection:bg-primary/20 bg-background text-foreground">
+      <body className="font-sans antialiased selection:bg-primary/20 bg-background text-foreground overflow-x-hidden">
         <FirebaseClientProvider>
           <ThemeUpdater />
           <AuthOverlay>
-            <main id="app-content" className="relative flex w-full min-w-0 flex-1 flex-col">
+            <main id="app-content" className="relative flex w-full min-w-0 flex-1 flex-col min-h-svh">
               {children}
             </main>
           </AuthOverlay>

@@ -34,15 +34,6 @@
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
-
-    /* VIEWPORT */
-    --app-min-height: 100vh;
-  }
-
-  @supports (height: 100svh) {
-    :root {
-      --app-min-height: 100svh;
-    }
   }
 
   *, *::before, *::after {
@@ -56,17 +47,15 @@
     margin: 0;
     padding: 0;
     overflow-x: clip;
-    background: #F7FCFF;
+    background: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-behavior: auto;
-    overscroll-behavior-x: none;
   }
 
   body {
     width: 100%;
     min-width: 0;
-    min-height: var(--app-min-height);
+    min-height: 100svh;
     margin: 0;
     padding: 0;
     display: flex;
@@ -78,14 +67,13 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior-x: none;
-    -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
   }
 
   input, textarea, select {
     min-width: 0;
-    font-size: 16px !important; /* Prevent iOS auto-zoom */
+    font-size: 16px !important;
     -webkit-appearance: none;
     appearance: none;
   }
@@ -97,7 +85,6 @@
 
   button, a, [role="button"] {
     touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -107,8 +94,6 @@
 
 .pt-safe { padding-top: var(--safe-top); }
 .pb-safe { padding-bottom: var(--safe-bottom); }
-.ios-safe-top { padding-top: var(--safe-top); }
-.ios-safe-bottom { padding-bottom: var(--safe-bottom); }
 
 .ios-scroll {
   overflow-x: clip;
