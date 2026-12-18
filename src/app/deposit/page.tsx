@@ -6,8 +6,7 @@ import {
   ChevronLeft,
   Plus,
   ArrowRight,
-  Delete,
-  Wallet
+  Delete
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -66,7 +65,7 @@ export default function DepositPage() {
         {/* RECIPIENT SECTION */}
         <section className="space-y-4 pt-2">
           <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-1 px-1 hide-scrollbar">
-            <button className="flex flex-col items-center gap-2 shrink-0">
+            <button onClick={() => router.push('/create')} className="flex flex-col items-center gap-2 shrink-0">
               <div className="h-14 w-14 rounded-full border-2 border-dashed border-neutral-100 flex items-center justify-center text-primary active:scale-95 transition-all">
                 <Plus size={24} />
               </div>
@@ -91,23 +90,6 @@ export default function DepositPage() {
                 )}>{goal.name.split(' ')[0]}</span>
               </button>
             ))}
-          </div>
-        </section>
-
-        {/* SOURCE CARD (BLUE) */}
-        <section className="bg-primary rounded-[28px] p-5 flex items-center justify-between text-white shadow-xl shadow-primary/20 relative overflow-hidden">
-          <div className="absolute top-[-50%] right-[-10%] w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="flex items-center gap-4 z-10">
-            <div className="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center">
-              <Wallet size={20} />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest">Depuis</p>
-              <p className="text-[15px] font-black tracking-tight">Compte Externe</p>
-            </div>
-          </div>
-          <div className="text-right z-10">
-            <p className="text-[15px] font-black tracking-tight">Dépôt Libre</p>
           </div>
         </section>
 
