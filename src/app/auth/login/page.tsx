@@ -7,7 +7,9 @@ import {
   Lock, 
   Loader2,
   ChevronLeft,
-  ArrowRight
+  ScanFace,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/firebase/config';
@@ -15,11 +17,11 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Logo } from '@/components/Logo';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -37,81 +39,110 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Erreur de connexion',
-        description: 'Identifiants invalides ou problème de connexion.'
+        description: 'Identifiants invalides ou problème de réseau.'
       });
     }
   };
 
   return (
-    <div className="min-h-dvh w-full bg-white flex flex-col items-center justify-center p-6 text-neutral-900 overflow-hidden relative">
-      <div className="absolute top-[-20%] left-[-10%] w-[400px] h-[400px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
-      
-      <motion.div 
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-sm z-10"
-      >
-        <header className="flex flex-col items-center text-center space-y-6 mb-12">
-          <button onClick={() => router.push('/welcome')} className="self-start p-2 text-neutral-300 hover:text-primary transition-colors">
-            <ChevronLeft size={24} />
+    <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8">
+      <header className="pt-12 pb-10 space-y-6">
+        <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17 8L21 12L17 16" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M3 12H21" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M7 16L3 12L7 8" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </div>
+        <div className="space-y-2">
+          <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Welcome back</h1>
+          <p className="text-neutral-400 font-medium text-[15px]">Sign in to continue to D3 Épargne</p>
+        </div>
+      </header>
+
+      <form onSubmit={handleLogin} className="flex-1 flex flex-col">
+        <div className="space-y-6">
+          <div className="space-y-2.5">
+            <label className="text-[13px] font-bold text-neutral-900 ml-1">Email</label>
+            <div className="relative">
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-300" />
+              <Input 
+                type="email"
+                placeholder="votre@email.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                className="pl-12 h-14 bg-neutral-50 border-none rounded-2xl text-[15px] font-medium placeholder:text-neutral-300 focus:bg-white transition-all"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <label className="text-[13px] font-bold text-neutral-900 ml-1">Password</label>
+            <div className="relative">
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-300" />
+              <Input 
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                className="pl-12 pr-12 h-14 bg-neutral-50 border-none rounded-2xl text-[15px] font-medium placeholder:text-neutral-300 focus:bg-white transition-all"
+                required
+              />
+              <button 
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-300 active:text-primary transition-colors"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="text-right mt-4">
+          <button type="button" className="text-[13px] font-semibold text-primary active:opacity-60 transition-opacity">
+            Forgot password?
           </button>
-          <Logo size={80} status="visible" />
-          <div className="space-y-1">
-            <h1 className="text-3xl font-[1000] tracking-tighter text-neutral-900">CONNEXION<span className="text-primary">.</span></h1>
-            <p className="text-[9px] font-black uppercase tracking-[0.4em] text-neutral-400">Accès sécurisé D3</p>
-          </div>
-        </header>
+        </div>
 
-        <form onSubmit={handleLogin} className="bg-white/40 backdrop-blur-3xl rounded-[40px] p-8 border border-neutral-100 shadow-[0_20px_50px_rgba(0,0,0,0.05)] space-y-6">
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-4">Email</label>
-              <div className="relative">
-                <Mail className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-300" />
-                <Input 
-                  type="email"
-                  placeholder="votre@email.com"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  className="pl-14 bg-neutral-50/50 border-none rounded-[22px] h-14"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-4">Mot de passe</label>
-              <div className="relative">
-                <Lock className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-300" />
-                <Input 
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  className="pl-14 bg-neutral-50/50 border-none rounded-[22px] h-14"
-                  required
-                />
-              </div>
-            </div>
-          </div>
-
+        <div className="mt-10 space-y-6">
           <Button 
             type="submit"
             disabled={loading}
-            className="w-full h-16 rounded-[24px] bg-primary text-white font-[1000] uppercase tracking-[0.2em] text-[11px] shadow-2xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+            className="w-full h-14 rounded-2xl bg-primary text-white font-bold text-[16px] shadow-xl shadow-primary/20 active:scale-[0.98] transition-transform"
           >
-            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Accéder au coffre'}
+            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Sign In'}
           </Button>
 
-          <button 
+          <div className="relative flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-neutral-100"></div></div>
+            <span className="relative px-4 bg-white text-[11px] font-bold text-neutral-300 uppercase tracking-widest">or continue with</span>
+          </div>
+
+          <Button 
             type="button"
-            onClick={() => router.push('/auth/register')}
-            className="w-full text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300 hover:text-primary transition-colors py-2"
+            variant="outline"
+            className="w-full h-14 rounded-2xl border-neutral-100 bg-white text-neutral-900 font-bold text-[15px] active:bg-neutral-50 transition-all flex items-center justify-center gap-3"
           >
-            Pas de compte ? S'inscrire
-          </button>
-        </form>
-      </motion.div>
+            <ScanFace className="h-5 w-5 text-primary" />
+            Use Face ID
+          </Button>
+        </div>
+
+        <div className="mt-auto py-8 text-center">
+          <p className="text-[14px] font-medium text-neutral-400">
+            Don't have an account?{' '}
+            <button 
+              type="button"
+              onClick={() => router.push('/auth/register')}
+              className="text-primary font-bold active:opacity-60 transition-opacity"
+            >
+              Sign up
+            </button>
+          </p>
+        </div>
+      </form>
     </div>
   );
 }
