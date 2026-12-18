@@ -207,7 +207,7 @@ export function DepositDialog() {
                   transition={{ type: "spring", damping: 25, stiffness: 200 }}
                   className="flex-1 bg-white rounded-t-[48px] shadow-[0_-20px_60px_rgba(0,0,0,0.1)] p-8 flex flex-col items-center"
                 >
-                  <div className="w-full max-w-xs grid grid-cols-3 gap-y-4 gap-x-6">
+                  <div className="w-full max-w-[280px] grid grid-cols-3 gap-y-4 gap-x-6 justify-items-center">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
                       <button
                         key={num}
