@@ -106,20 +106,20 @@ export function DepositDialog() {
           />
         </div>
 
-        <div className="relative z-10 flex flex-1 flex-col h-full pt-[calc(env(safe-area-inset-top)+1rem)]">
-          {/* TOP PROGRESS INDICATOR */}
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <div className={cn(
-              "h-1 rounded-full transition-all duration-300",
-              step === 'select' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
-            )} />
-            <div className={cn(
-              "h-1 rounded-full transition-all duration-300",
-              step === 'amount' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
-            )} />
-          </div>
+        <div className="relative z-10 flex flex-1 flex-col h-full">
+          {/* HEADER AVEC BARRE DE PROGRESSION EN HAUT */}
+          <header className="flex flex-col items-center pt-[calc(env(safe-area-inset-top)+1rem)] px-6">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <div className={cn(
+                "h-1 rounded-full transition-all duration-300",
+                step === 'select' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
+              )} />
+              <div className={cn(
+                "h-1 rounded-full transition-all duration-300",
+                step === 'amount' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
+              )} />
+            </div>
 
-          <header className="flex flex-col items-center text-center px-6 mb-2">
             {step === 'select' ? (
               <h2 className="text-[14px] font-bold text-white uppercase tracking-widest">
                 Destination
@@ -223,13 +223,23 @@ export function DepositDialog() {
                         {num}
                       </button>
                     ))}
-                    <div className="h-16 w-16" /> {/* Spacer */}
+                    
+                    {/* BOUTON VALIDER À GAUCHE DU 0 */}
+                    <button
+                      onClick={handleConfirm}
+                      disabled={displayValue === '0'}
+                      className="h-16 w-16 rounded-full flex items-center justify-center text-[10px] font-black uppercase tracking-tighter bg-accent text-neutral-900 disabled:opacity-30 disabled:grayscale transition-all active:scale-90"
+                    >
+                      Valider
+                    </button>
+
                     <button
                       onClick={() => handleKeyPress('0')}
                       className="h-16 w-16 rounded-full flex items-center justify-center text-2xl font-bold text-neutral-900 active:bg-neutral-100 transition-colors"
                     >
                       0
                     </button>
+
                     <button
                       onClick={() => handleKeyPress('DEL')}
                       className="h-16 w-16 rounded-full flex items-center justify-center text-neutral-400 active:bg-rose-50 active:text-rose-500 transition-colors"
@@ -237,22 +247,12 @@ export function DepositDialog() {
                       <Delete size={24} />
                     </button>
                   </div>
-
-                  <div className="mt-auto flex flex-col items-center pt-8">
-                    <button
-                      onClick={handleConfirm}
-                      disabled={displayValue === '0'}
-                      className="h-20 w-20 rounded-full bg-accent text-neutral-900 flex items-center justify-center shadow-[0_20px_50px_rgba(255,238,0,0.4)] active:scale-90 transition-all disabled:opacity-30 disabled:grayscale"
-                    >
-                      <Check size={32} strokeWidth={3} />
-                    </button>
-                  </div>
                 </motion.div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Bottom Close Button (only on selection step) */}
+          {/* Bottom Close Button (uniquement sur l'étape de sélection) */}
           <div className="absolute bottom-0 left-0 right-0 py-10 flex flex-col items-center">
             {step === 'select' && (
               <DialogClose asChild>
