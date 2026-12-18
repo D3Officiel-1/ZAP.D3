@@ -6,9 +6,13 @@ import { ThemeUpdater } from '@/lib/theme';
 import { AuthOverlay } from '@/components/AuthOverlay';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
+/* =========================================
+   D3 ÉPARGNE — METADATA
+========================================= */
+
 export const metadata: Metadata = {
   title: 'D3 ÉPARGNE ELITE',
-  description: 'Système complet d\'épargne intelligente et de protection financière.',
+  description: 'Système complet d’épargne intelligente et de protection financière.',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
@@ -20,13 +24,23 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/logo.svg', type: 'image/svg+xml' }
+      {
+        url: '/logo.svg',
+        type: 'image/svg+xml',
+      },
     ],
     apple: [
-      { url: '/logo.svg', type: 'image/svg+xml' }
+      {
+        url: '/logo.svg',
+        type: 'image/svg+xml',
+      },
     ],
   },
 };
+
+/* =========================================
+   IPHONE VIEWPORT CONFIGURATION
+========================================= */
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -36,6 +50,10 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   themeColor: '#168FFF',
 };
+
+/* =========================================
+   ROOT LAYOUT
+========================================= */
 
 export default function RootLayout({
   children,
@@ -47,13 +65,13 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&family=Unbounded:wght@600;800;900&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" />
       </head>
-      <body className="min-h-dvh bg-white font-sans antialiased overflow-x-hidden selection:bg-primary/20">
+      <body className="font-sans antialiased selection:bg-primary/20">
         <FirebaseClientProvider>
           <ThemeUpdater />
           <AuthOverlay>
-            <main className="relative flex flex-col min-h-dvh bg-white">
+            <main id="app-content" className="relative flex w-full min-w-0 flex-1 flex-col">
               {children}
             </main>
           </AuthOverlay>
