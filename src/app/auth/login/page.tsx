@@ -119,7 +119,7 @@ export default function LoginPage() {
         </h1>
       </header>
 
-      <form onSubmit={handleLogin} className="flex-1 flex flex-col relative">
+      <form onSubmit={handleLogin} className="flex-1 flex flex-col relative pb-10">
         <AnimatePresence mode="wait" custom={step}>
           {step === 1 ? (
             <motion.div
@@ -184,7 +184,7 @@ export default function LoginPage() {
                     autoFocus
                   />
                   <button 
-                    type="button"
+                    type="button" 
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-300 active:text-primary transition-colors"
                   >
@@ -210,7 +210,7 @@ export default function LoginPage() {
           )}
         </AnimatePresence>
 
-        <div className="mt-auto py-8 flex flex-col items-center gap-6">
+        <div className="mt-auto pt-10 flex flex-col items-center justify-center text-center w-full gap-6">
           <p className="text-[14px] font-medium text-neutral-400">
             Nouveau ici ?{' '}
             <button 
@@ -222,7 +222,7 @@ export default function LoginPage() {
             </button>
           </p>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2">
             <div className={cn(
               "h-1.5 rounded-full transition-all duration-300",
               step === 1 ? "w-6 bg-primary" : "w-1.5 bg-neutral-100"
