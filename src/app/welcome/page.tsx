@@ -22,7 +22,7 @@ export default function WelcomePage() {
   const reduced = Boolean(shouldReduceMotion);
 
   useEffect(() => {
-    // Redirection automatique si déjà connecté (système identique à la page /)
+    // Redirection automatique si déjà connecté
     if (!loading && user) {
       router.replace('/home');
     }
@@ -87,8 +87,8 @@ export default function WelcomePage() {
     <div 
       className="relative isolate flex h-svh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black pt-safe pb-safe"
     >
-      {/* HERO / 3D CARDS - Added pt-12 to push elements down */}
-      <section className="relative flex min-h-[320px] flex-1 flex-col items-center justify-center px-6 py-4 pt-12">
+      {/* HERO / 3D CARDS - Prend le maximum d'espace pour pousser le contenu vers le bas */}
+      <section className="relative flex min-h-[300px] flex-1 flex-col items-center justify-center px-6 py-4 pt-16">
         <motion.div
           initial={reduced ? false : { opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -238,14 +238,14 @@ export default function WelcomePage() {
         </motion.div>
       </section>
 
-      {/* MAIN CONTENT - Added more pb-12 for better balance */}
-      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-6 px-7 pb-12 sm:px-10">
+      {/* MAIN CONTENT - Centré horizontalement et positionné vers le bas */}
+      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-8 px-7 pb-16 text-center sm:px-10">
         {/* FEATURES BADGES */}
         <motion.div
           variants={entrance}
           initial="hidden"
           animate="visible"
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-2 justify-center"
         >
           {FEATURES.map(({ label, icon: Icon }) => (
             <motion.div key={label} variants={itemEntrance}>
@@ -265,11 +265,11 @@ export default function WelcomePage() {
           variants={entrance}
           initial="hidden"
           animate="visible"
-          className="space-y-3"
+          className="space-y-4"
         >
           <motion.h1
             variants={itemEntrance}
-            className="text-[34px] font-black leading-[1.05] tracking-[-0.055em] text-white sm:text-[44px]"
+            className="text-[36px] font-black leading-[1.05] tracking-[-0.055em] text-white sm:text-[48px]"
           >
             Épargnez mieux,
             <br />
@@ -279,7 +279,7 @@ export default function WelcomePage() {
           </motion.h1>
           <motion.p
             variants={itemEntrance}
-            className="max-w-[310px] text-[14px] font-medium leading-[1.6] text-white/75 sm:text-[15px]"
+            className="mx-auto max-w-[310px] text-[14px] font-medium leading-[1.6] text-white/75 sm:text-[15px]"
           >
             Gérez vos projets, vos versements et votre épargne au même endroit avec Elite Financial.
           </motion.p>
@@ -298,7 +298,7 @@ export default function WelcomePage() {
         >
           <Button
             onClick={handleStart}
-            className="group relative h-[60px] w-full overflow-hidden rounded-[22px] border-0 bg-[#FFEE00] text-[13px] font-black uppercase tracking-[0.16em] text-[#07152D] shadow-lg transition-all duration-300 hover:bg-[#FFF36A] active:scale-[0.98]"
+            className="group relative h-[62px] w-full overflow-hidden rounded-[22px] border-0 bg-[#FFEE00] text-[13px] font-black uppercase tracking-[0.16em] text-[#07152D] shadow-lg transition-all duration-300 hover:bg-[#FFF36A] active:scale-[0.98]"
           >
             <span className="flex items-center justify-center gap-3">
               Commencer
@@ -312,7 +312,7 @@ export default function WelcomePage() {
           <Button
             variant="ghost"
             onClick={handleLogin}
-            className="h-[54px] w-full rounded-[20px] border border-white/10 bg-white/[0.06] text-[12px] font-bold uppercase tracking-[0.13em] text-white transition-all duration-300 active:scale-[0.98]"
+            className="h-[56px] w-full rounded-[20px] border border-white/10 bg-white/[0.06] text-[12px] font-bold uppercase tracking-[0.13em] text-white transition-all duration-300 active:scale-[0.98]"
           >
             J'ai déjà un compte
           </Button>
