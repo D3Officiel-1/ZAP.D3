@@ -201,19 +201,17 @@ export function DepositDialog() {
                 className="flex-1 flex flex-col"
               >
                 {/* COMPACT Amount Display Section */}
-                <div className="px-6 pt-4 pb-2 text-center space-y-4 flex-1 flex flex-col justify-center">
-                  <div className="flex flex-col items-center justify-center">
-                    <div className="flex items-baseline gap-2 relative">
-                      <motion.span 
-                        key={displayValue}
-                        initial={{ y: 5, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        className="text-7xl font-[1000] tracking-tighter text-white tabular-nums leading-none drop-shadow-xl"
-                      >
-                        {displayValue}
-                      </motion.span>
-                      <span className="text-xl font-black text-accent uppercase tracking-widest">{currency}</span>
-                    </div>
+                <div className="px-6 pt-4 pb-2 text-center space-y-4 flex-1 flex flex-col justify-center items-center">
+                  <div className="flex items-baseline justify-center gap-2 relative">
+                    <motion.span 
+                      key={displayValue}
+                      initial={{ y: 5, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      className="text-7xl font-[1000] tracking-tighter text-white tabular-nums leading-none drop-shadow-xl"
+                    >
+                      {displayValue}
+                    </motion.span>
+                    <span className="text-xl font-black text-accent uppercase tracking-widest">{currency}</span>
                   </div>
 
                   {/* Quick Add Suggestions */}
