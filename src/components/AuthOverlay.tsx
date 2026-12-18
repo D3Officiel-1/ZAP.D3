@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -37,14 +36,13 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
   const [error, setError] = useState<string | null>(null);
   
   const [profileLoading, setProfileLoading] = useState(true);
-  const [isProfileComplete, setIsProfileComplete] = useState(false);
 
   const requestInProgress = useRef(false);
   const authenticatedRef = useRef(false);
   const shouldReduceMotion = useReducedMotion();
 
-  // Public pages that don't require profile completion check
-  const isPublicPage = pathname === '/' || pathname === '/auth' || pathname === '/welcome';
+  // Public pages list
+  const isPublicPage = pathname === '/' || pathname === '/welcome' || pathname.startsWith('/auth/login') || pathname.startsWith('/auth/register');
 
   const transition = shouldReduceMotion
     ? { duration: 0 }
@@ -101,7 +99,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     }
   }, []);
 
-  // Effect 1: Core Authentication & Profile Check
+  // Effect 1: Core Authentication
   useEffect(() => {
     if (loading) return;
 
@@ -111,17 +109,10 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     }
 
     if (user && !isPublicPage) {
-      // Check Firestore profile status
+      // Check Firestore profile status if needed
       const userRef = doc(firestore, 'users', user.uid);
       const unsub = onSnapshot(userRef, (snap) => {
-        const data = snap.data();
-        const complete = snap.exists() && !!data?.name;
-        setIsProfileComplete(complete);
         setProfileLoading(false);
-
-        if (!complete && pathname !== '/auth') {
-          router.push('/auth');
-        }
       });
       return () => unsub();
     } else {

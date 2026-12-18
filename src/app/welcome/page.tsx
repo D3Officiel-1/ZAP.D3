@@ -1,64 +1,18 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { signInAnonymously } from 'firebase/auth';
-import { auth } from '@/firebase/config';
-import { useToast } from '@/hooks/use-toast';
-import { Loader2, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 export default function WelcomePage() {
   const router = useRouter();
-  const { toast } = useToast();
   const shouldReduceMotion = useReducedMotion();
 
-  const [isConnecting, setIsConnecting] = useState(false);
-  const isProcessing = useRef(false);
-
-  const handleStart = async () => {
-    // Empêche les doubles clics.
-    if (isProcessing.current) return;
-
-    isProcessing.current = true;
-    setIsConnecting(true);
-
-    try {
-      // Réutilise la session Firebase existante ou crée une session anonyme.
-      if (!auth.currentUser) {
-        await signInAnonymously(auth);
-      }
-
-      router.replace('/auth');
-    } catch (error: unknown) {
-      console.error('Welcome authentication error:', error);
-
-      const firebaseError = error as { code?: string };
-
-      let description =
-        "Impossible d'initialiser votre session. Vérifiez votre connexion Internet.";
-
-      if (firebaseError.code === 'auth/operation-not-allowed') {
-        description =
-          "L'authentification anonyme n'est pas activée dans Firebase.";
-      } else if (firebaseError.code === 'auth/network-request-failed') {
-        description = 'Connexion Internet indisponible. Réessayez.';
-      } else if (firebaseError.code === 'auth/too-many-requests') {
-        description =
-          'Trop de tentatives. Veuillez patienter avant de réessayer.';
-      }
-
-      toast({
-        variant: 'destructive',
-        title: 'Erreur de connexion',
-        description,
-      });
-
-      isProcessing.current = false;
-      setIsConnecting(false);
-    }
+  const handleStart = () => {
+    router.push('/auth/register');
   };
 
   const entrance = {
@@ -252,19 +206,6 @@ export default function WelcomePage() {
           </div>
         </motion.div>
 
-        {/* Indicateurs */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: shouldReduceMotion ? 0 : 0.8 }}
-          className="flex gap-1.5"
-          aria-hidden="true"
-        >
-          <div className="h-1.5 w-6 rounded-full bg-[#FFEE00]" />
-          <div className="h-1.5 w-1.5 rounded-full bg-white/20" />
-          <div className="h-1.5 w-1.5 rounded-full bg-white/20" />
-        </motion.div>
-
         {/* Actions */}
         <motion.div
           variants={entrance}
@@ -275,27 +216,17 @@ export default function WelcomePage() {
         >
           <Button
             onClick={handleStart}
-            disabled={isConnecting}
-            aria-busy={isConnecting}
-            className="h-16 w-full rounded-2xl border-none bg-[#FFEE00] text-sm font-black uppercase tracking-widest text-black shadow-xl transition-colors hover:bg-[#FFEE00]/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+            className="h-16 w-full rounded-2xl border-none bg-[#FFEE00] text-sm font-black uppercase tracking-widest text-black shadow-xl transition-colors hover:bg-[#FFEE00]/90 active:scale-[0.98]"
           >
-            {isConnecting ? (
-              <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Connexion...
-              </>
-            ) : (
-              <span className="flex items-center gap-2">
-                Commencer
-                <ChevronRight size={18} strokeWidth={3} />
-              </span>
-            )}
+            <span className="flex items-center gap-2">
+              Commencer
+              <ChevronRight size={18} strokeWidth={3} />
+            </span>
           </Button>
 
           <Button
             variant="ghost"
-            disabled={isConnecting}
-            onClick={() => router.push('/auth')}
+            onClick={() => router.push('/auth/login')}
             className="h-14 w-full rounded-2xl text-xs font-bold uppercase tracking-widest text-white hover:bg-white/10"
           >
             J'ai déjà un compte
