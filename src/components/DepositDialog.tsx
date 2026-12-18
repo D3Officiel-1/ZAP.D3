@@ -90,8 +90,8 @@ export function DepositDialog() {
         </button>
       </DialogTrigger>
       
-      <DialogContent className="p-0 border-none bg-[#0A1F44] max-w-none w-screen h-dvh flex flex-col rounded-none overflow-hidden [&>button]:hidden z-[900]">
-        {/* Animated Background Elements */}
+      <DialogContent className="p-0 border-none bg-primary max-w-none w-screen h-dvh flex flex-col rounded-none overflow-hidden [&>button]:hidden z-[900]">
+        {/* Animated Background Elements - Optimized for Elite Blue */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div 
             animate={{ 
@@ -100,7 +100,7 @@ export function DepositDialog() {
               y: [0, 30, 0]
             }}
             transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-            className="absolute -top-[10%] -right-[10%] w-[400px] h-[400px] bg-primary/20 rounded-full blur-[100px]" 
+            className="absolute -top-[10%] -right-[10%] w-[400px] h-[400px] bg-white/10 rounded-full blur-[100px]" 
           />
           <motion.div 
             animate={{ 
@@ -109,7 +109,7 @@ export function DepositDialog() {
               y: [0, -60, 0]
             }}
             transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-            className="absolute -bottom-[20%] -left-[10%] w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px]" 
+            className="absolute -bottom-[20%] -left-[10%] w-[500px] h-[500px] bg-white/5 rounded-full blur-[120px]" 
           />
         </div>
 
@@ -122,8 +122,8 @@ export function DepositDialog() {
                 {step === 'select' ? 'Destination' : 'Montant'}
               </h2>
               <div className="flex items-center gap-2">
-                <div className={cn("h-1 w-8 rounded-full transition-all", step === 'select' ? "bg-primary" : "bg-white/20")} />
-                <div className={cn("h-1 w-8 rounded-full transition-all", step === 'amount' ? "bg-primary" : "bg-white/20")} />
+                <div className={cn("h-1 w-8 rounded-full transition-all", step === 'select' ? "bg-accent" : "bg-white/20")} />
+                <div className={cn("h-1 w-8 rounded-full transition-all", step === 'amount' ? "bg-accent" : "bg-white/20")} />
               </div>
             </div>
             <DialogClose asChild>
@@ -142,16 +142,16 @@ export function DepositDialog() {
                 exit={{ opacity: 0, x: -50 }}
                 className="flex-1 flex flex-col px-6 mt-4"
               >
-                <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em] mb-6">Sélectionnez un coffre cible</p>
+                <p className="text-[10px] font-black text-white/60 uppercase tracking-[0.3em] mb-6">Sélectionnez un coffre cible</p>
                 
                 <div className="flex-1 overflow-y-auto hide-scrollbar space-y-3 pb-8">
                   {goals.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
-                      <div className="h-20 w-20 rounded-[32px] bg-white/5 border border-white/10 flex items-center justify-center text-white/20">
+                      <div className="h-20 w-20 rounded-[32px] bg-white/10 border border-white/10 flex items-center justify-center text-white/40">
                         <Target size={40} />
                       </div>
-                      <p className="text-white/40 font-bold uppercase tracking-widest text-xs">Aucun projet actif</p>
-                      <Button variant="outline" className="rounded-2xl border-white/10 bg-white/5 text-white" onClick={() => setIsOpen(false)}>
+                      <p className="text-white/60 font-bold uppercase tracking-widest text-xs">Aucun projet actif</p>
+                      <Button variant="outline" className="rounded-2xl border-white/20 bg-white/10 text-white" onClick={() => setIsOpen(false)}>
                         Commencer un projet
                       </Button>
                     </div>
@@ -160,15 +160,15 @@ export function DepositDialog() {
                       <button
                         key={goal.id}
                         onClick={() => handleSelectGoal(goal.id)}
-                        className="w-full flex items-center justify-between p-5 rounded-[28px] bg-white/5 border border-white/5 active:scale-[0.98] active:bg-white/10 transition-all group relative overflow-hidden"
+                        className="w-full flex items-center justify-between p-5 rounded-[28px] bg-white/10 border border-white/10 active:scale-[0.98] active:bg-white/20 transition-all group relative overflow-hidden"
                       >
                         <div className="flex items-center gap-4 relative z-10">
-                          <div className="h-12 w-12 rounded-2xl bg-primary/20 flex items-center justify-center text-primary shadow-sm border border-primary/20">
+                          <div className="h-12 w-12 rounded-2xl bg-white/20 flex items-center justify-center text-white shadow-sm border border-white/20">
                             <Target size={22} />
                           </div>
                           <div className="text-left">
                             <p className="text-[14px] font-black tracking-tight text-white">{goal.name}</p>
-                            <p className="text-[9px] font-bold text-white/30 uppercase tracking-widest">
+                            <p className="text-[9px] font-bold text-white/50 uppercase tracking-widest">
                               {Math.round((goal.currentAmount / goal.targetAmount) * 100)}% de l'objectif
                             </p>
                           </div>
@@ -177,9 +177,9 @@ export function DepositDialog() {
                           <ChevronRight size={18} />
                         </div>
                         {/* Progress mini bar */}
-                        <div className="absolute bottom-0 left-0 h-1 bg-primary/20 w-full">
+                        <div className="absolute bottom-0 left-0 h-1 bg-white/10 w-full">
                            <div 
-                             className="h-full bg-primary" 
+                             className="h-full bg-accent" 
                              style={{ width: `${Math.min(100, (goal.currentAmount / goal.targetAmount) * 100)}%` }} 
                            />
                         </div>
@@ -198,7 +198,7 @@ export function DepositDialog() {
               >
                 {/* Amount Display */}
                 <div className="px-6 py-8 text-center space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary text-white text-[10px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-primary text-[10px] font-black uppercase tracking-widest shadow-xl">
                     <Target size={12} /> {selectedGoal?.name}
                   </div>
                   
@@ -212,13 +212,13 @@ export function DepositDialog() {
                       >
                         {displayValue}
                       </motion.span>
-                      <span className="text-2xl font-black text-white/30 uppercase tracking-widest">{currency}</span>
+                      <span className="text-2xl font-black text-white/40 uppercase tracking-widest">{currency}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Custom Numeric Keypad */}
-                <div className="mt-auto bg-white/[0.03] backdrop-blur-xl rounded-t-[40px] border-t border-white/5 p-8 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+                <div className="mt-auto bg-black/10 backdrop-blur-2xl rounded-t-[40px] border-t border-white/10 p-8 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
                   <div className="grid grid-cols-3 gap-x-8 gap-y-6 max-w-sm mx-auto">
                     {keys.map((key) => (
                       <button
@@ -226,7 +226,7 @@ export function DepositDialog() {
                         onClick={() => handleKeyPress(key)}
                         className="h-16 flex items-center justify-center text-3xl font-bold text-white active:scale-90 active:bg-white/10 rounded-2xl transition-all"
                       >
-                        {key === 'backspace' ? <Delete size={28} className="text-primary" /> : key}
+                        {key === 'backspace' ? <Delete size={28} className="text-accent" /> : key}
                       </button>
                     ))}
                   </div>
@@ -235,13 +235,13 @@ export function DepositDialog() {
                     <Button 
                       onClick={handleConfirm}
                       disabled={displayValue === '0'}
-                      className="w-full h-16 rounded-[28px] bg-primary text-white text-[13px] font-[1000] uppercase tracking-[0.2em] shadow-2xl shadow-primary/40 active:scale-95 transition-transform"
+                      className="w-full h-16 rounded-[28px] bg-accent text-neutral-900 text-[13px] font-[1000] uppercase tracking-[0.2em] shadow-2xl shadow-accent/20 active:scale-95 transition-transform border-none"
                     >
-                      Verser au coffre <Check className="ml-2 h-5 w-5" />
+                      Confirmer le dépôt <Check className="ml-2 h-5 w-5" />
                     </Button>
                     <button 
                       onClick={() => setStep('select')}
-                      className="w-full text-[10px] font-black text-white/30 uppercase tracking-widest py-2 hover:text-white transition-colors"
+                      className="w-full text-[10px] font-black text-white/50 uppercase tracking-widest py-2 hover:text-white transition-colors"
                     >
                       Changer de destination
                     </button>
@@ -255,4 +255,3 @@ export function DepositDialog() {
     </Dialog>
   );
 }
-
