@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -121,9 +120,6 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-dvh w-full bg-white flex flex-col items-center justify-center p-6 text-neutral-900 font-sans overflow-hidden relative">
-      <div className="absolute top-[-20%] left-[-10%] w-[400px] h-[400px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[300px] h-[300px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
-
       <motion.div 
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -142,7 +138,7 @@ export default function AuthPage() {
           </div>
         </header>
 
-        <div className="bg-white/40 backdrop-blur-3xl rounded-[40px] p-8 border border-neutral-100 shadow-[0_20px_50px_rgba(0,0,0,0.05)] relative overflow-hidden min-h-[340px] flex flex-col">
+        <div className="bg-white rounded-[40px] p-8 border border-neutral-100 shadow-[0_20px_50px_rgba(0,0,0,0.03)] relative overflow-hidden min-h-[340px] flex flex-col">
           <AnimatePresence mode="wait" custom={step === 'identity' ? 1 : -1}>
             {step === 'identity' && (
               <motion.div
@@ -163,7 +159,7 @@ export default function AuthPage() {
                       placeholder="Jean Dupont"
                       value={name}
                       onChange={e => setName(e.target.value)}
-                      className="pl-14 bg-neutral-50/50 border-none text-neutral-900 placeholder:text-neutral-300 rounded-[22px] h-14 focus:bg-white transition-all shadow-none"
+                      className="pl-14 bg-neutral-50 border-none text-neutral-900 placeholder:text-neutral-300 rounded-[22px] h-14 focus:bg-neutral-50 transition-all shadow-none"
                     />
                   </div>
                 </div>
@@ -204,7 +200,7 @@ export default function AuthPage() {
                         placeholder="email@exemple.com"
                         value={email}
                         onChange={e => setEmail(e.target.value)}
-                        className="pl-14 bg-neutral-50/50 border-none text-neutral-900 placeholder:text-neutral-300 rounded-[22px] h-14 focus:bg-white transition-all shadow-none"
+                        className="pl-14 bg-neutral-50 border-none text-neutral-900 placeholder:text-neutral-300 rounded-[22px] h-14 focus:bg-neutral-50 transition-all shadow-none"
                       />
                     </div>
                   </div>
@@ -218,7 +214,7 @@ export default function AuthPage() {
                         placeholder="••••••••"
                         value={password}
                         onChange={e => setPassword(e.target.value)}
-                        className="pl-14 bg-neutral-50/50 border-none text-neutral-900 placeholder:text-neutral-300 rounded-[22px] h-14 focus:bg-white transition-all shadow-none"
+                        className="pl-14 bg-neutral-50 border-none text-neutral-900 placeholder:text-neutral-300 rounded-[22px] h-14 focus:bg-neutral-50 transition-all shadow-none"
                       />
                     </div>
                   </div>
