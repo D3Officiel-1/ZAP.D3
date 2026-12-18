@@ -56,7 +56,6 @@ export default function LoginPage() {
       
       <header className="pt-10 pb-12 flex flex-col items-center text-center space-y-2">
         <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Bon retour</h1>
-        <p className="text-neutral-400 font-medium text-[15px]">Connectez-vous pour accéder à votre coffre.</p>
       </header>
 
       <form onSubmit={handleLogin} className="flex-1 flex flex-col">
@@ -134,7 +133,7 @@ export default function LoginPage() {
             Nouveau ici ?{' '}
             <button 
               type="button"
-              onClick={() => router.push('/auth/register')}
+              onClick={() => router.replace('/auth/register')}
               className="text-primary font-bold active:opacity-60 transition-opacity"
             >
               S'inscrire
