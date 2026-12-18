@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,22 @@ export default function WelcomePage() {
   const shouldReduceMotion = useReducedMotion();
 
   const reduced = Boolean(shouldReduceMotion);
+
+  useEffect(() => {
+    // Set document background color to blue only for this page
+    // This ensures that the system safe areas (status bar, home indicator) 
+    // blend perfectly with the blue theme of the Welcome page.
+    const originalBodyBg = document.body.style.backgroundColor;
+    const originalHtmlBg = document.documentElement.style.backgroundColor;
+    
+    document.body.style.backgroundColor = '#168FFF';
+    document.documentElement.style.backgroundColor = '#168FFF';
+    
+    return () => {
+      document.body.style.backgroundColor = originalBodyBg;
+      document.documentElement.style.backgroundColor = originalHtmlBg;
+    };
+  }, []);
 
   const handleStart = useCallback(() => {
     router.push('/auth/register');
@@ -125,6 +141,13 @@ export default function WelcomePage() {
                 },
                 y: floatTransition,
               }}
+              whileHover={
+                reduced ? undefined : {
+                  rotateY: -8,
+                  scale: 1.035,
+                  transition: { duration: 0.35 }
+                }
+              }
               className="absolute right-0 top-0 z-0 aspect-[1.6/1] w-[89%] overflow-hidden rounded-[25px] border border-white/30 bg-gradient-to-br from-[#FFF66A] via-[#FFEE00] to-[#F6C900] shadow-[0_25px_65px_rgba(0,0,0,0.20)] [transform-style:preserve-3d] will-change-transform"
             >
               <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
@@ -178,6 +201,13 @@ export default function WelcomePage() {
                   duration: reduced ? 0 : 5.5,
                 },
               }}
+              whileHover={
+                reduced ? undefined : {
+                  rotateY: 7,
+                  scale: 1.035,
+                  transition: { duration: 0.35 }
+                }
+              }
               className="absolute left-0 top-10 z-10 aspect-[1.6/1] w-[95%] overflow-hidden rounded-[25px] border border-white/[0.14] bg-gradient-to-br from-[#183B70] via-[#0A1F44] to-[#06152F] shadow-[0_35px_80px_rgba(0,0,0,0.35)] [transform-style:preserve-3d] will-change-transform"
             >
               <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
