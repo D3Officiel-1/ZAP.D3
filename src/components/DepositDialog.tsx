@@ -50,10 +50,6 @@ export function DepositDialog() {
     setDisplayValue(prev => prev === '0' ? key : prev + key);
   };
 
-  const handleQuickAdd = (val: number) => {
-    setDisplayValue(prev => (parseFloat(prev) + val).toString());
-  };
-
   const handleConfirm = () => {
     if (!selectedGoalId || displayValue === '0') return;
 
@@ -200,7 +196,7 @@ export function DepositDialog() {
                 exit={{ opacity: 0, y: 20 }}
                 className="flex-1 flex flex-col"
               >
-                {/* COMPACT Amount Display Section */}
+                {/* Amount Display Section */}
                 <div className="px-6 pt-4 pb-2 text-center space-y-4 flex-1 flex flex-col justify-center items-center">
                   <div className="flex items-baseline justify-center gap-2 relative">
                     <motion.span 
@@ -213,22 +209,9 @@ export function DepositDialog() {
                     </motion.span>
                     <span className="text-xl font-black text-accent uppercase tracking-widest">{currency}</span>
                   </div>
-
-                  {/* Quick Add Suggestions */}
-                  <div className="flex items-center justify-center gap-2 pt-2">
-                    {[500, 1000, 5000].map((val) => (
-                      <button
-                        key={val}
-                        onClick={() => handleQuickAdd(val)}
-                        className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/5 text-white/50 text-[9px] font-black uppercase tracking-widest active:bg-accent active:text-neutral-900 transition-all"
-                      >
-                        +{val}
-                      </button>
-                    ))}
-                  </div>
                 </div>
 
-                {/* COMPACT Custom Numeric Keypad Area */}
+                {/* Custom Numeric Keypad Area */}
                 <div className="bg-white/5 backdrop-blur-3xl rounded-t-[40px] border-t border-white/10 p-6 pb-4 shadow-[0_-15px_40px_rgba(0,0,0,0.15)]">
                   <div className="grid grid-cols-3 gap-x-6 gap-y-4 max-w-sm mx-auto">
                     {keys.map((key) => (
