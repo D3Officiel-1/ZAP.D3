@@ -29,9 +29,9 @@ export default function DashboardPage() {
     container: containerRef,
   });
 
-  // Animation de l'en-tête collant (apparaît après 200px de scroll)
-  const stickyHeaderOpacity = useTransform(scrollY, [180, 240], [0, 1]);
-  const stickyHeaderY = useTransform(scrollY, [180, 240], [-20, 0]);
+  // Animation de l'en-tête collant (apparaît dès qu'on dépasse le solde du haut)
+  const stickyHeaderOpacity = useTransform(scrollY, [80, 140], [0, 1]);
+  const stickyHeaderY = useTransform(scrollY, [80, 140], [-20, 0]);
 
   useEffect(() => {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
@@ -66,24 +66,24 @@ export default function DashboardPage() {
       ref={containerRef}
       className="relative h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 overflow-y-auto ios-scroll"
     >
-      {/* STICKY HEADER (Apparaît au scroll) */}
+      {/* STICKY HEADER (Apparaît au scroll - Bleu Elite Opaque) */}
       <motion.header 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
-        className="fixed top-0 left-0 right-0 z-[100] bg-white/80 backdrop-blur-2xl border-b border-neutral-100 h-16 flex items-center justify-between px-6 pointer-events-auto"
+        className="fixed top-0 left-0 right-0 z-[100] bg-primary h-16 flex items-center justify-between px-6 pointer-events-auto shadow-lg"
       >
         <div className="flex flex-col">
-          <p className="text-[9px] font-black text-neutral-400 uppercase tracking-widest">Solde Global</p>
+          <p className="text-[9px] font-black text-white/50 uppercase tracking-widest">Solde Global</p>
           <div className="flex items-baseline gap-1">
-            <span className="text-lg font-[1000] tracking-tighter tabular-nums text-primary">
+            <span className="text-lg font-[1000] tracking-tighter tabular-nums text-white">
               {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'}
             </span>
-            <span className="text-[10px] font-black text-primary/40 uppercase">{currency}</span>
+            <span className="text-[10px] font-black text-white/30 uppercase">{currency}</span>
           </div>
         </div>
         
         <button 
           onClick={togglePrivacy}
-          className="h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 text-neutral-400 active:scale-90 transition-all"
+          className="h-10 w-10 flex items-center justify-center rounded-2xl bg-white/10 text-white active:scale-90 transition-all border border-white/10"
         >
           {isPrivacyActive ? <Eye size={18} /> : <EyeOff size={18} />}
         </button>
