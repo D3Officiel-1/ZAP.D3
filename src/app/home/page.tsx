@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useLayoutEffect, useMemo, useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useLayoutEffect, useMemo, useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
   History,
   ArrowUpRight,
   ArrowDownRight,
   ArrowLeftRight,
-  ArrowRight
+  ArrowRight,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
@@ -20,6 +22,16 @@ export default function DashboardPage() {
   const { activeGoalsSaved, transactions, currency, isLoaded } = useSavingsGoals();
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const router = useRouter();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Détection du scroll pour l'en-tête dynamique
+  const { scrollY } = useScroll({
+    container: containerRef,
+  });
+
+  // Animation de l'en-tête collant (apparaît après 200px de scroll)
+  const stickyHeaderOpacity = useTransform(scrollY, [180, 240], [0, 1]);
+  const stickyHeaderY = useTransform(scrollY, [180, 240], [-20, 0]);
 
   useEffect(() => {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
@@ -50,10 +62,35 @@ export default function DashboardPage() {
   }, [transactions, isLoaded]);
 
   return (
-    <div className="relative min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-28 overflow-y-auto ios-scroll">
+    <div 
+      ref={containerRef}
+      className="relative h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 overflow-y-auto ios-scroll"
+    >
+      {/* STICKY HEADER (Apparaît au scroll) */}
+      <motion.header 
+        style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
+        className="fixed top-0 left-0 right-0 z-[100] bg-white/80 backdrop-blur-2xl border-b border-neutral-100 h-16 flex items-center justify-between px-6 pointer-events-auto"
+      >
+        <div className="flex flex-col">
+          <p className="text-[9px] font-black text-neutral-400 uppercase tracking-widest">Solde Global</p>
+          <div className="flex items-baseline gap-1">
+            <span className="text-lg font-[1000] tracking-tighter tabular-nums text-primary">
+              {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'}
+            </span>
+            <span className="text-[10px] font-black text-primary/40 uppercase">{currency}</span>
+          </div>
+        </div>
+        
+        <button 
+          onClick={togglePrivacy}
+          className="h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 text-neutral-400 active:scale-90 transition-all"
+        >
+          {isPrivacyActive ? <Eye size={18} /> : <EyeOff size={18} />}
+        </button>
+      </motion.header>
       
-      {/* HEADER SECTION (BLUE) - IMMERSIF */}
-      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+6rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
+      {/* HERO SECTION (BLUE) - IMMERSIF */}
+      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+5rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
         <div className="absolute top-[-20%] right-[-10%] w-[280px] h-[280px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col items-center text-center space-y-1">
@@ -65,17 +102,18 @@ export default function DashboardPage() {
               {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'}
               <span className="text-xl opacity-40 group-active:opacity-100 transition-opacity">{currency}</span>
             </h1>
+            <p className="text-white/40 text-[10px] font-black uppercase tracking-[0.3em] mt-1">Capital Total</p>
           </button>
         </div>
 
         {/* QUICK ACTIONS BAR */}
-        <div className="mt-6 bg-white/10 backdrop-blur-2xl border border-white/10 rounded-[28px] p-1.5 flex items-center justify-between">
+        <div className="mt-8 bg-white/10 backdrop-blur-2xl border border-white/10 rounded-[28px] p-1.5 flex items-center justify-between">
           <button 
             onClick={() => router.push('/deposit')}
             className="flex-1 flex flex-col items-center gap-1.5 py-2 active:scale-90 transition-transform"
           >
-            <div className="h-10 w-10 rounded-full bg-white/15 flex items-center justify-center text-white border border-white/10 shadow-lg">
-              <ArrowUpRight size={18} />
+            <div className="h-11 w-11 rounded-full bg-white/15 flex items-center justify-center text-white border border-white/10 shadow-lg">
+              <ArrowUpRight size={20} />
             </div>
             <span className="text-white text-[9px] font-black uppercase tracking-widest">Verser</span>
           </button>
@@ -84,8 +122,8 @@ export default function DashboardPage() {
             onClick={() => router.push('/withdraw')}
             className="flex-1 flex flex-col items-center gap-1.5 py-2 active:scale-90 transition-transform"
           >
-            <div className="h-10 w-10 rounded-full bg-white/15 flex items-center justify-center text-white border border-white/10 shadow-lg">
-              <ArrowDownRight size={18} />
+            <div className="h-11 w-11 rounded-full bg-white/15 flex items-center justify-center text-white border border-white/10 shadow-lg">
+              <ArrowDownRight size={20} />
             </div>
             <span className="text-white text-[9px] font-black uppercase tracking-widest">Retirer</span>
           </button>
@@ -94,8 +132,8 @@ export default function DashboardPage() {
             onClick={() => router.push('/transfer')}
             className="flex-1 flex flex-col items-center gap-1.5 py-2 active:scale-90 transition-transform"
           >
-            <div className="h-10 w-10 rounded-full bg-accent flex items-center justify-center text-neutral-900 shadow-xl shadow-accent/30">
-              <ArrowLeftRight size={18} strokeWidth={2.5} />
+            <div className="h-11 w-11 rounded-full bg-accent flex items-center justify-center text-neutral-900 shadow-xl shadow-accent/30">
+              <ArrowLeftRight size={20} strokeWidth={2.5} />
             </div>
             <span className="text-white text-[9px] font-black uppercase tracking-widest">Transfert</span>
           </button>
@@ -103,12 +141,15 @@ export default function DashboardPage() {
       </header>
 
       {/* MAIN CONTENT */}
-      <main className="px-5 mt-6 relative z-20 space-y-6">
+      <main className="px-5 mt-8 relative z-20 space-y-8 pb-32">
         
         {/* TRANSACTIONS SECTION */}
-        <section className="space-y-4">
+        <section className="space-y-5">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-lg font-bold text-neutral-900">Historique</h2>
+            <div className="space-y-0.5">
+              <h2 className="text-lg font-bold text-neutral-900">Historique</h2>
+              <p className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">Activité récente</p>
+            </div>
             
             <button 
               onClick={() => router.push('/history')}
@@ -118,10 +159,10 @@ export default function DashboardPage() {
             </button>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {!isLoaded ? (
               Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="bg-white p-3.5 rounded-[24px] border border-neutral-100 shadow-sm animate-pulse h-[68px]" />
+                <div key={i} className="bg-white p-4 rounded-[24px] border border-neutral-100 shadow-sm animate-pulse h-[72px]" />
               ))
             ) : recentTransactions.length > 0 ? (
               <AnimatePresence mode="popLayout">
@@ -133,17 +174,17 @@ export default function DashboardPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     onClick={() => router.push(`/goal/${t.goalId}`)}
-                    className="bg-white p-3.5 rounded-[24px] border border-neutral-100 shadow-sm flex items-center justify-between active:scale-[0.97] transition-all cursor-pointer group"
+                    className="bg-white p-4 rounded-[24px] border border-neutral-100 shadow-sm flex items-center justify-between active:scale-[0.97] transition-all cursor-pointer group"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4">
                       <div className={cn(
-                        "h-10 w-10 rounded-[14px] flex items-center justify-center text-[13px] font-black uppercase shrink-0",
-                        t.amount > 0 ? "bg-emerald-50 text-emerald-500" : "bg-neutral-50 text-neutral-300"
+                        "h-11 w-11 rounded-[16px] flex items-center justify-center text-[15px] font-black uppercase shrink-0 shadow-inner",
+                        t.amount > 0 ? "bg-blue-50 text-primary" : "bg-neutral-50 text-neutral-300"
                       )}>
                         {t.goalName.charAt(0)}
                       </div>
                       <div className="space-y-0.5">
-                        <p className="text-[13px] font-black tracking-tight text-neutral-900 truncate max-w-[140px]">
+                        <p className="text-[14px] font-black tracking-tight text-neutral-900 truncate max-w-[140px]">
                           {t.goalName}
                         </p>
                         <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">
@@ -154,12 +195,12 @@ export default function DashboardPage() {
                     
                     <div className="text-right">
                       <p className={cn(
-                        "text-[15px] font-[1000] tabular-nums tracking-tighter leading-none",
+                        "text-[16px] font-[1000] tabular-nums tracking-tighter leading-none",
                         t.amount > 0 ? "text-emerald-500" : "text-neutral-900"
                       )}>
                         {isPrivacyActive ? '••••' : (t.amount > 0 ? '+' : '') + Math.round(t.amount).toLocaleString()}
                       </p>
-                      <p className="text-[7px] font-black text-neutral-200 uppercase tracking-[0.2em] mt-1">
+                      <p className="text-[8px] font-black text-neutral-200 uppercase tracking-[0.2em] mt-1">
                         {currency}
                       </p>
                     </div>
@@ -167,11 +208,11 @@ export default function DashboardPage() {
                 ))}
               </AnimatePresence>
             ) : (
-              <div className="py-20 text-center flex flex-col items-center gap-3">
-                <div className="h-16 w-16 rounded-[24px] bg-neutral-50 flex items-center justify-center text-neutral-100">
-                  <History size={28} />
+              <div className="py-20 text-center flex flex-col items-center gap-4 bg-white rounded-[32px] border border-dashed border-neutral-100">
+                <div className="h-16 w-16 rounded-[24px] bg-neutral-50 flex items-center justify-center text-neutral-200">
+                  <History size={32} />
                 </div>
-                <p className="text-[10px] font-black text-neutral-200 uppercase tracking-[0.3em]">Aucun mouvement enregistré</p>
+                <p className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">Aucun mouvement</p>
               </div>
             )}
           </div>
