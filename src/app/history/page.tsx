@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   History as HistoryIcon,
@@ -8,15 +8,12 @@ import {
   ArrowDownRight,
   ArrowLeftRight,
   ChevronLeft,
-  SlidersHorizontal,
-  ArrowRight
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
-import { NavigationDock } from '@/components/NavigationDock';
 
 type FilterType = 'all' | 'deposit' | 'withdraw' | 'transfer';
 
@@ -48,7 +45,7 @@ export default function TransactionsHistoryPage() {
   const filteredTransactions = useMemo(() => {
     let list = transactions;
     
-    // Déduplication des transferts pour les listes globales (on ne garde que l'entrée positive pour simplifier l'historique)
+    // Déduplication des transferts pour les listes globales
     if (filter === 'all' || filter === 'transfer') {
         list = transactions.filter(t => !(t.type === 'transfer' && t.amount < 0));
     }
@@ -75,17 +72,15 @@ export default function TransactionsHistoryPage() {
   if (!isLoaded) return null;
 
   return (
-    <div className="min-h-dvh w-full bg-white font-sans flex flex-col text-neutral-900 pb-32 overflow-y-auto ios-scroll">
+    <div className="min-h-dvh w-full bg-white font-sans flex flex-col text-neutral-900 pb-10 overflow-y-auto ios-scroll">
       
-      {/* HEADER */}
-      <header className="px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between sticky top-0 bg-white/80 backdrop-blur-xl z-50">
+      {/* HEADER - Blanc opaque et sans bouton de filtre */}
+      <header className="px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between sticky top-0 bg-white z-50">
         <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
           <ChevronLeft size={20} className="text-neutral-400" />
         </button>
         <h1 className="text-sm font-bold tracking-tight text-neutral-600">Historique des Flux</h1>
-        <button className="h-10 w-10 flex items-center justify-center rounded-2xl bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
-          <SlidersHorizontal size={18} className="text-neutral-400" />
-        </button>
+        <div className="w-10" /> {/* Spacer pour centrer le titre */}
       </header>
 
       <main className="px-5 space-y-6 pt-2">
@@ -221,8 +216,6 @@ export default function TransactionsHistoryPage() {
           )}
         </div>
       </main>
-
-      <NavigationDock />
     </div>
   );
 }
