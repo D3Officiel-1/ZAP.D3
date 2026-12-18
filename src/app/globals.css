@@ -71,6 +71,7 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-behavior: auto;
+    overscroll-behavior-x: none;
   }
 
   body {
@@ -104,7 +105,7 @@
   textarea,
   select {
     min-width: 0;
-    font-size: 16px;
+    font-size: 16px !important; /* Force 16px on iOS to avoid auto-zoom */
     -webkit-appearance: none;
     appearance: none;
   }
@@ -115,7 +116,7 @@
     -webkit-user-select: text;
   }
 
-  button {
+  button, a, [role="button"] {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
@@ -188,6 +189,7 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  overscroll-behavior-y: contain;
 }
 
 .ios-scroll::-webkit-scrollbar {
@@ -207,6 +209,10 @@
 .ios-screen-dynamic {
   min-height: 100vh;
   min-height: 100dvh;
+}
+
+.ios-bottom-nav {
+  padding-bottom: calc(12px + var(--safe-bottom));
 }
 
 /* =========================================
