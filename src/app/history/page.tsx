@@ -124,7 +124,7 @@ export default function TransactionsHistoryPage() {
               <span className="text-[10px] font-black uppercase tracking-widest opacity-70">Dépôts</span>
             </div>
             <p className="text-xl font-[1000] tracking-tighter tabular-nums truncate">
-              {isPrivacyActive ? '••••••' : stats.income.toLocaleString()} <span className="text-[10px] opacity-40 uppercase">{currency}</span>
+              {stats.income.toLocaleString()} <span className="text-[10px] opacity-40 uppercase">{currency}</span>
             </p>
           </div>
 
@@ -137,7 +137,7 @@ export default function TransactionsHistoryPage() {
               <span className="text-[10px] font-black uppercase tracking-widest opacity-50">Retraits</span>
             </div>
             <p className="text-xl font-[1000] tracking-tighter tabular-nums truncate">
-              {isPrivacyActive ? '••••••' : stats.expense.toLocaleString()} <span className="text-[10px] opacity-30 uppercase">{currency}</span>
+              {stats.expense.toLocaleString()} <span className="text-[10px] opacity-30 uppercase">{currency}</span>
             </p>
           </div>
         </div>
@@ -189,7 +189,7 @@ export default function TransactionsHistoryPage() {
                             "text-[16px] font-[1000] tabular-nums tracking-tighter leading-none",
                             t.amount > 0 ? "text-emerald-500" : "text-neutral-900"
                           )}>
-                            {isPrivacyActive ? '••••' : (t.amount > 0 ? '+' : '-') + Math.abs(Math.round(t.amount)).toLocaleString()}
+                            {(t.amount > 0 ? '+' : '-') + Math.abs(Math.round(t.amount)).toLocaleString()}
                           </p>
                           <p className="text-[9px] font-black text-neutral-200 uppercase tracking-widest mt-1">
                             {t.amount > 0 ? 'Dépôt' : 'Retrait'}

@@ -190,7 +190,7 @@ export default function DashboardPage() {
                         "text-[16px] font-[1000] tabular-nums tracking-tighter leading-none",
                         t.amount > 0 ? "text-emerald-500" : "text-neutral-900"
                       )}>
-                        {isPrivacyActive ? '••••' : (t.amount > 0 ? '+' : '') + Math.round(t.amount).toLocaleString()}
+                        {(t.amount > 0 ? '+' : '') + Math.round(t.amount).toLocaleString()}
                       </p>
                       <p className="text-[8px] font-black text-neutral-200 uppercase tracking-[0.2em] mt-1">
                         {currency}

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useRef, useState, useMemo } from 'react';
@@ -115,7 +114,11 @@ export default function ProjectsListPage() {
           <ActionButton icon={PieChart} label="Analyses" onClick={() => router.push('/stats')} active />
           <ActionButton icon={Search} label="Chercher" onClick={() => {}} />
           <ActionButton icon={SlidersHorizontal} label="Filtrer" onClick={() => {}} />
-          <ActionButton icon={EyeOff} label="Discret" onClick={() => setIsPrivacyActive(!isPrivacyActive)} highlight={isPrivacyActive} />
+          <ActionButton icon={EyeOff} label="Discret" onClick={() => {
+            const newState = !isPrivacyActive;
+            setIsPrivacyActive(newState);
+            localStorage.setItem('app-privacy-mode', String(newState));
+          }} highlight={isPrivacyActive} />
         </section>
 
         {/* PROGRESS SECTION */}
@@ -174,7 +177,7 @@ export default function ProjectsListPage() {
 
                       <div className="text-right space-y-1">
                          <p className="text-[16px] font-[1000] tabular-nums tracking-tighter leading-none text-neutral-900">
-                           {isPrivacyActive ? '••••' : Math.round(goal.currentAmount).toLocaleString()}
+                           {Math.round(goal.currentAmount).toLocaleString()}
                          </p>
                          <p className="text-[9px] font-black text-neutral-200 uppercase tracking-widest">{Math.round(progress)}% complété</p>
                       </div>

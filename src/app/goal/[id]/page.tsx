@@ -25,7 +25,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const { toast } = useToast();
   const containerRef = useRef<HTMLDivElement>(null);
   const [updateVal, setUpdateVal] = useState('');
-  const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   
   const { 
     goals, 
@@ -45,10 +44,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const headerScale = useTransform(scrollY, [0, 150], [1, 0.8]);
   const compactHeaderOpacity = useTransform(scrollY, [100, 160], [0, 1]);
   const compactHeaderY = useTransform(scrollY, [100, 160], [10, 0]);
-
-  useEffect(() => {
-    setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
-  }, []);
 
   if (!isLoaded) return null;
 
@@ -187,12 +182,12 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             <div className="space-y-0.5">
               <div className="flex items-baseline justify-center gap-1.5">
                 <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
-                  {isPrivacyActive ? '••••••' : goal.currentAmount.toLocaleString()}
+                  {goal.currentAmount.toLocaleString()}
                 </span>
                 <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest leading-none">{currency}</span>
               </div>
               <p className="text-[8px] font-bold text-neutral-400 uppercase tracking-widest opacity-80">
-                Cible: {isPrivacyActive ? '••••••' : goal.targetAmount.toLocaleString()} {currency}
+                Cible: {goal.targetAmount.toLocaleString()} {currency}
               </p>
             </div>
           </div>
@@ -246,12 +241,12 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             <div className="space-y-1">
               <div className="flex items-baseline justify-center gap-1.5">
                 <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
-                  {isPrivacyActive ? '••••••' : goal.currentAmount.toLocaleString()}
+                  {goal.currentAmount.toLocaleString()}
                 </span>
                 <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">{currency}</span>
               </div>
               <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">
-                Cible: {isPrivacyActive ? '••••••' : goal.targetAmount.toLocaleString()} {currency}
+                Cible: {goal.targetAmount.toLocaleString()} {currency}
               </p>
             </div>
           </motion.div>
@@ -267,7 +262,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               >
                 <div className="space-y-1 text-center">
                   <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 tabular-nums">
-                    {isPrivacyActive ? '••••' : (dailyTarget ? dailyTarget.toLocaleString() : remainingAmount.toLocaleString())}
+                    {(dailyTarget ? dailyTarget.toLocaleString() : remainingAmount.toLocaleString())}
                     <span className="text-[10px] font-black text-neutral-300 ml-1 uppercase">{currency.slice(0, 1)}</span>
                   </p>
                   <p className="text-[8px] font-black text-neutral-300 uppercase tracking-widest flex items-center justify-center gap-1">
@@ -333,7 +328,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             {/* Transaction Timeline */}
             <div className="space-y-6">
               <div className="flex justify-between items-center px-2">
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Activité Récente</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Saisir un montant</p>
                 <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">{goalTransactions.length} entrées</p>
               </div>
               <div className="space-y-2.5">
@@ -390,7 +385,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                             "text-base font-[1000] tracking-tighter",
                             t.amount > 0 ? 'text-emerald-600' : 'text-rose-600'
                           )}>
-                            {isPrivacyActive ? '••••' : (t.amount > 0 ? '+' : '') + t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">{currency}</span>
+                            {(t.amount > 0 ? '+' : '') + t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">{currency}</span>
                           </p>
                         </motion.div>
                       </motion.div>

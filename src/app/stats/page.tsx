@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo, useEffect, useState } from 'react';
@@ -213,7 +212,7 @@ export default function StatsPage() {
                   </div>
                   <div className="text-right">
                      <p className="text-[15px] font-[1000] tabular-nums tracking-tighter text-neutral-900">
-                        {isPrivacyActive ? '••••' : Math.round(cat.amount).toLocaleString()}
+                        {Math.round(cat.amount).toLocaleString()}
                         <span className="text-[10px] opacity-20 ml-1 uppercase">{currency.slice(0,1)}</span>
                      </p>
                   </div>
