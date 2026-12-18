@@ -7,20 +7,14 @@ import {
   Plus,
   ArrowRight,
   Delete,
-  SlidersHorizontal,
-  Check
+  Check,
+  MoreHorizontal
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 export default function DepositPage() {
   const router = useRouter();
@@ -67,29 +61,25 @@ export default function DepositPage() {
         </button>
         <h1 className="text-lg font-bold tracking-tight">Verser</h1>
         
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
-              <SlidersHorizontal size={18} className="text-primary" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 border-neutral-100 shadow-xl">
-            <p className="text-[9px] font-black uppercase tracking-widest text-neutral-400 px-3 py-2">Sélectionner un coffre</p>
+        {/* NATIVE SELECTION TRIGGER */}
+        <div className="relative">
+          <button className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
+            <MoreHorizontal size={20} className="text-primary" />
+          </button>
+          <select 
+            value={selectedGoalId || ''}
+            onChange={(e) => setSelectedGoalId(e.target.value)}
+            className="absolute inset-0 opacity-0 w-full h-full cursor-pointer appearance-none"
+            aria-label="Sélectionner un coffre"
+          >
+            <option value="" disabled>Choisir un projet</option>
             {goals.map((goal) => (
-              <DropdownMenuItem 
-                key={goal.id}
-                onClick={() => setSelectedGoalId(goal.id)}
-                className={cn(
-                  "flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors cursor-pointer",
-                  selectedGoalId === goal.id ? "bg-primary/5 text-primary" : "text-neutral-600"
-                )}
-              >
-                <span className="text-sm font-bold">{goal.name}</span>
-                {selectedGoalId === goal.id && <Check size={14} strokeWidth={3} />}
-              </DropdownMenuItem>
+              <option key={goal.id} value={goal.id}>
+                {goal.name}
+              </option>
             ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </select>
+        </div>
       </header>
 
       <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
