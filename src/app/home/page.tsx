@@ -10,28 +10,18 @@ import {
   Home,
   ArrowLeftRight,
   User,
-  ChevronDown,
   CreditCard,
-  Check
+  ArrowRight
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { format, isWithinInterval, startOfMonth, endOfMonth, startOfWeek, endOfWeek } from 'date-fns';
+import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { AddGoalDialog } from '@/components/AddGoalDialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-type FilterPeriod = 'all' | 'week' | 'month';
 
 export default function DashboardPage() {
   const { activeGoalsSaved, transactions, currency, isLoaded, addGoal } = useSavingsGoals();
-  const [period, setPeriod] = useState<FilterPeriod>('month');
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const router = useRouter();
 
@@ -52,34 +42,11 @@ export default function DashboardPage() {
     };
   }, []);
 
-  const filteredTransactions = useMemo(() => {
+  const recentTransactions = useMemo(() => {
     if (!isLoaded) return [];
-    
-    const now = new Date();
-    
-    return transactions.filter(t => {
-      const tDate = new Date(t.timestamp);
-      if (period === 'month') {
-        return isWithinInterval(tDate, {
-          start: startOfMonth(now),
-          end: endOfMonth(now)
-        });
-      }
-      if (period === 'week') {
-        return isWithinInterval(tDate, {
-          start: startOfWeek(now, { weekStartsOn: 1 }),
-          end: endOfWeek(now, { weekStartsOn: 1 })
-        });
-      }
-      return true; // 'all'
-    });
-  }, [transactions, period, isLoaded]);
-
-  const periodLabel = {
-    all: 'Toutes',
-    week: 'Cette semaine',
-    month: 'Ce mois'
-  }[period];
+    // On affiche les 8 dernières transactions sur la page d'accueil
+    return transactions.slice(0, 8);
+  }, [transactions, isLoaded]);
 
   return (
     <div className="relative min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-28 overflow-y-auto ios-scroll">
@@ -128,24 +95,12 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between px-1">
             <h2 className="text-lg font-bold text-neutral-900">Historique</h2>
             
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/5 px-4 py-2 rounded-full active:scale-95 transition-all">
-                  {periodLabel} <ChevronDown size={14} strokeWidth={2.5} />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="rounded-2xl border-neutral-100 p-1 min-w-[140px]">
-                <DropdownMenuItem onClick={() => setPeriod('all')} className="rounded-xl flex items-center justify-between text-[11px] font-bold uppercase tracking-tight">
-                  Toutes {period === 'all' && <Check size={12} />}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setPeriod('week')} className="rounded-xl flex items-center justify-between text-[11px] font-bold uppercase tracking-tight">
-                  Cette semaine {period === 'week' && <Check size={12} />}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setPeriod('month')} className="rounded-xl flex items-center justify-between text-[11px] font-bold uppercase tracking-tight">
-                  Ce mois {period === 'month' && <Check size={12} />}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <button 
+              onClick={() => router.push('/history')}
+              className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/5 px-4 py-2 rounded-full active:scale-95 transition-all"
+            >
+              Voir tout <ArrowRight size={14} strokeWidth={2.5} />
+            </button>
           </div>
 
           <div className="space-y-2.5">
@@ -153,9 +108,9 @@ export default function DashboardPage() {
               Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="bg-white p-3.5 rounded-[24px] border border-neutral-100 shadow-sm animate-pulse h-[68px]" />
               ))
-            ) : filteredTransactions.length > 0 ? (
+            ) : recentTransactions.length > 0 ? (
               <AnimatePresence mode="popLayout">
-                {filteredTransactions.map((t) => (
+                {recentTransactions.map((t) => (
                   <motion.div 
                     key={t.id}
                     layout
@@ -201,7 +156,7 @@ export default function DashboardPage() {
                 <div className="h-16 w-16 rounded-[24px] bg-neutral-50 flex items-center justify-center text-neutral-100">
                   <History size={28} />
                 </div>
-                <p className="text-[10px] font-black text-neutral-200 uppercase tracking-[0.3em]">Aucun mouvement sur cette période</p>
+                <p className="text-[10px] font-black text-neutral-200 uppercase tracking-[0.3em]">Aucun mouvement enregistré</p>
               </div>
             )}
           </div>
