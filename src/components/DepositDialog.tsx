@@ -126,11 +126,8 @@ export function DepositDialog() {
                 <div className={cn("h-1 w-8 rounded-full transition-all", step === 'amount' ? "bg-accent" : "bg-white/20")} />
               </div>
             </div>
-            <DialogClose asChild>
-              <button className="h-10 w-10 rounded-2xl bg-white/10 flex items-center justify-center text-white active:scale-90 transition-all border border-white/5">
-                <X size={20} />
-              </button>
-            </DialogClose>
+            {/* Header spacer instead of X button */}
+            <div className="h-10 w-10" />
           </header>
 
           <AnimatePresence mode="wait">
@@ -216,7 +213,7 @@ export function DepositDialog() {
                 </div>
 
                 {/* Custom Numeric Keypad */}
-                <div className="mt-auto bg-black/10 backdrop-blur-2xl rounded-t-[40px] border-t border-white/10 p-8 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+                <div className="mt-auto bg-black/10 backdrop-blur-2xl rounded-t-[40px] border-t border-white/10 p-8 pb-4">
                   <div className="grid grid-cols-3 gap-x-8 gap-y-6 max-w-sm mx-auto">
                     {keys.map((key) => (
                       <button
@@ -248,6 +245,15 @@ export function DepositDialog() {
               </motion.div>
             )}
           </AnimatePresence>
+
+          {/* Centered Bottom Close Button */}
+          <div className="mt-auto py-6 flex justify-center shrink-0">
+            <DialogClose asChild>
+              <button className="h-14 w-14 rounded-full bg-white/10 flex items-center justify-center text-white active:scale-90 transition-all border border-white/10 shadow-2xl backdrop-blur-xl">
+                <X size={26} strokeWidth={2.5} />
+              </button>
+            </DialogClose>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
