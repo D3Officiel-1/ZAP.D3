@@ -148,10 +148,50 @@ export function useSavingsGoals() {
     await batch.commit();
   };
 
+  const transferAmount = async (sourceId: string, destId: string, amountInSelectedCurrency: number) => {
+    if (!user) return;
+    const sourceGoal = rawGoals.find(g => g.id === sourceId);
+    const destGoal = rawGoals.find(g => g.id === destId);
+    if (!sourceGoal || !destGoal) return;
+
+    const amountFCFA = amountInSelectedCurrency * rate;
+    
+    const batch = writeBatch(firestore);
+
+    // Update Source
+    const sourceRef = doc(firestore, 'users', user.uid, 'goals', sourceId);
+    batch.update(sourceRef, { currentAmount: Math.max(0, sourceGoal.currentAmount - amountFCFA) });
+
+    // Update Dest
+    const destRef = doc(firestore, 'users', user.uid, 'goals', destId);
+    batch.update(destRef, { currentAmount: destGoal.currentAmount + amountFCFA });
+
+    // Transactions
+    const tid1 = Math.random().toString(36).substring(2, 9);
+    const transRef1 = doc(firestore, 'users', user.uid, 'transactions', tid1);
+    batch.set(transRef1, {
+      id: tid1,
+      goalId: sourceId,
+      goalName: sourceGoal.name,
+      amount: -amountFCFA,
+      timestamp: Date.now(),
+    });
+
+    const tid2 = Math.random().toString(36).substring(2, 9);
+    const transRef2 = doc(firestore, 'users', user.uid, 'transactions', tid2);
+    batch.set(transRef2, {
+      id: tid2,
+      goalId: destId,
+      goalName: destGoal.name,
+      amount: amountFCFA,
+      timestamp: Date.now() + 1,
+    });
+
+    await batch.commit();
+  };
+
   const deleteGoal = async (id: string) => {
     if (!user) return;
-    // Supprime uniquement l'objectif. Les transactions restent dans la collection 'transactions'
-    // pour préserver l'historique financier global.
     await deleteDoc(doc(firestore, 'users', user.uid, 'goals', id));
   };
 
@@ -163,24 +203,18 @@ export function useSavingsGoals() {
     const goal = rawGoals.find(g => g.id === t.goalId);
     
     const batch = writeBatch(firestore);
-    
-    // Si l'objectif existe encore, on ajuste son montant
     if (goal) {
       const goalRef = doc(firestore, 'users', user.uid, 'goals', t.goalId);
       batch.update(goalRef, { currentAmount: Math.max(0, goal.currentAmount - t.amount) });
     }
 
-    // On supprime la transaction
     const transRef = doc(firestore, 'users', user.uid, 'transactions', tid);
     batch.delete(transRef);
 
     await batch.commit();
   };
 
-  // Capital Total = Somme de TOUTES les transactions (historique préservé même si un goal est supprimé)
   const totalSaved = useMemo(() => transactions.reduce((sum, t) => sum + t.amount, 0), [transactions]);
-  
-  // Progression = Somme des montants des objectifs ACTIFS / Somme des cibles des objectifs ACTIFS
   const activeGoalsSaved = useMemo(() => goals.reduce((sum, goal) => sum + goal.currentAmount, 0), [goals]);
   const totalTarget = useMemo(() => goals.reduce((sum, goal) => sum + goal.targetAmount, 0), [goals]);
 
@@ -191,6 +225,7 @@ export function useSavingsGoals() {
     setCurrency,
     addGoal, 
     updateAmount, 
+    transferAmount,
     deleteGoal, 
     deleteTransaction,
     totalSaved, 
