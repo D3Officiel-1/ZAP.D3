@@ -6,7 +6,7 @@ import {
   ChevronLeft,
   ArrowRight,
   Delete,
-  ArrowDownCircle
+  MoreHorizontal
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -68,51 +68,35 @@ export default function WithdrawPage() {
           <ChevronLeft size={20} className="text-neutral-400" />
         </button>
         <h1 className="text-lg font-bold tracking-tight">Retirer</h1>
-        <div className="w-10" />
+        
+        <div className="relative">
+          <button className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
+            <MoreHorizontal size={20} className="text-primary" />
+          </button>
+          <select 
+            value={selectedGoalId || ''}
+            onChange={(e) => setSelectedGoalId(e.target.value)}
+            className="absolute inset-0 opacity-0 w-full h-full cursor-pointer appearance-none"
+            aria-label="Sélectionner un coffre"
+          >
+            <option value="" disabled>Choisir un projet</option>
+            {goals.filter(g => g.currentAmount > 0).map((goal) => (
+              <option key={goal.id} value={goal.id}>
+                {goal.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </header>
 
       <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
-        <section className="space-y-4 pt-2">
-          <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-6 px-6 hide-scrollbar">
-            {goals.filter(g => g.currentAmount > 0).map((goal) => (
-              <button 
-                key={goal.id} 
-                onClick={() => setSelectedGoalId(goal.id)}
-                className="flex flex-col items-center gap-2 shrink-0 group"
-              >
-                <div className={cn(
-                  "h-14 w-14 rounded-full flex items-center justify-center text-xl font-black transition-all active:scale-95",
-                  selectedGoalId === goal.id ? "bg-accent text-neutral-900 ring-2 ring-accent ring-offset-2" : "bg-rose-50 text-rose-500"
-                )}>
-                  {goal.name.charAt(0)}
-                </div>
-                <span className={cn(
-                  "text-[10px] font-bold transition-colors",
-                  selectedGoalId === goal.id ? "text-primary" : "text-neutral-400"
-                )}>{goal.name.split(' ')[0]}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="bg-primary rounded-2xl p-4 flex items-center justify-between text-white shadow-xl shadow-primary/20 relative overflow-hidden">
-          <div className="absolute bottom-[-50%] left-[-10%] w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="flex items-center gap-4 z-10">
-            <div className="h-9 w-9 rounded-xl bg-white/20 flex items-center justify-center">
-              <ArrowDownCircle size={18} />
-            </div>
-            <div>
-              <p className="text-[9px] font-bold opacity-60 uppercase tracking-widest">Vers</p>
-              <p className="text-[14px] font-bold tracking-tight">Compte Personnel</p>
-            </div>
-          </div>
-          <div className="text-right z-10">
-            <p className="text-[13px] font-bold tracking-tight">Immédiat</p>
-          </div>
-        </section>
-
         <section className="flex-1 flex flex-col items-center justify-center space-y-6">
           <div className="text-center space-y-1">
+            {selectedGoal && (
+              <p className="text-[11px] font-black text-primary tracking-[0.2em] mb-4">
+                <span className="uppercase opacity-40 mr-1">Depuis :</span> {selectedGoal.name}
+              </p>
+            )}
             <div className="flex flex-col items-center">
               <span className={cn(
                 "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
@@ -123,8 +107,11 @@ export default function WithdrawPage() {
               </div>
             </div>
             {selectedGoal && (
-              <p className="text-[10px] font-bold text-primary tracking-widest mt-6">
-                <span className="uppercase opacity-40 mr-1">Disponible:</span> {Math.round(selectedGoal.currentAmount).toLocaleString()} {currency}
+              <p className={cn(
+                "text-[10px] font-bold uppercase tracking-widest mt-6 transition-colors",
+                isInvalid ? "text-rose-400 animate-pulse" : "text-neutral-300"
+              )}>
+                Disponible : {Math.round(selectedGoal.currentAmount).toLocaleString()} {currency}
               </p>
             )}
           </div>
