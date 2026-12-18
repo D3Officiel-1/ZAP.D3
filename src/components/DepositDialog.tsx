@@ -202,10 +202,6 @@ export function DepositDialog() {
               >
                 {/* COMPACT Amount Display Section */}
                 <div className="px-6 pt-4 pb-2 text-center space-y-4 flex-1 flex flex-col justify-center">
-                  <div className="space-y-1">
-                    <p className="text-[9px] font-medium text-white/30 uppercase tracking-[0.3em]">Saisir un montant</p>
-                  </div>
-                  
                   <div className="flex flex-col items-center justify-center">
                     <div className="flex items-baseline gap-2 relative">
                       <motion.span 
