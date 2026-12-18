@@ -6,6 +6,7 @@ import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import { 
   ArrowUpRight,
   ArrowDownLeft,
+  ArrowLeftRight,
   Trash2,
   ChevronLeft,
   Calendar as CalendarIcon,
@@ -328,7 +329,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             {/* Transaction Timeline */}
             <div className="space-y-6">
               <div className="flex justify-between items-center px-2">
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Saisir un montant</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Activité récente</p>
                 <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">{goalTransactions.length} entrées</p>
               </div>
               <div className="space-y-2.5">
@@ -338,58 +339,62 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   </div>
                 ) : (
                   <AnimatePresence mode="popLayout">
-                    {goalTransactions.map((t) => (
-                      <motion.div 
-                        key={t.id}
-                        layout
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, x: -100 }}
-                        className="relative overflow-hidden rounded-[24px] group"
-                      >
-                        {/* Delete Background */}
-                        <div className="absolute inset-0 bg-rose-500 flex items-center justify-end px-6">
-                           <Trash2 className="text-white h-5 w-5" />
-                        </div>
-                        
-                        {/* Draggable Card */}
-                        <motion.div
-                          drag="x"
-                          dragConstraints={{ left: -100, right: 0 }}
-                          dragSnapToOrigin
-                          dragElastic={0.1}
-                          onDragEnd={(_, info) => {
-                            if (info.offset.x < -70) {
-                              removeTransaction(t.id);
-                            }
-                          }}
-                          className="bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm relative z-10 active:bg-neutral-50 transition-colors"
+                    {goalTransactions.map((t) => {
+                      const isTransfer = t.type === 'transfer';
+                      const isPositive = t.amount > 0;
+                      return (
+                        <motion.div 
+                          key={t.id}
+                          layout
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, x: -100 }}
+                          className="relative overflow-hidden rounded-[24px] group"
                         >
-                          <div className="flex items-center gap-4">
-                            <div className={cn(
-                              "h-10 w-10 rounded-2xl flex items-center justify-center",
-                              t.amount > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-                            )}>
-                              {t.amount > 0 ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
-                            </div>
-                            <div className="space-y-0.5">
-                              <p className="text-[11px] font-[1000] text-neutral-900 uppercase tracking-tight">
-                                {t.amount > 0 ? 'Versement' : 'Retrait'}
-                              </p>
-                              <p className="text-[8px] text-neutral-400 font-bold uppercase tracking-widest">
-                                {format(new Date(t.timestamp), 'dd MMM • HH:mm', { locale: fr })}
-                              </p>
-                            </div>
+                          {/* Delete Background */}
+                          <div className="absolute inset-0 bg-rose-500 flex items-center justify-end px-6">
+                             <Trash2 className="text-white h-5 w-5" />
                           </div>
-                          <p className={cn(
-                            "text-base font-[1000] tracking-tighter",
-                            t.amount > 0 ? 'text-emerald-600' : 'text-rose-600'
-                          )}>
-                            {(t.amount > 0 ? '+' : '') + t.amount.toLocaleString()} <span className="text-[10px] font-bold opacity-30">{currency}</span>
-                          </p>
+                          
+                          {/* Draggable Card */}
+                          <motion.div
+                            drag="x"
+                            dragConstraints={{ left: -100, right: 0 }}
+                            dragSnapToOrigin
+                            dragElastic={0.1}
+                            onDragEnd={(_, info) => {
+                              if (info.offset.x < -70) {
+                                removeTransaction(t.id);
+                              }
+                            }}
+                            className="bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm relative z-10 active:bg-neutral-50 transition-colors"
+                          >
+                            <div className="flex items-center gap-4">
+                              <div className={cn(
+                                "h-10 w-10 rounded-2xl flex items-center justify-center",
+                                isTransfer ? 'bg-blue-50 text-primary' : isPositive ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
+                              )}>
+                                {isTransfer ? <ArrowLeftRight className="h-4 w-4" /> : isPositive ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
+                              </div>
+                              <div className="space-y-0.5">
+                                <p className="text-[11px] font-[1000] text-neutral-900 uppercase tracking-tight">
+                                  {isTransfer && t.otherGoalName ? (isPositive ? `Depuis ${t.otherGoalName}` : `Vers ${t.otherGoalName}`) : (isPositive ? 'Versement' : 'Retrait')}
+                                </p>
+                                <p className="text-[8px] text-neutral-400 font-bold uppercase tracking-widest">
+                                  {format(new Date(t.timestamp), 'dd MMM • HH:mm', { locale: fr })}
+                                </p>
+                              </div>
+                            </div>
+                            <p className={cn(
+                              "text-base font-[1000] tracking-tighter",
+                              isTransfer ? "text-neutral-900" : isPositive ? 'text-emerald-600' : 'text-rose-600'
+                            )}>
+                              {(isPositive && !isTransfer ? '+' : isTransfer ? '' : '-') + Math.abs(Math.round(t.amount)).toLocaleString()} <span className="text-[10px] font-bold opacity-30">{currency}</span>
+                            </p>
+                          </motion.div>
                         </motion.div>
-                      </motion.div>
-                    ))}
+                      );
+                    })}
                   </AnimatePresence>
                 )}
               </div>

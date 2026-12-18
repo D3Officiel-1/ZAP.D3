@@ -56,8 +56,9 @@ export default function DashboardPage() {
 
   const recentTransactions = useMemo(() => {
     if (!isLoaded) return [];
-    // Affiche désormais les 20 dernières transactions
-    return transactions.slice(0, 20);
+    // On ne garde que les transactions positives pour les transferts pour n'afficher qu'une seule ligne par mouvement
+    const filtered = transactions.filter(t => !(t.type === 'transfer' && t.amount < 0));
+    return filtered.slice(0, 20);
   }, [transactions, isLoaded]);
 
   return (
@@ -187,8 +188,8 @@ export default function DashboardPage() {
                           {isTransfer ? <ArrowLeftRight size={22} strokeWidth={2.5} /> : isPositive ? <ArrowUpRight size={22} strokeWidth={2.5} /> : <ArrowDownRight size={22} strokeWidth={2.5} />}
                         </div>
                         <div className="space-y-0.5">
-                          <p className="text-[15px] font-[1000] tracking-tight text-neutral-900 truncate max-w-[150px]">
-                            {t.goalName}
+                          <p className="text-[14px] font-[1000] tracking-tight text-neutral-900 truncate max-w-[150px]">
+                            {isTransfer && t.otherGoalName ? `${t.otherGoalName} ➔ ${t.goalName}` : t.goalName}
                           </p>
                           <div className="flex items-center gap-2">
                             <span className={cn(
@@ -209,7 +210,7 @@ export default function DashboardPage() {
                           "text-[18px] font-[1000] tabular-nums tracking-tighter leading-none",
                           isTransfer ? "text-neutral-900" : isPositive ? "text-emerald-500" : "text-rose-600"
                         )}>
-                          {(isPositive && !isTransfer ? '+' : '') + Math.round(t.amount).toLocaleString()}
+                          {(isPositive && !isTransfer ? '+' : isTransfer ? '' : '-') + Math.abs(Math.round(t.amount)).toLocaleString()}
                         </p>
                         <p className="text-[8px] font-black text-neutral-200 uppercase tracking-[0.2em] mt-1">
                           {currency}

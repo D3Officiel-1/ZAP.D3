@@ -44,21 +44,26 @@ export default function TransactionsHistoryPage() {
   // Calcul des totaux pour les cartes du haut
   const stats = useMemo(() => {
     const income = transactions
-      .filter(t => t.amount > 0)
+      .filter(t => t.amount > 0 && t.type !== 'transfer')
       .reduce((sum, t) => sum + t.amount, 0);
     const expense = transactions
-      .filter(t => t.amount < 0)
+      .filter(t => t.amount < 0 && t.type !== 'transfer')
       .reduce((sum, t) => sum + Math.abs(t.amount), 0);
     return { income, expense };
   }, [transactions]);
 
   const filteredTransactions = useMemo(() => {
-    if (filter === 'all') return transactions;
-    if (filter === 'deposit') return transactions.filter(t => t.amount > 0);
-    if (filter === 'withdraw') return transactions.filter(t => t.amount < 0);
-    // Pour simplifier, on considère ici les transferts comme une catégorie à part si on avait un tag, 
-    // sinon on affiche tout pour 'all'.
-    return transactions;
+    let list = transactions;
+    
+    // Déduplication des transferts pour les listes globales
+    list = transactions.filter(t => !(t.type === 'transfer' && t.amount < 0));
+
+    if (filter === 'all') return list;
+    if (filter === 'deposit') return list.filter(t => t.amount > 0 && t.type !== 'transfer');
+    if (filter === 'withdraw') return list.filter(t => t.amount < 0);
+    if (filter === 'transfer') return list.filter(t => t.type === 'transfer');
+    
+    return list;
   }, [transactions, filter]);
 
   const groupedData = useMemo(() => {
@@ -158,45 +163,49 @@ export default function TransactionsHistoryPage() {
                 
                 <div className="space-y-3">
                   <AnimatePresence mode="popLayout">
-                    {items.map((t) => (
-                      <motion.div
-                        key={t.id}
-                        layout={!reduceMotion}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="bg-white p-4 rounded-[28px] border border-neutral-100/50 shadow-sm flex items-center justify-between active:scale-[0.98] transition-all cursor-pointer group"
-                        onClick={() => router.push(`/goal/${t.goalId}`)}
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className={cn(
-                            "h-12 w-12 rounded-[20px] flex items-center justify-center text-lg font-black uppercase shrink-0",
-                            t.amount > 0 ? "bg-blue-50 text-primary" : "bg-accent/10 text-accent-foreground"
-                          )}>
-                            {t.goalName.charAt(0)}
+                    {items.map((t) => {
+                      const isTransfer = t.type === 'transfer';
+                      const isPositive = t.amount > 0;
+                      return (
+                        <motion.div
+                          key={t.id}
+                          layout={!reduceMotion}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="bg-white p-4 rounded-[28px] border border-neutral-100/50 shadow-sm flex items-center justify-between active:scale-[0.98] transition-all cursor-pointer group"
+                          onClick={() => router.push(`/goal/${t.goalId}`)}
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className={cn(
+                              "h-12 w-12 rounded-[20px] flex items-center justify-center text-lg font-black uppercase shrink-0",
+                              isTransfer ? "bg-blue-50 text-primary" : isPositive ? "bg-emerald-50 text-emerald-500" : "bg-rose-50 text-rose-500"
+                            )}>
+                              {isTransfer ? <ArrowLeftRight size={22} /> : isPositive ? <ArrowUpRight size={22} /> : <ArrowUpRight size={22} className="rotate-180" />}
+                            </div>
+                            <div className="space-y-0.5">
+                              <p className="text-[14px] font-black tracking-tight text-neutral-900 truncate max-w-[140px]">
+                                {isTransfer && t.otherGoalName ? `${t.otherGoalName} ➔ ${t.goalName}` : t.goalName}
+                              </p>
+                              <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest">
+                                {isTransfer ? 'Transfert' : isPositive ? 'Versement' : 'Retrait'}
+                              </p>
+                            </div>
                           </div>
-                          <div className="space-y-0.5">
-                            <p className="text-[14px] font-black tracking-tight text-neutral-900 truncate max-w-[140px]">
-                              {t.goalName}
+                          
+                          <div className="text-right">
+                            <p className={cn(
+                              "text-[16px] font-[1000] tabular-nums tracking-tighter leading-none",
+                              isTransfer ? "text-neutral-900" : isPositive ? "text-emerald-500" : "text-rose-500"
+                            )}>
+                              {(isPositive && !isTransfer ? '+' : isTransfer ? '' : '-') + Math.abs(Math.round(t.amount)).toLocaleString()}
                             </p>
-                            <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest">
-                              {t.amount > 0 ? 'Versement' : 'Retrait'}
+                            <p className="text-[9px] font-black text-neutral-200 uppercase tracking-widest mt-1">
+                              {currency}
                             </p>
                           </div>
-                        </div>
-                        
-                        <div className="text-right">
-                          <p className={cn(
-                            "text-[16px] font-[1000] tabular-nums tracking-tighter leading-none",
-                            t.amount > 0 ? "text-emerald-500" : "text-neutral-900"
-                          )}>
-                            {(t.amount > 0 ? '+' : '-') + Math.abs(Math.round(t.amount)).toLocaleString()}
-                          </p>
-                          <p className="text-[9px] font-black text-neutral-200 uppercase tracking-widest mt-1">
-                            {t.amount > 0 ? 'Dépôt' : 'Retrait'}
-                          </p>
-                        </div>
-                      </motion.div>
-                    ))}
+                        </motion.div>
+                      );
+                    })}
                   </AnimatePresence>
                 </div>
               </div>

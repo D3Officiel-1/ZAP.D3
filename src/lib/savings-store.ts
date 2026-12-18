@@ -21,6 +21,7 @@ export type Transaction = {
   id: string;
   goalId: string;
   goalName: string;
+  otherGoalName?: string; // Nom de l'autre coffre en cas de transfert
   amount: number; // Toujours stocké en FCFA
   timestamp: number;
   type?: TransactionType;
@@ -170,14 +171,16 @@ export function useSavingsGoals() {
     batch.update(destRef, { currentAmount: destGoal.currentAmount + amountFCFA });
 
     // Transactions
+    const now = Date.now();
     const tid1 = Math.random().toString(36).substring(2, 9);
     const transRef1 = doc(firestore, 'users', user.uid, 'transactions', tid1);
     batch.set(transRef1, {
       id: tid1,
       goalId: sourceId,
       goalName: sourceGoal.name,
+      otherGoalName: destGoal.name,
       amount: -amountFCFA,
-      timestamp: Date.now(),
+      timestamp: now,
       type: 'transfer'
     });
 
@@ -187,8 +190,9 @@ export function useSavingsGoals() {
       id: tid2,
       goalId: destId,
       goalName: destGoal.name,
+      otherGoalName: sourceGoal.name,
       amount: amountFCFA,
-      timestamp: Date.now() + 1,
+      timestamp: now + 1,
       type: 'transfer'
     });
 
