@@ -73,7 +73,7 @@ export default function DashboardPage() {
           onClick={togglePrivacy}
           className="flex flex-col items-center outline-none active:opacity-70 transition-opacity"
         >
-          <div className="flex items-baseline gap-1">
+          <div className="flex items-baseline justify-center gap-1">
             <span className="text-lg font-[1000] tracking-tighter tabular-nums text-white">
               {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'}
             </span>
@@ -82,8 +82,8 @@ export default function DashboardPage() {
         </button>
       </motion.header>
       
-      {/* HERO SECTION (BLUE) - IMMERSIF */}
-      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+5rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
+      {/* HERO SECTION (BLUE) - IMMERSIF (Hauteur réduite) */}
+      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+2.5rem)] pb-8 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
         <div className="absolute top-[-20%] right-[-10%] w-[280px] h-[280px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col items-center text-center space-y-1">
@@ -100,7 +100,7 @@ export default function DashboardPage() {
         </div>
 
         {/* QUICK ACTIONS BAR */}
-        <div className="mt-8 bg-white/10 backdrop-blur-2xl border border-white/10 rounded-[28px] p-1.5 flex items-center justify-between">
+        <div className="mt-6 bg-white/10 backdrop-blur-2xl border border-white/10 rounded-[28px] p-1.5 flex items-center justify-between">
           <button 
             onClick={() => router.push('/deposit')}
             className="flex-1 flex flex-col items-center gap-1.5 py-2 active:scale-90 transition-transform"
