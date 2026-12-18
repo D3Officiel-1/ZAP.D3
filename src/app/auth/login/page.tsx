@@ -149,10 +149,6 @@ export default function LoginPage() {
                   Continuer <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
 
-                <div className="relative flex items-center justify-center">
-                  <span className="relative px-4 bg-white text-[11px] font-bold text-neutral-300 uppercase tracking-widest">ou continuer avec</span>
-                </div>
-
                 <Button 
                   type="button"
                   variant="outline"
