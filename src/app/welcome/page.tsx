@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -7,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { signInAnonymously } from 'firebase/auth';
 import { auth } from '@/firebase/config';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ChevronRight } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 export default function WelcomePage() {
   const router = useRouter();
@@ -30,48 +32,121 @@ export default function WelcomePage() {
   };
 
   return (
-    <div className="min-h-dvh w-full bg-white flex flex-col items-center justify-center font-sans text-neutral-900 overflow-hidden relative select-none">
+    <div className="min-h-dvh w-full bg-[#168FFF] flex flex-col font-sans text-white overflow-hidden relative select-none">
+      {/* Decorative Circles */}
+      <div className="absolute top-[-5%] right-[-10%] w-[300px] h-[300px] border border-white/10 rounded-full pointer-events-none" />
+      <div className="absolute top-[2%] right-[-5%] w-[250px] h-[250px] border border-white/10 rounded-full pointer-events-none" />
       
-      {/* L'arrière-plan est désormais blanc pur, sans éléments décoratifs animés */}
-
-      <main className="relative z-10 flex flex-col items-center justify-center w-full px-8 flex-1">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
-          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-          transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
-          className="relative"
-        >
-          <h1 
-            className="text-[clamp(58px,18vw,110px)] font-normal leading-none text-primary/70 drop-shadow-[0_4px_20px_rgba(22,143,255,0.1)]"
-            style={{ 
-              fontFamily: "'Dancing Script', 'Brush Script MT', cursive",
-              letterSpacing: '-0.02em'
-            }}
+      {/* Header / Cards Section */}
+      <section className="relative flex-1 flex flex-col items-center justify-center pt-20 px-10">
+        <div className="relative w-full max-w-[280px] aspect-[4/5]">
+          {/* Yellow Card (Background) */}
+          <motion.div
+            initial={{ opacity: 0, rotate: -15, x: 20, y: 20 }}
+            animate={{ opacity: 1, rotate: -10, x: 10, y: 0 }}
+            transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
+            className="absolute top-0 right-0 w-[90%] aspect-[1.6/1] bg-[#FFEE00] rounded-3xl shadow-2xl z-0 overflow-hidden"
           >
-            bienvenue
-          </h1>
-        </motion.div>
-      </main>
+             <div className="p-5 flex flex-col h-full justify-between">
+                <div className="w-8 h-8 rounded-lg bg-black/5" />
+                <div className="space-y-1">
+                   <div className="w-12 h-1 bg-black/10 rounded-full" />
+                   <div className="w-20 h-1 bg-black/10 rounded-full" />
+                </div>
+             </div>
+          </motion.div>
 
-      <footer className="relative z-10 w-full max-w-md px-10 pb-[calc(env(safe-area-inset-bottom)+3.5rem)]">
+          {/* Navy Card (Foreground) */}
+          <motion.div
+            initial={{ opacity: 0, rotate: 0, x: -20, y: 40 }}
+            animate={{ opacity: 1, rotate: -5, x: -10, y: 30 }}
+            transition={{ duration: 1, delay: 0.4, ease: "easeOut" }}
+            className="absolute top-10 left-0 w-[95%] aspect-[1.6/1] bg-[#0A1F44] rounded-3xl shadow-2xl z-10 border border-white/5"
+          >
+             <div className="p-5 flex flex-col h-full justify-between">
+                <div className="flex justify-between items-start">
+                   <div className="w-8 h-8 rounded-lg bg-white/10" />
+                   <span className="text-[10px] font-black uppercase tracking-widest opacity-40">D3 Elite</span>
+                </div>
+                <div className="space-y-2">
+                   <div className="text-white/80 font-mono text-sm tracking-widest">•••• •••• •••• 4821</div>
+                   <div className="text-[9px] font-black uppercase tracking-widest text-white/30">Jonathan Carter</div>
+                </div>
+             </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Content Section */}
+      <main className="px-10 pb-12 space-y-8">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ delay: 0.6 }}
+          className="space-y-6"
+        >
+          <div className="flex gap-2">
+            {['Sécurisé', 'Rapide', 'Intelligent'].map((tag) => (
+              <Badge key={tag} variant="glass" className="lowercase border-white/10 px-3 py-1">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+
+          <div className="space-y-2">
+            <h1 className="text-4xl font-[900] tracking-tighter leading-[1.1] text-white">
+              Épargnez mieux,<br />vivez libre.
+            </h1>
+            <p className="text-sm font-medium text-white/70 max-w-[260px] leading-relaxed">
+              Gérez vos projets, vos versements et votre épargne au même endroit, avec des analyses en temps réel.
+            </p>
+          </div>
+        </motion.div>
+
+        {/* Action Indicators */}
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
+          className="flex gap-1.5"
+        >
+          <div className="h-1.5 w-6 bg-[#FFEE00] rounded-full" />
+          <div className="h-1.5 w-1.5 bg-white/20 rounded-full" />
+          <div className="h-1.5 w-1.5 bg-white/20 rounded-full" />
+        </motion.div>
+
+        {/* Buttons */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+          className="flex flex-col gap-3"
         >
           <Button 
             onClick={handleStart}
             disabled={isConnecting}
-            className="w-full h-16 rounded-full bg-white/70 backdrop-blur-3xl border border-neutral-100 text-neutral-800 text-[16px] font-bold shadow-[0_20px_50px_rgba(0,0,0,0.05)] active:scale-[0.97] transition-all hover:bg-neutral-50 hover:border-neutral-200"
+            className="w-full h-16 rounded-2xl bg-[#FFEE00] hover:bg-[#FFEE00]/90 text-black font-black text-sm uppercase tracking-widest shadow-xl active:scale-[0.98] transition-all border-none"
           >
-            {isConnecting ? <Loader2 className="animate-spin text-primary" /> : 'Commencer'}
+            {isConnecting ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              <span className="flex items-center gap-2">
+                Commencer <ChevronRight size={18} strokeWidth={3} />
+              </span>
+            )}
+          </Button>
+
+          <Button 
+            variant="ghost"
+            onClick={() => router.push('/auth')}
+            className="w-full h-14 rounded-2xl text-white hover:bg-white/10 font-bold text-xs uppercase tracking-widest"
+          >
+            J'ai déjà un compte
           </Button>
         </motion.div>
-      </footer>
+      </main>
 
-      <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap');
-      `}</style>
+      <div className="pb-safe" />
     </div>
   );
 }
