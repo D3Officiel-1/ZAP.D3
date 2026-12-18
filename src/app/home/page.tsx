@@ -142,7 +142,6 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between px-1">
             <div className="space-y-0.5">
               <h2 className="text-lg font-bold text-neutral-900">Activités</h2>
-              <p className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">20 derniers mouvements</p>
             </div>
             
             <button 
