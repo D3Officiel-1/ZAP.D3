@@ -44,7 +44,6 @@ export default function DashboardPage() {
 
   const recentTransactions = useMemo(() => {
     if (!isLoaded) return [];
-    // On affiche les 8 dernières transactions sur la page d'accueil
     return transactions.slice(0, 8);
   }, [transactions, isLoaded]);
 
@@ -164,30 +163,26 @@ export default function DashboardPage() {
       </main>
 
       {/* BOTTOM NAVIGATION BAR */}
-      <nav className="fixed bottom-0 left-0 right-0 z-[100] bg-white/90 backdrop-blur-2xl border-t border-neutral-100 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.6rem)] px-6">
+      <nav className="fixed bottom-0 left-0 right-0 z-[100] bg-white/90 backdrop-blur-2xl border-t border-neutral-100 pt-5 pb-[calc(env(safe-area-inset-bottom)+0.8rem)] px-6">
         <div className="max-w-md mx-auto flex items-center justify-between">
-          <button className="flex flex-col items-center gap-1 text-primary">
-            <Home size={22} strokeWidth={2.5} />
-            <span className="text-[7px] font-black uppercase tracking-[0.2em]">Accueil</span>
+          <button className="flex items-center justify-center text-primary active:scale-90 transition-transform">
+            <Home size={26} strokeWidth={2.5} />
           </button>
           
-          <button onClick={() => router.push('/stats')} className="flex flex-col items-center gap-1 text-neutral-300 active:text-primary transition-all">
-            <PieChart size={22} strokeWidth={2} />
-            <span className="text-[7px] font-black uppercase tracking-[0.2em]">Analyses</span>
+          <button onClick={() => router.push('/stats')} className="flex items-center justify-center text-neutral-300 active:text-primary active:scale-90 transition-all">
+            <PieChart size={26} strokeWidth={2.5} />
           </button>
 
-          <div className="-mt-12">
+          <div className="-mt-14">
             <AddGoalDialog onAddGoal={addGoal} variant="minimal" />
           </div>
 
-          <button onClick={() => router.push('/history')} className="flex flex-col items-center gap-1 text-neutral-300 active:text-primary transition-all">
-            <CreditCard size={22} strokeWidth={2} />
-            <span className="text-[7px] font-black uppercase tracking-[0.2em]">Archives</span>
+          <button onClick={() => router.push('/history')} className="flex items-center justify-center text-neutral-300 active:text-primary active:scale-90 transition-all">
+            <CreditCard size={26} strokeWidth={2.5} />
           </button>
 
-          <button onClick={() => router.push('/settings')} className="flex flex-col items-center gap-1 text-neutral-300 active:text-primary transition-all">
-            <User size={22} strokeWidth={2} />
-            <span className="text-[7px] font-black uppercase tracking-[0.2em]">Profil</span>
+          <button onClick={() => router.push('/settings')} className="flex items-center justify-center text-neutral-300 active:text-primary active:scale-90 transition-all">
+            <User size={26} strokeWidth={2.5} />
           </button>
         </div>
       </nav>
