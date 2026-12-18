@@ -7,7 +7,8 @@ import {
   ArrowRight,
   Delete,
   Check,
-  RefreshCcw
+  RefreshCcw,
+  ArrowLeftRight
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -113,69 +114,83 @@ export default function TransferPage() {
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300">Sélectionnez les coffres</p>
               </div>
 
-              <section className="py-4">
-                <div className="flex flex-col space-y-6">
-                  <div className="flex items-center gap-3">
+              <section className="flex-1 flex flex-col justify-center space-y-8 py-4">
+                {/* Source Selection Card */}
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Depuis</label>
+                  <div className="relative">
                     <div className={cn(
-                      "px-4 py-1.5 rounded-full text-[10px] font-black transition-all",
-                      !sourceId ? "bg-primary text-white shadow-lg shadow-primary/20 uppercase tracking-[0.2em]" : "bg-neutral-50 text-neutral-400"
+                      "flex items-center gap-4 p-5 rounded-[24px] border transition-all h-20",
+                      sourceId ? "bg-primary border-primary text-white shadow-xl shadow-primary/20" : "bg-neutral-50 border-neutral-100"
                     )}>
-                      {!sourceId ? 'SOURCE' : sourceGoal?.name}
+                      <div className={cn(
+                        "h-10 w-10 rounded-xl flex items-center justify-center font-black text-lg",
+                        sourceId ? "bg-white/20 text-white" : "bg-white text-neutral-300"
+                      )}>
+                        {sourceGoal ? sourceGoal.name.charAt(0) : '?'}
+                      </div>
+                      <span className={cn(
+                        "text-[15px] font-bold",
+                        sourceId ? "text-white" : "text-neutral-400"
+                      )}>
+                        {sourceGoal ? sourceGoal.name : "Choisir la source"}
+                      </span>
                     </div>
-                    <ArrowRight size={14} className={cn("transition-colors", sourceId ? "text-primary" : "text-neutral-100")} />
-                    <div className={cn(
-                      "px-4 py-1.5 rounded-full text-[10px] font-black transition-all",
-                      sourceId && !destId ? "bg-accent text-neutral-900 shadow-lg shadow-accent/20 uppercase tracking-[0.2em]" : 
-                      destId ? "bg-accent text-neutral-900" : "bg-neutral-50 text-neutral-400 uppercase tracking-[0.2em]"
-                    )}>
-                      {destId ? destGoal?.name : 'DESTINATION'}
-                    </div>
+                    <select 
+                      value={sourceId || ''}
+                      onChange={(e) => setSourceId(e.target.value)}
+                      className="absolute inset-0 opacity-0 w-full h-full cursor-pointer appearance-none"
+                    >
+                      <option value="" disabled>Sélectionner un coffre</option>
+                      {goals.filter(g => g.currentAmount > 0).map((goal) => (
+                        <option key={goal.id} value={goal.id}>
+                          {goal.name} ({Math.round(goal.currentAmount).toLocaleString()} {currency})
+                        </option>
+                      ))}
+                    </select>
                   </div>
+                </div>
 
-                  <div className="flex items-center gap-5 overflow-x-auto py-4 -mx-6 px-6 hide-scrollbar">
-                    {goals.map((goal) => {
-                      const isSource = sourceId === goal.id;
-                      const isDest = destId === goal.id;
-                      const canBeSource = goal.currentAmount > 0;
-                      const isInactive = !isSource && !isDest && (sourceId && destId);
+                <div className="flex justify-center">
+                  <div className="h-10 w-10 rounded-full bg-neutral-50 flex items-center justify-center text-neutral-200">
+                    <ArrowLeftRight size={20} />
+                  </div>
+                </div>
 
-                      return (
-                        <button 
-                          key={goal.id} 
-                          disabled={isInactive || (isSource && !!destId)}
-                          onClick={() => {
-                            if (!sourceId) {
-                              if (canBeSource) setSourceId(goal.id);
-                            } else if (!destId && goal.id !== sourceId) {
-                              setDestId(goal.id);
-                            } else if (isSource) {
-                              setSourceId(null);
-                              setDestId(null);
-                            } else if (isDest) {
-                              setDestId(null);
-                            }
-                          }}
-                          className={cn(
-                            "flex flex-col items-center gap-3 shrink-0 transition-all duration-500",
-                            isInactive && "opacity-20 blur-[2px] scale-90",
-                            !sourceId && !canBeSource && "opacity-40"
-                          )}
-                        >
-                          <div className={cn(
-                            "h-20 w-20 rounded-[32px] flex items-center justify-center text-3xl font-black transition-all duration-500",
-                            isSource ? "bg-primary text-white shadow-2xl shadow-primary/30 ring-8 ring-primary/10 rotate-3 scale-110" : 
-                            isDest ? "bg-accent text-neutral-900 shadow-2xl shadow-accent/30 ring-8 ring-accent/10 -rotate-3 scale-110" : 
-                            "bg-neutral-50 text-neutral-300 active:scale-95"
-                          )}>
-                            {isSource ? <Check size={32} strokeWidth={3} /> : isDest ? <Check size={32} strokeWidth={3} /> : goal.name.charAt(0)}
-                          </div>
-                          <span className={cn(
-                            "text-[11px] font-black transition-colors",
-                            isSource ? "text-primary" : isDest ? "text-neutral-900" : "text-neutral-300"
-                          )}>{goal.name}</span>
-                        </button>
-                      );
-                    })}
+                {/* Destination Selection Card */}
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Vers</label>
+                  <div className="relative">
+                    <div className={cn(
+                      "flex items-center gap-4 p-5 rounded-[24px] border transition-all h-20",
+                      destId ? "bg-accent border-accent text-neutral-900 shadow-xl shadow-accent/20" : "bg-neutral-50 border-neutral-100"
+                    )}>
+                      <div className={cn(
+                        "h-10 w-10 rounded-xl flex items-center justify-center font-black text-lg",
+                        destId ? "bg-black/10 text-neutral-900" : "bg-white text-neutral-300"
+                      )}>
+                        {destGoal ? destGoal.name.charAt(0) : '?'}
+                      </div>
+                      <span className={cn(
+                        "text-[15px] font-bold",
+                        destId ? "text-neutral-900" : "text-neutral-400"
+                      )}>
+                        {destGoal ? destGoal.name : "Choisir la destination"}
+                      </span>
+                    </div>
+                    <select 
+                      value={destId || ''}
+                      onChange={(e) => setDestId(e.target.value)}
+                      disabled={!sourceId}
+                      className="absolute inset-0 opacity-0 w-full h-full cursor-pointer appearance-none disabled:cursor-not-allowed"
+                    >
+                      <option value="" disabled>Sélectionner un coffre</option>
+                      {goals.filter(g => g.id !== sourceId).map((goal) => (
+                        <option key={goal.id} value={goal.id}>
+                          {goal.name}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
               </section>
@@ -207,39 +222,35 @@ export default function TransferPage() {
                 </div>
               </div>
 
-              <div className="flex-1 flex flex-col items-center justify-center space-y-8">
-                <div className="text-center space-y-1">
-                  <div className="flex flex-col items-center">
-                    <span className={cn(
-                      "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
-                      isInvalid ? "text-rose-500" : "text-neutral-900"
-                    )}>{displayValue}</span>
-                    <div className="mt-2 flex justify-center w-full">
-                      <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">{currency}</span>
-                    </div>
-                  </div>
-                  {isExceedingSource && (
-                      <p className="text-[10px] font-bold text-rose-400 tracking-widest animate-pulse mt-4">
-                        <span className="uppercase opacity-60">Max disponible:</span> {Math.round(sourceGoal?.currentAmount || 0).toLocaleString()} {currency}
-                      </p>
-                  )}
+              <div className="flex-1 flex flex-col items-center justify-center space-y-2">
+                <span className={cn(
+                  "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
+                  isInvalid ? "text-rose-500" : "text-neutral-900"
+                )}>{displayValue}</span>
+                <div className="mt-2 flex justify-center w-full">
+                  <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">{currency}</span>
                 </div>
+                {isExceedingSource && (
+                    <p className="text-[10px] font-bold text-rose-400 tracking-widest animate-pulse mt-4">
+                      <span className="uppercase opacity-60">Max disponible:</span> {Math.round(sourceGoal?.currentAmount || 0).toLocaleString()} {currency}
+                    </p>
+                )}
               </div>
 
-              <section className="grid grid-cols-3 gap-y-4 gap-x-12 items-center justify-items-center w-full max-w-xs mx-auto pb-4">
+              <section className="grid grid-cols-3 gap-y-4 gap-x-12 items-center justify-items-center w-full max-w-xs mx-auto pb-10">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-                  <button key={num} onClick={() => handleKeyPress(num.toString())} className="text-3xl font-bold p-4 active:scale-90 transition-transform">{num}</button>
+                  <button key={num} onClick={() => handleKeyPress(num.toString())} className="text-2xl font-bold p-4 active:scale-90 transition-transform">{num}</button>
                 ))}
                 <div className="w-12 h-12" />
-                <button onClick={() => handleKeyPress('0')} className="text-3xl font-bold p-4 active:scale-90 transition-transform">0</button>
+                <button onClick={() => handleKeyPress('0')} className="text-2xl font-bold p-4 active:scale-90 transition-transform">0</button>
                 <button onClick={() => handleKeyPress('DEL')} className="p-4 active:scale-90 transition-transform text-neutral-300">
-                  <Delete size={28} />
+                  <Delete size={24} />
                 </button>
               </section>
 
-              <div className="pb-10">
+              <div className="pb-6">
                 <Button 
-                  onClick={handleConfirm}
+                  onClick={handleConfirm} 
                   disabled={isInvalid || displayValue === '0'}
                   className="w-full h-14 rounded-2xl bg-primary text-white text-[14px] font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 group"
                 >
