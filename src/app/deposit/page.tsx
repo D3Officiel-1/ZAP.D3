@@ -89,7 +89,6 @@ export default function DepositPage() {
         {/* AMOUNT SECTION */}
         <section className="flex-1 flex flex-col items-center justify-center space-y-6">
           <div className="text-center space-y-1">
-            <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-[0.2em]">Montant à verser</p>
             <div className="flex items-baseline justify-center gap-2">
               <span className={cn(
                 "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
