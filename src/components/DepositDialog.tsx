@@ -9,7 +9,6 @@ import {
   ChevronRight,
   ArrowUpRight,
   Delete,
-  Search
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -17,7 +16,6 @@ import {
   DialogTrigger,
   DialogClose
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useSavingsGoals } from '@/lib/savings-store';
@@ -199,7 +197,6 @@ export function DepositDialog() {
                             <div className="h-8 w-8 rounded-full bg-white flex items-center justify-center text-neutral-200 group-active:text-primary transition-colors border border-neutral-100 shadow-sm">
                               <ChevronRight size={18} />
                             </div>
-                            {/* Visual Progress Bar inside card */}
                             <div className="absolute bottom-0 left-0 h-1 bg-neutral-100 w-full">
                                <div 
                                  className="h-full bg-primary" 
@@ -238,7 +235,7 @@ export function DepositDialog() {
                   transition={{ type: "spring", damping: 25, stiffness: 200 }}
                   className="flex-1 w-full bg-white rounded-t-[48px] shadow-[0_-20px_60px_rgba(0,0,0,0.1)] p-6 flex flex-col items-center justify-center"
                 >
-                  <div className="w-full max-w-md h-full grid grid-cols-3 gap-2 sm:gap-4 items-center">
+                  <div className="w-full h-full grid grid-cols-3 gap-1 items-center justify-items-center">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
                       <button
                         key={num}
@@ -252,9 +249,9 @@ export function DepositDialog() {
                     <button
                       onClick={handleConfirm}
                       disabled={displayValue === '0'}
-                      className="h-2/3 w-full rounded-3xl flex items-center justify-center bg-accent text-neutral-900 disabled:opacity-30 disabled:grayscale transition-all active:scale-95 shadow-xl shadow-accent/20"
+                      className="h-16 w-16 rounded-full flex items-center justify-center bg-accent text-neutral-900 disabled:opacity-30 disabled:grayscale transition-all active:scale-90"
                     >
-                      <Check size={40} strokeWidth={3} />
+                      <Check size={32} strokeWidth={3} />
                     </button>
 
                     <button
@@ -266,7 +263,7 @@ export function DepositDialog() {
 
                     <button
                       onClick={() => handleKeyPress('DEL')}
-                      className="h-2/3 w-full rounded-3xl flex items-center justify-center text-neutral-400 active:bg-rose-50 active:text-rose-500 transition-colors"
+                      className="h-full w-full rounded-3xl flex items-center justify-center text-neutral-400 active:bg-rose-50 active:text-rose-500 transition-colors"
                     >
                       <Delete size={32} />
                     </button>
@@ -276,14 +273,16 @@ export function DepositDialog() {
             )}
           </AnimatePresence>
 
-          {/* GLOBAL CLOSE BUTTON */}
-          <div className="absolute bottom-8 left-0 right-0 flex justify-center z-[1000]">
-            <DialogClose asChild>
-              <button className="h-14 w-14 rounded-full bg-white/10 flex items-center justify-center text-white active:scale-90 transition-all border border-white/10 shadow-2xl backdrop-blur-2xl">
-                <X size={24} strokeWidth={2.5} />
-              </button>
-            </DialogClose>
-          </div>
+          {/* GLOBAL CLOSE BUTTON - Visible only on first step, colored Blue */}
+          {step === 'select' && (
+            <div className="absolute bottom-8 left-0 right-0 flex justify-center z-[1000]">
+              <DialogClose asChild>
+                <button className="h-14 w-14 rounded-full bg-primary flex items-center justify-center text-white active:scale-90 transition-all shadow-2xl">
+                  <X size={24} strokeWidth={2.5} />
+                </button>
+              </DialogClose>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
