@@ -130,7 +130,6 @@ export function DepositDialog() {
                   className="flex flex-col items-center text-center space-y-2"
                 >
                   <h2 className="text-4xl font-[1000] tracking-tighter text-white">Où verser ?</h2>
-                  <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em]">Choisissez une destination</p>
                 </motion.div>
               ) : (
                 <motion.button 
