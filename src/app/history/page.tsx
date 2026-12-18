@@ -10,7 +10,8 @@ import {
   ChevronLeft,
   Search,
   SlidersHorizontal,
-  X
+  X,
+  Check
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -18,6 +19,12 @@ import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type FilterType = 'all' | 'deposit' | 'withdraw' | 'transfer';
 
@@ -51,14 +58,14 @@ export default function TransactionsHistoryPage() {
   const filteredTransactions = useMemo(() => {
     let list = transactions;
     
-    // Déduplication des transferts pour les listes globales
-    if (filter === 'all' || filter === 'transfer') {
-        list = transactions.filter(t => !(t.type === 'transfer' && t.amount < 0));
-    }
-
+    // Filtrage par type
     if (filter === 'deposit') list = list.filter(t => t.amount > 0 && t.type !== 'transfer');
-    if (filter === 'withdraw') list = list.filter(t => t.amount < 0 && t.type !== 'transfer');
-    if (filter === 'transfer') list = list.filter(t => t.type === 'transfer');
+    else if (filter === 'withdraw') list = list.filter(t => t.amount < 0 && t.type !== 'transfer');
+    else if (filter === 'transfer') list = list.filter(t => t.type === 'transfer' && t.amount > 0); // Un seul côté du transfert
+    else {
+      // Pour 'all', on déduplique aussi les transferts
+      list = transactions.filter(t => !(t.type === 'transfer' && t.amount < 0));
+    }
 
     // Filtrage par recherche
     if (searchQuery.trim()) {
@@ -83,23 +90,30 @@ export default function TransactionsHistoryPage() {
     return Array.from(groups.entries());
   }, [filteredTransactions]);
 
+  const filterOptions = [
+    { id: 'all', label: 'Tout voir' },
+    { id: 'deposit', label: 'Dépôts' },
+    { id: 'withdraw', label: 'Retraits' },
+    { id: 'transfer', label: 'Transferts' }
+  ];
+
   if (!isLoaded) return null;
 
   return (
     <div className="min-h-dvh w-full bg-white font-sans flex flex-col text-neutral-900 pb-10 overflow-y-auto ios-scroll">
       
-      {/* HEADER - Blanc opaque et sans bouton de filtre */}
+      {/* HEADER - Blanc opaque */}
       <header className="px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between sticky top-0 bg-white z-50">
         <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
           <ChevronLeft size={20} className="text-neutral-400" />
         </button>
         <h1 className="text-sm font-bold tracking-tight text-neutral-600">Historique des Flux</h1>
-        <div className="w-10" /> {/* Spacer pour centrer le titre */}
+        <div className="w-10" />
       </header>
 
       <main className="px-5 space-y-6 pt-2">
         
-        {/* SEARCH FIELD */}
+        {/* SEARCH FIELD WITH INTEGRATED FILTER */}
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-300" />
           <Input 
@@ -114,20 +128,39 @@ export default function TransactionsHistoryPage() {
             {(searchQuery || isFocused) ? (
               <button 
                 onClick={() => setSearchQuery('')}
-                onMouseDown={(e) => e.preventDefault()} // Empêche la perte de focus lors du clic
+                onMouseDown={(e) => e.preventDefault()}
                 className="h-7 w-7 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 active:scale-90 transition-all"
               >
                 <X size={14} strokeWidth={2.5} />
               </button>
             ) : (
-              <button className="h-7 w-7 flex items-center justify-center text-neutral-300 active:text-primary transition-colors">
-                <SlidersHorizontal size={14} strokeWidth={2.5} />
-              </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className={cn(
+                    "h-7 w-7 flex items-center justify-center transition-colors rounded-lg",
+                    filter !== 'all' ? "text-primary bg-primary/10" : "text-neutral-300 active:text-primary"
+                  )}>
+                    <SlidersHorizontal size={14} strokeWidth={2.5} />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="rounded-2xl p-1.5 min-w-[140px] border-neutral-100 shadow-xl">
+                  {filterOptions.map((opt) => (
+                    <DropdownMenuItem 
+                      key={opt.id}
+                      onClick={() => setFilter(opt.id as FilterType)}
+                      className="rounded-xl px-3 py-2 text-xs font-bold uppercase tracking-wider flex items-center justify-between"
+                    >
+                      {opt.label}
+                      {filter === opt.id && <Check size={14} className="text-primary" strokeWidth={3} />}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
         </div>
 
-        {/* SUMMARY CARDS - COMPACT STYLE */}
+        {/* SUMMARY CARDS */}
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-primary rounded-2xl p-4 text-white shadow-lg shadow-primary/10 relative overflow-hidden">
             <div className="flex items-center gap-2 mb-2">
@@ -154,29 +187,6 @@ export default function TransactionsHistoryPage() {
           </div>
         </div>
 
-        {/* TABS FILTERS - COMPACT STYLE */}
-        <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar -mx-5 px-5 py-1">
-          {[
-            { id: 'all', label: 'Tout' },
-            { id: 'deposit', label: 'Dépôts' },
-            { id: 'withdraw', label: 'Retraits' },
-            { id: 'transfer', label: 'Transferts' }
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setFilter(tab.id as FilterType)}
-              className={cn(
-                "px-4 py-1.5 rounded-xl text-[11px] font-bold transition-all shrink-0 border uppercase tracking-wider",
-                filter === tab.id 
-                  ? "bg-primary border-primary text-white shadow-md shadow-primary/20" 
-                  : "bg-white text-neutral-400 border-neutral-100 hover:border-neutral-200"
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
         {/* TRANSACTIONS LIST */}
         <div className="space-y-8 pb-10">
           {groupedData.length === 0 ? (
@@ -184,7 +194,9 @@ export default function TransactionsHistoryPage() {
               <div className="h-14 w-14 rounded-2xl bg-neutral-50 flex items-center justify-center text-neutral-200">
                 <HistoryIcon size={24} />
               </div>
-              <p className="text-[10px] font-black text-neutral-200 uppercase tracking-[0.3em]">Aucun mouvement</p>
+              <p className="text-[10px] font-black text-neutral-200 uppercase tracking-[0.3em]">
+                {filter !== 'all' ? `Aucun ${filter}` : 'Aucun mouvement'}
+              </p>
             </div>
           ) : (
             groupedData.map(([date, items]) => (
