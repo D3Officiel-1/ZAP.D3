@@ -121,11 +121,16 @@ export default function ProfilePage() {
           </p>
         </div>
 
-        {/* Premium Badge */}
-        <div className="mt-6 px-5 py-2 rounded-full bg-accent text-neutral-900 flex items-center gap-2 shadow-xl shadow-accent/20 border border-white/20 active:scale-95 transition-transform cursor-default z-10">
-           <Award size={16} strokeWidth={2.5} />
-           <span className="text-[10px] font-black uppercase tracking-[0.1em]">Membre Premium</span>
-        </div>
+        {/* Balance Badge (Replaces Premium Badge) */}
+        <button 
+          onClick={togglePrivacy}
+          className="mt-6 px-5 py-2.5 rounded-full bg-accent text-neutral-900 flex items-center gap-2.5 shadow-xl shadow-accent/20 border border-white/20 active:scale-95 transition-transform z-10 group"
+        >
+           <CreditCard size={14} strokeWidth={3} className="group-active:rotate-12 transition-transform" />
+           <span className="text-[11px] font-black uppercase tracking-[0.1em] tabular-nums">
+             {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'} {currency}
+           </span>
+        </button>
       </header>
 
       {/* MAIN CONTENT Area */}
