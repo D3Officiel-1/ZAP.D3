@@ -21,15 +21,15 @@ export function SuccessCelebration({
 
   useEffect(() => {
     if (show) {
-      // Générer 40 particules de confettis
-      const newParticles = Array.from({ length: 40 }).map((_, i) => ({
+      // Générer 60 particules de confettis pour plus de densité
+      const newParticles = Array.from({ length: 60 }).map((_, i) => ({
         id: i,
-        x: Math.random() * 100 - 50, // de -50 à 50
-        y: Math.random() * -100 - 20, // de -20 à -120
-        rotation: Math.random() * 360,
+        x: Math.random() * 200 - 100, // de -100 à 100
+        y: Math.random() * -150 - 50, // de -50 à -200
+        rotation: Math.random() * 720,
         color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-        size: Math.random() * 8 + 4,
-        delay: Math.random() * 0.2
+        size: Math.random() * 10 + 5,
+        delay: Math.random() * 0.3
       }));
       setParticles(newParticles);
     } else {
@@ -44,7 +44,7 @@ export function SuccessCelebration({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[5000] flex flex-col items-center justify-center bg-white p-8 text-center overflow-hidden"
+          className="fixed inset-0 z-[8000] flex flex-col items-center justify-center bg-white p-8 text-center overflow-hidden"
         >
           {/* Système de Confettis */}
           <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
@@ -53,15 +53,15 @@ export function SuccessCelebration({
                 key={p.id}
                 initial={{ x: 0, y: 0, opacity: 1, scale: 0, rotate: 0 }}
                 animate={{ 
-                  x: p.x * 10, 
-                  y: p.y * 10, 
+                  x: p.x * 5, 
+                  y: p.y * 5, 
                   opacity: 0,
                   scale: 1,
-                  rotate: p.rotation + 720
+                  rotate: p.rotation
                 }}
                 transition={{ 
-                  duration: 2, 
-                  ease: "easeOut",
+                  duration: 2.5, 
+                  ease: [0.22, 1, 0.36, 1],
                   delay: p.delay 
                 }}
                 style={{
@@ -89,12 +89,12 @@ export function SuccessCelebration({
             <motion.div 
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 2, opacity: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="absolute inset-0 bg-primary rounded-full blur-2xl"
+              transition={{ duration: 1, ease: "easeOut" }}
+              className="absolute inset-0 bg-primary/20 rounded-full blur-3xl"
             />
             
-            <div className="relative h-28 w-28 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500 border border-emerald-100 shadow-2xl">
-              <CheckCircle2 size={56} strokeWidth={2.5} />
+            <div className="relative h-32 w-32 rounded-[40px] bg-emerald-50 flex items-center justify-center text-emerald-500 border border-emerald-100 shadow-2xl">
+              <CheckCircle2 size={64} strokeWidth={2} />
             </div>
           </motion.div>
 
@@ -104,16 +104,16 @@ export function SuccessCelebration({
             transition={{ delay: 0.3 }}
             className="space-y-4"
           >
-            <h2 className="text-4xl font-[1000] tracking-tighter text-neutral-900 uppercase">
-              {title}<span className="text-primary">.</span>
+            <h2 className="text-[40px] font-black tracking-tighter text-neutral-900 leading-none">
+              {title.toUpperCase()}<span className="text-primary">.</span>
             </h2>
-            <p className="text-[11px] font-black uppercase tracking-[0.4em] text-neutral-400 leading-relaxed max-w-[280px] mx-auto">
+            <p className="text-[12px] font-bold uppercase tracking-[0.4em] text-neutral-400 leading-relaxed max-w-[300px] mx-auto opacity-60">
               {subtitle}
             </p>
           </motion.div>
 
-          {/* Barre de chargement irréversible */}
-          <div className="absolute bottom-16 w-48 h-1.5 bg-neutral-100 rounded-full overflow-hidden">
+          {/* Barre de progression irréversible */}
+          <div className="absolute bottom-20 w-56 h-1.5 bg-neutral-100 rounded-full overflow-hidden">
             <motion.div 
               className="h-full bg-primary"
               initial={{ width: "0%" }}

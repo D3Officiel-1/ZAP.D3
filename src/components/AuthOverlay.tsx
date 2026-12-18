@@ -41,8 +41,10 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
   const authenticatedRef = useRef(false);
   const shouldReduceMotion = useReducedMotion();
 
-  // Pages publiques
-  const isPublicPage = pathname === '/' || pathname === '/welcome' || pathname.startsWith('/auth');
+  // Pages publiques de base
+  const isPublicPage = pathname === '/' || pathname === '/welcome';
+  // Pages d'authentification qui gèrent leur propre succès
+  const isAuthPage = pathname === '/auth/login' || pathname === '/auth/register';
 
   const transition = shouldReduceMotion
     ? { duration: 0 }
@@ -104,18 +106,20 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     if (loading) return;
 
     // Si non connecté sur une page privée -> Welcome
-    if (!user && !isPublicPage) {
+    if (!user && !isPublicPage && !isAuthPage) {
       router.replace('/welcome');
       return;
     }
 
-    // Si CONNECTÉ sur une page publique -> Home (empêche le retour en arrière)
+    // Si CONNECTÉ sur une page publique (/welcome ou /) -> Home
+    // Note: On ne redirige pas automatiquement depuis /auth/login ou /auth/register 
+    // pour laisser l'animation de félicitations s'afficher.
     if (user && isPublicPage && pathname !== '/') {
       router.replace('/home');
       return;
     }
 
-    if (user && !isPublicPage) {
+    if (user && !isPublicPage && !isAuthPage) {
       const userRef = doc(firestore, 'users', user.uid);
       const unsub = onSnapshot(userRef, (snap) => {
         setProfileLoading(false);
@@ -124,11 +128,11 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     } else {
       setProfileLoading(false);
     }
-  }, [user, loading, isPublicPage, router, firestore, pathname]);
+  }, [user, loading, isPublicPage, isAuthPage, router, firestore, pathname]);
 
   // Gestion du verrouillage biométrique
   useEffect(() => {
-    if (isPublicPage) {
+    if (isPublicPage || isAuthPage) {
       setIsLocked(false);
       return;
     }
@@ -137,11 +141,11 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     if (settings.biometricsEnabled && settings.hasCredential && !authenticatedRef.current) {
       setIsLocked(true);
     }
-  }, [readSecuritySettings, isPublicPage]);
+  }, [readSecuritySettings, isPublicPage, isAuthPage]);
 
   // Cycle de vie du verrouillage
   useEffect(() => {
-    if (isPublicPage) return;
+    if (isPublicPage || isAuthPage) return;
 
     const handleVisibilityChange = () => {
       if (document.visibilityState !== 'hidden') return;
@@ -168,7 +172,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('focus', handleFocus);
     };
-  }, [readSecuritySettings, isPublicPage]);
+  }, [readSecuritySettings, isPublicPage, isAuthPage]);
 
   if (loading || profileLoading) return null;
 

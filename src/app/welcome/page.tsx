@@ -21,8 +21,6 @@ export default function WelcomePage() {
 
   useEffect(() => {
     // Set document background color to blue only for this page
-    // This ensures that the system safe areas (status bar, home indicator) 
-    // blend perfectly with the blue theme of the Welcome page.
     const originalBodyBg = document.body.style.backgroundColor;
     const originalHtmlBg = document.documentElement.style.backgroundColor;
     
@@ -36,11 +34,13 @@ export default function WelcomePage() {
   }, []);
 
   const handleStart = useCallback(() => {
-    router.push('/auth/register');
+    // Utilisation de replace pour empêcher le retour à welcome
+    router.replace('/auth/register');
   }, [router]);
 
   const handleLogin = useCallback(() => {
-    router.push('/auth/login');
+    // Utilisation de replace pour empêcher le retour à welcome
+    router.replace('/auth/login');
   }, [router]);
 
   const entrance = {
