@@ -103,7 +103,7 @@ export default function TransactionsHistoryPage() {
         <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
           <ChevronLeft size={20} className="text-neutral-400" />
         </button>
-        <h1 className="text-sm font-bold tracking-tight text-neutral-600">Historique des Flux</h1>
+        <h1 className="text-sm font-bold tracking-tight text-neutral-600">Historique</h1>
         <div className="w-10" />
       </header>
 
