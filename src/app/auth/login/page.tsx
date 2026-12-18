@@ -45,7 +45,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
-      <header className="pt-20 pb-12 flex flex-col items-center text-center space-y-2">
+      <header className="pt-10 pb-12 flex flex-col items-center text-center space-y-2">
         <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">Bon retour</h1>
         <p className="text-neutral-400 font-medium text-[15px]">Connectez-vous pour accéder à votre coffre.</p>
       </header>
