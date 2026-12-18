@@ -1,2 +1,2 @@
-// Ce fichier est désactivé au profit du splash SVG minimaliste.
+// Fichier supprimé logiciellement pour éviter les conflits avec la PWA
 export function SplashCanvas() { return null; }

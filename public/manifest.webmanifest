@@ -1,18 +1,25 @@
 {
-  "name": "D3 ÉPARGNE",
+  "name": "D3 ÉPARGNE ELITE",
   "short_name": "D3 ÉPARGNE",
+  "description": "Système complet d’épargne intelligente et de protection financière.",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone"],
   "background_color": "#168FFF",
   "theme_color": "#168FFF",
   "orientation": "portrait",
+  "scope": "/",
   "icons": [
     {
       "src": "/logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

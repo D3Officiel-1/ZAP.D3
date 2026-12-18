@@ -7,7 +7,7 @@ import { AuthOverlay } from '@/components/AuthOverlay';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 /* =========================================
-   D3 ÉPARGNE — METADATA
+   D3 ÉPARGNE — METADATA (PWA & SEO)
 ========================================= */
 
 export const metadata: Metadata = {
@@ -23,18 +23,8 @@ export const metadata: Metadata = {
     telephone: false,
   },
   icons: {
-    icon: [
-      {
-        url: '/logo.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: [
-      {
-        url: '/logo.svg',
-        type: 'image/svg+xml',
-      },
-    ],
+    icon: '/logo.svg',
+    apple: '/logo.svg',
   },
 };
 
@@ -61,13 +51,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr">
+    <html lang="fr" className="ios-scroll">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" />
       </head>
-      <body className="font-sans antialiased selection:bg-primary/20">
+      <body className="font-sans antialiased selection:bg-primary/20 bg-background text-foreground">
         <FirebaseClientProvider>
           <ThemeUpdater />
           <AuthOverlay>

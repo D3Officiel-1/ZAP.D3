@@ -10,32 +10,23 @@
   :root {
     --background: 210 100% 98%;
     --foreground: 222 47% 11%;
-
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
-
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-
     --primary: 209 100% 54%;
     --primary-foreground: 210 40% 98%;
-
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11.2%;
-
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-
     --accent: 199 100% 70%;
     --accent-foreground: 222 47% 11.2%;
-
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 209 100% 54%;
-
     --radius: 1.5rem;
 
     /* iOS SAFE AREAS */
@@ -54,9 +45,7 @@
     }
   }
 
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
   }
@@ -94,24 +83,14 @@
     -webkit-user-select: none;
   }
 
-  /* DOCUMENT SCROLL */
-  #__next,
-  body > div {
+  input, textarea, select {
     min-width: 0;
-  }
-
-  /* FORM ELEMENTS */
-  input,
-  textarea,
-  select {
-    min-width: 0;
-    font-size: 16px !important; /* Force 16px on iOS to avoid auto-zoom */
+    font-size: 16px !important; /* Prevent iOS auto-zoom */
     -webkit-appearance: none;
     appearance: none;
   }
 
-  input,
-  textarea {
+  input, textarea {
     user-select: text;
     -webkit-user-select: text;
   }
@@ -120,133 +99,26 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
-
-  input,
-  textarea,
-  select,
-  [contenteditable="true"] {
-    user-select: text;
-    -webkit-user-select: text;
-  }
 }
 
 /* =========================================
-   D3 GRADIENT
+   UTILITIES
 ========================================= */
 
-.orange-gradient {
-  background: linear-gradient(
-    135deg,
-    hsl(var(--primary)) 0%,
-    hsl(var(--accent)) 100%
-  );
-  color: hsl(var(--primary-foreground));
-}
-
-/* =========================================
-   IOS SAFE AREA UTILITIES
-========================================= */
-
-.pt-safe {
-  padding-top: var(--safe-top);
-}
-
-.pb-safe {
-  padding-bottom: var(--safe-bottom);
-}
-
-.pl-safe {
-  padding-left: var(--safe-left);
-}
-
-.pr-safe {
-  padding-right: var(--safe-right);
-}
-
-.px-safe {
-  padding-left: var(--safe-left);
-  padding-right: var(--safe-right);
-}
-
-.ios-safe-top {
-  padding-top: var(--safe-top);
-}
-
-.ios-safe-bottom {
-  padding-bottom: var(--safe-bottom);
-}
-
-/* =========================================
-   IOS NATIVE SCROLL
-========================================= */
+.pt-safe { padding-top: var(--safe-top); }
+.pb-safe { padding-bottom: var(--safe-bottom); }
+.ios-safe-top { padding-top: var(--safe-top); }
+.ios-safe-bottom { padding-bottom: var(--safe-bottom); }
 
 .ios-scroll {
-  min-height: 0;
-  min-width: 0;
   overflow-x: clip;
   overflow-y: auto;
-  overscroll-behavior-x: none;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  -ms-overflow-style: none;
-  overscroll-behavior-y: contain;
 }
+.ios-scroll::-webkit-scrollbar { display: none; }
 
-.ios-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-/* =========================================
-   VIEWPORT HELPERS
-========================================= */
-
-.ios-screen {
-  width: 100%;
-  min-height: var(--app-min-height);
-  min-width: 0;
-}
-
-.ios-screen-dynamic {
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-
-.ios-bottom-nav {
-  padding-bottom: calc(12px + var(--safe-bottom));
-}
-
-/* =========================================
-   PREVENT HORIZONTAL OVERFLOW
-========================================= */
-
-img,
-video,
-canvas,
-svg {
-  max-width: 100%;
-}
-
-pre,
-code {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-/* =========================================
-   REDUCED MOTION
-========================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+.orange-gradient {
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+  color: hsl(var(--primary-foreground));
 }
