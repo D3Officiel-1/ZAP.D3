@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useLayoutEffect, useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   History,
@@ -30,16 +30,19 @@ import {
 type FilterPeriod = 'all' | 'week' | 'month';
 
 export default function DashboardPage() {
-  const { totalSaved, transactions, currency, isLoaded, addGoal } = useSavingsGoals();
+  const { activeGoalsSaved, transactions, currency, isLoaded, addGoal } = useSavingsGoals();
   const [period, setPeriod] = useState<FilterPeriod>('month');
+  const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const router = useRouter();
 
-  // Effet d'immersion identique à la page Welcome
+  useEffect(() => {
+    setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
+  }, []);
+
   useLayoutEffect(() => {
     const originalBodyBg = document.body.style.backgroundColor;
     const originalHtmlBg = document.documentElement.style.backgroundColor;
     
-    // On force le bleu pour que la status bar et le notch soient immergés
     document.body.style.backgroundColor = '#168FFF';
     document.documentElement.style.backgroundColor = '#168FFF';
     
@@ -82,12 +85,12 @@ export default function DashboardPage() {
     <div className="relative min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-28 overflow-y-auto ios-scroll">
       
       {/* HEADER SECTION (BLUE) - IMMERSIF */}
-      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+4rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
+      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+5rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
         <div className="absolute top-[-20%] right-[-10%] w-[280px] h-[280px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col items-center text-center space-y-1">
           <h1 className="text-white text-4xl font-[1000] tracking-tighter tabular-nums">
-            {isLoaded ? Math.round(totalSaved).toLocaleString() : '---'}
+            {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'}
             <span className="text-xl ml-1 opacity-40">{currency}</span>
           </h1>
         </div>
@@ -147,7 +150,6 @@ export default function DashboardPage() {
 
           <div className="space-y-2.5">
             {!isLoaded ? (
-              // Skeleton simple pendant le chargement
               Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="bg-white p-3.5 rounded-[24px] border border-neutral-100 shadow-sm animate-pulse h-[68px]" />
               ))
@@ -185,7 +187,7 @@ export default function DashboardPage() {
                         "text-[15px] font-[1000] tabular-nums tracking-tighter leading-none",
                         t.amount > 0 ? "text-emerald-500" : "text-neutral-900"
                       )}>
-                        {t.amount > 0 ? '+' : ''}{Math.round(t.amount).toLocaleString()}
+                        {isPrivacyActive ? '••••' : (t.amount > 0 ? '+' : '') + Math.round(t.amount).toLocaleString()}
                       </p>
                       <p className="text-[7px] font-black text-neutral-200 uppercase tracking-[0.2em] mt-1">
                         {currency}
@@ -219,7 +221,6 @@ export default function DashboardPage() {
             <span className="text-[7px] font-black uppercase tracking-[0.2em]">Analyses</span>
           </button>
 
-          {/* FLOATING ACTION BUTTON */}
           <div className="-mt-12">
             <AddGoalDialog onAddGoal={addGoal} variant="minimal" />
           </div>
