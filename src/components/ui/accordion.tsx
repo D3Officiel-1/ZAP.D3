@@ -17,11 +17,11 @@ const AccordionItem = React.forwardRef<
     ref={ref}
     className={cn(
       "mb-4 overflow-hidden rounded-[24px]",
-      "bg-white/40 dark:bg-black/40 backdrop-blur-2xl",
-      "border border-white/20 dark:border-white/10",
-      "shadow-[0_8px_32px_rgba(0,0,0,0.06)]",
+      "bg-white",
+      "border border-neutral-100",
+      "shadow-sm",
       "transition-all duration-500 ease-in-out",
-      "data-[state=open]:shadow-[0_20px_50px_rgba(0,0,0,0.12)]",
+      "data-[state=open]:shadow-md",
       "data-[state=open]:border-primary/20",
       className
     )}
@@ -41,7 +41,7 @@ const AccordionTrigger = React.forwardRef<
         "flex flex-1 items-center justify-between px-6 py-5",
         "text-[17px] font-semibold tracking-[-0.02em] text-left",
         "transition-all duration-300 ease-out",
-        "hover:bg-white/20 dark:hover:bg-white/5",
+        "hover:bg-neutral-50",
         "active:scale-[0.98] outline-none",
         "group [&[data-state=open]>svg]:rotate-180",
         className
@@ -66,8 +66,8 @@ const AccordionContent = React.forwardRef<
   >
     <div className={cn("px-6 pb-6 pt-0 text-[15px] leading-relaxed text-muted-foreground/90", className)}>
       <motion.div
-        initial={{ opacity: 0, y: -10, filter: "blur(10px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ 
           duration: 0.5, 
           ease: [0.33, 1, 0.68, 1]

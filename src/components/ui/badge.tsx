@@ -14,7 +14,7 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive/10 text-destructive",
         outline: "text-foreground border-border",
-        glass: "bg-white/20 backdrop-blur-md border-white/30 text-white",
+        glass: "bg-white border border-neutral-200 text-neutral-900",
       },
     },
     defaultVariants: {

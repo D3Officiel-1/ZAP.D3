@@ -10,16 +10,13 @@ const Card = React.forwardRef<
     className={cn(
       "rounded-[32px] transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] relative",
       variant === 'default' && "bg-white border border-neutral-100 shadow-sm",
-      variant === 'glass' && "bg-white/40 backdrop-blur-[25px] border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.04)]",
+      variant === 'glass' && "bg-white border border-neutral-100 shadow-sm",
       variant === 'interactive' && "bg-white border border-neutral-100 shadow-sm hover:shadow-xl hover:-translate-y-1 active:scale-[0.98] cursor-pointer",
-      variant === 'premium' && "bg-white/70 backdrop-blur-[35px] border border-white/80 shadow-[0_25px_50px_rgba(0,0,0,0.06)]",
+      variant === 'premium' && "bg-white border border-neutral-200 shadow-[0_25px_50px_rgba(0,0,0,0.04)]",
       className
     )}
     {...props}
   >
-    {variant !== 'default' && (
-      <span className="absolute inset-x-0 top-0 h-[40%] bg-gradient-to-b from-white/20 to-transparent pointer-events-none rounded-t-[32px] z-20" />
-    )}
     <div className="relative z-10 h-full">{props.children}</div>
   </div>
 ))
