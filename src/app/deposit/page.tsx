@@ -3,22 +3,20 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  X, 
-  Target,
-  Check,
-  ChevronRight,
-  ArrowUpRight,
+  ChevronLeft,
+  Plus,
+  ArrowRight,
   Delete,
-  ArrowLeft
+  Wallet
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useSavingsGoals } from '@/lib/savings-store';
+import { Button } from '@/components/ui/button';
 
 export default function DepositPage() {
   const router = useRouter();
-  const [step, setStep] = useState<'select' | 'amount'>('select');
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
   const [displayValue, setDisplayValue] = useState('0');
   
@@ -26,11 +24,6 @@ export default function DepositPage() {
   const { toast } = useToast();
 
   if (!isLoaded) return null;
-
-  const handleSelectGoal = (id: string) => {
-    setSelectedGoalId(id);
-    setStep('amount');
-  };
 
   const handleKeyPress = (val: string) => {
     if (val === 'DEL') {
@@ -51,172 +44,136 @@ export default function DepositPage() {
 
   const handleConfirm = () => {
     if (!selectedGoalId || displayValue === '0' || isInvalid) return;
-
     updateAmount(selectedGoalId, currentVal);
     toast({ title: "Versement effectué ! 🚀" });
-    
-    setTimeout(() => {
-      router.push('/home');
-    }, 150);
+    setTimeout(() => router.push('/home'), 150);
   };
 
+  const quickAmounts = [50, 100, 250, 500];
+
   return (
-    <div className="h-dvh w-full bg-primary flex flex-col overflow-hidden relative font-sans">
-      {/* Background Decor */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div 
-          animate={{ scale: [1, 1.1, 1], x: [0, 30, 0], y: [0, 20, 0] }}
-          transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-          className="absolute -top-[10%] -right-[10%] w-[400px] h-[400px] bg-white/10 rounded-full blur-[80px]" 
-        />
-      </div>
+    <div className="min-h-svh w-full bg-white flex flex-col font-sans text-neutral-900 pb-safe pt-safe overflow-hidden">
+      {/* HEADER */}
+      <header className="px-6 py-4 flex items-center justify-between">
+        <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
+          <ChevronLeft size={20} className="text-neutral-400" />
+        </button>
+        <h1 className="text-lg font-bold tracking-tight">Verser</h1>
+        <div className="w-10" /> {/* Spacer */}
+      </header>
 
-      <div className="relative z-10 flex flex-1 flex-col h-full">
-        {/* HEADER AREA - 40% HEIGHT */}
-        <header className="h-[40%] shrink-0 flex flex-col items-center justify-center pt-[calc(env(safe-area-inset-top)+1rem)] px-6">
-          <button 
-            onClick={() => step === 'amount' ? setStep('select') : router.back()}
-            className="absolute left-6 top-[env(safe-area-inset-top)] mt-4 h-12 w-12 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-xl flex items-center justify-center text-white active:scale-90 transition-all"
-          >
-            <ArrowLeft size={24} />
-          </button>
+      <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
+        {/* RECIPIENT SECTION */}
+        <section className="space-y-4 pt-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[13px] font-bold text-neutral-400 uppercase tracking-wider">Vers quel coffre ?</h2>
+            <button className="text-[11px] font-bold text-primary">Voir tout</button>
+          </div>
+          
+          <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-1 px-1 hide-scrollbar">
+            <button className="flex flex-col items-center gap-2 shrink-0">
+              <div className="h-14 w-14 rounded-full border-2 border-dashed border-neutral-100 flex items-center justify-center text-primary active:scale-95 transition-all">
+                <Plus size={24} />
+              </div>
+              <span className="text-[10px] font-bold text-neutral-400 uppercase">Nouveau</span>
+            </button>
 
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <div className={cn("h-1 rounded-full transition-all duration-500", step === 'select' ? "w-8 bg-accent" : "w-2 bg-white/20")} />
-            <div className={cn("h-1 rounded-full transition-all duration-500", step === 'amount' ? "w-8 bg-accent" : "w-2 bg-white/20")} />
+            {goals.map((goal) => (
+              <button 
+                key={goal.id} 
+                onClick={() => setSelectedGoalId(goal.id)}
+                className="flex flex-col items-center gap-2 shrink-0 group"
+              >
+                <div className={cn(
+                  "h-14 w-14 rounded-full flex items-center justify-center text-xl font-black transition-all active:scale-95",
+                  selectedGoalId === goal.id ? "bg-accent text-neutral-900 ring-2 ring-accent ring-offset-2" : "bg-blue-50 text-primary"
+                )}>
+                  {goal.name.charAt(0)}
+                </div>
+                <span className={cn(
+                  "text-[10px] font-bold uppercase transition-colors",
+                  selectedGoalId === goal.id ? "text-primary" : "text-neutral-400"
+                )}>{goal.name.split(' ')[0]}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* SOURCE CARD (BLUE) */}
+        <section className="bg-primary rounded-[28px] p-5 flex items-center justify-between text-white shadow-xl shadow-primary/20 relative overflow-hidden">
+          <div className="absolute top-[-50%] right-[-10%] w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="flex items-center gap-4 z-10">
+            <div className="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center">
+              <Wallet size={20} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest">Depuis</p>
+              <p className="text-[15px] font-black tracking-tight">Compte Externe</p>
+            </div>
+          </div>
+          <div className="text-right z-10">
+            <p className="text-[15px] font-black tracking-tight">Dépôt Libre</p>
+          </div>
+        </section>
+
+        {/* AMOUNT SECTION */}
+        <section className="flex-1 flex flex-col items-center justify-center space-y-6">
+          <div className="text-center space-y-1">
+            <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-[0.2em]">Montant à verser</p>
+            <div className="flex items-baseline justify-center gap-2">
+              <span className={cn(
+                "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
+                isInvalid ? "text-rose-500" : "text-neutral-900"
+              )}>{displayValue}</span>
+              <span className="text-lg font-black text-neutral-200 uppercase tracking-widest">{currency}</span>
+            </div>
+            {selectedGoal && (
+              <p className="text-[10px] font-bold text-primary uppercase tracking-widest">
+                Cible: {Math.round(selectedGoal.targetAmount).toLocaleString()} {currency}
+              </p>
+            )}
           </div>
 
-          <AnimatePresence mode="wait">
-            {step === 'select' ? (
-              <motion.div 
-                key="h-sel" 
-                initial={{ opacity: 0, y: 10 }} 
-                animate={{ opacity: 1, y: 0 }} 
-                exit={{ opacity: 0, y: -10 }}
-                className="text-center space-y-2"
+          {/* QUICK CHIPS */}
+          <div className="flex gap-2.5">
+            {quickAmounts.map((amt) => (
+              <button 
+                key={amt}
+                onClick={() => setDisplayValue(amt.toString())}
+                className={cn(
+                  "px-6 py-2.5 rounded-full text-[12px] font-black transition-all active:scale-95 border",
+                  displayValue === amt.toString() ? "bg-accent border-accent text-neutral-900" : "bg-neutral-50 border-neutral-100 text-neutral-400"
+                )}
               >
-                <h2 className="text-4xl font-[1000] tracking-tighter text-white">Où verser ?</h2>
-              </motion.div>
-            ) : (
-              <motion.div 
-                key="h-amt" 
-                initial={{ opacity: 0, scale: 0.9 }} 
-                animate={{ opacity: 1, scale: 1 }} 
-                exit={{ opacity: 0, scale: 0.9 }}
-                className="flex flex-col items-center gap-4"
-              >
-                <div className="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white/10 border border-white/10 backdrop-blur-xl">
-                  <Target size={14} className="text-accent" />
-                  <span className="text-[11px] font-black text-white uppercase tracking-widest">{selectedGoal?.name}</span>
-                </div>
+                {amt}
+              </button>
+            ))}
+          </div>
+        </section>
 
-                <div className="flex flex-col items-center">
-                  <div className="flex items-baseline justify-center gap-2">
-                    <span className={cn("text-6xl font-[1000] tracking-tighter tabular-nums transition-colors", isInvalid ? "text-rose-400" : "text-white")}>
-                      {displayValue}
-                    </span>
-                    <span className="text-lg font-black text-accent uppercase tracking-widest">{currency}</span>
-                  </div>
-                  {isInvalid && (
-                    <p className="text-[10px] font-black text-rose-300 uppercase tracking-widest mt-2 animate-pulse">
-                      Limite: {Math.round(remainingLimit).toLocaleString()} {currency}
-                    </p>
-                  )}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </header>
+        {/* KEYPAD */}
+        <section className="grid grid-cols-3 gap-y-4 gap-x-12 items-center justify-items-center w-full max-w-xs mx-auto pb-10">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+            <button key={num} onClick={() => handleKeyPress(num.toString())} className="text-2xl font-bold p-4 active:scale-90 transition-transform">{num}</button>
+          ))}
+          <div className="w-12 h-12" /> {/* Empty */}
+          <button onClick={() => handleKeyPress('0')} className="text-2xl font-bold p-4 active:scale-90 transition-transform">0</button>
+          <button onClick={() => handleKeyPress('DEL')} className="p-4 active:scale-90 transition-transform text-neutral-300">
+            <Delete size={24} />
+          </button>
+        </section>
+      </main>
 
-        {/* BOTTOM LAYER - 60% HEIGHT */}
-        <div className="flex-1 flex flex-col min-h-0">
-          <AnimatePresence mode="wait">
-            {step === 'select' ? (
-              <motion.div 
-                key="layer-sel" 
-                initial={{ y: "100%" }} 
-                animate={{ y: 0 }} 
-                exit={{ y: "100%" }} 
-                transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="flex-1 w-full bg-white rounded-t-[48px] shadow-[0_-20px_50px_rgba(0,0,0,0.1)] p-6 pt-10 flex flex-col overflow-hidden"
-              >
-                <div className="flex-1 overflow-y-auto hide-scrollbar space-y-3 pb-8 px-1">
-                  {goals.map((goal) => {
-                    const progress = Math.min(100, (goal.currentAmount / goal.targetAmount) * 100);
-                    return (
-                      <button 
-                        key={goal.id} 
-                        onClick={() => handleSelectGoal(goal.id)} 
-                        className="w-full flex items-center justify-between p-5 rounded-[28px] bg-neutral-50/50 border border-neutral-100 active:scale-[0.98] transition-all relative overflow-hidden group"
-                      >
-                        <div className="flex items-center gap-4 z-10">
-                          <div className="h-12 w-12 rounded-2xl bg-white flex items-center justify-center text-primary shadow-sm border border-neutral-100 group-active:scale-90 transition-transform">
-                            <Target size={22} />
-                          </div>
-                          <div className="text-left">
-                            <p className="text-[15px] font-[1000] tracking-tight text-neutral-900">{goal.name}</p>
-                            <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">{Math.round(progress)}% atteint</p>
-                          </div>
-                        </div>
-                        <div className="h-8 w-8 rounded-full bg-white flex items-center justify-center text-neutral-200 border border-neutral-100 shadow-sm">
-                          <ChevronRight size={16} />
-                        </div>
-                        <div className="absolute bottom-0 left-0 h-[3px] bg-neutral-100 w-full">
-                          <motion.div 
-                            initial={{ width: 0 }}
-                            animate={{ width: `${progress}%` }}
-                            className="h-full bg-primary" 
-                          />
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div 
-                key="layer-amt" 
-                initial={{ y: "100%" }} 
-                animate={{ y: 0 }} 
-                exit={{ y: "100%" }} 
-                transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="flex-1 w-full bg-white rounded-t-[48px] shadow-[0_-20px_50px_rgba(0,0,0,0.1)] p-6 flex flex-col overflow-hidden"
-              >
-                <div className="flex-1 grid grid-cols-3 gap-2 items-center justify-items-center w-full max-w-sm mx-auto">
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-                    <button 
-                      key={num} 
-                      onClick={() => handleKeyPress(num.toString())} 
-                      className="h-full w-full rounded-3xl flex items-center justify-center text-3xl font-bold text-neutral-900 active:bg-neutral-100 transition-colors"
-                    >
-                      {num}
-                    </button>
-                  ))}
-                  <button 
-                    onClick={handleConfirm} 
-                    disabled={displayValue === '0' || isInvalid} 
-                    className="h-full w-full rounded-3xl flex items-center justify-center bg-accent text-neutral-900 disabled:opacity-30 disabled:grayscale transition-all active:scale-90"
-                  >
-                    <Check size={36} strokeWidth={3} />
-                  </button>
-                  <button 
-                    onClick={() => handleKeyPress('0')} 
-                    className="h-full w-full rounded-3xl flex items-center justify-center text-3xl font-bold text-neutral-900 active:bg-neutral-100 transition-colors"
-                  >
-                    0
-                  </button>
-                  <button 
-                    onClick={() => handleKeyPress('DEL')} 
-                    className="h-full w-full rounded-3xl flex items-center justify-center text-neutral-400 active:bg-rose-50 active:text-rose-500 transition-colors"
-                  >
-                    <Delete size={28} />
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
+      {/* FOOTER BUTTON */}
+      <footer className="px-6 pb-6 pt-2">
+        <Button 
+          onClick={handleConfirm}
+          disabled={!selectedGoalId || displayValue === '0' || isInvalid}
+          className="w-full h-16 rounded-[22px] bg-primary text-white text-[14px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 flex items-center justify-center gap-2 group"
+        >
+          Continuer <ArrowRight size={18} className="group-active:translate-x-1 transition-transform" />
+        </Button>
+      </footer>
     </div>
   );
 }
