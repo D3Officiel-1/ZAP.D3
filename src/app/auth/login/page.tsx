@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Mail, 
@@ -18,9 +18,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { SuccessCelebration } from '@/components/SuccessCelebration';
+import { useUser } from '@/firebase/auth/use-user';
 import { cn } from '@/lib/utils';
 
 export default function LoginPage() {
+  const { user, loading: authLoading } = useUser();
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,6 +31,13 @@ export default function LoginPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+
+  useEffect(() => {
+    // Redirection automatique si déjà connecté et qu'on ne vient pas de réussir une connexion
+    if (!authLoading && user && !isSuccess) {
+      router.replace('/home');
+    }
+  }, [user, authLoading, isSuccess, router]);
 
   const handleNext = () => {
     if (step === 1 && !email.trim()) return;
@@ -53,7 +62,6 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       setIsSuccess(true);
       
-      // Utilisation de replace pour empêcher le retour en arrière
       setTimeout(() => {
         router.replace('/home');
       }, 2200);
@@ -84,6 +92,8 @@ export default function LoginPage() {
       filter: 'blur(10px)'
     })
   };
+
+  if (authLoading || (user && !isSuccess)) return null;
 
   return (
     <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
@@ -212,7 +222,6 @@ export default function LoginPage() {
             </button>
           </p>
 
-          {/* Indicateur de progression (Dots) */}
           <div className="flex items-center gap-2">
             <div className={cn(
               "h-1.5 rounded-full transition-all duration-300",

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Mail, 
@@ -21,8 +21,10 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { SuccessCelebration } from '@/components/SuccessCelebration';
+import { useUser } from '@/firebase/auth/use-user';
 
 export default function RegisterPage() {
+  const { user, loading: authLoading } = useUser();
   const [step, setStep] = useState(1);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -32,6 +34,13 @@ export default function RegisterPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+
+  useEffect(() => {
+    // Redirection automatique si déjà connecté et qu'on ne vient pas de réussir une inscription
+    if (!authLoading && user && !isSuccess) {
+      router.replace('/home');
+    }
+  }, [user, authLoading, isSuccess, router]);
 
   const handleNext = () => {
     if (step === 1 && !name.trim()) return;
@@ -55,11 +64,11 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
+      const newUser = userCredential.user;
 
-      await updateProfile(user, { displayName: name });
+      await updateProfile(newUser, { displayName: name });
 
-      await setDoc(doc(firestore, 'users', user.uid), {
+      await setDoc(doc(firestore, 'users', newUser.uid), {
         name,
         email,
         setupComplete: true,
@@ -68,7 +77,6 @@ export default function RegisterPage() {
 
       setIsSuccess(true);
 
-      // Utilisation de replace pour empêcher le retour en arrière
       setTimeout(() => {
         router.replace('/home');
       }, 2200);
@@ -104,13 +112,11 @@ export default function RegisterPage() {
     })
   };
 
+  if (authLoading || (user && !isSuccess)) return null;
+
   return (
     <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
-      <SuccessCelebration 
-        show={isSuccess} 
-        title="Compte Créé" 
-        subtitle="Déploiement de votre interface Elite..." 
-      />
+      <SuccessCelebration show={isSuccess} />
 
       <header className="pt-10 pb-12 flex flex-col items-center text-center relative">
         <AnimatePresence mode="wait">
@@ -255,14 +261,13 @@ export default function RegisterPage() {
             Déjà un compte ?{' '}
             <button 
               type="button"
-              onClick={() => router.push('/auth/login')}
+              onClick={() => router.replace('/auth/login')}
               className="text-primary font-bold active:opacity-60 transition-opacity"
             >
               Se connecter
             </button>
           </p>
 
-          {/* Indicateur de progression (Dots) */}
           <div className="flex items-center gap-2">
             <div className={cn(
               "h-1.5 rounded-full transition-all duration-300",

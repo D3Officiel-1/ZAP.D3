@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ChevronRight, ShieldCheck, Zap, Brain } from 'lucide-react';
+import { useUser } from '@/firebase/auth/use-user';
 
 const FEATURES = [
   { label: 'Sécurisé', icon: ShieldCheck },
@@ -15,12 +16,19 @@ const FEATURES = [
 
 export default function WelcomePage() {
   const router = useRouter();
+  const { user, loading } = useUser();
   const shouldReduceMotion = useReducedMotion();
 
   const reduced = Boolean(shouldReduceMotion);
 
   useEffect(() => {
-    // Set document background color to blue only for this page
+    // Redirection automatique si déjà connecté (système identique à la page /)
+    if (!loading && user) {
+      router.replace('/home');
+    }
+  }, [user, loading, router]);
+
+  useEffect(() => {
     const originalBodyBg = document.body.style.backgroundColor;
     const originalHtmlBg = document.documentElement.style.backgroundColor;
     
@@ -34,12 +42,10 @@ export default function WelcomePage() {
   }, []);
 
   const handleStart = useCallback(() => {
-    // Utilisation de replace pour empêcher le retour à welcome
     router.replace('/auth/register');
   }, [router]);
 
   const handleLogin = useCallback(() => {
-    // Utilisation de replace pour empêcher le retour à welcome
     router.replace('/auth/login');
   }, [router]);
 
@@ -74,6 +80,8 @@ export default function WelcomePage() {
     repeatType: 'mirror' as const,
     ease: 'easeInOut' as const,
   };
+
+  if (loading || user) return null;
 
   return (
     <div 
