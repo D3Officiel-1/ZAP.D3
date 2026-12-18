@@ -87,8 +87,8 @@ export default function WelcomePage() {
     <div 
       className="relative isolate flex h-svh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black pt-safe pb-safe"
     >
-      {/* HERO / 3D CARDS */}
-      <section className="relative flex min-h-[300px] flex-1 flex-col items-center justify-center px-6 py-4">
+      {/* HERO / 3D CARDS - Added pt-12 to push elements down */}
+      <section className="relative flex min-h-[320px] flex-1 flex-col items-center justify-center px-6 py-4 pt-12">
         <motion.div
           initial={reduced ? false : { opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -238,8 +238,8 @@ export default function WelcomePage() {
         </motion.div>
       </section>
 
-      {/* MAIN CONTENT */}
-      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-5 px-7 pb-8 sm:px-10">
+      {/* MAIN CONTENT - Added more pb-12 for better balance */}
+      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-6 px-7 pb-12 sm:px-10">
         {/* FEATURES BADGES */}
         <motion.div
           variants={entrance}
@@ -265,11 +265,11 @@ export default function WelcomePage() {
           variants={entrance}
           initial="hidden"
           animate="visible"
-          className="space-y-2"
+          className="space-y-3"
         >
           <motion.h1
             variants={itemEntrance}
-            className="text-[32px] font-black leading-[1.1] tracking-[-0.055em] text-white sm:text-[42px]"
+            className="text-[34px] font-black leading-[1.05] tracking-[-0.055em] text-white sm:text-[44px]"
           >
             Épargnez mieux,
             <br />
@@ -279,9 +279,9 @@ export default function WelcomePage() {
           </motion.h1>
           <motion.p
             variants={itemEntrance}
-            className="max-w-[300px] text-[13px] font-medium leading-[1.6] text-white/75 sm:text-[14px]"
+            className="max-w-[310px] text-[14px] font-medium leading-[1.6] text-white/75 sm:text-[15px]"
           >
-            Gérez vos projets, vos versements et votre épargne au même endroit.
+            Gérez vos projets, vos versements et votre épargne au même endroit avec Elite Financial.
           </motion.p>
         </motion.div>
 
@@ -294,11 +294,11 @@ export default function WelcomePage() {
             delay: reduced ? 0 : 0.45,
             ease: 'easeOut',
           }}
-          className="flex flex-col gap-2.5"
+          className="flex flex-col gap-3"
         >
           <Button
             onClick={handleStart}
-            className="group relative h-[58px] w-full overflow-hidden rounded-[20px] border-0 bg-[#FFEE00] text-[12px] font-black uppercase tracking-[0.16em] text-[#07152D] shadow-lg transition-all duration-300 hover:bg-[#FFF36A] active:scale-[0.98]"
+            className="group relative h-[60px] w-full overflow-hidden rounded-[22px] border-0 bg-[#FFEE00] text-[13px] font-black uppercase tracking-[0.16em] text-[#07152D] shadow-lg transition-all duration-300 hover:bg-[#FFF36A] active:scale-[0.98]"
           >
             <span className="flex items-center justify-center gap-3">
               Commencer
@@ -312,7 +312,7 @@ export default function WelcomePage() {
           <Button
             variant="ghost"
             onClick={handleLogin}
-            className="h-[52px] w-full rounded-[18px] border border-white/10 bg-white/[0.06] text-[11px] font-bold uppercase tracking-[0.13em] text-white transition-all duration-300 active:scale-[0.98]"
+            className="h-[54px] w-full rounded-[20px] border border-white/10 bg-white/[0.06] text-[12px] font-bold uppercase tracking-[0.13em] text-white transition-all duration-300 active:scale-[0.98]"
           >
             J'ai déjà un compte
           </Button>
