@@ -62,7 +62,7 @@ export default function WelcomePage() {
   return (
     <div className="relative isolate flex h-dvh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black pt-safe pb-safe">
 
-      {/* BACKGROUND - Contenu dans le cadre de sécurité */}
+      {/* BACKGROUND DECORATIONS */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -74,7 +74,7 @@ export default function WelcomePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-white/[0.04] via-transparent to-[#0055B8]/20" />
       </div>
 
-      {/* HERO / CARTES - Ajusté pour s'intégrer sans déborder */}
+      {/* HERO / 3D CARDS */}
       <section className="relative flex flex-1 flex-col items-center justify-center px-6">
         <motion.div
           initial={reduced ? false : { opacity: 0, scale: 0.92 }}
@@ -86,14 +86,14 @@ export default function WelcomePage() {
           className="relative w-full max-w-[280px] sm:max-w-[310px]"
           style={{ perspective: 1200 }}
         >
-          {/* LUMIÈRE SOUS LES CARTES */}
+          {/* UNDER-CARD GLOW */}
           <div
             aria-hidden="true"
             className="absolute left-[15%] top-[25%] h-[180px] w-[200px] rounded-full bg-[#FFEE00]/20 blur-[60px]"
           />
 
           <div className="relative aspect-[4/5] w-full">
-            {/* CARTE JAUNE */}
+            {/* YELLOW CARD */}
             <motion.div
               initial={
                 reduced
@@ -141,7 +141,7 @@ export default function WelcomePage() {
               </div>
             </motion.div>
 
-            {/* CARTE D3 ÉPARGNE */}
+            {/* NAVY CARD */}
             <motion.div
               initial={
                 reduced
@@ -217,9 +217,9 @@ export default function WelcomePage() {
         </motion.div>
       </section>
 
-      {/* CONTENU PRINCIPAL - Fixé en bas avec marge de sécurité */}
+      {/* MAIN CONTENT */}
       <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-6 px-7 pb-8 pt-4">
-        {/* BADGES */}
+        {/* FEATURES BADGES */}
         <motion.div
           variants={entrance}
           initial="hidden"
@@ -239,7 +239,7 @@ export default function WelcomePage() {
           ))}
         </motion.div>
 
-        {/* TITRE */}
+        {/* HEADLINE */}
         <motion.div
           variants={entrance}
           initial="hidden"
@@ -297,7 +297,7 @@ export default function WelcomePage() {
           </Button>
         </motion.div>
 
-        {/* SIGNATURE */}
+        {/* BRAND SIGNATURE */}
         <motion.div
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
