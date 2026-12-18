@@ -24,14 +24,37 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 209 100% 54%;
     --radius: 1.5rem;
+    
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 
+html {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
 body {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  overflow-y: auto;
   background-color: #F7FCFF;
   color: hsl(var(--foreground));
   -webkit-font-smoothing: antialiased;
-  overscroll-behavior-y: none;
+  overscroll-behavior-x: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Hide scrollbar globally */
@@ -57,14 +80,23 @@ html, body, * {
 
 input, textarea {
   user-select: text;
+  font-size: 16px; /* Evite zoom automatique iOS */
+}
+
+/* Scroll natif iOS */
+.ios-scroll {
+  overflow-x: clip;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
 /* Safe Area Utility */
 .pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-bottom);
 }
 .pt-safe {
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--safe-top);
 }
 
 @media (prefers-reduced-motion: reduce) {

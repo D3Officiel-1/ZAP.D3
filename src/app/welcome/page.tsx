@@ -60,7 +60,12 @@ export default function WelcomePage() {
   };
 
   return (
-    <div className="relative isolate flex h-dvh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black pt-safe pb-safe">
+    <div 
+      className="relative isolate flex min-h-[100svh] w-full flex-col overflow-x-clip overflow-y-visible bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black"
+      style={{
+        paddingTop: 'env(safe-area-inset-top, 0px)',
+      }}
+    >
 
       {/* BACKGROUND DECORATIONS */}
       <div
@@ -75,7 +80,7 @@ export default function WelcomePage() {
       </div>
 
       {/* HERO / 3D CARDS */}
-      <section className="relative flex flex-1 flex-col items-center justify-center px-6">
+      <section className="relative flex min-h-[340px] flex-1 flex-col items-center justify-center px-6 py-8 sm:min-h-[400px]">
         <motion.div
           initial={reduced ? false : { opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -218,7 +223,12 @@ export default function WelcomePage() {
       </section>
 
       {/* MAIN CONTENT */}
-      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-6 px-7 pb-8 pt-4">
+      <main 
+        className="relative z-20 mx-auto w-full max-w-[520px] space-y-6 px-7 pt-4 sm:px-10"
+        style={{
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',
+        }}
+      >
         {/* FEATURES BADGES */}
         <motion.div
           variants={entrance}
