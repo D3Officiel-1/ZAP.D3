@@ -65,11 +65,6 @@ export default function DepositPage() {
       <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
         {/* RECIPIENT SECTION */}
         <section className="space-y-4 pt-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[13px] font-bold text-neutral-400 uppercase tracking-wider">Vers quel coffre ?</h2>
-            <button className="text-[11px] font-bold text-primary">Voir tout</button>
-          </div>
-          
           <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-1 px-1 hide-scrollbar">
             <button className="flex flex-col items-center gap-2 shrink-0">
               <div className="h-14 w-14 rounded-full border-2 border-dashed border-neutral-100 flex items-center justify-center text-primary active:scale-95 transition-all">

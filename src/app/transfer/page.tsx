@@ -71,11 +71,6 @@ export default function TransferPage() {
       <main className="flex-1 flex flex-col px-6 space-y-7 overflow-y-auto hide-scrollbar">
         {/* RECIPIENT SECTION */}
         <section className="space-y-4 pt-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[13px] font-bold text-neutral-400 uppercase tracking-wider">Vers quel coffre ?</h2>
-            <button className="text-[11px] font-bold text-primary">Voir tout</button>
-          </div>
-          
           <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-1 px-1 hide-scrollbar">
             {goals.map((goal) => (
               <button 

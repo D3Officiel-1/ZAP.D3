@@ -64,11 +64,6 @@ export default function WithdrawPage() {
       <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
         {/* SOURCE SECTION */}
         <section className="space-y-4 pt-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[13px] font-bold text-neutral-400 uppercase tracking-wider">Depuis quel coffre ?</h2>
-            <button className="text-[11px] font-bold text-primary">Voir tout</button>
-          </div>
-          
           <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-1 px-1 hide-scrollbar">
             {goals.filter(g => g.currentAmount > 0).map((goal) => (
               <button 
@@ -155,6 +150,7 @@ export default function WithdrawPage() {
         </section>
       </main>
 
+      {/* FOOTER BUTTON */}
       <footer className="px-6 pb-6 pt-2">
         <Button 
           onClick={handleConfirm}
