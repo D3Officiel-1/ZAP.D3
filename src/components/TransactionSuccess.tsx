@@ -30,7 +30,11 @@ export function TransactionSuccess({
 
   useEffect(() => {
     if (show) {
-      setRefId('D3-' + Math.random().toString(36).toUpperCase().substring(2, 10));
+      // Génération d'un ID de référence réaliste (Format: D3-TXN-YYYYMMDD-XXXX)
+      const now = new Date();
+      const datePart = format(now, 'yyyyMMdd');
+      const randomPart = Math.random().toString(36).toUpperCase().substring(2, 6);
+      setRefId(`D3-TXN-${datePart}-${randomPart}`);
     }
   }, [show]);
 
