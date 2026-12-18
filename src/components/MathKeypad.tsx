@@ -43,9 +43,9 @@ const buttonBase =
 
 const buttonStyles: Record<ButtonType, string> = {
   number: 'bg-neutral-800 text-white border-none',
-  operator: 'bg-[#FF9500] text-white',
+  operator: 'bg-primary text-white',
   special: 'bg-neutral-300 text-neutral-900 border-none',
-  equal: 'bg-[#FF9500] text-white',
+  equal: 'bg-accent text-accent-foreground',
 };
 
 export const MathKeypad = memo(function MathKeypad({

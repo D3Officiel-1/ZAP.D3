@@ -109,7 +109,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     }
 
     if (user && !isPublicPage) {
-      // Check Firestore profile status if needed
       const userRef = doc(firestore, 'users', user.uid);
       const unsub = onSnapshot(userRef, (snap) => {
         setProfileLoading(false);
@@ -193,7 +192,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
                     </motion.div>
                   ) : (
                     <motion.div key="lock" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-                      <LockKeyhole className="h-12 w-12 text-orange-500" strokeWidth={1.35} />
+                      <LockKeyhole className="h-12 w-12 text-primary" strokeWidth={1.35} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -207,7 +206,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
               className="mb-12"
             >
               <h1 className="text-[36px] font-bold leading-[1.08] tracking-[-0.055em]">
-                Coffre scellé<span className="text-orange-500">.</span>
+                Coffre scellé<span className="text-primary">.</span>
               </h1>
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400 mt-4">
                 {user?.displayName || 'Utilisateur Elite'}
@@ -226,11 +225,11 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
                     <div className="flex min-h-[126px] flex-col items-center justify-center gap-4">
                       <div className="relative flex h-12 w-12 items-center justify-center">
                         <motion.div
-                          className="absolute inset-0 rounded-full border-2 border-orange-500/15 border-t-orange-500"
+                          className="absolute inset-0 rounded-full border-2 border-primary/15 border-t-primary"
                           animate={{ rotate: 360 }}
                           transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
                         />
-                        <ScanFace className="h-6 w-6 text-orange-500" />
+                        <ScanFace className="h-6 w-6 text-primary" />
                       </div>
                       <p className="text-[13px] font-semibold">Vérification...</p>
                     </div>
@@ -245,7 +244,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
                       <Button
                         type="button"
                         onClick={handleAuthenticate}
-                        className="group relative h-[58px] w-full overflow-hidden rounded-[20px] bg-orange-500 text-[14px] font-semibold text-white"
+                        className="group relative h-[58px] w-full overflow-hidden rounded-[20px] bg-primary text-[14px] font-semibold text-white active:scale-[0.98]"
                       >
                         <span className="relative flex items-center justify-center gap-3">
                           <Fingerprint className="h-5 w-5" strokeWidth={1.8} />

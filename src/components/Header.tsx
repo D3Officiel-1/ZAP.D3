@@ -61,7 +61,7 @@ export function Header() {
               className={cn(
                 'h-10 w-10 rounded-2xl border border-border/50',
                 'bg-background/60 text-muted-foreground',
-                'transition-colors hover:bg-orange-500/10 hover:text-orange-500',
+                'transition-colors hover:bg-primary/10 hover:text-primary',
                 'active:scale-95',
               )}
             >
@@ -81,7 +81,7 @@ export function Header() {
               <SheetHeader className="mb-6 text-left">
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-500">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <Calculator className="h-5 w-5" aria-hidden="true" />
                     </div>
 
@@ -173,7 +173,7 @@ export function Header() {
                       className={cn(
                         'group space-y-2 rounded-2xl border border-border/60',
                         'bg-card/80 p-4 transition-colors',
-                        'hover:border-orange-500/30',
+                        'hover:border-primary/30',
                       )}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -192,7 +192,7 @@ export function Header() {
                         </span>
                       </div>
 
-                      <p className="break-all text-xl font-bold tracking-tight text-orange-500 tabular-nums">
+                      <p className="break-all text-xl font-bold tracking-tight text-primary tabular-nums">
                         <span className="mr-1 text-muted-foreground">=</span>
                         {item.result}
                       </p>
@@ -230,7 +230,7 @@ export function Header() {
         )}
         aria-label={`Heure actuelle : ${currentTime}`}
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-orange-500" aria-hidden="true" />
+        <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
         <time className="text-xs font-semibold tabular-nums tracking-tight text-foreground">
           {currentTime}
         </time>

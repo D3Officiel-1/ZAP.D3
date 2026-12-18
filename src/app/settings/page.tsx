@@ -18,9 +18,6 @@ import {
   Upload,
   Wallet,
   Scan,
-  CheckCircle2,
-  AlertCircle,
-  Palette,
   ShieldCheck,
   RefreshCcw,
   ChevronRight,
@@ -50,22 +47,11 @@ import {
   registerBiometrics, 
   hasRegisteredBiometrics 
 } from '@/lib/webauthn';
-import { getThemeColors, saveThemeColors, applyTheme, defaultColors } from '@/lib/theme';
 import { useRouter } from 'next/navigation';
-
-type SettingItemProps = {
-  icon: any;
-  label: string;
-  description?: string;
-  right?: ReactNode;
-  onClick?: () => void;
-  disabled?: boolean;
-};
 
 const STORAGE_KEYS = {
   goals: 'savings-goals-local',
   history: 'savings-history-local',
-  theme: 'app-theme-colors',
   currency: 'app-currency',
   biometrics: 'app-biometrics',
   autoLock: 'app-autolock',
@@ -73,14 +59,6 @@ const STORAGE_KEYS = {
   advancedStats: 'app-advanced-stats',
   balanceHidden: 'app-balance-hidden',
 } as const;
-
-const THEME_ACCENTS = [
-  { name: 'Orange', color: '#FF9500' },
-  { name: 'Bleu', color: '#007AFF' },
-  { name: 'Vert', color: '#34C759' },
-  { name: 'Indigo', color: '#5856D6' },
-  { name: 'Rose', color: '#FF2D55' },
-];
 
 function readBoolean(key: string, fallback: boolean): boolean {
   try {
@@ -115,9 +93,7 @@ export default function SettingsPage() {
   const [biometrics, setBiometrics] = useState(false);
   const [autoLock, setAutoLock] = useState(true);
   const [advancedStats, setAdvancedStats] = useState(true);
-  const [isImporting, setIsImporting] = useState(false);
   
-  const [themeColor, setThemeColor] = useState(defaultColors.primary);
   const [isSettingUpBio, setIsSettingUpBio] = useState(false);
   const [setupStep, setSetupStep] = useState<'intro' | 'scanning' | 'success' | 'error'>('intro');
 
@@ -126,10 +102,6 @@ export default function SettingsPage() {
     setBiometrics(readBoolean(STORAGE_KEYS.biometrics, false) && hasRegisteredBiometrics());
     setAutoLock(readBoolean(STORAGE_KEYS.autoLock, true));
     setAdvancedStats(readBoolean(STORAGE_KEYS.advancedStats, true));
-    
-    const colors = getThemeColors();
-    setThemeColor(colors.primary);
-    
     setHydrated(true);
   }, []);
 
@@ -137,14 +109,6 @@ export default function SettingsPage() {
     update(value);
     writeValue(key, String(value));
   }, []);
-
-  const handleThemeChange = (color: string) => {
-    setThemeColor(color);
-    const newTheme = { primary: color, background: '#FFFFFF' };
-    saveThemeColors(newTheme);
-    applyTheme(newTheme);
-    toast({ title: "Thème mis à jour" });
-  };
 
   const handleToggleBio = async (enabled: boolean) => {
     if (enabled) {
@@ -208,7 +172,6 @@ export default function SettingsPage() {
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     if (!file) return;
-    setIsImporting(true);
     try {
       const text = await file.text();
       const backup = JSON.parse(text);
@@ -220,8 +183,6 @@ export default function SettingsPage() {
       setTimeout(() => window.location.reload(), 1000);
     } catch (error) {
       toast({ variant: 'destructive', title: 'Fichier invalide' });
-    } finally {
-      setIsImporting(false);
     }
   };
 
@@ -231,7 +192,7 @@ export default function SettingsPage() {
     <motion.main
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mx-auto w-full max-w-2xl space-y-8 pb-32 pt-6 px-4"
+      className="mx-auto w-full max-w-2xl space-y-8 pb-32 pt-6 px-4 ios-scroll h-full"
     >
       <header className="flex items-center gap-4 px-2">
         <button onClick={() => router.push('/home')} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-neutral-50 active:scale-90 transition-all">
@@ -245,7 +206,6 @@ export default function SettingsPage() {
 
       <input ref={fileInputRef} type="file" onChange={handleFileChange} accept=".json" className="sr-only" />
 
-      {/* Bio Dialog - Cleaner */}
       <Dialog open={isSettingUpBio} onOpenChange={setIsSettingUpBio}>
         <DialogContent className="rounded-[32px] p-8 max-w-[90vw] border-none bg-white flex flex-col items-center text-center [&>button]:hidden">
           <AnimatePresence mode="wait">
@@ -276,29 +236,10 @@ export default function SettingsPage() {
       </Dialog>
 
       <div className="space-y-6">
-        <SettingsSection title="Visuel">
-          <SettingsItem 
-            icon={Palette} 
-            label="Accent" 
-            right={
-              <div className="flex gap-1.5 p-1 bg-neutral-50 rounded-xl">
-                {THEME_ACCENTS.map((acc) => (
-                  <button
-                    key={acc.color}
-                    onClick={() => handleThemeChange(acc.color)}
-                    className={cn(
-                      "h-5 w-5 rounded-full border-2 transition-all",
-                      themeColor === acc.color ? "border-neutral-900 scale-110 shadow-sm" : "border-transparent"
-                    )}
-                    style={{ backgroundColor: acc.color }}
-                  />
-                ))}
-              </div>
-            }
-          />
+        <SettingsSection title="Confidentialité">
           <SettingsItem 
             icon={EyeOff} 
-            label="Confidentialité" 
+            label="Mode Discret" 
             description="Masquer les montants"
             right={<Switch checked={privacyMode} onCheckedChange={(val) => savePreference(STORAGE_KEYS.privacyMode, val, setPrivacyMode)} />}
           />
@@ -391,7 +332,7 @@ function SettingsSection({ title, children }: { title: string; children: ReactNo
   );
 }
 
-function SettingsItem({ icon: Icon, label, description, right, onClick, disabled = false }: SettingItemProps) {
+function SettingsItem({ icon: Icon, label, description, right, onClick, disabled = false }: { icon: any; label: string; description?: string; right?: ReactNode; onClick?: () => void; disabled?: boolean }) {
   const content = (
     <>
       <div className="flex items-center gap-4 min-w-0">

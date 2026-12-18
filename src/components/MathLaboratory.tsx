@@ -24,9 +24,6 @@ interface AnalysisResult {
 
 const TEST_POINTS = [-2, -1, 0, 1, 2] as const;
 
-/**
- * Normalise une expression mathématique pour corriger les syntaxes ambiguës.
- */
 function normalizeMathSyntax(expr: string): string {
   let result = expr.replace(/--(\d+(\.\d+)?|x)/g, '-(-$1)');
   let openCount = 0;
@@ -107,7 +104,7 @@ export function MathLaboratory() {
   return (
     <div className="space-y-6 max-w-xl mx-auto">
       <header className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500 text-white">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white">
           <Variable className="h-5 w-5" />
         </div>
         <div>
@@ -122,14 +119,14 @@ export function MathLaboratory() {
           <Input 
             value={analysisFunc}
             onChange={e => setAnalysisFunc(e.target.value)}
-            className="h-14 bg-white text-xl font-bold tracking-tight rounded-2xl border border-neutral-200 focus-visible:ring-2 focus-visible:ring-orange-500"
+            className="h-14 bg-white text-xl font-bold tracking-tight rounded-2xl border border-neutral-200 focus-visible:ring-2 focus-visible:ring-primary"
             placeholder="x^2 + 2*x + 1"
           />
         </div>
         <Button 
           onClick={analyze} 
           disabled={isAnalyzing}
-          className="w-full h-14 rounded-2xl bg-orange-500 text-white font-bold text-lg hover:bg-orange-600 shadow-lg shadow-orange-500/20"
+          className="w-full h-14 rounded-2xl bg-primary text-white font-bold text-lg hover:bg-primary/90 shadow-lg shadow-primary/20"
         >
           <Sparkles className="mr-2 h-4 w-4" /> {isAnalyzing ? 'Analyse...' : 'Analyser'}
         </Button>
@@ -145,11 +142,11 @@ export function MathLaboratory() {
           >
             <div className="bg-neutral-50 rounded-[2rem] p-6 space-y-3 border border-neutral-100">
               <div className="flex items-center gap-3">
-                <Tangent className="h-5 w-5 text-orange-500" />
+                <Tangent className="h-5 w-5 text-primary" />
                 <h3 className="text-sm font-black uppercase text-neutral-900">Dérivée f'(x)</h3>
               </div>
               <div className="p-4 bg-white rounded-2xl border border-neutral-200 overflow-x-auto">
-                <code className="text-xl font-bold text-orange-500 whitespace-nowrap">
+                <code className="text-xl font-bold text-primary whitespace-nowrap">
                   {analysisResult.derivative}
                 </code>
               </div>

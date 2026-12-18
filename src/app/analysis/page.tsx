@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -51,9 +50,9 @@ export default function AnalysisPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8 pt-4 pb-32 px-4">
+    <div className="mx-auto max-w-2xl space-y-8 pt-4 pb-32 px-4 ios-scroll h-full">
       <header className="flex flex-col space-y-1">
-        <h1 className="text-3xl font-[1000] tracking-tighter text-neutral-900">Labo de Fonctions<span className="text-orange-500">.</span></h1>
+        <h1 className="text-3xl font-[1000] tracking-tighter text-neutral-900">Labo de Fonctions<span className="text-primary">.</span></h1>
         <p className="text-sm font-medium text-neutral-400 uppercase tracking-widest">Analyse symbolique f(x)</p>
       </header>
 
@@ -61,7 +60,7 @@ export default function AnalysisPage() {
         <div className="space-y-3">
           <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 ml-1">Expression f(x)</label>
           <div className="relative">
-            <Variable className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-orange-500" />
+            <Variable className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
             <Input 
               value={func}
               onChange={e => setFunc(e.target.value)}
@@ -71,7 +70,7 @@ export default function AnalysisPage() {
           </div>
         </div>
 
-        <Button onClick={analyze} className="w-full h-14 rounded-2xl orange-gradient text-sm font-black uppercase tracking-widest shadow-xl">
+        <Button onClick={analyze} className="w-full h-14 rounded-2xl bg-primary text-white text-sm font-black uppercase tracking-widest shadow-xl active:scale-[0.98]">
           <Sparkles className="mr-2 h-4 w-4" /> Analyser la fonction
         </Button>
       </section>
@@ -85,7 +84,7 @@ export default function AnalysisPage() {
           >
             <div className="bg-white rounded-[32px] border border-neutral-100 p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
+                <div className="h-10 w-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
                   <Tangent className="h-5 w-5" />
                 </div>
                 <div>
@@ -94,7 +93,7 @@ export default function AnalysisPage() {
                 </div>
               </div>
               <div className="p-4 bg-neutral-50 rounded-2xl">
-                <code className="text-xl font-[1000] tracking-tighter text-orange-600">{result.derivative}</code>
+                <code className="text-xl font-[1000] tracking-tighter text-primary">{result.derivative}</code>
               </div>
             </div>
 
@@ -124,9 +123,9 @@ export default function AnalysisPage() {
               </div>
             </div>
 
-            <div className="p-4 bg-blue-50/50 rounded-2xl border border-blue-100 flex items-start gap-3">
-              <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
-              <p className="text-[10px] font-medium text-blue-600 leading-relaxed uppercase tracking-wider">
+            <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10 flex items-start gap-3">
+              <Info className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+              <p className="text-[10px] font-medium text-primary leading-relaxed uppercase tracking-wider">
                 Utilisez ^ pour les puissances, * pour les multiplications (ex: 2*x) et sqrt() pour les racines carrées.
               </p>
             </div>

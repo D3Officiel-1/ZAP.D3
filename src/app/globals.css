@@ -8,22 +8,29 @@
 
 @layer base {
   :root {
-    --background: 210 100% 98%;
+    /* BLEU D3 (#168FFF) */
+    --background: 0 0% 100%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 209 100% 54%;
+    
+    --primary: 209 100% 54%; /* #168FFF */
     --primary-foreground: 210 40% 98%;
+    
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11.2%;
+    
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 199 100% 70%;
+    
+    --accent: 56 100% 50%; /* #FFEE00 (Jaune) */
     --accent-foreground: 222 47% 11.2%;
+    
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
+    
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 209 100% 54%;
@@ -32,8 +39,6 @@
     /* iOS SAFE AREAS */
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
-    --safe-left: env(safe-area-inset-left, 0px);
-    --safe-right: env(safe-area-inset-right, 0px);
   }
 
   *, *::before, *::after {
@@ -41,58 +46,36 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  html {
+  html, body {
     width: 100%;
     height: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden; /* Désactive le scroll global pour éviter le rebond */
-    background: transparent;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
+    overflow: hidden;
     overscroll-behavior: none;
+    background: #ffffff;
   }
 
   body {
-    width: 100%;
-    min-width: 0;
-    height: 100%;
-    min-height: 100svh;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
-    overflow: hidden; /* Désactive le scroll global */
-    background: #F7FCFF;
     color: hsl(var(--foreground));
     font-family: inherit;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-smoothing: grayscale;
-    overscroll-behavior: none;
     user-select: none;
     -webkit-user-select: none;
-  }
-
-  input, textarea, select {
-    min-width: 0;
-    font-size: 16px !important;
-    -webkit-appearance: none;
-    appearance: none;
   }
 
   input, textarea {
     user-select: text;
     -webkit-user-select: text;
+    font-size: 16px !important;
   }
 
-  button, a, [role="button"] {
+  button, a {
     touch-action: manipulation;
   }
 }
-
-/* =========================================
-   UTILITIES
-========================================= */
 
 .pt-safe { padding-top: var(--safe-top); }
 .pb-safe { padding-bottom: var(--safe-bottom); }
@@ -102,19 +85,23 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  overscroll-behavior-y: contain; /* Empêche le rebond sur le parent */
+  overscroll-behavior-y: contain;
 }
 .ios-scroll::-webkit-scrollbar { display: none; }
 
-.orange-gradient {
-  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
-  color: hsl(var(--primary-foreground));
+.blue-gradient {
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, #005BCB 100%);
+  color: white;
 }
 
-.hide-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+.yellow-gradient {
+  background: linear-gradient(135deg, #FFEE00 0%, #F6C900 100%);
+  color: #07152D;
 }
+
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
+}
+.hide-scrollbar {
+  scrollbar-width: none;
 }
