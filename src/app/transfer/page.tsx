@@ -86,7 +86,7 @@ export default function TransferPage() {
           <ChevronLeft size={20} className="text-neutral-400" />
         </button>
         <h1 className="text-lg font-bold tracking-tight">
-          {step === 1 ? 'Sélecteur de flux' : 'Montant'}
+          {step === 1 ? 'Itinéraire' : 'Montant'}
         </h1>
         <div className="w-10">
           {(sourceId || destId) && step === 1 && (
@@ -109,8 +109,8 @@ export default function TransferPage() {
               className="flex-1 flex flex-col space-y-8 pt-4"
             >
               <div className="space-y-1">
-                <h2 className="text-2xl font-bold tracking-tight text-neutral-900 leading-none">Itinéraire</h2>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300">D'où vers où ?</p>
+                <h2 className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">Flux Interne</h2>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300">Sélectionnez les coffres</p>
               </div>
 
               <section className="py-4">
@@ -120,7 +120,7 @@ export default function TransferPage() {
                       "px-4 py-1.5 rounded-full text-[10px] font-black transition-all",
                       !sourceId ? "bg-primary text-white shadow-lg shadow-primary/20 uppercase tracking-[0.2em]" : "bg-neutral-50 text-neutral-300"
                     )}>
-                      {!sourceId ? 'Source' : sourceGoal?.name}
+                      {!sourceId ? 'SOURCE' : sourceGoal?.name}
                     </div>
                     <ArrowRight size={14} className={cn("transition-colors", sourceId ? "text-primary" : "text-neutral-100")} />
                     <div className={cn(
@@ -128,7 +128,7 @@ export default function TransferPage() {
                       sourceId && !destId ? "bg-accent text-neutral-900 shadow-lg shadow-accent/20 uppercase tracking-[0.2em]" : 
                       destId ? "bg-accent text-neutral-900" : "bg-neutral-50 text-neutral-300 uppercase tracking-[0.2em]"
                     )}>
-                      {destId ? destGoal?.name : 'Destination'}
+                      {destId ? destGoal?.name : 'DESTINATION'}
                     </div>
                   </div>
 
@@ -172,7 +172,7 @@ export default function TransferPage() {
                           <span className={cn(
                             "text-[11px] font-black transition-colors",
                             isSource ? "text-primary" : isDest ? "text-neutral-900" : "text-neutral-300"
-                          )}>{goal.name.split(' ')[0]}</span>
+                          )}>{goal.name}</span>
                         </button>
                       );
                     })}
@@ -215,12 +215,12 @@ export default function TransferPage() {
                       isInvalid ? "text-rose-500" : "text-neutral-900"
                     )}>{displayValue}</span>
                     <div className="mt-2 flex justify-center w-full">
-                      <span className="text-[13px] font-black text-neutral-200 uppercase tracking-[0.4em]">{currency}</span>
+                      <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">{currency}</span>
                     </div>
                   </div>
                   {isExceedingSource && (
                       <p className="text-[10px] font-bold text-rose-400 tracking-widest animate-pulse mt-4">
-                        <span className="uppercase opacity-60">Max:</span> {Math.round(sourceGoal?.currentAmount || 0).toLocaleString()} {currency}
+                        <span className="uppercase opacity-60">Max disponible:</span> {Math.round(sourceGoal?.currentAmount || 0).toLocaleString()} {currency}
                       </p>
                   )}
                 </div>
