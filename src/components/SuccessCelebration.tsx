@@ -6,16 +6,12 @@ import { CheckCircle2 } from 'lucide-react';
 
 interface SuccessCelebrationProps {
   show: boolean;
-  title?: string;
-  subtitle?: string;
 }
 
 const CONFETTI_COLORS = ['#168FFF', '#FFEE00', '#005BCB', '#F6C900', '#10B981'];
 
 export function SuccessCelebration({ 
-  show, 
-  title = "Accès Autorisé", 
-  subtitle = "Déploiement de votre coffre sécurisé..." 
+  show
 }: SuccessCelebrationProps) {
   const [particles, setParticles] = useState<any[]>([]);
 
@@ -84,7 +80,7 @@ export function SuccessCelebration({
               stiffness: 200,
               delay: 0.1 
             }}
-            className="relative mb-10"
+            className="relative"
           >
             <motion.div 
               initial={{ scale: 0.5, opacity: 0 }}
@@ -97,30 +93,6 @@ export function SuccessCelebration({
               <CheckCircle2 size={64} strokeWidth={2} />
             </div>
           </motion.div>
-
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="space-y-4"
-          >
-            <h2 className="text-[40px] font-black tracking-tighter text-neutral-900 leading-none">
-              {title.toUpperCase()}<span className="text-primary">.</span>
-            </h2>
-            <p className="text-[12px] font-bold uppercase tracking-[0.4em] text-neutral-400 leading-relaxed max-w-[300px] mx-auto opacity-60">
-              {subtitle}
-            </p>
-          </motion.div>
-
-          {/* Barre de progression irréversible */}
-          <div className="absolute bottom-20 w-56 h-1.5 bg-neutral-100 rounded-full overflow-hidden">
-            <motion.div 
-              className="h-full bg-primary"
-              initial={{ width: "0%" }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 2, ease: "easeInOut" }}
-            />
-          </div>
         </motion.div>
       )}
     </AnimatePresence>
