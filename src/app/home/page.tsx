@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useLayoutEffect, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import React, { useLayoutEffect, useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   History,
   PieChart,
@@ -11,17 +11,27 @@ import {
   ArrowLeftRight,
   User,
   ChevronDown,
-  CreditCard
+  CreditCard,
+  Check
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, isWithinInterval, startOfMonth, endOfMonth, startOfWeek, endOfWeek } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { AddGoalDialog } from '@/components/AddGoalDialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+type FilterPeriod = 'all' | 'week' | 'month';
 
 export default function DashboardPage() {
   const { totalSaved, transactions, currency, isLoaded, addGoal } = useSavingsGoals();
+  const [period, setPeriod] = useState<FilterPeriod>('month');
   const router = useRouter();
 
   // Effet d'immersion identique à la page Welcome
@@ -39,15 +49,40 @@ export default function DashboardPage() {
     };
   }, []);
 
-  const latestTransactions = useMemo(() => {
-    return transactions.slice(0, 15);
-  }, [transactions]);
+  const filteredTransactions = useMemo(() => {
+    if (!isLoaded) return [];
+    
+    const now = new Date();
+    
+    return transactions.filter(t => {
+      const tDate = new Date(t.timestamp);
+      if (period === 'month') {
+        return isWithinInterval(tDate, {
+          start: startOfMonth(now),
+          end: endOfMonth(now)
+        });
+      }
+      if (period === 'week') {
+        return isWithinInterval(tDate, {
+          start: startOfWeek(now, { weekStartsOn: 1 }),
+          end: endOfWeek(now, { weekStartsOn: 1 })
+        });
+      }
+      return true; // 'all'
+    });
+  }, [transactions, period, isLoaded]);
+
+  const periodLabel = {
+    all: 'Toutes',
+    week: 'Cette semaine',
+    month: 'Ce mois'
+  }[period];
 
   return (
     <div className="relative min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-28 overflow-y-auto ios-scroll">
       
       {/* HEADER SECTION (BLUE) - IMMERSIF */}
-      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+3.5rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
+      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+4rem)] pb-10 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
         <div className="absolute top-[-20%] right-[-10%] w-[280px] h-[280px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col items-center text-center space-y-1">
@@ -89,9 +124,25 @@ export default function DashboardPage() {
         <section className="space-y-4">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-lg font-bold text-neutral-900">Historique</h2>
-            <button className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-primary bg-primary/5 px-3 py-1.5 rounded-full active:scale-95 transition-all">
-              Ce mois <ChevronDown size={12} strokeWidth={2.5} />
-            </button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/5 px-4 py-2 rounded-full active:scale-95 transition-all">
+                  {periodLabel} <ChevronDown size={14} strokeWidth={2.5} />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="rounded-2xl border-neutral-100 p-1 min-w-[140px]">
+                <DropdownMenuItem onClick={() => setPeriod('all')} className="rounded-xl flex items-center justify-between text-[11px] font-bold uppercase tracking-tight">
+                  Toutes {period === 'all' && <Check size={12} />}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setPeriod('week')} className="rounded-xl flex items-center justify-between text-[11px] font-bold uppercase tracking-tight">
+                  Cette semaine {period === 'week' && <Check size={12} />}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setPeriod('month')} className="rounded-xl flex items-center justify-between text-[11px] font-bold uppercase tracking-tight">
+                  Ce mois {period === 'month' && <Check size={12} />}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           <div className="space-y-2.5">
@@ -100,51 +151,55 @@ export default function DashboardPage() {
               Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="bg-white p-3.5 rounded-[24px] border border-neutral-100 shadow-sm animate-pulse h-[68px]" />
               ))
-            ) : latestTransactions.length > 0 ? (
-              latestTransactions.map((t) => (
-                <motion.div 
-                  key={t.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  onClick={() => router.push(`/goal/${t.goalId}`)}
-                  className="bg-white p-3.5 rounded-[24px] border border-neutral-100 shadow-sm flex items-center justify-between active:scale-[0.97] transition-all cursor-pointer group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={cn(
-                      "h-10 w-10 rounded-[14px] flex items-center justify-center text-[13px] font-black uppercase shrink-0",
-                      t.amount > 0 ? "bg-emerald-50 text-emerald-500" : "bg-neutral-50 text-neutral-300"
-                    )}>
-                      {t.goalName.charAt(0)}
+            ) : filteredTransactions.length > 0 ? (
+              <AnimatePresence mode="popLayout">
+                {filteredTransactions.map((t) => (
+                  <motion.div 
+                    key={t.id}
+                    layout
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    onClick={() => router.push(`/goal/${t.goalId}`)}
+                    className="bg-white p-3.5 rounded-[24px] border border-neutral-100 shadow-sm flex items-center justify-between active:scale-[0.97] transition-all cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "h-10 w-10 rounded-[14px] flex items-center justify-center text-[13px] font-black uppercase shrink-0",
+                        t.amount > 0 ? "bg-emerald-50 text-emerald-500" : "bg-neutral-50 text-neutral-300"
+                      )}>
+                        {t.goalName.charAt(0)}
+                      </div>
+                      <div className="space-y-0.5">
+                        <p className="text-[13px] font-black tracking-tight text-neutral-900 truncate max-w-[140px]">
+                          {t.goalName}
+                        </p>
+                        <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">
+                          {t.amount > 0 ? 'Dépôt' : 'Retrait'} • {format(t.timestamp, 'dd MMM', { locale: fr })}
+                        </p>
+                      </div>
                     </div>
-                    <div className="space-y-0.5">
-                      <p className="text-[13px] font-black tracking-tight text-neutral-900 truncate max-w-[140px]">
-                        {t.goalName}
+                    
+                    <div className="text-right">
+                      <p className={cn(
+                        "text-[15px] font-[1000] tabular-nums tracking-tighter leading-none",
+                        t.amount > 0 ? "text-emerald-500" : "text-neutral-900"
+                      )}>
+                        {t.amount > 0 ? '+' : ''}{Math.round(t.amount).toLocaleString()}
                       </p>
-                      <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">
-                        {t.amount > 0 ? 'Dépôt' : 'Retrait'} • {format(t.timestamp, 'dd MMM', { locale: fr })}
+                      <p className="text-[7px] font-black text-neutral-200 uppercase tracking-[0.2em] mt-1">
+                        {currency}
                       </p>
                     </div>
-                  </div>
-                  
-                  <div className="text-right">
-                    <p className={cn(
-                      "text-[15px] font-[1000] tabular-nums tracking-tighter leading-none",
-                      t.amount > 0 ? "text-emerald-500" : "text-neutral-900"
-                    )}>
-                      {t.amount > 0 ? '+' : ''}{Math.round(t.amount).toLocaleString()}
-                    </p>
-                    <p className="text-[7px] font-black text-neutral-200 uppercase tracking-[0.2em] mt-1">
-                      {currency}
-                    </p>
-                  </div>
-                </motion.div>
-              ))
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             ) : (
               <div className="py-20 text-center flex flex-col items-center gap-3">
                 <div className="h-16 w-16 rounded-[24px] bg-neutral-50 flex items-center justify-center text-neutral-100">
                   <History size={28} />
                 </div>
-                <p className="text-[10px] font-black text-neutral-200 uppercase tracking-[0.3em]">Aucun historique</p>
+                <p className="text-[10px] font-black text-neutral-200 uppercase tracking-[0.3em]">Aucun mouvement sur cette période</p>
               </div>
             )}
           </div>
