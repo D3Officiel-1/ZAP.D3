@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Share2, Home } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
@@ -15,6 +15,7 @@ interface TransactionSuccessProps {
   currency: string;
   goalName: string;
   sourceGoalName?: string;
+  transactionId?: string;
 }
 
 export function TransactionSuccess({ 
@@ -23,20 +24,25 @@ export function TransactionSuccess({
   amount, 
   currency, 
   goalName,
-  sourceGoalName 
+  sourceGoalName,
+  transactionId
 }: TransactionSuccessProps) {
   const router = useRouter();
   const [refId, setRefId] = useState('');
 
   useEffect(() => {
     if (show) {
-      // Génération d'un ID de référence réaliste (Format: D3-TXN-YYYYMMDD-XXXX)
-      const now = new Date();
-      const datePart = format(now, 'yyyyMMdd');
-      const randomPart = Math.random().toString(36).toUpperCase().substring(2, 6);
-      setRefId(`D3-TXN-${datePart}-${randomPart}`);
+      if (transactionId) {
+        setRefId(transactionId);
+      } else {
+        // Fallback si l'ID n'est pas fourni
+        const now = new Date();
+        const datePart = format(now, 'yyyyMMdd');
+        const randomPart = Math.random().toString(36).toUpperCase().substring(2, 6);
+        setRefId(`D3-TXN-${datePart}-${randomPart}`);
+      }
     }
-  }, [show]);
+  }, [show, transactionId]);
 
   const getTitle = () => {
     if (type === 'deposit') return 'Dépôt réussi';

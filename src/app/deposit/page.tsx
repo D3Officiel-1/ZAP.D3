@@ -4,16 +4,13 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ChevronLeft,
-  Plus,
   ArrowRight,
   Delete,
-  Check,
   MoreHorizontal
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { useToast } from '@/hooks/use-toast';
-import { useSavingsGoals } from '@/lib/savings-store';
+import { useSavingsGoals, generateTransactionId } from '@/lib/savings-store';
 import { Button } from '@/components/ui/button';
 import { TransactionSuccess } from '@/components/TransactionSuccess';
 
@@ -22,9 +19,9 @@ export default function DepositPage() {
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
   const [displayValue, setDisplayValue] = useState('0');
   const [isSuccess, setIsSuccess] = useState(false);
+  const [txId, setTxId] = useState('');
   
   const { goals, updateAmount, currency, isLoaded } = useSavingsGoals();
-  const { toast } = useToast();
 
   if (!isLoaded) return null;
 
@@ -45,9 +42,14 @@ export default function DepositPage() {
   const remainingLimit = selectedGoal ? Math.max(0, selectedGoal.targetAmount - selectedGoal.currentAmount) : 0;
   const isInvalid = currentVal > remainingLimit && remainingLimit > 0;
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!selectedGoalId || displayValue === '0' || isInvalid) return;
-    updateAmount(selectedGoalId, currentVal);
+    
+    // Générer l'ID ici pour qu'il soit identique dans Firestore et sur l'UI
+    const newTxId = generateTransactionId();
+    setTxId(newTxId);
+    
+    await updateAmount(selectedGoalId, currentVal, newTxId);
     setIsSuccess(true);
   };
 
@@ -59,16 +61,15 @@ export default function DepositPage() {
         amount={currentVal}
         currency={currency}
         goalName={selectedGoal?.name || ''}
+        transactionId={txId}
       />
 
-      {/* HEADER */}
       <header className="px-6 py-4 flex items-center justify-between">
         <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
           <ChevronLeft size={20} className="text-neutral-400" />
         </button>
         <h1 className="text-lg font-bold tracking-tight">Verser</h1>
         
-        {/* NATIVE SELECTION TRIGGER */}
         <div className="relative">
           <button className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
             <MoreHorizontal size={20} className="text-primary" />
@@ -90,7 +91,6 @@ export default function DepositPage() {
       </header>
 
       <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
-        {/* AMOUNT SECTION */}
         <section className="flex-1 flex flex-col items-center justify-center space-y-6">
           <div className="text-center space-y-1">
             {selectedGoal && (
@@ -103,22 +103,21 @@ export default function DepositPage() {
                 "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
                 isInvalid ? "text-rose-500" : "text-neutral-900"
               )}>{displayValue}</span>
-              <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em] mt-1">{currency}</span>
+              <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em] mt-2">{currency}</span>
             </div>
             {selectedGoal && (
-              <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest mt-4">
+              <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest mt-6">
                 Cible: {Math.round(selectedGoal.targetAmount).toLocaleString()} {currency}
               </p>
             )}
           </div>
         </section>
 
-        {/* KEYPAD */}
         <section className="grid grid-cols-3 gap-y-4 gap-x-12 items-center justify-items-center w-full max-w-xs mx-auto pb-10">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
             <button key={num} onClick={() => handleKeyPress(num.toString())} className="text-2xl font-bold p-4 active:scale-90 transition-transform">{num}</button>
           ))}
-          <div className="w-12 h-12" /> {/* Empty */}
+          <div className="w-12 h-12" />
           <button onClick={() => handleKeyPress('0')} className="text-2xl font-bold p-4 active:scale-90 transition-transform">0</button>
           <button onClick={() => handleKeyPress('DEL')} className="p-4 active:scale-90 transition-transform text-neutral-300">
             <Delete size={24} />
@@ -126,7 +125,6 @@ export default function DepositPage() {
         </section>
       </main>
 
-      {/* FOOTER BUTTON */}
       <footer className="px-6 pb-6 pt-2">
         <Button 
           onClick={handleConfirm}

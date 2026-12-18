@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore';
 import { firestore, auth } from '@/firebase/config';
 import { useUser } from '@/firebase/auth/use-user';
+import { format } from 'date-fns';
 
 export type TransactionType = 'deposit' | 'withdraw' | 'transfer';
 
@@ -43,6 +44,14 @@ const EXCHANGE_RATES: Record<string, number> = {
   'FCFA': 1,
   'EUR': 655.957,
   'USD': 610,
+};
+
+// Helper pour générer un ID de transaction réel
+export const generateTransactionId = () => {
+  const now = new Date();
+  const datePart = format(now, 'yyyyMMdd');
+  const randomPart = Math.random().toString(36).toUpperCase().substring(2, 6);
+  return `D3-TXN-${datePart}-${randomPart}`;
 };
 
 export function useSavingsGoals() {
@@ -123,10 +132,10 @@ export function useSavingsGoals() {
     await setDoc(doc(firestore, 'users', user.uid, 'goals', id), newGoal);
   };
 
-  const updateAmount = async (id: string, amountInSelectedCurrency: number) => {
-    if (!user) return;
+  const updateAmount = async (id: string, amountInSelectedCurrency: number, customTxId?: string) => {
+    if (!user) return "";
     const goal = rawGoals.find(g => g.id === id);
-    if (!goal) return;
+    if (!goal) return "";
 
     const amountFCFA = amountInSelectedCurrency * rate;
     const newAmount = Math.max(0, goal.currentAmount + amountFCFA);
@@ -138,7 +147,7 @@ export function useSavingsGoals() {
     batch.update(goalRef, { currentAmount: newAmount });
 
     // Add Transaction
-    const tid = Math.random().toString(36).substring(2, 9);
+    const tid = customTxId || generateTransactionId();
     const transRef = doc(firestore, 'users', user.uid, 'transactions', tid);
     batch.set(transRef, {
       id: tid,
@@ -150,13 +159,14 @@ export function useSavingsGoals() {
     });
 
     await batch.commit();
+    return tid;
   };
 
-  const transferAmount = async (sourceId: string, destId: string, amountInSelectedCurrency: number) => {
-    if (!user) return;
+  const transferAmount = async (sourceId: string, destId: string, amountInSelectedCurrency: number, customBaseId?: string) => {
+    if (!user) return "";
     const sourceGoal = rawGoals.find(g => g.id === sourceId);
     const destGoal = rawGoals.find(g => g.id === destId);
-    if (!sourceGoal || !destGoal) return;
+    if (!sourceGoal || !destGoal) return "";
 
     const amountFCFA = amountInSelectedCurrency * rate;
     
@@ -172,7 +182,9 @@ export function useSavingsGoals() {
 
     // Transactions
     const now = Date.now();
-    const tid1 = Math.random().toString(36).substring(2, 9);
+    const baseId = customBaseId || generateTransactionId();
+    
+    const tid1 = `${baseId}-S`;
     const transRef1 = doc(firestore, 'users', user.uid, 'transactions', tid1);
     batch.set(transRef1, {
       id: tid1,
@@ -184,7 +196,7 @@ export function useSavingsGoals() {
       type: 'transfer'
     });
 
-    const tid2 = Math.random().toString(36).substring(2, 9);
+    const tid2 = `${baseId}-D`;
     const transRef2 = doc(firestore, 'users', user.uid, 'transactions', tid2);
     batch.set(transRef2, {
       id: tid2,
@@ -197,6 +209,7 @@ export function useSavingsGoals() {
     });
 
     await batch.commit();
+    return baseId;
   };
 
   const deleteGoal = async (id: string) => {

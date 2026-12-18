@@ -6,28 +6,25 @@ import {
   ChevronLeft,
   ArrowRight,
   Delete,
-  ArrowLeftRight,
   Check,
-  Target,
   RefreshCcw
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { useToast } from '@/hooks/use-toast';
-import { useSavingsGoals } from '@/lib/savings-store';
+import { useSavingsGoals, generateTransactionId } from '@/lib/savings-store';
 import { Button } from '@/components/ui/button';
 import { TransactionSuccess } from '@/components/TransactionSuccess';
 
 export default function TransferPage() {
   const router = useRouter();
-  const [step, setStep] = useState(1); // 1: Selection, 2: Amount
+  const [step, setStep] = useState(1); 
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [destId, setDestId] = useState<string | null>(null);
   const [displayValue, setDisplayValue] = useState('0');
   const [isSuccess, setIsSuccess] = useState(false);
+  const [txId, setTxId] = useState('');
   
   const { goals, transferAmount, currency, isLoaded } = useSavingsGoals();
-  const { toast } = useToast();
 
   if (!isLoaded) return null;
 
@@ -35,7 +32,6 @@ export default function TransferPage() {
   const destGoal = goals.find(g => g.id === destId);
   const currentVal = parseFloat(displayValue);
 
-  // Validations
   const isExceedingSource = sourceGoal ? currentVal > sourceGoal.currentAmount : false;
   const remainingInDest = destGoal ? Math.max(0, destGoal.targetAmount - destGoal.currentAmount) : 0;
   const isExceedingDest = destGoal ? currentVal > remainingInDest && remainingInDest > 0 : false;
@@ -53,9 +49,13 @@ export default function TransferPage() {
     }
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!sourceId || !destId || isInvalid || displayValue === '0') return;
-    transferAmount(sourceId, destId, currentVal);
+    
+    const newBaseId = generateTransactionId();
+    setTxId(newBaseId);
+    
+    await transferAmount(sourceId, destId, currentVal, newBaseId);
     setIsSuccess(true);
   };
 
@@ -75,9 +75,9 @@ export default function TransferPage() {
         currency={currency}
         goalName={destGoal?.name || ''}
         sourceGoalName={sourceGoal?.name}
+        transactionId={txId}
       />
 
-      {/* HEADER */}
       <header className="px-6 py-4 flex items-center justify-between">
         <button 
           onClick={() => step === 1 ? router.back() : setStep(1)} 
@@ -113,7 +113,6 @@ export default function TransferPage() {
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300">D'où vers où ?</p>
               </div>
 
-              {/* SINGLE LINE SELECTION */}
               <section className="py-4">
                 <div className="flex flex-col space-y-6">
                   <div className="flex items-center gap-3">
@@ -147,7 +146,6 @@ export default function TransferPage() {
                           onClick={() => {
                             if (!sourceId) {
                               if (canBeSource) setSourceId(goal.id);
-                              else toast({ variant: 'destructive', title: "Solde nul", description: "Ce coffre est vide." });
                             } else if (!destId && goal.id !== sourceId) {
                               setDestId(goal.id);
                             } else if (isSource) {
@@ -169,7 +167,7 @@ export default function TransferPage() {
                             isDest ? "bg-accent text-neutral-900 shadow-2xl shadow-accent/30 ring-8 ring-accent/10 -rotate-3 scale-110" : 
                             "bg-neutral-50 text-neutral-300 active:scale-95"
                           )}>
-                            {isSource ? <Check size={32} strokeWidth={3} /> : isDest ? <Target size={32} strokeWidth={3} /> : goal.name.charAt(0)}
+                            {isSource ? <Check size={32} strokeWidth={3} /> : isDest ? <Check size={32} strokeWidth={3} /> : goal.name.charAt(0)}
                           </div>
                           <span className={cn(
                             "text-[11px] font-black uppercase tracking-[0.1em] transition-colors",
@@ -201,7 +199,6 @@ export default function TransferPage() {
               transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
               className="flex-1 flex flex-col space-y-8 pt-4"
             >
-              {/* SUMMARY CHIP */}
               <div className="flex justify-center">
                 <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-neutral-50 border border-neutral-100 shadow-sm">
                   <span className="text-[10px] font-black text-primary uppercase tracking-widest">{sourceGoal?.name}</span>
@@ -210,7 +207,6 @@ export default function TransferPage() {
                 </div>
               </div>
 
-              {/* AMOUNT SECTION */}
               <div className="flex-1 flex flex-col items-center justify-center space-y-8">
                 <div className="text-center space-y-1">
                   <div className="flex flex-col items-center">
@@ -218,7 +214,7 @@ export default function TransferPage() {
                       "text-7xl font-[1000] tracking-tighter tabular-nums transition-colors",
                       isInvalid ? "text-rose-500" : "text-neutral-900"
                     )}>{displayValue}</span>
-                    <span className="text-[13px] font-black text-neutral-200 uppercase tracking-[0.4em] mt-1">{currency}</span>
+                    <span className="text-[13px] font-black text-neutral-200 uppercase tracking-[0.4em] mt-2">{currency}</span>
                   </div>
                   {isExceedingSource && (
                       <p className="text-[10px] font-bold text-rose-400 uppercase tracking-widest animate-pulse mt-4">
@@ -228,7 +224,6 @@ export default function TransferPage() {
                 </div>
               </div>
 
-              {/* KEYPAD */}
               <section className="grid grid-cols-3 gap-y-4 gap-x-12 items-center justify-items-center w-full max-w-xs mx-auto pb-4">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
                   <button key={num} onClick={() => handleKeyPress(num.toString())} className="text-3xl font-bold p-4 active:scale-90 transition-transform">{num}</button>
