@@ -8,7 +8,9 @@ import {
   ArrowDownRight,
   ArrowLeftRight,
   ChevronLeft,
-  Search
+  Search,
+  SlidersHorizontal,
+  X
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -33,6 +35,7 @@ export default function TransactionsHistoryPage() {
   const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState<FilterType>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
 
   // Calcul des totaux pour les cartes du haut
   const stats = useMemo(() => {
@@ -102,9 +105,26 @@ export default function TransactionsHistoryPage() {
           <Input 
             placeholder="Rechercher un coffre..." 
             value={searchQuery}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-11 h-12 bg-neutral-50/50 border-none rounded-2xl text-sm placeholder:text-neutral-300 focus:bg-white transition-all shadow-none"
+            className="pl-11 pr-11 h-12 bg-neutral-50/50 border-none rounded-2xl text-sm placeholder:text-neutral-300 focus:bg-white transition-all shadow-none"
           />
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
+            {(searchQuery || isFocused) ? (
+              <button 
+                onClick={() => setSearchQuery('')}
+                onMouseDown={(e) => e.preventDefault()} // Empêche la perte de focus lors du clic
+                className="h-7 w-7 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 active:scale-90 transition-all"
+              >
+                <X size={14} strokeWidth={2.5} />
+              </button>
+            ) : (
+              <button className="h-7 w-7 flex items-center justify-center text-neutral-300 active:text-primary transition-colors">
+                <SlidersHorizontal size={14} strokeWidth={2.5} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* SUMMARY CARDS - COMPACT STYLE */}
