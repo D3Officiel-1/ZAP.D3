@@ -64,7 +64,7 @@ export default function WithdrawPage() {
       <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
         {/* SOURCE SECTION */}
         <section className="space-y-4 pt-2">
-          <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-1 px-1 hide-scrollbar">
+          <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-6 px-6 hide-scrollbar">
             {goals.filter(g => g.currentAmount > 0).map((goal) => (
               <button 
                 key={goal.id} 

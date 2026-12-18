@@ -125,7 +125,7 @@ export default function TransferPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-5 overflow-x-auto py-4 -mx-1 px-1 hide-scrollbar">
+                  <div className="flex items-center gap-5 overflow-x-auto py-4 -mx-6 px-6 hide-scrollbar">
                     {goals.map((goal) => {
                       const isSource = sourceId === goal.id;
                       const isDest = destId === goal.id;

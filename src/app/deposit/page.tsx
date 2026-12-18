@@ -64,7 +64,7 @@ export default function DepositPage() {
       <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
         {/* RECIPIENT SECTION */}
         <section className="space-y-4 pt-2">
-          <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-1 px-1 hide-scrollbar">
+          <div className="flex items-center gap-5 overflow-x-auto py-2 -mx-6 px-6 hide-scrollbar">
             <button onClick={() => router.push('/create')} className="flex flex-col items-center gap-2 shrink-0">
               <div className="h-14 w-14 rounded-full border-2 border-dashed border-neutral-100 flex items-center justify-center text-primary active:scale-95 transition-all">
                 <Plus size={24} />
