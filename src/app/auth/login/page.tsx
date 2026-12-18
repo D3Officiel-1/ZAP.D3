@@ -150,7 +150,6 @@ export default function LoginPage() {
                 </Button>
 
                 <div className="relative flex items-center justify-center">
-                  <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-neutral-100"></div></div>
                   <span className="relative px-4 bg-white text-[11px] font-bold text-neutral-300 uppercase tracking-widest">ou continuer avec</span>
                 </div>
 
