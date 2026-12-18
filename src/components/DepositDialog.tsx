@@ -26,7 +26,7 @@ export function DepositDialog() {
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
   const [amount, setAmount] = useState('');
   
-  const { goals, updateAmount, currency, isLoaded } = useSavingsGoals();
+  const { goals, updateAmount, currency } = useSavingsGoals();
   const { toast } = useToast();
 
   const handleSelectGoal = (id: string) => {
@@ -57,7 +57,7 @@ export function DepositDialog() {
   const selectedGoal = goals.find(g => g.id === selectedGoalId);
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={setIsOpen} modal={true}>
       <DialogTrigger asChild>
         <button className="flex-1 flex flex-col items-center gap-1.5 py-2 active:scale-90 transition-transform">
           <div className="h-10 w-10 rounded-full bg-white/15 flex items-center justify-center text-white border border-white/10">
@@ -67,7 +67,7 @@ export function DepositDialog() {
         </button>
       </DialogTrigger>
       
-      <DialogContent className="p-0 border-none bg-primary max-w-none w-screen h-dvh flex flex-col rounded-none overflow-hidden [&>button]:hidden z-[200]">
+      <DialogContent className="p-0 border-none bg-primary max-w-none w-screen h-dvh flex flex-col rounded-none overflow-hidden [&>button]:hidden">
         <div className="flex-1 flex flex-col pt-[calc(env(safe-area-inset-top)+1rem)] px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
           
           <header className="flex justify-between items-center mb-8">
