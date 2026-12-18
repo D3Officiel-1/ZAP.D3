@@ -7,7 +7,7 @@ import {
   PieChart,
   ArrowUpRight,
   ArrowDownRight,
-  LayoutGrid,
+  Home,
   ArrowLeftRight,
   User,
   ChevronDown,
@@ -212,7 +212,7 @@ export default function DashboardPage() {
       <nav className="fixed bottom-0 left-0 right-0 z-[100] bg-white/90 backdrop-blur-2xl border-t border-neutral-100 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.6rem)] px-6">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <button className="flex flex-col items-center gap-1 text-primary">
-            <LayoutGrid size={22} strokeWidth={2.5} />
+            <Home size={22} strokeWidth={2.5} />
             <span className="text-[7px] font-black uppercase tracking-[0.2em]">Accueil</span>
           </button>
           
