@@ -43,7 +43,8 @@ export default function DashboardPage() {
     return transactions.slice(0, 15);
   }, [transactions]);
 
-  if (!isLoaded) return null;
+  // On ne bloque plus tout le rendu par return null. 
+  // On affiche la structure même si les données chargent.
 
   return (
     <div className="relative min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-28 overflow-y-auto ios-scroll">
@@ -54,7 +55,8 @@ export default function DashboardPage() {
         
         <div className="relative z-10 flex flex-col items-center text-center space-y-1">
           <h1 className="text-white text-4xl font-[1000] tracking-tighter tabular-nums">
-            {Math.round(totalSaved).toLocaleString()}<span className="text-xl ml-1 opacity-40">{currency}</span>
+            {isLoaded ? Math.round(totalSaved).toLocaleString() : '---'}
+            <span className="text-xl ml-1 opacity-40">{currency}</span>
           </h1>
         </div>
 
@@ -96,7 +98,12 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-2.5">
-            {latestTransactions.length > 0 ? (
+            {!isLoaded ? (
+              // Skeleton simple pendant le chargement
+              Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="bg-white p-3.5 rounded-[24px] border border-neutral-100 shadow-sm animate-pulse h-[68px]" />
+              ))
+            ) : latestTransactions.length > 0 ? (
               latestTransactions.map((t) => (
                 <motion.div 
                   key={t.id}
