@@ -109,9 +109,6 @@ export default function ProfilePage() {
           <div className="h-24 w-24 rounded-full bg-accent border-[6px] border-white/20 flex items-center justify-center text-4xl font-black text-neutral-900 shadow-xl">
             {initial}
           </div>
-          <div className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full bg-emerald-500 border-4 border-primary flex items-center justify-center">
-             <div className="h-2 w-2 rounded-full bg-white animate-pulse" />
-          </div>
         </motion.div>
 
         {/* User Info */}
