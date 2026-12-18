@@ -98,15 +98,15 @@ export default function DepositPage() {
                 Vers: {selectedGoal.name}
               </p>
             )}
-            <div className="flex items-baseline justify-center gap-2">
+            <div className="flex flex-col items-center">
               <span className={cn(
                 "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
                 isInvalid ? "text-rose-500" : "text-neutral-900"
               )}>{displayValue}</span>
-              <span className="text-lg font-black text-neutral-200 uppercase tracking-widest">{currency}</span>
+              <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em] mt-1">{currency}</span>
             </div>
             {selectedGoal && (
-              <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest">
+              <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest mt-4">
                 Cible: {Math.round(selectedGoal.targetAmount).toLocaleString()} {currency}
               </p>
             )}
@@ -131,7 +131,7 @@ export default function DepositPage() {
         <Button 
           onClick={handleConfirm}
           disabled={!selectedGoalId || displayValue === '0' || isInvalid}
-          className="w-full h-16 rounded-[22px] bg-primary text-white text-[14px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 flex items-center justify-center gap-2 group"
+          className="w-full h-14 rounded-2xl bg-primary text-white text-[14px] font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 group"
         >
           Continuer <ArrowRight size={18} className="group-active:translate-x-1 transition-transform" />
         </Button>

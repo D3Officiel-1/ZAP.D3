@@ -109,7 +109,7 @@ export default function TransferPage() {
               className="flex-1 flex flex-col space-y-8 pt-4"
             >
               <div className="space-y-1">
-                <h2 className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">Itinéraire</h2>
+                <h2 className="text-2xl font-bold tracking-tight text-neutral-900 leading-none">Itinéraire</h2>
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300">D'où vers où ?</p>
               </div>
 
@@ -186,7 +186,7 @@ export default function TransferPage() {
                 <Button 
                   onClick={() => setStep(2)}
                   disabled={!sourceId || !destId}
-                  className="w-full h-16 rounded-[24px] bg-primary text-white text-[14px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 flex items-center justify-center gap-2 group"
+                  className="w-full h-14 rounded-2xl bg-primary text-white text-[14px] font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 group"
                 >
                   Définir le montant <ArrowRight size={18} />
                 </Button>
@@ -213,15 +213,15 @@ export default function TransferPage() {
               {/* AMOUNT SECTION */}
               <div className="flex-1 flex flex-col items-center justify-center space-y-8">
                 <div className="text-center space-y-1">
-                  <div className="flex items-baseline justify-center gap-2">
+                  <div className="flex flex-col items-center">
                     <span className={cn(
                       "text-7xl font-[1000] tracking-tighter tabular-nums transition-colors",
                       isInvalid ? "text-rose-500" : "text-neutral-900"
                     )}>{displayValue}</span>
-                    <span className="text-xl font-black text-neutral-200 uppercase tracking-widest">{currency}</span>
+                    <span className="text-[13px] font-black text-neutral-200 uppercase tracking-[0.4em] mt-1">{currency}</span>
                   </div>
                   {isExceedingSource && (
-                      <p className="text-[10px] font-bold text-rose-400 uppercase tracking-widest animate-pulse">
+                      <p className="text-[10px] font-bold text-rose-400 uppercase tracking-widest animate-pulse mt-4">
                         Max: {Math.round(sourceGoal?.currentAmount || 0).toLocaleString()} {currency}
                       </p>
                   )}
@@ -244,7 +244,7 @@ export default function TransferPage() {
                 <Button 
                   onClick={handleConfirm}
                   disabled={isInvalid || displayValue === '0'}
-                  className="w-full h-16 rounded-[24px] bg-primary text-white text-[14px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 flex items-center justify-center gap-2 group"
+                  className="w-full h-14 rounded-2xl bg-primary text-white text-[14px] font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 group"
                 >
                   Valider le transfert <Check size={20} strokeWidth={3} />
                 </Button>

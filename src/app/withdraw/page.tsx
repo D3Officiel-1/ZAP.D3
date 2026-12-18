@@ -94,34 +94,34 @@ export default function WithdrawPage() {
         </section>
 
         {/* DESTINATION CARD (BLUE) */}
-        <section className="bg-primary rounded-[28px] p-5 flex items-center justify-between text-white shadow-xl shadow-primary/20 relative overflow-hidden">
+        <section className="bg-primary rounded-2xl p-4 flex items-center justify-between text-white shadow-xl shadow-primary/20 relative overflow-hidden">
           <div className="absolute bottom-[-50%] left-[-10%] w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
           <div className="flex items-center gap-4 z-10">
-            <div className="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center">
-              <ArrowDownCircle size={20} />
+            <div className="h-9 w-9 rounded-xl bg-white/20 flex items-center justify-center">
+              <ArrowDownCircle size={18} />
             </div>
             <div>
-              <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest">Vers</p>
-              <p className="text-[15px] font-black tracking-tight">Compte Personnel</p>
+              <p className="text-[9px] font-bold opacity-60 uppercase tracking-widest">Vers</p>
+              <p className="text-[14px] font-bold tracking-tight">Compte Personnel</p>
             </div>
           </div>
           <div className="text-right z-10">
-            <p className="text-[15px] font-black tracking-tight">Disponibilité immédiate</p>
+            <p className="text-[13px] font-bold tracking-tight">Immédiat</p>
           </div>
         </section>
 
         {/* AMOUNT SECTION */}
         <section className="flex-1 flex flex-col items-center justify-center space-y-6">
           <div className="text-center space-y-1">
-            <div className="flex items-baseline justify-center gap-2">
+            <div className="flex flex-col items-center">
               <span className={cn(
                 "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
                 isInvalid ? "text-rose-500" : "text-neutral-900"
               )}>{displayValue}</span>
-              <span className="text-lg font-black text-neutral-200 uppercase tracking-widest">{currency}</span>
+              <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em] mt-1">{currency}</span>
             </div>
             {selectedGoal && (
-              <p className="text-[10px] font-bold text-primary uppercase tracking-widest">
+              <p className="text-[10px] font-bold text-primary uppercase tracking-widest mt-4">
                 Disponible: {Math.round(selectedGoal.currentAmount).toLocaleString()} {currency}
               </p>
             )}
@@ -146,7 +146,7 @@ export default function WithdrawPage() {
         <Button 
           onClick={handleConfirm}
           disabled={!selectedGoalId || displayValue === '0' || isInvalid}
-          className="w-full h-16 rounded-[22px] bg-primary text-white text-[14px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 flex items-center justify-center gap-2 group"
+          className="w-full h-14 rounded-2xl bg-primary text-white text-[14px] font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 group"
         >
           Confirmer le retrait <ArrowRight size={18} className="group-active:translate-x-1 transition-transform" />
         </Button>

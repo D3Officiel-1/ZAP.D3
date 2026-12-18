@@ -129,7 +129,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           <ChevronLeft size={20} className="text-neutral-400" />
         </button>
         <div className="flex-1 text-center pr-10">
-          <p className="text-[10px] font-[1000] uppercase tracking-widest text-neutral-900 truncate">{goal.name}</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-neutral-900 truncate">{goal.name}</p>
           <div className="flex items-center justify-center gap-2 mt-1">
             <div className="h-1 w-24 bg-neutral-100 rounded-full overflow-hidden">
               <motion.div 
@@ -149,7 +149,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
         {/* LANDSCAPE SIDEBAR */}
         <div className="hidden landscape:flex w-[35%] h-full bg-white border-r border-neutral-100 z-10 flex-col justify-center items-center p-8 shrink-0">
           <div className="space-y-6 max-w-sm w-full text-center">
-            <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 leading-[0.9]">{goal.name}</h1>
+            <h1 className="text-4xl font-bold tracking-tight text-neutral-900 leading-[0.9]">{goal.name}</h1>
             
             <div className="relative h-40 w-40 flex items-center justify-center mx-auto">
               <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90">
@@ -174,7 +174,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 />
               </svg>
               <div className="flex flex-col items-center">
-                <span className="text-4xl font-[1000] text-neutral-900 tracking-tighter">
+                <span className="text-4xl font-bold text-neutral-900 tracking-tighter">
                   {Math.round(progress)}<span className="text-xl opacity-20">%</span>
                 </span>
               </div>
@@ -182,7 +182,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
             <div className="space-y-0.5">
               <div className="flex items-baseline justify-center gap-1.5">
-                <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
+                <span className="text-3xl font-bold tracking-tighter tabular-nums text-neutral-900">
                   {goal.currentAmount.toLocaleString()}
                 </span>
                 <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest leading-none">{currency}</span>
@@ -208,7 +208,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               <ChevronLeft size={24} className="text-neutral-400" />
             </button>
 
-            <h1 className="text-4xl font-[1000] tracking-tighter text-neutral-900 mb-6 mt-16">{goal.name}</h1>
+            <h1 className="text-4xl font-bold tracking-tight text-neutral-900 mb-6 mt-16">{goal.name}</h1>
             
             <div className="relative h-44 w-44 flex items-center justify-center mb-6">
               <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90">
@@ -233,7 +233,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 />
               </svg>
               <div className="flex flex-col items-center">
-                <span className="text-5xl font-[1000] text-neutral-900 tracking-tighter">
+                <span className="text-5xl font-bold text-neutral-900 tracking-tighter">
                   {Math.round(progress)}<span className="text-xl opacity-20">%</span>
                 </span>
               </div>
@@ -241,7 +241,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
             <div className="space-y-1">
               <div className="flex items-baseline justify-center gap-1.5">
-                <span className="text-3xl font-[1000] tracking-tighter tabular-nums text-neutral-900">
+                <span className="text-3xl font-bold tracking-tighter tabular-nums text-neutral-900">
                   {goal.currentAmount.toLocaleString()}
                 </span>
                 <span className="text-[9px] font-black text-neutral-300 uppercase tracking-widest">{currency}</span>
@@ -259,10 +259,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               <motion.div 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-center min-h-[90px]"
+                className="bg-neutral-50/40 p-5 rounded-2xl border border-neutral-100/50 flex flex-col justify-center min-h-[90px]"
               >
                 <div className="space-y-1 text-center">
-                  <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 tabular-nums">
+                  <p className="text-2xl font-bold tracking-tighter text-neutral-900 tabular-nums">
                     {(dailyTarget ? dailyTarget.toLocaleString() : remainingAmount.toLocaleString())}
                     <span className="text-[10px] font-black text-neutral-300 ml-1 uppercase">{currency.slice(0, 1)}</span>
                   </p>
@@ -276,10 +276,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="bg-neutral-50/40 p-5 rounded-[28px] border border-neutral-100/50 flex flex-col justify-center min-h-[90px]"
+                className="bg-neutral-50/40 p-5 rounded-2xl border border-neutral-100/50 flex flex-col justify-center min-h-[90px]"
               >
                 <div className="space-y-1 text-center">
-                  <p className="text-2xl font-[1000] tracking-tighter text-neutral-900 tabular-nums">
+                  <p className="text-2xl font-bold tracking-tighter text-neutral-900 tabular-nums">
                     {daysLeft !== null ? (daysLeft > 0 ? daysLeft : '0') : '∞'}
                     <span className="text-[10px] font-black text-neutral-300 ml-1 uppercase tracking-wider">
                       {daysLeft !== null ? 'Jours' : ''}
@@ -296,30 +296,30 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             <div className="space-y-8">
               <div className="text-center space-y-2">
                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Saisir un montant</p>
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex flex-col items-center justify-center">
                   <Input 
                     type="number" 
                     placeholder="0" 
                     value={updateVal}
                     onChange={e => setUpdateVal(e.target.value)}
                     autoFocus
-                    className="w-full max-w-[280px] bg-transparent border-none text-6xl font-[1000] tracking-tighter text-center focus-visible:ring-0 placeholder:text-neutral-50 tabular-nums h-auto p-0"
+                    className="w-full max-w-[280px] bg-transparent border-none text-6xl font-bold tracking-tighter text-center focus-visible:ring-0 placeholder:text-neutral-50 tabular-nums h-auto p-0"
                   />
-                  <span className="text-sm font-black text-neutral-200 uppercase tracking-widest mt-4">{currency}</span>
+                  <span className="text-xs font-black text-neutral-200 uppercase tracking-[0.3em] mt-2">{currency}</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <Button 
                   onClick={handleDeposit}
-                  className="h-16 rounded-[28px] bg-primary text-white shadow-2xl shadow-primary/20 text-sm font-black uppercase tracking-[0.2em] active:scale-95 transition-transform"
+                  className="h-14 rounded-2xl bg-primary text-white shadow-xl shadow-primary/20 text-sm font-bold uppercase active:scale-95 transition-transform"
                 >
                   <ArrowUpRight className="mr-2 h-5 w-5" /> Verser
                 </Button>
                 <Button 
                   variant="outline"
                   onClick={handleWithdraw}
-                  className="h-16 rounded-[28px] border-neutral-100 bg-white active:bg-rose-50 active:text-rose-500 active:border-rose-100 transition-all text-sm font-black uppercase tracking-[0.2em] active:scale-95"
+                  className="h-14 rounded-2xl border-neutral-100 bg-white active:bg-rose-50 active:text-rose-500 active:border-rose-100 transition-all text-sm font-bold uppercase active:scale-95"
                 >
                   <ArrowDownLeft className="mr-2 h-5 w-5" /> Retirer
                 </Button>
@@ -329,12 +329,12 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             {/* Transaction Timeline */}
             <div className="space-y-6">
               <div className="flex justify-between items-center px-2">
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Activité récente</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-300">Historique récent</p>
                 <p className="text-[9px] font-bold text-neutral-300 uppercase tracking-widest">{goalTransactions.length} entrées</p>
               </div>
               <div className="space-y-2.5">
                 {goalTransactions.length === 0 ? (
-                  <div className="py-20 text-center bg-neutral-50/50 rounded-[40px] border border-dashed border-neutral-100">
+                  <div className="py-20 text-center bg-neutral-50/50 rounded-[32px] border border-dashed border-neutral-100">
                     <p className="text-[10px] font-black text-neutral-300 uppercase tracking-[0.3em]">Aucune activité</p>
                   </div>
                 ) : (
@@ -349,7 +349,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                           initial={{ opacity: 0, scale: 0.95 }}
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0, x: -100 }}
-                          className="relative overflow-hidden rounded-[24px] group"
+                          className="relative overflow-hidden rounded-2xl group"
                         >
                           {/* Delete Background */}
                           <div className="absolute inset-0 bg-rose-500 flex items-center justify-end px-6">
@@ -367,17 +367,17 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                                 removeTransaction(t.id);
                               }
                             }}
-                            className="bg-white p-4 rounded-[24px] border border-neutral-100 flex items-center justify-between shadow-sm relative z-10 active:bg-neutral-50 transition-colors"
+                            className="bg-white p-4 rounded-2xl border border-neutral-100 flex items-center justify-between shadow-sm relative z-10 active:bg-neutral-50 transition-colors"
                           >
                             <div className="flex items-center gap-4">
                               <div className={cn(
-                                "h-10 w-10 rounded-2xl flex items-center justify-center",
+                                "h-10 w-10 rounded-xl flex items-center justify-center",
                                 isTransfer ? 'bg-blue-50 text-primary' : isPositive ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
                               )}>
                                 {isTransfer ? <ArrowLeftRight className="h-4 w-4" /> : isPositive ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
                               </div>
                               <div className="space-y-0.5">
-                                <p className="text-[11px] font-[1000] text-neutral-900 uppercase tracking-tight">
+                                <p className="text-[12px] font-bold text-neutral-900 uppercase tracking-tight">
                                   {isTransfer && t.otherGoalName ? (isPositive ? `Depuis ${t.otherGoalName}` : `Vers ${t.otherGoalName}`) : (isPositive ? 'Versement' : 'Retrait')}
                                 </p>
                                 <p className="text-[8px] text-neutral-400 font-bold uppercase tracking-widest">
@@ -386,10 +386,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                               </div>
                             </div>
                             <p className={cn(
-                              "text-base font-[1000] tracking-tighter",
+                              "text-sm font-bold tracking-tight",
                               isTransfer ? "text-neutral-900" : isPositive ? 'text-emerald-600' : 'text-rose-600'
                             )}>
-                              {(isPositive && !isTransfer ? '+' : isTransfer ? '' : '-') + Math.abs(Math.round(t.amount)).toLocaleString()} <span className="text-[10px] font-bold opacity-30">{currency}</span>
+                              {(isPositive && !isTransfer ? '+' : isTransfer ? '' : '-') + Math.abs(Math.round(t.amount)).toLocaleString()} <span className="text-[9px] font-bold opacity-30">{currency}</span>
                             </p>
                           </motion.div>
                         </motion.div>
@@ -408,7 +408,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   router.push('/projects');
                 }
               }}
-              className="w-full text-rose-500 active:text-rose-600 active:bg-rose-50 rounded-2xl h-14 font-black uppercase tracking-widest text-[10px]"
+              className="w-full text-rose-500 active:text-rose-600 active:bg-rose-50 rounded-2xl h-12 font-bold uppercase text-[9px] tracking-widest"
             >
               <Trash2 className="mr-2 h-4 w-4" /> Supprimer le projet
             </Button>
