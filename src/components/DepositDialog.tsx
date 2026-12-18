@@ -7,7 +7,8 @@ import {
   Target,
   Check,
   ChevronRight,
-  ArrowUpRight
+  ArrowUpRight,
+  Delete
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -34,6 +35,18 @@ export function DepositDialog() {
     setStep('amount');
   };
 
+  const handleKeyPress = (val: string) => {
+    if (val === 'DEL') {
+      setDisplayValue(prev => prev.length > 1 ? prev.slice(0, -1) : '0');
+    } else {
+      setDisplayValue(prev => {
+        if (prev === '0') return val;
+        if (prev.length >= 9) return prev; // Sécurité longueur
+        return prev + val;
+      });
+    }
+  };
+
   const handleConfirm = () => {
     if (!selectedGoalId || displayValue === '0') return;
 
@@ -49,7 +62,7 @@ export function DepositDialog() {
     // Reset and close
     setTimeout(() => {
       setIsOpen(false);
-      // Wait for exit animation
+      // Attendre la fin de l'animation de sortie
       setTimeout(() => {
         setDisplayValue('0');
         setSelectedGoalId(null);
@@ -72,7 +85,6 @@ export function DepositDialog() {
       </DialogTrigger>
       
       <DialogContent className="p-0 border-none bg-primary max-w-none w-screen h-dvh flex flex-col rounded-none overflow-hidden [&>button]:hidden z-[900]">
-        {/* Animated Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div 
             animate={{ 
@@ -94,12 +106,10 @@ export function DepositDialog() {
           />
         </div>
 
-        <div className="relative z-10 flex flex-1 flex-col pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1rem)]">
-          
-          {/* Header Dynamic Content */}
+        <div className="relative z-10 flex flex-1 flex-col h-full pt-[calc(env(safe-area-inset-top)+1rem)]">
           <header className="flex flex-col items-center text-center px-6 mb-2">
             {step === 'select' ? (
-              <h2 className="text-[10px] font-semibold text-white/50 uppercase tracking-[0.25em]">
+              <h2 className="text-[14px] font-bold text-white uppercase tracking-widest">
                 Destination
               </h2>
             ) : (
@@ -123,18 +133,15 @@ export function DepositDialog() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, x: -50 }}
-                className="flex-1 flex flex-col px-6 mt-4"
+                className="flex-1 flex flex-col px-6 mt-4 pb-[calc(env(safe-area-inset-bottom)+5rem)]"
               >
-                <div className="flex-1 overflow-y-auto hide-scrollbar space-y-3 pb-8">
+                <div className="flex-1 overflow-y-auto hide-scrollbar space-y-3">
                   {goals.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
                       <div className="h-20 w-20 rounded-[32px] bg-white/10 border border-white/10 flex items-center justify-center text-white/40">
                         <Target size={40} />
                       </div>
                       <p className="text-white/60 font-bold uppercase tracking-widest text-xs">Aucun projet actif</p>
-                      <Button variant="outline" className="rounded-2xl border-white/20 bg-white/10 text-white" onClick={() => setIsOpen(false)}>
-                        Commencer un projet
-                      </Button>
                     </div>
                   ) : (
                     goals.map((goal) => (
@@ -150,7 +157,7 @@ export function DepositDialog() {
                           <div className="text-left">
                             <p className="text-[14px] font-black tracking-tight text-white">{goal.name}</p>
                             <p className="text-[9px] font-bold text-white/50 uppercase tracking-widest">
-                              {Math.round((goal.currentAmount / goal.targetAmount) * 100)}% de l'objectif
+                              {Math.round((goal.currentAmount / goal.targetAmount) * 100)}% atteint
                             </p>
                           </div>
                         </div>
@@ -174,76 +181,101 @@ export function DepositDialog() {
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
-                className="flex-1 flex flex-col justify-center items-center"
+                className="flex-1 flex flex-col"
               >
-                <div className="px-6 text-center space-y-8 w-full flex flex-col items-center">
-                  <div className="flex items-baseline justify-center gap-2 relative w-full">
-                    <input
-                      type="number"
-                      value={displayValue === '0' ? '' : displayValue}
-                      onChange={(e) => setDisplayValue(e.target.value || '0')}
-                      placeholder="0"
-                      autoFocus
-                      className="bg-transparent border-none text-7xl font-[1000] tracking-tighter text-white tabular-nums leading-none drop-shadow-2xl text-center focus:ring-0 outline-none w-full max-w-[280px] placeholder:text-white/10"
-                    />
+                {/* Zone Haute: Affichage Montant */}
+                <div className="h-[35%] flex flex-col justify-center items-center px-6">
+                  <div className="flex items-baseline justify-center gap-2 drop-shadow-2xl">
+                    <span className="text-7xl font-[1000] tracking-tighter text-white tabular-nums">
+                      {displayValue}
+                    </span>
                     <span className="text-xl font-black text-accent uppercase tracking-widest">{currency}</span>
                   </div>
-
+                  
                   <button 
                     onClick={() => setStep('select')}
-                    className="text-[10px] font-black text-white/30 uppercase tracking-[0.3em] py-2 hover:text-white transition-colors"
+                    className="mt-4 text-[9px] font-black text-white/30 uppercase tracking-[0.3em] py-2 active:text-white transition-colors"
                   >
-                    Changer de destination
+                    Changer de coffre
                   </button>
                 </div>
+
+                {/* Zone Basse: Couche Blanche avec Clavier */}
+                <motion.div 
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                  className="flex-1 bg-white rounded-t-[48px] shadow-[0_-20px_60px_rgba(0,0,0,0.1)] p-8 flex flex-col items-center"
+                >
+                  <div className="w-full max-w-xs grid grid-cols-3 gap-y-4 gap-x-6">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+                      <button
+                        key={num}
+                        onClick={() => handleKeyPress(num.toString())}
+                        className="h-16 w-16 rounded-full flex items-center justify-center text-2xl font-bold text-neutral-900 active:bg-neutral-100 transition-colors"
+                      >
+                        {num}
+                      </button>
+                    ))}
+                    <div className="h-16 w-16" /> {/* Spacer */}
+                    <button
+                      onClick={() => handleKeyPress('0')}
+                      className="h-16 w-16 rounded-full flex items-center justify-center text-2xl font-bold text-neutral-900 active:bg-neutral-100 transition-colors"
+                    >
+                      0
+                    </button>
+                    <button
+                      onClick={() => handleKeyPress('DEL')}
+                      className="h-16 w-16 rounded-full flex items-center justify-center text-neutral-400 active:bg-rose-50 active:text-rose-500 transition-colors"
+                    >
+                      <Delete size={24} />
+                    </button>
+                  </div>
+
+                  <div className="mt-auto flex flex-col items-center gap-6">
+                    <button
+                      onClick={handleConfirm}
+                      disabled={displayValue === '0'}
+                      className="h-20 w-20 rounded-full bg-accent text-neutral-900 flex items-center justify-center shadow-[0_20px_50px_rgba(255,238,0,0.4)] active:scale-90 transition-all disabled:opacity-30 disabled:grayscale"
+                    >
+                      <Check size={32} strokeWidth={3} />
+                    </button>
+                  </div>
+                </motion.div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Bottom Controls Section with FAB Transformation */}
-          <div className="mt-auto py-8 flex flex-col items-center gap-6 shrink-0 relative">
-            <AnimatePresence mode="wait">
-              {step === 'select' ? (
-                <motion.div 
-                  key="close-btn" 
-                  initial={{ scale: 0, opacity: 0 }} 
-                  animate={{ scale: 1, opacity: 1 }} 
-                  exit={{ scale: 0, opacity: 0 }}
-                  transition={{ type: "spring", damping: 20 }}
-                >
-                  <DialogClose asChild>
-                    <button className="h-12 w-12 rounded-full bg-white/10 flex items-center justify-center text-white active:scale-90 transition-all border border-white/10 shadow-xl backdrop-blur-xl">
-                      <X size={22} strokeWidth={2.5} />
-                    </button>
-                  </DialogClose>
-                </motion.div>
-              ) : (
-                <motion.button
-                  key="confirm-fab"
-                  initial={{ scale: 0, y: 50 }}
-                  animate={{ scale: 1, y: 0 }}
-                  exit={{ scale: 0, y: 50 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                  onClick={handleConfirm}
-                  className="h-20 w-20 rounded-full bg-accent text-neutral-900 flex items-center justify-center shadow-[0_20px_50px_rgba(255,238,0,0.3)] active:scale-90 transition-all"
-                >
-                  <Check size={32} strokeWidth={3} />
-                </motion.button>
-              )}
-            </AnimatePresence>
+          {/* Navigation Basse Intégrée */}
+          {step === 'select' && (
+            <div className="absolute bottom-0 left-0 right-0 py-10 flex flex-col items-center gap-6">
+              <DialogClose asChild>
+                <button className="h-12 w-12 rounded-full bg-white/10 flex items-center justify-center text-white active:scale-90 transition-all border border-white/10 shadow-xl backdrop-blur-xl">
+                  <X size={22} strokeWidth={2.5} />
+                </button>
+              </DialogClose>
 
-            {/* Subtle Step Indicator */}
-            <div className="flex items-center gap-2">
-              <div className={cn(
-                "h-1 rounded-full transition-all duration-300",
-                step === 'select' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
-              )} />
-              <div className={cn(
-                "h-1 rounded-full transition-all duration-300",
-                step === 'amount' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
-              )} />
+              <div className="flex items-center gap-2">
+                <div className={cn(
+                  "h-1 rounded-full transition-all duration-300",
+                  step === 'select' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
+                )} />
+                <div className={cn(
+                  "h-1 rounded-full transition-all duration-300",
+                  step === 'amount' ? "w-6 bg-accent" : "w-1.5 bg-white/20"
+                )} />
+              </div>
             </div>
-          </div>
+          )}
+
+          {step === 'amount' && (
+            <div className="absolute bottom-6 flex items-center justify-center w-full pointer-events-none">
+               <div className="flex items-center gap-2">
+                <div className="h-1 w-1.5 rounded-full bg-neutral-100" />
+                <div className="h-1 w-6 rounded-full bg-primary" />
+              </div>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
