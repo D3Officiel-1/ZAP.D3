@@ -142,8 +142,6 @@ export function DepositDialog() {
                 exit={{ opacity: 0, x: -50 }}
                 className="flex-1 flex flex-col px-6 mt-4"
               >
-                <p className="text-[10px] font-black text-white/60 uppercase tracking-[0.3em] mb-6">Sélectionnez un coffre cible</p>
-                
                 <div className="flex-1 overflow-y-auto hide-scrollbar space-y-3 pb-8">
                   {goals.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
@@ -192,7 +190,7 @@ export function DepositDialog() {
               <motion.div 
                 key="amount-step"
                 initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
+                animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
                 className="flex-1 flex flex-col"
               >
