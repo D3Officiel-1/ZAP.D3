@@ -7,9 +7,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   ArrowLeftRight,
-  ArrowRight,
-  Eye,
-  EyeOff
+  ArrowRight
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
@@ -71,7 +69,10 @@ export default function DashboardPage() {
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
         className="fixed top-0 left-0 right-0 z-[100] bg-primary h-16 flex items-center justify-between px-6 pointer-events-auto shadow-lg"
       >
-        <div className="flex flex-col">
+        <button 
+          onClick={togglePrivacy}
+          className="flex flex-col text-left outline-none active:opacity-70 transition-opacity"
+        >
           <p className="text-[9px] font-black text-white/50 uppercase tracking-widest">Solde Global</p>
           <div className="flex items-baseline gap-1">
             <span className="text-lg font-[1000] tracking-tighter tabular-nums text-white">
@@ -79,13 +80,6 @@ export default function DashboardPage() {
             </span>
             <span className="text-[10px] font-black text-white/30 uppercase">{currency}</span>
           </div>
-        </div>
-        
-        <button 
-          onClick={togglePrivacy}
-          className="h-10 w-10 flex items-center justify-center rounded-2xl bg-white/10 text-white active:scale-90 transition-all border border-white/10"
-        >
-          {isPrivacyActive ? <Eye size={18} /> : <EyeOff size={18} />}
         </button>
       </motion.header>
       
