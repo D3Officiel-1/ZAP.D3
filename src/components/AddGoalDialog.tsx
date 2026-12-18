@@ -61,7 +61,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         {variant === 'minimal' ? (
-          <button className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center active:scale-90 transition-all border-[5px] border-[#F8FAFC]">
+          <button className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center active:scale-90 transition-all border-[8px] border-[#F8FAFC] shadow-none">
             <ArrowLeftRight size={26} strokeWidth={2.5} />
           </button>
         ) : (
