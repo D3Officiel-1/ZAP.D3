@@ -176,13 +176,13 @@ export default function DashboardPage() {
                       {/* Left vertical indicator */}
                       <div className={cn(
                         "absolute left-0 top-5 bottom-5 w-1.5 rounded-r-full transition-colors",
-                        isTransfer ? "bg-primary" : isPositive ? "bg-emerald-500" : "bg-neutral-300"
+                        isTransfer ? "bg-primary" : isPositive ? "bg-emerald-500" : "bg-rose-500"
                       )} />
 
                       <div className="flex items-center gap-4 ml-2">
                         <div className={cn(
                           "h-12 w-12 rounded-[20px] flex items-center justify-center shrink-0 shadow-inner transition-colors",
-                          isTransfer ? "bg-blue-50 text-primary" : isPositive ? "bg-emerald-50 text-emerald-600" : "bg-neutral-50 text-neutral-400"
+                          isTransfer ? "bg-blue-50 text-primary" : isPositive ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-500"
                         )}>
                           {isTransfer ? <ArrowLeftRight size={22} strokeWidth={2.5} /> : isPositive ? <ArrowUpRight size={22} strokeWidth={2.5} /> : <ArrowDownRight size={22} strokeWidth={2.5} />}
                         </div>
@@ -193,7 +193,7 @@ export default function DashboardPage() {
                           <div className="flex items-center gap-2">
                             <span className={cn(
                               "text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md",
-                              isTransfer ? "bg-primary/10 text-primary" : isPositive ? "bg-emerald-100/50 text-emerald-700" : "bg-neutral-100 text-neutral-500"
+                              isTransfer ? "bg-primary/10 text-primary" : isPositive ? "bg-emerald-100/50 text-emerald-700" : "bg-rose-100/50 text-rose-700"
                             )}>
                               {isTransfer ? 'Transfert' : isPositive ? 'Dépôt' : 'Retrait'}
                             </span>
@@ -207,7 +207,7 @@ export default function DashboardPage() {
                       <div className="text-right">
                         <p className={cn(
                           "text-[18px] font-[1000] tabular-nums tracking-tighter leading-none",
-                          isTransfer ? "text-neutral-900" : isPositive ? "text-emerald-500" : "text-neutral-900"
+                          isTransfer ? "text-neutral-900" : isPositive ? "text-emerald-500" : "text-rose-600"
                         )}>
                           {(isPositive && !isTransfer ? '+' : '') + Math.round(t.amount).toLocaleString()}
                         </p>
