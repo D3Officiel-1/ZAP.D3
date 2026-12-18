@@ -87,8 +87,11 @@ export default function WelcomePage() {
     <div 
       className="relative isolate flex h-svh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black pt-safe pb-safe"
     >
+      {/* ESPACE VIDE POUR POUSSER VERS LE BAS */}
+      <div className="h-16 sm:h-24 w-full shrink-0" aria-hidden="true" />
+
       {/* HERO / 3D CARDS - Prend le maximum d'espace pour pousser le contenu vers le bas */}
-      <section className="relative flex min-h-[300px] flex-1 flex-col items-center justify-center px-6 py-4 pt-16">
+      <section className="relative flex min-h-[300px] flex-1 flex-col items-center justify-center px-6 py-4">
         <motion.div
           initial={reduced ? false : { opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
