@@ -61,9 +61,10 @@ export default function WelcomePage() {
 
   return (
     <div 
-      className="relative isolate flex min-h-[100svh] w-full flex-col overflow-x-clip overflow-y-visible bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black"
+      className="relative isolate flex h-svh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black"
       style={{
         paddingTop: 'env(safe-area-inset-top, 0px)',
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}
     >
 
@@ -80,7 +81,7 @@ export default function WelcomePage() {
       </div>
 
       {/* HERO / 3D CARDS */}
-      <section className="relative flex min-h-[340px] flex-1 flex-col items-center justify-center px-6 py-8 sm:min-h-[400px]">
+      <section className="relative flex min-h-[300px] flex-1 flex-col items-center justify-center px-6 py-4">
         <motion.div
           initial={reduced ? false : { opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -223,12 +224,7 @@ export default function WelcomePage() {
       </section>
 
       {/* MAIN CONTENT */}
-      <main 
-        className="relative z-20 mx-auto w-full max-w-[520px] space-y-6 px-7 pt-4 sm:px-10"
-        style={{
-          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',
-        }}
-      >
+      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-5 px-7 pb-8 sm:px-10">
         {/* FEATURES BADGES */}
         <motion.div
           variants={entrance}
@@ -254,11 +250,11 @@ export default function WelcomePage() {
           variants={entrance}
           initial="hidden"
           animate="visible"
-          className="space-y-3"
+          className="space-y-2"
         >
           <motion.h1
             variants={itemEntrance}
-            className="text-[36px] font-black leading-[1.06] tracking-[-0.055em] text-white sm:text-[42px]"
+            className="text-[32px] font-black leading-[1.1] tracking-[-0.055em] text-white sm:text-[42px]"
           >
             Épargnez mieux,
             <br />
@@ -270,7 +266,7 @@ export default function WelcomePage() {
             variants={itemEntrance}
             className="max-w-[300px] text-[13px] font-medium leading-[1.6] text-white/75 sm:text-[14px]"
           >
-            Gérez vos projets, vos versements et votre épargne au même endroit, avec des analyses en temps réel.
+            Gérez vos projets, vos versements et votre épargne au même endroit.
           </motion.p>
         </motion.div>
 
@@ -283,11 +279,11 @@ export default function WelcomePage() {
             delay: reduced ? 0 : 0.45,
             ease: 'easeOut',
           }}
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-2.5"
         >
           <Button
             onClick={handleStart}
-            className="group relative h-[60px] w-full overflow-hidden rounded-[20px] border-0 bg-[#FFEE00] text-[12px] font-black uppercase tracking-[0.16em] text-[#07152D] shadow-lg transition-all duration-300 hover:bg-[#FFF36A] active:scale-[0.98]"
+            className="group relative h-[58px] w-full overflow-hidden rounded-[20px] border-0 bg-[#FFEE00] text-[12px] font-black uppercase tracking-[0.16em] text-[#07152D] shadow-lg transition-all duration-300 hover:bg-[#FFF36A] active:scale-[0.98]"
           >
             <span className="flex items-center justify-center gap-3">
               Commencer
@@ -301,7 +297,7 @@ export default function WelcomePage() {
           <Button
             variant="ghost"
             onClick={handleLogin}
-            className="h-[54px] w-full rounded-[18px] border border-white/10 bg-white/[0.06] text-[11px] font-bold uppercase tracking-[0.13em] text-white transition-all duration-300 active:scale-[0.98]"
+            className="h-[52px] w-full rounded-[18px] border border-white/10 bg-white/[0.06] text-[11px] font-bold uppercase tracking-[0.13em] text-white transition-all duration-300 active:scale-[0.98]"
           >
             J'ai déjà un compte
           </Button>
