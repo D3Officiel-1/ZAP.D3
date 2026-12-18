@@ -25,6 +25,12 @@ export default function DashboardPage() {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
   }, []);
 
+  const togglePrivacy = () => {
+    const newState = !isPrivacyActive;
+    setIsPrivacyActive(newState);
+    localStorage.setItem('app-privacy-mode', String(newState));
+  };
+
   useLayoutEffect(() => {
     const originalBodyBg = document.body.style.backgroundColor;
     const originalHtmlBg = document.documentElement.style.backgroundColor;
@@ -51,10 +57,15 @@ export default function DashboardPage() {
         <div className="absolute top-[-20%] right-[-10%] w-[280px] h-[280px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col items-center text-center space-y-1">
-          <h1 className="text-white text-4xl font-[1000] tracking-tighter tabular-nums">
-            {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'}
-            <span className="text-xl ml-1 opacity-40">{currency}</span>
-          </h1>
+          <button 
+            onClick={togglePrivacy}
+            className="group outline-none active:scale-95 transition-transform"
+          >
+            <h1 className="text-white text-4xl font-[1000] tracking-tighter tabular-nums flex items-center gap-1.5">
+              {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'}
+              <span className="text-xl opacity-40 group-active:opacity-100 transition-opacity">{currency}</span>
+            </h1>
+          </button>
         </div>
 
         {/* QUICK ACTIONS BAR */}
