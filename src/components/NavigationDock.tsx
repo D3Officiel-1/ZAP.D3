@@ -18,7 +18,7 @@ export function NavigationDock() {
     { icon: PieChart, path: '/stats', label: 'Stats' },
     { type: 'spacer' }, // Espace pour le bouton central
     { icon: CreditCard, path: '/history', label: 'Historique' },
-    { icon: User, path: '/settings', label: 'Profil' },
+    { icon: User, path: '/profile', label: 'Profil' },
   ];
 
   return (
