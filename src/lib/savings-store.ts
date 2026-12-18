@@ -15,6 +15,7 @@ import {
 import { firestore, auth } from '@/firebase/config';
 import { useUser } from '@/firebase/auth/use-user';
 import { format } from 'date-fns';
+import { notificationManager } from '@/lib/notification-manager';
 
 export type TransactionType = 'deposit' | 'withdraw' | 'transfer';
 
@@ -22,8 +23,8 @@ export type Transaction = {
   id: string;
   goalId: string;
   goalName: string;
-  otherGoalName?: string; // Nom de l'autre coffre en cas de transfert
-  amount: number; // Toujours stocké en FCFA
+  otherGoalName?: string; 
+  amount: number; 
   timestamp: number;
   type?: TransactionType;
 };
@@ -31,8 +32,8 @@ export type Transaction = {
 export type SavingsGoal = {
   id: string;
   name: string;
-  targetAmount: number; // Toujours stocké en FCFA
-  currentAmount: number; // Toujours stocké en FCFA
+  targetAmount: number; 
+  currentAmount: number; 
   category: string;
   createdAt: number;
   targetDate?: number;
@@ -46,7 +47,6 @@ const EXCHANGE_RATES: Record<string, number> = {
   'USD': 610,
 };
 
-// Helper pour générer un ID de transaction réel
 export const generateTransactionId = () => {
   const now = new Date();
   const datePart = format(now, 'yyyyMMdd');
@@ -61,7 +61,6 @@ export function useSavingsGoals() {
   const [currency, setCurrency] = useState('FCFA');
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Sync Currency from LocalStorage
   useEffect(() => {
     const savedCurrency = localStorage.getItem(CURRENCY_KEY);
     if (savedCurrency) setCurrency(savedCurrency);
@@ -71,7 +70,6 @@ export function useSavingsGoals() {
     localStorage.setItem(CURRENCY_KEY, currency);
   }, [currency]);
 
-  // Real-time Sync with Firestore
   useEffect(() => {
     if (userLoading) return;
     if (!user) {
@@ -141,12 +139,9 @@ export function useSavingsGoals() {
     const newAmount = Math.max(0, goal.currentAmount + amountFCFA);
 
     const batch = writeBatch(firestore);
-    
-    // Update Goal
     const goalRef = doc(firestore, 'users', user.uid, 'goals', id);
     batch.update(goalRef, { currentAmount: newAmount });
 
-    // Add Transaction
     const tid = customTxId || generateTransactionId();
     const transRef = doc(firestore, 'users', user.uid, 'transactions', tid);
     batch.set(transRef, {
@@ -159,6 +154,18 @@ export function useSavingsGoals() {
     });
 
     await batch.commit();
+
+    // Trigger Notifications
+    if (amountFCFA > 0) {
+      notificationManager.notifyEvent('deposit_success', {
+        amount: amountInSelectedCurrency,
+        currency,
+        goalName: goal.name
+      });
+      // Check for milestones
+      notificationManager.checkAndNotifyProgress(id, goal.name, newAmount, goal.targetAmount);
+    }
+
     return tid;
   };
 
@@ -169,18 +176,15 @@ export function useSavingsGoals() {
     if (!sourceGoal || !destGoal) return "";
 
     const amountFCFA = amountInSelectedCurrency * rate;
+    const newDestAmount = destGoal.currentAmount + amountFCFA;
     
     const batch = writeBatch(firestore);
-
-    // Update Source
     const sourceRef = doc(firestore, 'users', user.uid, 'goals', sourceId);
     batch.update(sourceRef, { currentAmount: Math.max(0, sourceGoal.currentAmount - amountFCFA) });
 
-    // Update Dest
     const destRef = doc(firestore, 'users', user.uid, 'goals', destId);
-    batch.update(destRef, { currentAmount: destGoal.currentAmount + amountFCFA });
+    batch.update(destRef, { currentAmount: newDestAmount });
 
-    // Transactions
     const now = Date.now();
     const baseId = customBaseId || generateTransactionId();
     
@@ -209,6 +213,10 @@ export function useSavingsGoals() {
     });
 
     await batch.commit();
+
+    // Trigger Notification for Destination
+    notificationManager.checkAndNotifyProgress(destId, destGoal.name, newDestAmount, destGoal.targetAmount);
+
     return baseId;
   };
 
@@ -223,7 +231,6 @@ export function useSavingsGoals() {
     if (!t) return;
     
     const goal = rawGoals.find(g => g.id === t.goalId);
-    
     const batch = writeBatch(firestore);
     if (goal) {
       const goalRef = doc(firestore, 'users', user.uid, 'goals', t.goalId);
@@ -232,7 +239,6 @@ export function useSavingsGoals() {
 
     const transRef = doc(firestore, 'users', user.uid, 'transactions', tid);
     batch.delete(transRef);
-
     await batch.commit();
   };
 

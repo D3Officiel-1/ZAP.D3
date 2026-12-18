@@ -5,9 +5,10 @@ import { Toaster } from '@/components/ui/toaster';
 import { ThemeUpdater } from '@/lib/theme';
 import { AuthOverlay } from '@/components/AuthOverlay';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { NotificationEngine } from '@/components/NotificationEngine';
 
 /* =========================================
-   D3 ÉPARGNE — METADATA (PWA & SEO)
+   ROOT LAYOUT
 ========================================= */
 
 export const metadata: Metadata = {
@@ -19,31 +20,16 @@ export const metadata: Metadata = {
     statusBarStyle: 'black-translucent',
     title: 'D3 ÉPARGNE',
   },
-  formatDetection: {
-    telephone: false,
-  },
-  icons: {
-    icon: '/logo.svg',
-    apple: '/logo.svg',
-  },
 };
-
-/* =========================================
-   IPHONE VIEWPORT CONFIGURATION
-========================================= */
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  viewportFit: 'cover', // Permet l'immersion mais nécessite la gestion Safe Area
+  viewportFit: 'cover',
   themeColor: '#168FFF',
 };
-
-/* =========================================
-   ROOT LAYOUT
-========================================= */
 
 export default function RootLayout({
   children,
@@ -60,6 +46,7 @@ export default function RootLayout({
       <body className="font-sans antialiased selection:bg-primary/20 bg-background text-foreground overflow-hidden">
         <FirebaseClientProvider>
           <ThemeUpdater />
+          <NotificationEngine />
           <AuthOverlay>
             <main id="app-content" className="relative flex w-full min-w-0 flex-1 flex-col h-full overflow-hidden">
               {children}

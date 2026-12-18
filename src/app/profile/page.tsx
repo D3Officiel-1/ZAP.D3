@@ -7,12 +7,9 @@ import {
   Settings, 
   ShieldCheck, 
   Bell, 
-  Link as LinkIcon, 
   LogOut,
   ChevronRight,
-  Target,
-  CreditCard,
-  Award
+  CreditCard
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase/auth/use-user';
@@ -22,31 +19,51 @@ import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
 import { NavigationDock } from '@/components/NavigationDock';
 import { Switch } from '@/components/ui/switch';
+import { notificationManager } from '@/lib/notification-manager';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
   const router = useRouter();
   const { user } = useUser();
+  const { toast } = useToast();
   const { isLoaded, activeGoalsSaved, currency } = useSavingsGoals();
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
+  const [notifsEnabled, setNotifsEnabled] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Détection du scroll pour l'en-tête dynamique (identique à la Home)
   const { scrollY } = useScroll({
     container: containerRef,
   });
 
-  // Animation de l'en-tête collant
   const stickyHeaderOpacity = useTransform(scrollY, [60, 110], [0, 1]);
   const stickyHeaderY = useTransform(scrollY, [60, 110], [-10, 0]);
 
   useEffect(() => {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
+    setNotifsEnabled(notificationManager.isEnabled());
   }, []);
 
   const togglePrivacy = () => {
     const newState = !isPrivacyActive;
     setIsPrivacyActive(newState);
     localStorage.setItem('app-privacy-mode', String(newState));
+  };
+
+  const handleToggleNotifs = async (checked: boolean) => {
+    if (checked) {
+      const granted = await notificationManager.requestPermission();
+      setNotifsEnabled(granted);
+      if (!granted) {
+        toast({
+          variant: 'destructive',
+          title: 'Permission refusée',
+          body: 'Activez les notifications dans les réglages de votre navigateur.'
+        });
+      }
+    } else {
+      localStorage.setItem('app-notifications-enabled', 'false');
+      setNotifsEnabled(false);
+    }
   };
 
   useLayoutEffect(() => {
@@ -78,7 +95,6 @@ export default function ProfilePage() {
       ref={containerRef}
       className="relative h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 overflow-y-auto overscroll-none ios-scroll"
     >
-      {/* STICKY HEADER (Identique à la Home pour la cohérence Elite) */}
       <motion.header 
         style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
         className="fixed top-0 left-0 right-0 z-[100] bg-primary h-14 flex items-center justify-center px-6 pointer-events-auto shadow-lg"
@@ -96,11 +112,9 @@ export default function ProfilePage() {
         </button>
       </motion.header>
       
-      {/* HERO SECTION (BLUE) */}
       <header className="bg-primary pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-12 px-6 rounded-b-[48px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0 flex flex-col items-center">
         <div className="absolute top-[-20%] right-[-10%] w-[300px] h-[300px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
-        {/* Avatar */}
         <motion.div 
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -111,7 +125,6 @@ export default function ProfilePage() {
           </div>
         </motion.div>
 
-        {/* User Info */}
         <div className="text-center space-y-1 z-10">
           <h1 className="text-white text-2xl font-black tracking-tight">
             {user?.displayName || 'Utilisateur Elite'}
@@ -121,7 +134,6 @@ export default function ProfilePage() {
           </p>
         </div>
 
-        {/* Balance Badge (Replaces Premium Badge) */}
         <button 
           onClick={togglePrivacy}
           className="mt-6 px-5 py-2.5 rounded-full bg-accent text-neutral-900 flex items-center gap-2.5 shadow-xl shadow-accent/20 border border-white/20 active:scale-95 transition-transform z-10 group"
@@ -133,9 +145,7 @@ export default function ProfilePage() {
         </button>
       </header>
 
-      {/* MAIN CONTENT Area */}
       <main className="px-6 -mt-8 relative z-20 space-y-6 pb-32">
-        {/* MENU LIST */}
         <section className="space-y-3">
           <div className="bg-white rounded-[32px] border border-neutral-100 shadow-sm overflow-hidden divide-y divide-neutral-50">
             <MenuButton 
@@ -148,14 +158,17 @@ export default function ProfilePage() {
               label="Sécurité & Confidentialité" 
               onClick={() => router.push('/settings')} 
             />
-            <div className="flex items-center justify-between px-5 py-4.5 bg-white">
+            <div className="flex items-center justify-between px-5 py-4.5 bg-white transition-colors">
               <div className="flex items-center gap-4">
-                <div className="h-10 w-10 rounded-2xl bg-blue-50 text-primary flex items-center justify-center">
+                <div className={cn(
+                  "h-10 w-10 rounded-2xl flex items-center justify-center transition-colors",
+                  notifsEnabled ? "bg-blue-50 text-primary" : "bg-neutral-50 text-neutral-400"
+                )}>
                   <Bell size={20} />
                 </div>
-                <span className="text-[14px] font-bold text-neutral-900">Notifications</span>
+                <span className="text-[14px] font-bold text-neutral-900">Notifications Push</span>
               </div>
-              <Switch defaultChecked />
+              <Switch checked={notifsEnabled} onCheckedChange={handleToggleNotifs} />
             </div>
             <MenuButton 
               icon={Settings} 
@@ -180,7 +193,6 @@ export default function ProfilePage() {
         </section>
       </main>
 
-      {/* BOTTOM NAVIGATION BAR */}
       <NavigationDock />
     </div>
   );
