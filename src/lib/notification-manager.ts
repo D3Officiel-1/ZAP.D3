@@ -8,6 +8,8 @@
 
 export type NotificationType =
   | 'deposit_success'
+  | 'withdraw_success'
+  | 'transfer_success'
   | 'progress_milestone'
   | 'goal_reached'
   | 'reminder_daily'
@@ -30,8 +32,8 @@ const STORAGE_KEYS = {
 };
 
 const MILESTONES = [25, 50, 75, 100];
-const ICON = '/icon-512.png';
-const BADGE = '/icon-192.png';
+const ICON = '/logo.svg';
+const BADGE = '/logo.svg';
 
 const hasNotificationApi = () => typeof window !== 'undefined' && 'Notification' in window;
 const hasBadgeApi = () => typeof navigator !== 'undefined' && 'setAppBadge' in navigator;
@@ -81,9 +83,6 @@ class NotificationManager {
     }
   }
 
-  /**
-   * Met à jour le badge sur l'icône de l'application (écran d'accueil).
-   */
   public updateAppBadge(count?: number): void {
     if (!hasBadgeApi()) return;
     try {
@@ -151,6 +150,24 @@ class NotificationManager {
           body: `${this.formatAmount(data.amount, data.currency)} ajoutés à ${quote(data.goalName)}.`,
           tag: data.goalId ? `deposit-${data.goalId}` : 'finance-update',
           url: data.goalId ? `/goal/${data.goalId}` : undefined,
+        });
+        break;
+
+      case 'withdraw_success':
+        this.send({
+          title: 'Retrait effectué',
+          body: `${this.formatAmount(Math.abs(data.amount), data.currency)} retirés de ${quote(data.goalName)}.`,
+          tag: data.goalId ? `withdraw-${data.goalId}` : 'finance-update',
+          url: data.goalId ? `/goal/${data.goalId}` : undefined,
+        });
+        break;
+
+      case 'transfer_success':
+        this.send({
+          title: 'Transfert réussi',
+          body: `${this.formatAmount(data.amount, data.currency)} envoyés de ${quote(data.sourceGoalName)} vers ${quote(data.destGoalName)}.`,
+          tag: `transfer-${data.sourceId}`,
+          url: '/home',
         });
         break;
 

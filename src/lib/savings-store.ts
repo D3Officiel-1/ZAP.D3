@@ -172,11 +172,20 @@ export function useSavingsGoals() {
       notificationManager.notifyEvent('deposit_success', {
         amount: amountInSelectedCurrency,
         currency,
-        goalName: goal.name
+        goalName: goal.name,
+        goalId: id
       });
-      // Check for milestones
-      notificationManager.checkAndNotifyProgress(id, goal.name, newAmount, goal.targetAmount);
+    } else if (amountFCFA < 0) {
+      notificationManager.notifyEvent('withdraw_success', {
+        amount: Math.abs(amountInSelectedCurrency),
+        currency,
+        goalName: goal.name,
+        goalId: id
+      });
     }
+
+    // Check for milestones
+    notificationManager.checkAndNotifyProgress(id, goal.name, newAmount, goal.targetAmount);
 
     return tid;
   };
@@ -189,10 +198,11 @@ export function useSavingsGoals() {
 
     const amountFCFA = amountInSelectedCurrency * rate;
     const newDestAmount = destGoal.currentAmount + amountFCFA;
+    const newSourceAmount = Math.max(0, sourceGoal.currentAmount - amountFCFA);
     
     const batch = writeBatch(firestore);
     const sourceRef = doc(firestore, 'users', user.uid, 'goals', sourceId);
-    batch.update(sourceRef, { currentAmount: Math.max(0, sourceGoal.currentAmount - amountFCFA) });
+    batch.update(sourceRef, { currentAmount: newSourceAmount });
 
     const destRef = doc(firestore, 'users', user.uid, 'goals', destId);
     batch.update(destRef, { currentAmount: newDestAmount });
@@ -226,7 +236,17 @@ export function useSavingsGoals() {
 
     await batch.commit();
 
-    // Trigger Notification for Destination
+    // Trigger Notification for Transfer
+    notificationManager.notifyEvent('transfer_success', {
+      amount: amountInSelectedCurrency,
+      currency,
+      sourceGoalName: sourceGoal.name,
+      destGoalName: destGoal.name,
+      sourceId,
+      destId
+    });
+
+    // Check for milestones in destination
     notificationManager.checkAndNotifyProgress(destId, destGoal.name, newDestAmount, destGoal.targetAmount);
 
     return baseId;
