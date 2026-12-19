@@ -16,8 +16,8 @@ type AuthOverlayProps = {
 
 const SF_FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif';
-const SECONDARY = '#8E8E93';
-const RED = '#FF3B30';
+// Gris de texte optimisé pour la lisibilité sur fond clair
+const TEXT_SECONDARY = '#6C6C70';
 const GREEN = '#34C759';
 
 export function AuthOverlay({ children }: AuthOverlayProps) {
@@ -57,11 +57,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     }
   }, []);
 
-  /**
-   * manual = true  : l'utilisateur a touché le bouton → on affiche les erreurs.
-   * manual = false : tentative automatique (ouverture / retour au premier plan)
-   *                  → un échec reste silencieux, comme Face ID sur iPhone.
-   */
   const handleAuthenticate = useCallback(async (manual = true) => {
     if (requestInProgress.current) return;
 
@@ -93,7 +88,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     };
   }, []);
 
-  // Redirections et chargement du profil
   useEffect(() => {
     if (loading) return;
 
@@ -120,7 +114,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     }
   }, [user, loading, isPublicPage, isAuthPage, router, firestore, pathname]);
 
-  // Verrouillage à l'ouverture
   useEffect(() => {
     if (isPublicPage || isAuthPage) {
       setIsLocked(false);
@@ -135,7 +128,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     }
   }, [readSecuritySettings, isPublicPage, isAuthPage, handleAuthenticate]);
 
-  // Cycle de vie : arrière-plan → verrouillage, retour → tentative automatique
   useEffect(() => {
     if (isPublicPage || isAuthPage) return;
 
@@ -159,7 +151,6 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
 
   if (loading || profileLoading) return null;
 
-  // Le contenu n'est jamais monté tant que l'accès n'est pas validé.
   const showChildren = !isLocked || isAuthenticated;
 
   const overlayExit = shouldReduceMotion
@@ -186,10 +177,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
             className="fixed inset-0 z-[9999] flex flex-col items-center bg-[#F2F2F7] px-8 text-[#1C1C1E]"
             style={{ fontFamily: SF_FONT }}
           >
-            {/* Lueur ambiante signature */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-[55%] overflow-hidden">
-              <div className="absolute left-1/2 top-[-30%] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-primary/[0.14] blur-[110px]" />
-            </div>
+            {/* Fond coloré Aurora */}
+            <Aurora reduceMotion={!!shouldReduceMotion} />
 
             {/* Contenu central */}
             <div className="relative z-10 flex w-full max-w-[320px] flex-1 flex-col items-center justify-center text-center">
@@ -203,10 +192,10 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-9"
+                className="mt-10"
               >
                 {firstName && (
-                  <p className="text-[15px] font-medium" style={{ color: SECONDARY }}>
+                  <p className="text-[15px] font-medium" style={{ color: TEXT_SECONDARY }}>
                     Bonjour {firstName}
                   </p>
                 )}
@@ -221,7 +210,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.2 }}
                       className="text-[17px] leading-snug tracking-[-0.01em]"
-                      style={{ color: isAuthenticated ? GREEN : error ? RED : SECONDARY }}
+                      style={{ color: isAuthenticated ? '#248A3D' : error ? '#D70015' : TEXT_SECONDARY }}
                     >
                       {isAuthenticated
                         ? 'Bienvenue'
@@ -239,31 +228,39 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
               transition={{ delay: 0.25, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="relative z-10 w-full max-w-[340px] pb-[calc(env(safe-area-inset-bottom)+20px)]"
             >
-              <button
+              <motion.button
                 onClick={() => handleAuthenticate(true)}
                 disabled={isAuthenticating || isAuthenticated}
+                whileTap={shouldReduceMotion ? undefined : { scale: 1.04 }}
+                transition={{ type: 'spring', stiffness: 520, damping: 22 }}
                 className={cn(
-                  'flex h-[54px] w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold tracking-[-0.01em] text-white transition-all duration-300',
+                  'relative flex h-[56px] w-full items-center justify-center overflow-hidden rounded-full text-[17px] font-semibold tracking-[-0.01em] text-white',
+                  'transition-[background,box-shadow,opacity] duration-300',
                   isAuthenticated
-                    ? 'shadow-[0_10px_24px_-8px_rgba(52,199,89,0.6)]'
-                    : 'bg-primary shadow-[0_10px_24px_-8px_rgba(22,143,255,0.7),inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98]',
-                  isAuthenticating && 'opacity-60'
+                    ? 'bg-[linear-gradient(180deg,#5BDB7B_0%,#34C759_100%)] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(0,0,0,0.08),0_14px_30px_-10px_rgba(52,199,89,0.65)]'
+                    : 'bg-[linear-gradient(180deg,#4DB0FF_0%,#168FFF_100%)] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(0,0,0,0.08),0_14px_30px_-10px_rgba(22,143,255,0.7)]',
+                  isAuthenticating && 'opacity-70'
                 )}
-                style={isAuthenticated ? { backgroundColor: GREEN } : undefined}
               >
-                {isAuthenticated ? (
-                  'Ouverture…'
-                ) : isAuthenticating ? (
-                  'Vérification…'
-                ) : (
-                  <>
-                    <ScanFace size={22} strokeWidth={1.9} />
-                    Déverrouiller
-                  </>
-                )}
-              </button>
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-1 top-[2px] h-[46%] rounded-full bg-gradient-to-b from-white/40 to-white/0"
+                />
+                <span className="relative z-10 flex items-center gap-2">
+                  {isAuthenticated ? (
+                    'Ouverture…'
+                  ) : isAuthenticating ? (
+                    'Vérification…'
+                  ) : (
+                    <>
+                      <ScanFace size={22} strokeWidth={1.9} />
+                      Déverrouiller
+                    </>
+                  )}
+                </span>
+              </motion.button>
 
-              <p className="mt-3 text-center text-[13px]" style={{ color: SECONDARY }}>
+              <p className="mt-3 text-center text-[13px]" style={{ color: TEXT_SECONDARY }}>
                 Protégé par Face ID ou Touch ID
               </p>
             </motion.div>
@@ -274,7 +271,31 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
   );
 }
 
-/* ----------------- GLYPHE FACE ID ----------------- */
+/* ----------------- FOND AURORE ----------------- */
+
+const BLOBS = [
+  { cls: '-top-24 -left-24 h-[380px] w-[380px] bg-[#168FFF]/35', x: [0, 40, 0], y: [0, 30, 0], d: 18 },
+  { cls: 'top-[16%] -right-28 h-[340px] w-[340px] bg-[#5AC8FA]/40', x: [0, -30, 0], y: [0, 40, 0], d: 22 },
+  { cls: 'bottom-[22%] -left-28 h-[320px] w-[320px] bg-[#FFEE00]/25', x: [0, 30, 0], y: [0, -30, 0], d: 26 },
+  { cls: '-bottom-28 -right-16 h-[360px] w-[360px] bg-[#5856D6]/25', x: [0, -40, 0], y: [0, -20, 0], d: 20 },
+];
+
+function Aurora({ reduceMotion }: { reduceMotion: boolean }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {BLOBS.map((b, i) => (
+        <motion.div
+          key={i}
+          className={cn('absolute rounded-full blur-[90px]', b.cls)}
+          animate={reduceMotion ? undefined : { x: b.x, y: b.y }}
+          transition={{ duration: b.d, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ----------------- GLYPHE FACE ID (Liquid Glass) ----------------- */
 
 type GlyphState = 'idle' | 'scanning' | 'success' | 'error';
 
@@ -292,12 +313,28 @@ function FaceGlyph({
       initial={{ opacity: 0, scale: 0.88 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ type: 'spring', stiffness: 220, damping: 22, delay: 0.05 }}
-      className="relative flex h-[120px] w-[120px] items-center justify-center rounded-[36px] bg-white/80 shadow-[0_0_0_0.5px_rgba(0,0,0,0.05),0_24px_48px_-20px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl"
+      className={cn(
+        'relative flex h-[132px] w-[132px] items-center justify-center rounded-[44px]',
+        'bg-white/35 backdrop-blur-[22px] backdrop-saturate-[180%]',
+        'shadow-[inset_0_1.5px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.35),inset_0_0_0_1px_rgba(255,255,255,0.45),0_30px_60px_-24px_rgba(10,60,140,0.4)]',
+        '[@media(prefers-reduced-transparency:reduce)]:bg-white [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none',
+        'contrast-more:bg-white contrast-more:backdrop-blur-none'
+      )}
     >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-[11px] rounded-[34px] bg-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-10px_18px_rgba(22,143,255,0.08)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 rounded-[44px] bg-[linear-gradient(135deg,rgba(255,255,255,0.75)_0%,rgba(255,255,255,0)_36%)]"
+      />
+
       <AnimatePresence mode="wait" initial={false}>
         {state === 'success' ? (
           <motion.svg
             key="success"
+            className="relative z-10"
             width="64"
             height="64"
             viewBox="0 0 64 64"
@@ -336,9 +373,12 @@ function FaceGlyph({
             }
             exit={{ opacity: 0 }}
             transition={{ duration: state === 'error' ? 0.45 : 0.25 }}
-            className={cn('transition-colors duration-300', state === 'error' ? 'text-[#FF3B30]' : 'text-primary')}
+            className={cn(
+              'relative z-10 transition-colors duration-300',
+              state === 'error' ? 'text-[#FF3B30]' : 'text-primary'
+            )}
           >
-            <ScanFace size={64} strokeWidth={1.2} />
+            <ScanFace size={64} strokeWidth={1.3} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -347,7 +387,7 @@ function FaceGlyph({
       {state === 'scanning' && !reduceMotion && (
         <motion.div
           aria-hidden
-          className="absolute inset-[-6px] rounded-[42px] border-[2.5px] border-primary/15 border-t-primary"
+          className="absolute inset-[-7px] rounded-[51px] border-[2.5px] border-primary/15 border-t-primary"
           animate={{ rotate: 360 }}
           transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
         />
