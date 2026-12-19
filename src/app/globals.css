@@ -3,42 +3,47 @@
 @tailwind utilities;
 
 /* =========================================
-   D3 ÉPARGNE — GLOBAL DESIGN SYSTEM
+   D3 ÉPARGNE — APPLE SIGNATURE DESIGN
 ========================================= */
 
 @layer base {
   :root {
-    /* BLEU D3 (#168FFF) */
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    /* PALETTE D3 SIGNATURE */
+    --background: 240 5% 96%; /* #F2F2F7 - Gris iOS */
+    --foreground: 240 10% 4%;
+    
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 240 10% 4%;
+    
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 240 10% 4%;
     
     --primary: 209 100% 54%; /* #168FFF */
     --primary-foreground: 210 40% 98%;
     
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11.2%;
+    --secondary: 240 5% 90%;
+    --secondary-foreground: 240 10% 4%;
     
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
     
     --accent: 56 100% 50%; /* #FFEE00 (Jaune) */
-    --accent-foreground: 222 47% 11.2%;
+    --accent-foreground: 240 10% 4%;
     
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
     
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
     --ring: 209 100% 54%;
-    --radius: 1.5rem;
+    
+    --radius: 1.25rem;
 
     /* iOS SAFE AREAS */
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
   }
 
   *, *::before, *::after {
@@ -52,14 +57,19 @@
     min-height: 100%;
     margin: 0;
     padding: 0;
-    background-color: #ffffff;
+    background-color: hsl(var(--background));
+    /* Autoriser le rebond natif */
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   body {
     display: flex;
     flex-direction: column;
     color: hsl(var(--foreground));
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -67,7 +77,6 @@
   input, textarea {
     user-select: text;
     -webkit-user-select: text;
-    font-size: 16px !important;
   }
 
   button, a {
@@ -75,31 +84,48 @@
   }
 }
 
-.pt-safe { padding-top: var(--safe-top); }
-.pb-safe { padding-bottom: var(--safe-bottom); }
-
+/* UTILITAIRES DE DÉFILEMENT NATIVE FEEL */
 .ios-scroll {
-  overflow-x: hidden;
-  overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
-.ios-scroll::-webkit-scrollbar { display: none; }
+.ios-scroll::-webkit-scrollbar {
+  display: none;
+}
 
+/* SAFE AREA HELPERS */
+.pt-safe { padding-top: var(--safe-top); }
+.pb-safe { padding-bottom: var(--safe-bottom); }
+.mt-safe { margin-top: var(--safe-top); }
+.mb-safe { margin-bottom: var(--safe-bottom); }
+
+/* EFFETS DE MATÉRIAUX APPLE */
+.glass-header {
+  background-color: hsla(var(--background) / 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.glass-surface {
+  background-color: hsla(0, 0%, 100%, 0.1);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.shadow-apple {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 0 0 0.5px rgba(0,0,0,0.05);
+}
+
+/* GRADIENTS SIGNATURE */
 .blue-gradient {
-  background: linear-gradient(135deg, hsl(var(--primary)) 0%, #005BCB 100%);
+  background: linear-gradient(135deg, #168FFF 0%, #005BCB 100%);
   color: white;
 }
 
 .yellow-gradient {
   background: linear-gradient(135deg, #FFEE00 0%, #F6C900 100%);
-  color: #07152D;
-}
-
-.glass-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #1C1C1E;
 }
 
 .hide-scrollbar::-webkit-scrollbar {
@@ -109,12 +135,13 @@
   scrollbar-width: none;
 }
 
-/* Custom Utilities */
-@layer utilities {
-  .text-giga {
-    font-size: clamp(2rem, 7vw, 3.5rem);
-    line-height: 0.95;
-    letter-spacing: -0.05em;
-    font-weight: 1000;
-  }
+/* ANIMATIONS TRANSITION PAGE */
+.page-enter {
+  opacity: 0;
+  transform: scale(0.98) translateY(10px);
+}
+.page-enter-active {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition: opacity 400ms, transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
