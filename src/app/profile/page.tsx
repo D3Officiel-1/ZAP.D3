@@ -31,13 +31,6 @@ export default function ProfilePage() {
   const [notifsEnabled, setNotifsEnabled] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { scrollY } = useScroll({
-    container: containerRef,
-  });
-
-  const stickyHeaderOpacity = useTransform(scrollY, [60, 110], [0, 1]);
-  const stickyHeaderY = useTransform(scrollY, [60, 110], [-10, 0]);
-
   useEffect(() => {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
     setNotifsEnabled(notificationManager.isEnabled());
@@ -82,23 +75,6 @@ export default function ProfilePage() {
       ref={containerRef}
       className="relative h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 overflow-y-auto overscroll-none ios-scroll"
     >
-      <motion.header 
-        style={{ opacity: stickyHeaderOpacity, y: stickyHeaderY }}
-        className="fixed top-0 left-0 right-0 z-[100] bg-primary h-14 flex items-center justify-center px-6 pointer-events-auto shadow-lg"
-      >
-        <button 
-          onClick={togglePrivacy}
-          className="flex flex-col items-center outline-none active:opacity-70 transition-opacity"
-        >
-          <div className="flex items-baseline justify-center gap-1">
-            <span className="text-[17px] font-[1000] tracking-tighter tabular-nums text-white">
-              {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'}
-            </span>
-            <span className="text-[9px] font-black text-white/30 uppercase">{currency}</span>
-          </div>
-        </button>
-      </motion.header>
-      
       <header className="bg-primary pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-12 px-6 rounded-b-[48px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0 flex flex-col items-center">
         <div className="absolute top-[-20%] right-[-10%] w-[300px] h-[300px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
