@@ -4,13 +4,9 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 /**
- * Cette page a été remplacée par une structure plus modulaire :
- * - /settings/privacy-data (Confidentialité et données)
- * - /settings/system-preferences (Préférences système)
- * 
- * Nous redirigeons vers le profil qui sert de point d'entrée central.
+ * Cette page est obsolète. Nous redirigeons vers le profil.
  */
-export default function SettingsRedirectPage() {
+export default function SettingsPage() {
   const router = useRouter();
 
   useEffect(() => {
