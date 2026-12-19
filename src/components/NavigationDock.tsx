@@ -27,7 +27,7 @@ export function NavigationDock() {
       className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] px-4 pb-[calc(env(safe-area-inset-bottom)+8px)]"
     >
       {/* Dégradé discret pour que le contenu s'efface sous la barre */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F2F2F7] via-[#F2F2F7]/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 h-28 bg-gradient-to-t from-[#F2F2F7] via-[#F2F2F7]/70 to-transparent translate-y-4" />
 
       <div className="pointer-events-auto relative mx-auto flex max-w-md items-center gap-3">
         {/* Capsule d'onglets */}
