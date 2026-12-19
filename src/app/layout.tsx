@@ -14,6 +14,11 @@ export const metadata: Metadata = {
   },
   description: 'Épargne intelligente et protection financière, dans une seule app.',
   manifest: '/manifest.webmanifest',
+  icons: {
+    apple: [
+      { url: '/logo.svg', sizes: '180x180', type: 'image/svg+xml' },
+    ],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -47,7 +52,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className="bg-background">
       <head>
-        {/* Indispensable pour l'icône sur l'écran d'accueil iPhone */}
+        {/* Indispensable pour forcer Safari à utiliser le logo lors de l'ajout à l'écran d'accueil */}
         <link rel="apple-touch-icon" href="/logo.svg" />
       </head>
       <body className="min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary/20">
