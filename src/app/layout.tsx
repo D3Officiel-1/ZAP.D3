@@ -7,16 +7,28 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { NotificationEngine } from '@/components/NotificationEngine';
 
 export const metadata: Metadata = {
-  title: 'D3 ÉPARGNE ELITE',
+  applicationName: 'D3 Épargne',
+  title: {
+    default: 'D3 Épargne Elite',
+    template: '%s · D3 Épargne',
+  },
   description: 'Système complet d’épargne intelligente et de protection financière.',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'D3 ÉPARGNE',
+    statusBarStyle: 'default',
+    title: 'D3 Épargne',
   },
   formatDetection: {
     telephone: false,
+    date: false,
+    address: false,
+    email: false,
+  },
+  other: {
+    'mobile-web-app-capable': 'yes',
+    'apple-mobile-web-app-capable': 'yes',
+    'apple-mobile-web-app-title': 'D3 Épargne',
   },
 };
 
@@ -27,6 +39,7 @@ export const viewport: Viewport = {
   userScalable: false,
   viewportFit: 'cover',
   themeColor: '#F2F2F7',
+  colorScheme: 'light',
 };
 
 export default function RootLayout({
@@ -35,17 +48,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="h-full w-full bg-[#F2F2F7]">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" />
-      </head>
-      <body className="antialiased selection:bg-primary/20 text-[#1C1C1E] bg-[#F2F2F7] min-h-screen">
+    <html lang="fr" className="bg-[#F2F2F7] h-full">
+      <body className="bg-[#F2F2F7] text-[#1C1C1E] antialiased selection:bg-primary/20 min-h-full flex flex-col">
         <FirebaseClientProvider>
           <NotificationEngine />
           <AuthOverlay>
-            <main id="app-content" className="relative flex w-full flex-col min-h-screen">
+            <main id="app-content" className="relative flex-1 flex flex-col w-full min-h-full">
               {children}
             </main>
           </AuthOverlay>
