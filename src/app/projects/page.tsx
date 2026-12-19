@@ -1,26 +1,22 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useMemo } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import React, { useEffect, useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Target, 
   ChevronLeft,
   Search,
   SlidersHorizontal,
-  ChevronDown,
   Plus,
   PieChart,
   EyeOff,
-  ShieldCheck,
-  ArrowRight
+  ChevronRight
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { AddGoalDialog } from '@/components/AddGoalDialog';
-import { Input } from '@/components/ui/input';
-import { differenceInDays } from 'date-fns';
 import { useUser } from '@/firebase/auth/use-user';
+import { NavigationDock } from '@/components/NavigationDock';
 
 export default function ProjectsListPage() {
   const { goals, addGoal, currency, isLoaded, activeGoalsSaved, totalTarget } = useSavingsGoals();
@@ -183,6 +179,8 @@ export default function ProjectsListPage() {
           </div>
         </section>
       </main>
+
+      <NavigationDock />
     </div>
   );
 }

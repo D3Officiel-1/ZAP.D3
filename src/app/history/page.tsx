@@ -12,13 +12,13 @@ import {
   Inbox,
   TrendingUp,
   TrendingDown,
+  ChevronLeft,
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
-import { NavigationDock } from '@/components/NavigationDock';
 
 type FilterType = 'all' | 'deposit' | 'withdraw' | 'transfer';
 
@@ -133,7 +133,14 @@ export default function HistoryPage() {
             : 'bg-transparent'
         )}
       >
-        <div className="relative flex h-11 items-center justify-center px-4">
+        <div className="relative flex h-11 items-center justify-between px-4">
+          <button
+            onClick={() => router.back()}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.04] text-[#1C1C1E] active:scale-90 transition-transform"
+          >
+            <ChevronLeft size={20} strokeWidth={2.5} />
+          </button>
+
           <AnimatePresence>
             {scrolled && (
               <motion.h1
@@ -147,6 +154,8 @@ export default function HistoryPage() {
               </motion.h1>
             )}
           </AnimatePresence>
+
+          <div className="h-8 w-8" />
         </div>
       </header>
 
@@ -325,8 +334,6 @@ export default function HistoryPage() {
           )}
         </div>
       </main>
-
-      <NavigationDock />
     </div>
   );
 }
