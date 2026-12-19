@@ -1,15 +1,18 @@
 'use client';
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { 
   User, 
-  Settings, 
   ShieldCheck, 
   Bell, 
   LogOut,
   ChevronRight,
-  CreditCard
+  Eye,
+  EyeOff,
+  Settings as SettingsIcon,
+  CreditCard,
+  ChevronLeft
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase/auth/use-user';
@@ -22,6 +25,12 @@ import { Switch } from '@/components/ui/switch';
 import { notificationManager } from '@/lib/notification-manager';
 import { useToast } from '@/hooks/use-toast';
 
+const SF_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif';
+const SECONDARY = '#8E8E93';
+const RED = '#FF3B30';
+const BLUE = '#168FFF';
+const GREEN = '#34C759';
+
 export default function ProfilePage() {
   const router = useRouter();
   const { user } = useUser();
@@ -29,17 +38,20 @@ export default function ProfilePage() {
   const { isLoaded, activeGoalsSaved, currency } = useSavingsGoals();
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const [notifsEnabled, setNotifsEnabled] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
     setNotifsEnabled(notificationManager.isEnabled());
+    
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const togglePrivacy = () => {
-    const newState = !isPrivacyActive;
-    setIsPrivacyActive(newState);
-    localStorage.setItem('app-privacy-mode', String(newState));
+  const togglePrivacy = (checked: boolean) => {
+    setIsPrivacyActive(checked);
+    localStorage.setItem('app-privacy-mode', String(checked));
   };
 
   const handleToggleNotifs = async (checked: boolean) => {
@@ -50,7 +62,7 @@ export default function ProfilePage() {
         toast({
           variant: 'destructive',
           title: 'Permission refusée',
-          body: 'Activez les notifications dans les réglages de votre navigateur.'
+          description: 'Activez les notifications dans les réglages système.'
         });
       }
     } else {
@@ -67,93 +79,144 @@ export default function ProfilePage() {
   };
 
   const initial = useMemo(() => {
-    return user?.displayName?.charAt(0).toUpperCase() || 'U';
+    return user?.displayName?.charAt(0).toUpperCase() || 'E';
   }, [user]);
+
+  const mask = (v: string) => (isPrivacyActive ? '••••' : v);
 
   return (
     <div 
-      ref={containerRef}
-      className="relative h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 overflow-y-auto overscroll-none ios-scroll"
+      className="relative min-h-screen w-full bg-[#F2F2F7] pb-32 text-[#1C1C1E] antialiased ios-scroll"
+      style={{ fontFamily: SF_FONT }}
     >
-      <header className="bg-primary pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-12 px-6 rounded-b-[48px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0 flex flex-col items-center">
-        <div className="absolute top-[-20%] right-[-10%] w-[300px] h-[300px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
-        
-        <motion.div 
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="relative mb-6 z-10"
-        >
-          <div className="h-24 w-24 rounded-full bg-accent border-[6px] border-white/20 flex items-center justify-center text-4xl font-black text-neutral-900 shadow-xl">
-            {initial}
-          </div>
-        </motion.div>
-
-        <div className="text-center space-y-1 z-10">
-          <h1 className="text-white text-2xl font-black tracking-tight">
-            {user?.displayName || 'Utilisateur Elite'}
-          </h1>
-          <p className="text-white/60 text-sm font-medium">
-            {user?.email || 'compte@d3epargne.com'}
-          </p>
+      {/* ---------- HEADER TRANSLUCIDE ---------- */}
+      <header className={cn(
+        "fixed inset-x-0 top-0 z-50 pt-safe transition-all duration-300",
+        scrolled ? "bg-[#F2F2F7]/70 backdrop-blur-2xl backdrop-saturate-[180%] shadow-[0_0.5px_0_rgba(0,0,0,0.12)]" : "bg-transparent"
+      )}>
+        <div className="relative flex h-11 items-center justify-between px-4">
+          <div className="w-10" />
+          <AnimatePresence>
+            {scrolled && (
+              <motion.h1 
+                initial={{ opacity: 0, y: 5 }} 
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 5 }}
+                className="text-[17px] font-semibold"
+              >
+                Profil
+              </motion.h1>
+            )}
+          </AnimatePresence>
+          <div className="w-10" />
         </div>
-
-        <button 
-          onClick={togglePrivacy}
-          className="mt-6 px-5 py-2.5 rounded-full bg-accent text-neutral-900 flex items-center gap-2.5 shadow-xl shadow-accent/20 border border-white/20 active:scale-95 transition-transform z-10 group"
-        >
-           <CreditCard size={14} strokeWidth={3} className="group-active:rotate-12 transition-transform" />
-           <span className="text-[11px] font-black uppercase tracking-[0.1em] tabular-nums">
-             {isLoaded ? (isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()) : '---'} {currency}
-           </span>
-        </button>
       </header>
 
-      <main className="px-6 -mt-8 relative z-20 space-y-6 pb-32">
-        <section className="space-y-3">
-          <div className="bg-white rounded-[32px] border border-neutral-100 shadow-sm overflow-hidden divide-y divide-neutral-50">
-            <MenuButton 
-              icon={User} 
-              label="Informations Personnelles" 
-              onClick={() => {}} 
-            />
-            <MenuButton 
-              icon={ShieldCheck} 
-              label="Sécurité & Confidentialité" 
-              onClick={() => router.push('/settings')} 
-            />
-            <div className="flex items-center justify-between px-5 py-4.5 bg-white transition-colors">
-              <div className="flex items-center gap-4">
-                <div className={cn(
-                  "h-10 w-10 rounded-2xl flex items-center justify-center transition-colors",
-                  notifsEnabled ? "bg-blue-50 text-primary" : "bg-neutral-50 text-neutral-400"
-                )}>
-                  <Bell size={20} />
-                </div>
-                <span className="text-[14px] font-bold text-neutral-900">Notifications Push</span>
-              </div>
-              <Switch checked={notifsEnabled} onCheckedChange={handleToggleNotifs} />
+      <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)]">
+        
+        {/* ---------- TITRE PRINCIPAL ---------- */}
+        <h1 className="pt-2 text-[34px] font-bold leading-[1.1] tracking-[-0.022em]">Profil</h1>
+
+        {/* ---------- CARTE IDENTITÉ ---------- */}
+        <section className="mt-6 flex flex-col items-center">
+          <motion.div 
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="relative"
+          >
+            <div className="h-24 w-24 rounded-full bg-white flex items-center justify-center text-3xl font-bold text-primary shadow-apple ring-4 ring-[#F2F2F7]">
+              {initial}
             </div>
-            <MenuButton 
-              icon={Settings} 
-              label="Réglages du Système" 
-              onClick={() => router.push('/settings')} 
-            />
+            <div className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full bg-emerald-500 border-4 border-[#F2F2F7] flex items-center justify-center">
+              <ShieldCheck size={14} className="text-white" />
+            </div>
+          </motion.div>
+
+          <div className="mt-4 text-center">
+            <h2 className="text-[22px] font-bold tracking-tight">{user?.displayName || 'Elite Member'}</h2>
+            <p className="text-[15px] font-medium" style={{ color: SECONDARY }}>{user?.email || 'compte@elite.com'}</p>
           </div>
 
-          <div className="bg-white rounded-[32px] border border-neutral-100 shadow-sm overflow-hidden">
-            <button 
-              onClick={handleSignOut}
-              className="w-full flex items-center justify-between px-5 py-5 active:bg-rose-50 transition-colors group"
-            >
-              <div className="flex items-center gap-4">
-                <div className="h-10 w-10 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center group-active:scale-90 transition-transform">
-                  <LogOut size={20} />
-                </div>
-                <span className="text-[14px] font-bold text-rose-600">Déconnexion</span>
-              </div>
-            </button>
+          <div className="mt-6 flex items-center gap-2">
+            <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-bold uppercase tracking-wider">
+              Statut Elite
+            </span>
+            <span className="px-3 py-1 rounded-full bg-white text-[#1C1C1E] text-[11px] font-bold uppercase tracking-wider shadow-sm border border-black/5">
+              {mask(Math.round(activeGoalsSaved).toLocaleString())} {currency}
+            </span>
           </div>
         </section>
+
+        {/* ---------- GROUPES DE RÉGLAGES ---------- */}
+        <div className="mt-10 space-y-8">
+          
+          {/* Groupe : Préférences */}
+          <section className="space-y-2">
+            <h3 className="px-4 text-[13px] font-medium uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Préférences</h3>
+            <div className="overflow-hidden rounded-[22px] bg-white shadow-apple">
+              <SettingsRow 
+                icon={EyeOff} 
+                iconBg="#5856D6" 
+                label="Mode Discret" 
+                right={<Switch checked={isPrivacyActive} onCheckedChange={togglePrivacy} />}
+              />
+              <SettingsRow 
+                icon={Bell} 
+                iconBg="#FF9500" 
+                label="Notifications Push" 
+                right={<Switch checked={notifsEnabled} onCheckedChange={handleToggleNotifs} />}
+              />
+              <SettingsRow 
+                icon={CreditCard} 
+                iconBg="#34C759" 
+                label="Devise du compte" 
+                value={currency}
+                onClick={() => router.push('/settings')}
+              />
+            </div>
+          </section>
+
+          {/* Groupe : Sécurité & Système */}
+          <section className="space-y-2">
+            <h3 className="px-4 text-[13px] font-medium uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Sécurité & Système</h3>
+            <div className="overflow-hidden rounded-[22px] bg-white shadow-apple">
+              <SettingsRow 
+                icon={ShieldCheck} 
+                iconBg="#007AFF" 
+                label="Confidentialité & Données" 
+                onClick={() => router.push('/settings')}
+              />
+              <SettingsRow 
+                icon={SettingsIcon} 
+                iconBg="#8E8E93" 
+                label="Préférences Système" 
+                onClick={() => router.push('/settings')}
+                isLast
+              />
+            </div>
+          </section>
+
+          {/* Groupe : Action */}
+          <section className="mt-8">
+            <div className="overflow-hidden rounded-[22px] bg-white shadow-apple">
+              <button 
+                onClick={handleSignOut}
+                className="flex w-full items-center gap-3 py-3.5 px-4 text-left transition-colors active:bg-black/[0.04]"
+              >
+                <div className="h-8 w-8 rounded-lg flex items-center justify-center text-white" style={{ backgroundColor: RED }}>
+                  <LogOut size={18} strokeWidth={2.5} />
+                </div>
+                <span className="flex-1 text-[17px] font-medium" style={{ color: RED }}>Déconnexion</span>
+                <ChevronRight size={15} strokeWidth={2.5} style={{ color: '#C7C7CC' }} />
+              </button>
+            </div>
+          </section>
+
+        </div>
+
+        <footer className="mt-12 mb-10 text-center opacity-30">
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em]">Elite Financial Core v4.2</p>
+        </footer>
       </main>
 
       <NavigationDock />
@@ -161,19 +224,53 @@ export default function ProfilePage() {
   );
 }
 
-function MenuButton({ icon: Icon, label, onClick }: { icon: any, label: string, onClick: () => void }) {
-  return (
-    <button 
-      onClick={onClick}
-      className="w-full flex items-center justify-between px-5 py-5 active:bg-neutral-50 transition-colors group"
-    >
-      <div className="flex items-center gap-4">
-        <div className="h-10 w-10 rounded-2xl bg-neutral-50 text-neutral-400 group-active:text-primary group-active:bg-primary/5 flex items-center justify-center transition-colors">
-          <Icon size={20} />
-        </div>
-        <span className="text-[14px] font-bold text-neutral-800">{label}</span>
+function SettingsRow({ 
+  icon: Icon, 
+  iconBg, 
+  label, 
+  right, 
+  value, 
+  onClick, 
+  isLast = false 
+}: { 
+  icon: any, 
+  iconBg: string, 
+  label: string, 
+  right?: React.ReactNode,
+  value?: string,
+  onClick?: () => void,
+  isLast?: boolean
+}) {
+  const content = (
+    <div className="relative flex w-full items-center gap-3 py-3 px-4">
+      <div 
+        className="h-8 w-8 rounded-[9px] flex items-center justify-center text-white shrink-0"
+        style={{ backgroundColor: iconBg }}
+      >
+        <Icon size={18} strokeWidth={2.5} />
       </div>
-      <ChevronRight size={18} className="text-neutral-200" />
-    </button>
+      <span className="flex-1 text-[17px] font-medium tracking-tight truncate">{label}</span>
+      
+      {value && <span className="text-[17px]" style={{ color: SECONDARY }}>{value}</span>}
+      {right}
+      {onClick && !right && <ChevronRight size={15} strokeWidth={2.5} style={{ color: '#C7C7CC' }} />}
+      
+      {!isLast && (
+        <span className="absolute bottom-0 left-[52px] right-0 h-[0.5px] bg-black/[0.08]" />
+      )}
+    </div>
   );
+
+  if (onClick) {
+    return (
+      <button 
+        onClick={onClick}
+        className="flex w-full items-center text-left transition-colors active:bg-black/[0.04]"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return <div className="flex w-full items-center">{content}</div>;
 }
