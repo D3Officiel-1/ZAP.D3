@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  History as HistoryIcon,
   ArrowUpRight,
   ArrowDownRight,
   ArrowLeftRight,
@@ -11,64 +10,55 @@ import {
   Search,
   SlidersHorizontal,
   X,
-  Check
+  Inbox,
+  TrendingUp,
+  TrendingDown
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
-import { Input } from '@/components/ui/input';
 
 type FilterType = 'all' | 'deposit' | 'withdraw' | 'transfer';
+
+const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
 
 function getDateLabel(timestamp: number) {
   const date = new Date(timestamp);
   if (isNaN(date.getTime())) return 'Date inconnue';
   if (isToday(date)) return "Aujourd'hui";
   if (isYesterday(date)) return 'Hier';
-  return format(date, 'd MMMM yyyy', { locale: fr });
+  return format(date, 'EEEE d MMMM', { locale: fr });
 }
 
-export default function TransactionsHistoryPage() {
+export default function HistoryPage() {
   const { transactions, currency, isLoaded } = useSavingsGoals();
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState<FilterType>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isFocused, setIsFocused] = useState(false);
-
-  const stats = useMemo(() => {
-    const income = transactions
-      .filter(t => t.amount > 0 && t.type !== 'transfer')
-      .reduce((sum, t) => sum + t.amount, 0);
-    const expense = transactions
-      .filter(t => t.amount < 0 && t.type !== 'transfer')
-      .reduce((sum, t) => sum + Math.abs(t.amount), 0);
-    return { income, expense };
-  }, [transactions]);
 
   const filteredTransactions = useMemo(() => {
     let list = transactions;
     
+    // Filtrage par type
     if (filter === 'deposit') list = list.filter(t => t.amount > 0 && t.type !== 'transfer');
     else if (filter === 'withdraw') list = list.filter(t => t.amount < 0 && t.type !== 'transfer');
-    else if (filter === 'transfer') list = list.filter(t => t.type === 'transfer' && t.amount > 0);
-    else {
-      list = transactions.filter(t => !(t.type === 'transfer' && t.amount < 0));
-    }
+    else if (filter === 'transfer') list = list.filter(t => t.type === 'transfer');
 
+    // Recherche textuelle
     if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
+      const q = searchQuery.toLowerCase();
       list = list.filter(t => 
-        t.goalName.toLowerCase().includes(query) || 
-        (t.otherGoalName && t.otherGoalName.toLowerCase().includes(query))
+        t.goalName.toLowerCase().includes(q) || 
+        (t.otherGoalName && t.otherGoalName.toLowerCase().includes(q))
       );
     }
     
     return list;
   }, [transactions, filter, searchQuery]);
 
+  // Groupement par date
   const groupedData = useMemo(() => {
     const groups = new Map<string, any[]>();
     for (const item of filteredTransactions) {
@@ -80,188 +70,174 @@ export default function TransactionsHistoryPage() {
     return Array.from(groups.entries());
   }, [filteredTransactions]);
 
-  const filterOptions = [
-    { id: 'all', label: 'Tout voir' },
-    { id: 'deposit', label: 'Dépôts' },
-    { id: 'withdraw', label: 'Retraits' },
-    { id: 'transfer', label: 'Transferts' }
-  ];
+  // Statistiques du filtre actuel
+  const stats = useMemo(() => {
+    const income = filteredTransactions
+      .filter(t => t.amount > 0 && t.type !== 'transfer')
+      .reduce((sum, t) => sum + t.amount, 0);
+    const expense = filteredTransactions
+      .filter(t => t.amount < 0 && t.type !== 'transfer')
+      .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+    return { income, expense };
+  }, [filteredTransactions]);
 
   if (!isLoaded) return null;
 
-  const showSummary = !isFocused && !searchQuery;
-
   return (
-    <div className="min-h-screen w-full bg-white font-sans flex flex-col text-neutral-900 pb-10 ios-scroll">
+    <div className="relative min-h-screen w-full bg-[#F2F2F7] text-[#1C1C1E] antialiased ios-scroll pb-20">
       
-      <header className="px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between sticky top-0 bg-white z-50">
-        <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
-          <ChevronLeft size={20} className="text-neutral-400" />
-        </button>
-        <h1 className="text-sm font-bold tracking-tight text-neutral-600">Historique</h1>
-        <div className="w-10" />
+      {/* ---------- HEADER ---------- */}
+      <header className="fixed inset-x-0 top-0 z-40 glass-header pt-safe">
+        <div className="relative flex h-11 items-center justify-between px-4">
+          <button
+            onClick={() => router.back()}
+            className="-ml-2 flex items-center px-2 py-1 text-[17px] text-primary transition-opacity active:opacity-40"
+          >
+            <ChevronLeft size={22} strokeWidth={2.5} className="-ml-1" />
+            Retour
+          </button>
+
+          <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold tracking-tight">
+            Mouvements
+          </h1>
+
+          <div className="relative h-8 w-8">
+             <div className="absolute inset-0 flex items-center justify-center text-primary">
+                <SlidersHorizontal size={20} strokeWidth={2} />
+             </div>
+             <select 
+               value={filter}
+               onChange={(e) => setFilter(e.target.value as FilterType)}
+               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer appearance-none"
+               aria-label="Filtrer"
+             >
+               <option value="all">Tous les flux</option>
+               <option value="deposit">Dépôts uniquement</option>
+               <option value="withdraw">Retraits uniquement</option>
+               <option value="transfer">Transferts</option>
+             </select>
+          </div>
+        </div>
       </header>
 
-      <main className="px-5 space-y-6 pt-2">
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-300" />
-          <Input 
-            placeholder="Rechercher un coffre..." 
-            value={searchQuery}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-11 pr-11 h-12 bg-neutral-50/50 border-none rounded-2xl text-sm placeholder:text-neutral-300 focus:bg-white transition-all shadow-none"
-          />
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
-            {(searchQuery || isFocused) ? (
+      <main className="flex flex-col px-4 pt-[calc(env(safe-area-inset-top)+56px)]">
+        
+        {/* ---------- RECHERCHE ---------- */}
+        <div className="relative mb-6">
+          <div className="flex h-10 items-center rounded-xl bg-[#E3E3E8] px-3">
+            <Search size={16} className="text-[#8E8E93] shrink-0" strokeWidth={2.5} />
+            <input 
+              type="text"
+              placeholder="Rechercher un projet..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="ml-2 w-full bg-transparent text-[17px] leading-tight outline-none placeholder:text-[#8E8E93]"
+            />
+            {searchQuery && (
               <button 
                 onClick={() => setSearchQuery('')}
-                onMouseDown={(e) => e.preventDefault()}
-                className="h-7 w-7 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 active:scale-90 transition-all"
+                className="ml-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#8E8E93] text-[#E3E3E8]"
               >
-                <X size={14} strokeWidth={2.5} />
+                <X size={12} strokeWidth={3} />
               </button>
-            ) : (
-              <div className="relative h-7 w-7">
-                <div className={cn(
-                  "absolute inset-0 flex items-center justify-center transition-colors rounded-lg pointer-events-none",
-                  filter !== 'all' ? "text-primary bg-primary/10" : "text-neutral-300"
-                )}>
-                  <SlidersHorizontal size={14} strokeWidth={2.5} />
-                </div>
-                <select 
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value as FilterType)}
-                  className="absolute inset-0 opacity-0 w-full h-full cursor-pointer appearance-none"
-                  aria-label="Filtrer les transactions"
-                >
-                  {filterOptions.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
             )}
           </div>
         </div>
 
-        <AnimatePresence initial={false}>
-          {showSummary && (
-            <motion.div 
-              initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-              animate={{ opacity: 1, height: 'auto', marginBottom: 24 }}
-              exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden"
-            >
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-primary rounded-2xl p-4 text-white shadow-lg shadow-primary/10 relative overflow-hidden">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="h-5 w-5 rounded-lg bg-white/20 flex items-center justify-center">
-                      <ArrowUpRight size={12} className="text-white" />
-                    </div>
-                    <span className="text-[9px] font-black uppercase tracking-widest opacity-60">Dépôts</span>
-                  </div>
-                  <p className="text-lg font-black tracking-tighter tabular-nums truncate">
-                    {Math.round(stats.income).toLocaleString()} <span className="text-[9px] opacity-40 uppercase">{currency}</span>
-                  </p>
-                </div>
+        {/* ---------- SUMMARY BENTO ---------- */}
+        <div className="mb-8 grid grid-cols-2 gap-3">
+          <div className="rounded-[18px] bg-white p-4 shadow-apple border border-black/[0.02]">
+            <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#34C759]">
+              <TrendingUp size={12} strokeWidth={3} />
+              Entrées
+            </div>
+            <p className="text-[20px] font-bold tracking-tight tabular-nums">
+              {fmt(stats.income)} <span className="text-[12px] font-medium text-[#8E8E93] uppercase">{currency}</span>
+            </p>
+          </div>
+          <div className="rounded-[18px] bg-white p-4 shadow-apple border border-black/[0.02]">
+            <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FF3B30]">
+              <TrendingDown size={12} strokeWidth={3} />
+              Sorties
+            </div>
+            <p className="text-[20px] font-bold tracking-tight tabular-nums">
+              {fmt(stats.expense)} <span className="text-[12px] font-medium text-[#8E8E93] uppercase">{currency}</span>
+            </p>
+          </div>
+        </div>
 
-                <div className="bg-white rounded-2xl p-4 text-neutral-900 border border-neutral-100 shadow-sm relative overflow-hidden">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="h-5 w-5 rounded-lg bg-rose-50 flex items-center justify-center">
-                      <ArrowDownRight size={12} className="text-rose-500" />
-                    </div>
-                    <span className="text-[9px] font-black uppercase tracking-widest text-neutral-300">Retraits</span>
-                  </div>
-                  <p className="text-lg font-black tracking-tighter tabular-nums truncate text-neutral-900">
-                    {Math.round(stats.expense).toLocaleString()} <span className="text-[9px] opacity-20 uppercase">{currency}</span>
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div className="space-y-8 pb-10">
+        {/* ---------- TRANSACTION LIST ---------- */}
+        <div className="space-y-8">
           {groupedData.length === 0 ? (
-            <div className="py-20 text-center flex flex-col items-center gap-3">
-              <div className="h-14 w-14 rounded-2xl bg-neutral-50 flex items-center justify-center text-neutral-200">
-                <HistoryIcon size={24} />
-              </div>
-              <p className="text-[10px] font-black text-neutral-200 uppercase tracking-[0.3em]">
-                {filter !== 'all' ? `Aucun ${filter}` : 'Aucun mouvement'}
-              </p>
+            <div className="flex flex-col items-center justify-center py-20 text-[#8E8E93]">
+              <Inbox size={48} strokeWidth={1} className="mb-4 opacity-20" />
+              <p className="text-[17px] font-medium">Aucun mouvement</p>
+              <p className="text-[14px]">Modifiez vos filtres ou votre recherche</p>
             </div>
           ) : (
             groupedData.map(([date, items]) => (
-              <div key={date} className="space-y-3">
-                <h2 className="text-[9px] font-black uppercase tracking-[0.25em] text-neutral-300 px-1">{date}</h2>
+              <section key={date}>
+                <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93]">
+                  {date}
+                </h2>
                 
-                <div className="space-y-2.5">
-                  <AnimatePresence mode="popLayout">
-                    {items.map((t) => {
-                      const isTransfer = t.type === 'transfer';
-                      const isPositive = t.amount > 0;
-                      
-                      return (
-                        <motion.div
-                          key={t.id}
-                          layout={!reduceMotion}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="bg-white p-3.5 rounded-2xl border border-neutral-100 shadow-sm flex items-center justify-between active:scale-[0.98] transition-all cursor-pointer group relative overflow-hidden"
-                          onClick={() => router.push(`/goal/${t.goalId}`)}
-                        >
-                          <div className={cn(
-                            "absolute left-0 top-3 bottom-3 w-1 rounded-r-full",
-                            isTransfer ? "bg-primary" : isPositive ? "bg-emerald-500" : "bg-rose-500"
-                          )} />
+                <div className="overflow-hidden rounded-[14px] bg-white shadow-apple">
+                  {items.map((t, idx, arr) => {
+                    const isPositive = t.amount > 0;
+                    const isTransfer = t.type === 'transfer';
+                    const isLast = idx === arr.length - 1;
 
-                          <div className="flex items-center gap-3.5 ml-1.5">
-                            <div className={cn(
-                              "h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-colors",
-                              isTransfer ? "bg-blue-50 text-primary" : isPositive ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-500"
-                            )}>
-                              {isTransfer ? <ArrowLeftRight size={18} strokeWidth={2.5} /> : isPositive ? <ArrowUpRight size={18} strokeWidth={2.5} /> : <ArrowDownRight size={18} strokeWidth={2.5} />}
-                            </div>
-                            <div className="space-y-0.5 min-w-0">
-                              <p className="text-[13px] font-[1000] tracking-tight text-neutral-900 truncate max-w-[160px]">
-                                {isTransfer && t.otherGoalName ? `${t.otherGoalName} ➔ ${t.goalName}` : t.goalName}
-                              </p>
-                              <div className="flex items-center gap-2">
-                                <span className={cn(
-                                  "text-[7px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-sm",
-                                  isTransfer ? "bg-primary/10 text-primary" : isPositive ? "bg-emerald-100/50 text-emerald-700" : "bg-rose-100/50 text-rose-700"
-                                )}>
-                                  {isTransfer ? 'Transfert' : isPositive ? 'Dépôt' : 'Retrait'}
-                                </span>
-                                <p className="text-[8px] font-bold text-neutral-300 uppercase tracking-widest">
-                                  {format(t.timestamp, 'HH:mm', { locale: fr })}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                          
-                          <div className="text-right">
-                            <p className={cn(
-                              "text-[15px] font-[1000] tabular-nums tracking-tighter leading-none",
-                              isTransfer ? "text-neutral-900" : isPositive ? "text-emerald-500" : "text-rose-600"
-                            )}>
-                              {(isPositive && !isTransfer ? '+' : isTransfer ? '' : '-') + Math.abs(Math.round(t.amount)).toLocaleString()}
-                            </p>
-                            <p className="text-[7px] font-black text-neutral-200 uppercase tracking-[0.2em] mt-0.5">
-                              {currency}
-                            </p>
-                          </div>
-                        </motion.div>
-                      );
-                    })}
-                  </AnimatePresence>
+                    return (
+                      <button
+                        key={t.id}
+                        onClick={() => router.push(`/goal/${t.goalId}`)}
+                        className="relative flex w-full items-center gap-3 py-3 pl-4 pr-3 text-left transition-colors active:bg-[#F2F2F7]"
+                      >
+                        {/* Icon */}
+                        <div className={cn(
+                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-white",
+                          isTransfer ? "bg-primary" : isPositive ? "bg-[#34C759]" : "bg-[#FF3B30]"
+                        )}>
+                          {isTransfer ? (
+                            <ArrowLeftRight size={16} strokeWidth={2.5} />
+                          ) : isPositive ? (
+                            <ArrowUpRight size={16} strokeWidth={2.5} />
+                          ) : (
+                            <ArrowDownRight size={16} strokeWidth={2.5} />
+                          )}
+                        </div>
+
+                        {/* Labels */}
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[17px] font-medium leading-tight tracking-tight">
+                            {isTransfer && t.otherGoalName 
+                              ? (isPositive ? `De ${t.otherGoalName}` : `Vers ${t.otherGoalName}`) 
+                              : t.goalName}
+                          </p>
+                          <p className="text-[13px] text-[#8E8E93]">
+                            {isTransfer ? 'Transfert' : isPositive ? 'Dépôt' : 'Retrait'} · {format(t.timestamp, 'HH:mm')}
+                          </p>
+                        </div>
+
+                        {/* Amount */}
+                        <div className="text-right">
+                          <p className={cn(
+                            "text-[17px] font-semibold tabular-nums tracking-tight",
+                            isTransfer ? "text-[#1C1C1E]" : isPositive ? "text-[#34C759]" : "text-[#1C1C1E]"
+                          )}>
+                            {isTransfer ? '' : isPositive ? '+' : '−'}{fmt(Math.abs(t.amount))}
+                          </p>
+                          <p className="text-[11px] font-medium uppercase tracking-widest text-[#C7C7CC]">
+                            {currency}
+                          </p>
+                        </div>
+
+                        {!isLast && <div className="separator-inset" />}
+                      </button>
+                    );
+                  })}
                 </div>
-              </div>
+              </section>
             ))
           )}
         </div>
