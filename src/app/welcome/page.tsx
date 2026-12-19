@@ -29,6 +29,7 @@ export default function WelcomePage() {
   }, [user, loading, router]);
 
   useEffect(() => {
+    // Only apply blue background to html/body for the duration of this page
     const originalBodyBg = document.body.style.backgroundColor;
     const originalHtmlBg = document.documentElement.style.backgroundColor;
     
@@ -85,7 +86,7 @@ export default function WelcomePage() {
 
   return (
     <div 
-      className="relative isolate flex h-svh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black pt-safe pb-safe"
+      className="relative isolate flex h-full w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black"
     >
       {/* ESPACE VIDE POUR POUSSER VERS LE BAS */}
       <div className="h-16 sm:h-24 w-full shrink-0" aria-hidden="true" />

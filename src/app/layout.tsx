@@ -48,7 +48,7 @@ export default function RootLayout({
           <ThemeUpdater />
           <NotificationEngine />
           <AuthOverlay>
-            <main id="app-content" className="relative flex w-full min-w-0 flex-1 flex-col h-full overflow-hidden">
+            <main id="app-content" className="relative flex w-full min-w-0 flex-1 flex-col h-full overflow-hidden bg-white">
               {children}
             </main>
           </AuthOverlay>

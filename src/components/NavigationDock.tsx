@@ -22,8 +22,8 @@ export function NavigationDock() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-neutral-100 pb-[env(safe-area-inset-bottom)]">
-      <div className="max-w-md mx-auto flex items-center justify-between px-6 pt-5 pb-3 relative">
+    <nav className="fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-neutral-100 px-6 pt-5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="max-w-md mx-auto flex items-center justify-between relative">
         {navItems.map((item, idx) => {
           if (item.type === 'spacer') {
             return (
