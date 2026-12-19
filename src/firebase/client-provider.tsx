@@ -16,16 +16,6 @@ function SessionProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Disable context menu globally
-    const handleContextMenu = (e: MouseEvent) => e.preventDefault();
-    document.addEventListener('contextmenu', handleContextMenu);
-    
-    return () => {
-      document.removeEventListener('contextmenu', handleContextMenu);
-    };
-  }, []);
-
-  useEffect(() => {
     if (loading) return;
 
     if (user && fs) {
@@ -48,28 +38,22 @@ function SessionProvider({ children }: { children: React.ReactNode }) {
                 const storedDeviceId = localStorage.getItem('deviceId');
                 
                 if (userData.deviceId && storedDeviceId && userData.deviceId !== storedDeviceId) {
-                    // Mismatch found, another device has logged in.
                     console.log("Device ID mismatch. Logging out.");
-                    
-                    // Clear local session
                     localStorage.removeItem('userId');
                     localStorage.removeItem('user');
                     localStorage.removeItem('deviceId');
 
-                    // Show toast and redirect
                     toast({
                         variant: 'destructive',
                         title: 'Session expirée',
                         description: 'Vous avez été déconnecté car ce compte est utilisé sur un autre appareil.',
                     });
                     
-                    // Use router.replace to avoid adding to history
                     router.replace('/auth/login');
                 }
             }
         });
 
-        // Handle window close/refresh
         const handleBeforeUnload = () => {
             if(user) {
               updateStatus(false);
@@ -77,35 +61,27 @@ function SessionProvider({ children }: { children: React.ReactNode }) {
         };
         window.addEventListener('beforeunload', handleBeforeUnload);
 
-        // Handle browser online/offline events
         const handleOnline = () => updateStatus(true);
         const handleOffline = () => updateStatus(false);
         window.addEventListener('online', handleOnline);
         window.addEventListener('offline', handleOffline);
 
         return () => {
-            // Clean up listeners
             unsubscribe();
             window.removeEventListener('beforeunload', handleBeforeUnload);
             window.removeEventListener('online', handleOnline);
             window.removeEventListener('offline', handleOffline);
-            // Attempt to set user offline on component unmount
-            if(user) { // Make sure user object is still available
+            if(user) {
                 updateStatus(false);
             }
         };
     }
-
   }, [user, loading, router, fs, toast]);
-
 
   return <>{children}</>;
 }
 
-
 export function FirebaseClientProvider({ children }: { children: React.ReactNode }) {
-  // The FirebaseApp, Firestore, Auth and Storage instances are initialized once
-  // and passed to the provider.
   return (
     <FirebaseProvider app={app} firestore={firestore} auth={auth} storage={storage}>
       <SessionProvider>

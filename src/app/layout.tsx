@@ -5,7 +5,6 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthOverlay } from '@/components/AuthOverlay';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { NotificationEngine } from '@/components/NotificationEngine';
-import { PWAHandler } from '@/components/PWAHandler';
 
 export const metadata: Metadata = {
   applicationName: 'D3 Épargne',
@@ -29,7 +28,6 @@ export const metadata: Metadata = {
   other: {
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-capable': 'yes',
-    'apple-mobile-web-app-status-bar-style': 'default',
   },
 };
 
@@ -49,12 +47,11 @@ export default function RootLayout({
   return (
     <html lang="fr" className="bg-background">
       <head>
-        {/* Apple Touch Icon pour l'écran d'accueil iOS */}
-        <link rel="apple-touch-icon" href="/icon-192.png" />
+        {/* Balise cruciale pour l'icône sur l'écran d'accueil iPhone */}
+        <link rel="apple-touch-icon" href="/logo.svg" />
       </head>
       <body className="min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary/20">
         <FirebaseClientProvider>
-          <PWAHandler />
           <NotificationEngine />
           <AuthOverlay>
             <main id="app-content" className="relative flex min-h-[100dvh] w-full flex-col">
