@@ -94,7 +94,7 @@ export default function ProfilePage() {
       className="relative min-h-screen w-full bg-[#F2F2F7] pb-32 text-[#1C1C1E] antialiased ios-scroll"
       style={{ fontFamily: SF_FONT }}
     >
-      {/* ---------- BARRE DE NAVIGATION (titre compact au défilement) ---------- */}
+      {/* ---------- BARRE DE NAVIGATION ---------- */}
       <header
         className={cn(
           'fixed inset-x-0 top-0 z-40 pt-safe transition-[background-color,box-shadow] duration-300',
@@ -121,7 +121,6 @@ export default function ProfilePage() {
       </header>
 
       <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)]">
-        {/* ---------- GRAND TITRE ---------- */}
         <h1 className="pt-1 text-[34px] font-bold leading-[1.1] tracking-[-0.022em]">Profil</h1>
 
         {/* ---------- IDENTITÉ ---------- */}
@@ -165,7 +164,6 @@ export default function ProfilePage() {
 
         {/* ---------- RÉGLAGES ---------- */}
         <div className="mt-9 space-y-7">
-          {/* Groupe : Préférences */}
           <section>
             <GroupTitle>Préférences</GroupTitle>
             <div className={CARD}>
@@ -186,14 +184,13 @@ export default function ProfilePage() {
                 iconBg={GREEN}
                 label="Devise"
                 value={currency}
-                onClick={() => router.push('/settings')}
+                onClick={() => router.push('/settings/system-preferences')}
                 isLast
               />
             </div>
             <GroupFooter>Le mode discret masque tous les montants dans l’application.</GroupFooter>
           </section>
 
-          {/* Groupe : Système */}
           <section>
             <GroupTitle>Sécurité et système</GroupTitle>
             <div className={CARD}>
@@ -201,19 +198,18 @@ export default function ProfilePage() {
                 icon={ShieldCheck}
                 iconBg="#168FFF"
                 label="Confidentialité et données"
-                onClick={() => router.push('/settings')}
+                onClick={() => router.push('/settings/privacy-data')}
               />
               <SettingsRow
                 icon={SettingsIcon}
                 iconBg="#8E8E93"
                 label="Préférences système"
-                onClick={() => router.push('/settings')}
+                onClick={() => router.push('/settings/system-preferences')}
                 isLast
               />
             </div>
           </section>
 
-          {/* Groupe : Action */}
           <section>
             <div className={CARD}>
               <button
@@ -234,11 +230,10 @@ export default function ProfilePage() {
         </footer>
       </main>
 
-      {/* ---------- FEUILLE D'ACTION iOS (Confirmation Déconnexion) ---------- */}
+      {/* ---------- FEUILLE D'ACTION iOS ---------- */}
       <AnimatePresence>
         {sheetOpen && (
           <>
-            {/* Overlay sombre */}
             <motion.div
               key="overlay"
               initial={{ opacity: 0 }}
@@ -248,7 +243,6 @@ export default function ProfilePage() {
               onClick={() => !isSigningOut && setSheetOpen(false)}
               className="fixed inset-0 z-[200] bg-black/30 backdrop-blur-[2px]"
             />
-            {/* Sheet */}
             <motion.div
               key="sheet"
               role="dialog"
@@ -261,7 +255,6 @@ export default function ProfilePage() {
               className="fixed inset-x-0 bottom-0 z-[210] mx-auto w-full max-w-[640px] space-y-2 px-2 pb-[calc(env(safe-area-inset-bottom)+8px)]"
               style={{ fontFamily: SF_FONT }}
             >
-              {/* Conteneur d'actions */}
               <div className="overflow-hidden rounded-[14px] bg-white/90 backdrop-blur-2xl backdrop-saturate-[180%]">
                 <p className="px-4 py-3.5 text-center text-[13px] font-medium leading-snug" style={{ color: SECONDARY }}>
                   Voulez-vous vraiment vous déconnecter ?
@@ -277,7 +270,6 @@ export default function ProfilePage() {
                 </button>
               </div>
 
-              {/* Bouton Annuler (séparé) */}
               <button
                 onClick={() => setSheetOpen(false)}
                 disabled={isSigningOut}
@@ -294,8 +286,6 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-/* ----------------- COMPOSANTS INTERNES ----------------- */
 
 function GroupTitle({ children }: { children: React.ReactNode }) {
   return (
