@@ -141,6 +141,31 @@ export default function ProjectsListPage() {
         {/* ---------- GRAND TITRE ---------- */}
         <h1 className="pt-1 text-[34px] font-bold leading-[1.1] tracking-[-0.022em]">Mes coffres</h1>
 
+        {/* ---------- RECHERCHE ---------- */}
+        <div className="mt-3 flex h-[38px] items-center rounded-[11px] bg-[#767680]/[0.12] px-2.5">
+          <Search size={16} strokeWidth={2.4} className="shrink-0" style={{ color: SECONDARY }} />
+          <input
+            type="text"
+            inputMode="search"
+            enterKeyHint="search"
+            autoCapitalize="off"
+            autoCorrect="off"
+            placeholder="Rechercher un coffre"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="ml-1.5 w-full bg-transparent text-[17px] leading-tight tracking-[-0.01em] outline-none placeholder:text-[#8E8E93]"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              aria-label="Effacer la recherche"
+              className="ml-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#8E8E93] text-white active:opacity-60"
+            >
+              <X size={10} strokeWidth={3.5} />
+            </button>
+          )}
+        </div>
+
         {/* ---------- CARTE « WALLET » EN PILE ---------- */}
         <motion.section
           initial={{ opacity: 0, y: 16 }}
@@ -244,34 +269,9 @@ export default function ProjectsListPage() {
           </p>
         </motion.section>
 
-        {/* ---------- RECHERCHE ---------- */}
-        <div className="mt-6 flex h-[38px] items-center rounded-[11px] bg-[#767680]/[0.12] px-2.5">
-          <Search size={16} strokeWidth={2.4} className="shrink-0" style={{ color: SECONDARY }} />
-          <input
-            type="text"
-            inputMode="search"
-            enterKeyHint="search"
-            autoCapitalize="off"
-            autoCorrect="off"
-            placeholder="Rechercher un coffre"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="ml-1.5 w-full bg-transparent text-[17px] leading-tight tracking-[-0.01em] outline-none placeholder:text-[#8E8E93]"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              aria-label="Effacer la recherche"
-              className="ml-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#8E8E93] text-white active:opacity-60"
-            >
-              <X size={10} strokeWidth={3.5} />
-            </button>
-          )}
-        </div>
-
         {/* ---------- CATÉGORIES ---------- */}
         {categories.length > 1 && (
-          <div className="hide-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
+          <div className="hide-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4">
             {['all', ...categories].map((cat) => {
               const active = filterCategory === cat;
               return (
