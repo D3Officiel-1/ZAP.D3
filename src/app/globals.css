@@ -112,8 +112,8 @@
 /* Custom Utilities */
 @layer utilities {
   .text-giga {
-    font-size: clamp(2.5rem, 8vw, 4.5rem);
-    line-height: 0.9;
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    line-height: 0.95;
     letter-spacing: -0.05em;
     font-weight: 1000;
   }
