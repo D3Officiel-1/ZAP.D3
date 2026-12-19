@@ -1,8 +1,9 @@
+
 'use client';
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShieldCheck, Bell, ChevronRight, EyeOff, Settings as SettingsIcon, CreditCard, ExternalLink } from 'lucide-react';
+import { ShieldCheck, Bell, ChevronRight, EyeOff, Settings as SettingsIcon, CreditCard, Clock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase/auth/use-user';
 import { auth } from '@/firebase/config';
@@ -135,8 +136,14 @@ export default function ProfilePage() {
         {/* ---------- LISTES DE RÉGLAGES ---------- */}
         <div className="mt-9 space-y-7">
           <section>
-            <h3 className="px-4 pb-1.5 text-[13px] font-normal uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Préférences</h3>
+            <h3 className="px-4 pb-1.5 text-[13px] font-normal uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Épargne</h3>
             <div className={CARD}>
+              <SettingsRow 
+                icon={Clock} 
+                iconBg="#5AC8FA" 
+                label="Versements programmés" 
+                onClick={() => router.push('/settings/auto-deposits')} 
+              />
               <SettingsRow 
                 icon={EyeOff} 
                 iconBg="#5856D6" 

@@ -1,3 +1,4 @@
+
 import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import './globals.css';
@@ -5,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthOverlay } from '@/components/AuthOverlay';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { NotificationEngine } from '@/components/NotificationEngine';
+import { AutoDepositEngine } from '@/components/AutoDepositEngine';
 
 export const metadata: Metadata = {
   applicationName: 'D3 Épargne',
@@ -58,6 +60,7 @@ export default function RootLayout({
       <body className="min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary/20">
         <FirebaseClientProvider>
           <NotificationEngine />
+          <AutoDepositEngine />
           <AuthOverlay>
             <main id="app-content" className="relative flex min-h-[100dvh] w-full flex-col">
               {children}

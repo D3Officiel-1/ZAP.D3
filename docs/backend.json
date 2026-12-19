@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -23,6 +24,30 @@
         "type": { "type": "string", "enum": ["basic", "analysis"] }
       },
       "required": ["expression", "result", "timestamp"]
+    },
+    "SavingsGoal": {
+      "title": "Coffre d'épargne",
+      "properties": {
+        "name": { "type": "string" },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "targetDate": { "type": "number" }
+      }
+    },
+    "AutoDeposit": {
+      "title": "Versement Programmé",
+      "properties": {
+        "id": { "type": "string" },
+        "goalId": { "type": "string" },
+        "goalName": { "type": "string" },
+        "amount": { "type": "number" },
+        "frequency": { "type": "string", "enum": ["daily", "weekly", "monthly"] },
+        "nextRun": { "type": "number" },
+        "lastRun": { "type": "number" },
+        "isActive": { "type": "boolean" }
+      }
     }
   },
   "auth": {
@@ -36,6 +61,12 @@
     "users/{userId}/history/{calcId}": {
       "schema": "Calculation",
       "description": "Historique des calculs de l'utilisateur"
+    },
+    "users/{userId}/goals/{goalId}": {
+      "schema": "SavingsGoal"
+    },
+    "users/{userId}/autoDeposits/{depositId}": {
+      "schema": "AutoDeposit"
     }
   }
 }

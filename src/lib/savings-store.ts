@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
@@ -10,14 +11,15 @@ import {
   deleteDoc, 
   query, 
   where,
-  writeBatch
+  writeBatch,
+  addDoc
 } from 'firebase/firestore';
 import { firestore, auth } from '@/firebase/config';
 import { useUser } from '@/firebase/auth/use-user';
-import { format } from 'date-fns';
+import { format, addDays, addWeeks, addMonths } from 'date-fns';
 import { notificationManager } from '@/lib/notification-manager';
 
-export type TransactionType = 'deposit' | 'withdraw' | 'transfer';
+export type TransactionType = 'deposit' | 'withdraw' | 'transfer' | 'auto';
 
 export type Transaction = {
   id: string;
@@ -39,6 +41,17 @@ export type SavingsGoal = {
   targetDate?: number;
 };
 
+export type AutoDeposit = {
+  id: string;
+  goalId: string;
+  goalName: string;
+  amount: number;
+  frequency: 'daily' | 'weekly' | 'monthly';
+  nextRun: number;
+  lastRun?: number;
+  isActive: boolean;
+};
+
 const CURRENCY_KEY = 'app-currency';
 
 const EXCHANGE_RATES: Record<string, number> = {
@@ -58,6 +71,7 @@ export function useSavingsGoals() {
   const { user, loading: userLoading } = useUser();
   const [rawGoals, setRawGoals] = useState<SavingsGoal[]>([]);
   const [rawTransactions, setRawTransactions] = useState<Transaction[]>([]);
+  const [rawAutoDeposits, setRawAutoDeposits] = useState<AutoDeposit[]>([]);
   const [currency, setCurrency] = useState('FCFA');
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -75,12 +89,14 @@ export function useSavingsGoals() {
     if (!user) {
       setRawGoals([]);
       setRawTransactions([]);
+      setRawAutoDeposits([]);
       setIsLoaded(true);
       return;
     }
 
     const goalsRef = collection(firestore, 'users', user.uid, 'goals');
     const transRef = collection(firestore, 'users', user.uid, 'transactions');
+    const autoRef = collection(firestore, 'users', user.uid, 'autoDeposits');
 
     const unsubscribeGoals = onSnapshot(goalsRef, (snapshot) => {
       const goalsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SavingsGoal));
@@ -90,12 +106,18 @@ export function useSavingsGoals() {
     const unsubscribeTrans = onSnapshot(transRef, (snapshot) => {
       const transData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
       setRawTransactions(transData.sort((a, b) => b.timestamp - a.timestamp));
+    });
+
+    const unsubscribeAuto = onSnapshot(autoRef, (snapshot) => {
+      const autoData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AutoDeposit));
+      setRawAutoDeposits(autoData);
       setIsLoaded(true);
     });
 
     return () => {
       unsubscribeGoals();
       unsubscribeTrans();
+      unsubscribeAuto();
     };
   }, [user, userLoading]);
 
@@ -111,6 +133,11 @@ export function useSavingsGoals() {
     ...t,
     amount: t.amount / rate,
   })), [rawTransactions, rate]);
+
+  const autoDeposits = useMemo(() => rawAutoDeposits.map(ad => ({
+    ...ad,
+    amount: ad.amount / rate
+  })), [rawAutoDeposits, rate]);
 
   const addGoal = async (name: string, targetAmountInSelectedCurrency: number, category: string, targetDate?: number) => {
     if (!user) return;
@@ -142,7 +169,7 @@ export function useSavingsGoals() {
     await updateDoc(goalRef, updateData);
   };
 
-  const updateAmount = async (id: string, amountInSelectedCurrency: number, customTxId?: string) => {
+  const updateAmount = async (id: string, amountInSelectedCurrency: number, customTxId?: string, type: TransactionType = 'deposit') => {
     if (!user) return "";
     const goal = rawGoals.find(g => g.id === id);
     if (!goal) return "";
@@ -162,29 +189,29 @@ export function useSavingsGoals() {
       goalName: goal.name,
       amount: amountFCFA,
       timestamp: Date.now(),
-      type: amountFCFA > 0 ? 'deposit' : 'withdraw'
+      type: type === 'auto' ? 'auto' : (amountFCFA > 0 ? 'deposit' : 'withdraw')
     });
 
     await batch.commit();
 
-    // Trigger Notifications
-    if (amountFCFA > 0) {
-      notificationManager.notifyEvent('deposit_success', {
-        amount: amountInSelectedCurrency,
-        currency,
-        goalName: goal.name,
-        goalId: id
-      });
-    } else if (amountFCFA < 0) {
-      notificationManager.notifyEvent('withdraw_success', {
-        amount: Math.abs(amountInSelectedCurrency),
-        currency,
-        goalName: goal.name,
-        goalId: id
-      });
+    if (type !== 'auto') {
+      if (amountFCFA > 0) {
+        notificationManager.notifyEvent('deposit_success', {
+          amount: amountInSelectedCurrency,
+          currency,
+          goalName: goal.name,
+          goalId: id
+        });
+      } else if (amountFCFA < 0) {
+        notificationManager.notifyEvent('withdraw_success', {
+          amount: Math.abs(amountInSelectedCurrency),
+          currency,
+          goalName: goal.name,
+          goalId: id
+        });
+      }
     }
 
-    // Check for milestones
     notificationManager.checkAndNotifyProgress(id, goal.name, newAmount, goal.targetAmount);
 
     return tid;
@@ -236,7 +263,6 @@ export function useSavingsGoals() {
 
     await batch.commit();
 
-    // Trigger Notification for Transfer
     notificationManager.notifyEvent('transfer_success', {
       amount: amountInSelectedCurrency,
       currency,
@@ -246,32 +272,50 @@ export function useSavingsGoals() {
       destId
     });
 
-    // Check for milestones in destination
     notificationManager.checkAndNotifyProgress(destId, destGoal.name, newDestAmount, destGoal.targetAmount);
 
     return baseId;
   };
 
+  const addAutoDeposit = async (goalId: string, amount: number, frequency: 'daily' | 'weekly' | 'monthly') => {
+    if (!user) return;
+    const goal = rawGoals.find(g => g.id === goalId);
+    if (!goal) return;
+
+    const amountFCFA = amount * rate;
+    const id = Math.random().toString(36).substring(2, 9);
+
+    let nextRun = Date.now();
+    if (frequency === 'daily') nextRun = addDays(new Date(), 1).getTime();
+    else if (frequency === 'weekly') nextRun = addWeeks(new Date(), 1).getTime();
+    else if (frequency === 'monthly') nextRun = addMonths(new Date(), 1).getTime();
+
+    const newAuto: AutoDeposit = {
+      id,
+      goalId,
+      goalName: goal.name,
+      amount: amountFCFA,
+      frequency,
+      nextRun,
+      isActive: true,
+    };
+
+    await setDoc(doc(firestore, 'users', user.uid, 'autoDeposits', id), newAuto);
+  };
+
+  const toggleAutoDeposit = async (id: string, active: boolean) => {
+    if (!user) return;
+    await updateDoc(doc(firestore, 'users', user.uid, 'autoDeposits', id), { isActive: active });
+  };
+
+  const deleteAutoDeposit = async (id: string) => {
+    if (!user) return;
+    await deleteDoc(doc(firestore, 'users', user.uid, 'autoDeposits', id));
+  };
+
   const deleteGoal = async (id: string) => {
     if (!user) return;
     await deleteDoc(doc(firestore, 'users', user.uid, 'goals', id));
-  };
-
-  const deleteTransaction = async (tid: string) => {
-    if (!user) return;
-    const t = rawTransactions.find(item => item.id === tid);
-    if (!t) return;
-    
-    const goal = rawGoals.find(g => g.id === t.goalId);
-    const batch = writeBatch(firestore);
-    if (goal) {
-      const goalRef = doc(firestore, 'users', user.uid, 'goals', t.goalId);
-      batch.update(goalRef, { currentAmount: Math.max(0, goal.currentAmount - t.amount) });
-    }
-
-    const transRef = doc(firestore, 'users', user.uid, 'transactions', tid);
-    batch.delete(transRef);
-    await batch.commit();
   };
 
   const totalSaved = useMemo(() => transactions.reduce((sum, t) => sum + t.amount, 0), [transactions]);
@@ -281,14 +325,17 @@ export function useSavingsGoals() {
   return { 
     goals, 
     transactions,
+    autoDeposits,
     currency,
     setCurrency,
     addGoal,
     updateGoal,
     updateAmount, 
     transferAmount,
+    addAutoDeposit,
+    toggleAutoDeposit,
+    deleteAutoDeposit,
     deleteGoal, 
-    deleteTransaction,
     totalSaved, 
     activeGoalsSaved,
     totalTarget, 
