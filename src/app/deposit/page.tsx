@@ -6,7 +6,8 @@ import {
   ChevronLeft,
   ArrowRight,
   Delete,
-  MoreHorizontal
+  Target,
+  ChevronDown
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -45,7 +46,6 @@ export default function DepositPage() {
   const handleConfirm = async () => {
     if (!selectedGoalId || displayValue === '0' || isInvalid) return;
     
-    // Générer l'ID ici pour qu'il soit identique dans Firestore et sur l'UI
     const newTxId = generateTransactionId();
     setTxId(newTxId);
     
@@ -54,7 +54,7 @@ export default function DepositPage() {
   };
 
   return (
-    <div className="min-h-svh w-full bg-white flex flex-col font-sans text-neutral-900 pb-safe pt-safe overflow-hidden">
+    <div className="min-h-screen w-full bg-white flex flex-col antialiased overflow-hidden">
       <TransactionSuccess 
         show={isSuccess}
         type="deposit"
@@ -64,78 +64,134 @@ export default function DepositPage() {
         transactionId={txId}
       />
 
-      <header className="px-6 py-4 flex items-center justify-between">
-        <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
-          <ChevronLeft size={20} className="text-neutral-400" />
-        </button>
-        <h1 className="text-lg font-bold tracking-tight">Verser</h1>
-        
-        <div className="relative">
-          <button className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
-            <MoreHorizontal size={20} className="text-primary" />
-          </button>
-          <select 
-            value={selectedGoalId || ''}
-            onChange={(e) => setSelectedGoalId(e.target.value)}
-            className="absolute inset-0 opacity-0 w-full h-full cursor-pointer appearance-none"
-            aria-label="Sélectionner un coffre"
+      {/* HEADER TRANSLUCIDE */}
+      <header className="fixed top-0 inset-x-0 z-30 glass-header pt-safe">
+        <div className="flex items-center justify-between h-14 px-4">
+          <button 
+            onClick={() => router.back()} 
+            className="p-2 -ml-2 text-primary active:opacity-40 transition-opacity flex items-center gap-1"
           >
-            <option value="" disabled>Choisir un projet</option>
-            {goals.map((goal) => (
-              <option key={goal.id} value={goal.id}>
-                {goal.name}
-              </option>
-            ))}
-          </select>
+            <ChevronLeft size={22} strokeWidth={2.5} />
+            <span className="text-[17px]">Annuler</span>
+          </button>
+          
+          <h1 className="text-[17px] font-semibold tracking-tight">Verser</h1>
+          
+          <div className="w-[70px]" /> {/* Spacer pour l'équilibre */}
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
-        <section className="flex-1 flex flex-col items-center justify-center space-y-6">
-          <div className="text-center space-y-1">
-            {selectedGoal && (
-              <p className="text-[11px] font-black text-primary tracking-[0.2em] mb-4">
-                <span className="uppercase opacity-40 mr-1">Vers:</span> {selectedGoal.name}
-              </p>
-            )}
-            <div className="flex flex-col items-center">
+      <main className="flex-1 flex flex-col pt-24 pb-safe px-6">
+        {/* SÉLECTEUR DE PROJET */}
+        <section className="flex flex-col items-center gap-6 mb-12">
+          <div className="relative group">
+            <div className={cn(
+              "flex items-center gap-2 px-5 py-2.5 rounded-full transition-all duration-300",
+              selectedGoal ? "bg-primary/10 text-primary shadow-sm" : "bg-neutral-100 text-neutral-400"
+            )}>
+              <Target size={16} strokeWidth={2.5} />
+              <span className="text-[15px] font-semibold">
+                {selectedGoal ? selectedGoal.name : "Choisir un projet"}
+              </span>
+              <ChevronDown size={14} strokeWidth={3} className="opacity-40" />
+            </div>
+            
+            <select 
+              value={selectedGoalId || ''}
+              onChange={(e) => setSelectedGoalId(e.target.value)}
+              className="absolute inset-0 opacity-0 w-full h-full cursor-pointer appearance-none"
+              aria-label="Sélectionner un projet"
+            >
+              <option value="" disabled>Choisir un projet</option>
+              {goals.map((goal) => (
+                <option key={goal.id} value={goal.id}>
+                  {goal.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* AFFICHAGE DU MONTANT */}
+          <div className="text-center">
+            <div className="flex flex-col items-center justify-center">
               <span className={cn(
-                "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
-                isInvalid ? "text-rose-500" : "text-neutral-900"
-              )}>{displayValue}</span>
-              <div className="mt-2 flex justify-center w-full">
-                <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">{currency}</span>
+                "text-7xl font-extralight tracking-tighter tabular-nums transition-colors duration-300",
+                isInvalid ? "text-ios-red" : "text-neutral-900"
+              )}>
+                {displayValue}
+              </span>
+              <div className="mt-2">
+                <span className="text-[13px] font-bold text-neutral-300 uppercase tracking-[0.2em]">{currency}</span>
               </div>
             </div>
-            {selectedGoal && (
-              <p className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest mt-6">
-                Cible: {Math.round(selectedGoal.targetAmount).toLocaleString()} {currency}
-              </p>
-            )}
+
+            {/* LIMITE & INFO */}
+            <div className="h-6 mt-4">
+              <AnimatePresence mode="wait">
+                {isInvalid ? (
+                  <motion.p 
+                    key="error"
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    className="text-[12px] font-semibold text-ios-red"
+                  >
+                    Dépasse la cible ({Math.round(remainingLimit).toLocaleString()} {currency})
+                  </motion.p>
+                ) : selectedGoal && (
+                  <motion.p 
+                    key="info"
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    className="text-[12px] font-medium text-neutral-400"
+                  >
+                    Cible : {Math.round(selectedGoal.targetAmount).toLocaleString()} {currency}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </section>
 
-        <section className="grid grid-cols-3 gap-y-4 gap-x-12 items-center justify-items-center w-full max-w-xs mx-auto pb-10">
+        {/* PAVÉ NUMÉRIQUE iOS STYLE */}
+        <section className="mt-auto grid grid-cols-3 gap-y-4 gap-x-8 items-center justify-items-center w-full max-w-[320px] mx-auto pb-12">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-            <button key={num} onClick={() => handleKeyPress(num.toString())} className="text-2xl font-bold p-4 active:scale-90 transition-transform">{num}</button>
+            <KeyButton key={num} label={num.toString()} onClick={() => handleKeyPress(num.toString())} />
           ))}
-          <div className="w-12 h-12" />
-          <button onClick={() => handleKeyPress('0')} className="text-2xl font-bold p-4 active:scale-90 transition-transform">0</button>
-          <button onClick={() => handleKeyPress('DEL')} className="p-4 active:scale-90 transition-transform text-neutral-300">
-            <Delete size={24} />
+          <div className="w-16 h-16" />
+          <KeyButton label="0" onClick={() => handleKeyPress('0')} />
+          <button 
+            onClick={() => handleKeyPress('DEL')} 
+            className="w-16 h-16 flex items-center justify-center text-neutral-300 active:text-primary transition-colors active:scale-90"
+          >
+            <Delete size={28} strokeWidth={1.5} />
           </button>
         </section>
-      </main>
 
-      <footer className="px-6 pb-6 pt-2">
-        <Button 
-          onClick={handleConfirm}
-          disabled={!selectedGoalId || displayValue === '0' || isInvalid}
-          className="w-full h-14 rounded-2xl bg-primary text-white text-[14px] font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 group"
-        >
-          Continuer <ArrowRight size={18} className="group-active:translate-x-1 transition-transform" />
-        </Button>
-      </footer>
+        {/* BOUTON CONFIRMATION */}
+        <div className="pb-8">
+          <Button 
+            onClick={handleConfirm}
+            disabled={!selectedGoalId || displayValue === '0' || isInvalid}
+            className="w-full h-14 rounded-[18px] bg-primary text-white text-[17px] font-semibold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+          >
+            Continuer
+            <ArrowRight size={18} strokeWidth={2.5} />
+          </Button>
+        </div>
+      </main>
     </div>
+  );
+}
+
+function KeyButton({ label, onClick }: { label: string, onClick: () => void }) {
+  return (
+    <button 
+      onClick={onClick} 
+      className="w-16 h-16 rounded-full flex items-center justify-center text-[28px] font-medium text-neutral-900 active:bg-neutral-100 transition-colors duration-100 select-none touch-manipulation active:scale-90"
+    >
+      {label}
+    </button>
   );
 }
