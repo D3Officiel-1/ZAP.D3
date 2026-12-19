@@ -26,6 +26,10 @@ export const metadata: Metadata = {
     address: false,
     email: false,
   },
+  icons: {
+    icon: '/logo.svg',
+    apple: '/logo.svg',
+  },
   other: {
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-capable': 'yes',
@@ -49,8 +53,9 @@ export default function RootLayout({
   return (
     <html lang="fr" className="bg-background">
       <head>
-        {/* Apple Touch Icon pour l'écran d'accueil iOS */}
-        <link rel="apple-touch-icon" href="/icon-192.png" />
+        {/* Icône PWA SVG haute qualité */}
+        <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/logo.svg" />
       </head>
       <body className="min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary/20">
         <FirebaseClientProvider>
