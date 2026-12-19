@@ -33,7 +33,7 @@ export default function CreateGoalPage() {
   const { toast } = useToast();
 
   const [name, setName] = useState('');
-  const [target, setTarget] = useState(''); // chiffres uniquement
+  const [target, setTarget] = useState(''); // chiffres uniquement en interne
   const [category, setCategory] = useState('Perso');
   const [date, setDate] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,10 +45,10 @@ export default function CreateGoalPage() {
   const currentCat = CATEGORIES.find((c) => c.id === category) || CATEGORIES[0];
   const CatIcon = currentCat.icon;
 
+  // L'affichage montre le formatage français (ex: 1 000)
   const targetDisplay = target ? fmt(parsedTarget) : '';
   const dueTs = date ? new Date(`${date}T23:59:59`).getTime() : undefined;
 
-  // Estimation de l'effort mensuel quand une échéance est choisie
   let perMonth: number | null = null;
   if (parsedTarget > 0 && dueTs && dueTs > Date.now()) {
     const months = Math.max(1, Math.ceil((dueTs - Date.now()) / (1000 * 60 * 60 * 24 * 30)));
@@ -79,7 +79,6 @@ export default function CreateGoalPage() {
       className="relative flex min-h-[100dvh] w-full flex-col bg-[#F2F2F7] text-[#1C1C1E] antialiased ios-scroll"
       style={{ fontFamily: SF_FONT }}
     >
-      {/* ---------- BARRE DE NAVIGATION (modale) ---------- */}
       <header className="fixed inset-x-0 top-0 z-40 glass-header pt-safe">
         <div className="relative mx-auto flex h-12 max-w-[640px] items-center justify-between px-4">
           <button
@@ -110,7 +109,6 @@ export default function CreateGoalPage() {
 
       <main className="mx-auto flex w-full max-w-[640px] flex-1 flex-col px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-[calc(env(safe-area-inset-top)+56px)]">
         <form id="create-goal-form" onSubmit={handleSubmit} className="flex flex-1 flex-col">
-          {/* ---------- IDENTITÉ & MONTANT ---------- */}
           <section className="flex flex-col items-center py-6 text-center">
             <motion.div
               key={category}
@@ -131,6 +129,7 @@ export default function CreateGoalPage() {
               type="text"
               placeholder="Nom du projet"
               aria-label="Nom du projet"
+              required
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={40}
@@ -138,20 +137,20 @@ export default function CreateGoalPage() {
               autoCapitalize="sentences"
               enterKeyHint="next"
               autoFocus
-              className="mt-6 w-full max-w-[320px] bg-transparent text-center text-[28px] font-bold tracking-[-0.02em] outline-none placeholder:text-[#C7C7CC]"
+              className="mt-6 w-full max-w-[320px] bg-transparent text-center text-[28px] font-bold tracking-[-0.02em] outline-none placeholder:text-[#C7C7CC] border-none focus:ring-0"
             />
 
             <div className="mt-6 flex items-baseline justify-center gap-2">
               <input
                 type="text"
                 inputMode="numeric"
-                pattern="[0-9]*"
                 placeholder="0"
                 aria-label="Objectif de capital"
+                required
                 value={targetDisplay}
                 onChange={(e) => setTarget(e.target.value.replace(/\D/g, '').slice(0, 12))}
                 style={{ width: `${Math.max(targetDisplay.length, 1)}ch`, maxWidth: '75vw' }}
-                className="bg-transparent text-center text-[60px] font-light leading-none tracking-[-0.045em] tabular-nums outline-none placeholder:text-[#D1D1D6]"
+                className="bg-transparent text-center text-[60px] font-light leading-none tracking-[-0.045em] tabular-nums outline-none placeholder:text-[#D1D1D6] border-none focus:ring-0"
               />
               <span className="text-[22px] font-medium" style={{ color: SECONDARY }}>
                 {currency}
@@ -162,7 +161,6 @@ export default function CreateGoalPage() {
             </p>
           </section>
 
-          {/* ---------- CATÉGORIE ---------- */}
           <section>
             <h3 className="px-1 pb-2 text-[13px] font-normal uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>
               Catégorie
@@ -202,7 +200,6 @@ export default function CreateGoalPage() {
             </div>
           </section>
 
-          {/* ---------- DÉTAILS ---------- */}
           <section className="mt-6">
             <h3 className="px-1 pb-2 text-[13px] font-normal uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>
               Détails
@@ -229,7 +226,7 @@ export default function CreateGoalPage() {
                   value={date}
                   min={todayISO()}
                   onChange={(e) => setDate(e.target.value)}
-                  className="bg-transparent text-[17px] font-medium text-primary outline-none"
+                  className="bg-transparent text-[17px] font-medium text-primary outline-none border-none focus:ring-0"
                 />
               </div>
             </div>
@@ -240,7 +237,6 @@ export default function CreateGoalPage() {
             </p>
           </section>
 
-          {/* ---------- ACTION ---------- */}
           <div className="mt-auto pt-8">
             <button
               type="submit"

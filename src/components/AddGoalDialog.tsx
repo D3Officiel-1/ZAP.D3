@@ -49,8 +49,10 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !target) return;
-    onAddGoal(name, parseFloat(target), category, date ? new Date(date).getTime() : undefined);
+    const parsedTarget = parseFloat(target);
+    if (!name.trim() || isNaN(parsedTarget) || parsedTarget <= 0) return;
+    
+    onAddGoal(name.trim(), parsedTarget, category, date ? new Date(date).getTime() : undefined);
     toast({ title: "Projet lancé 🚀" });
     setName(''); setTarget(''); setCategory('Perso'); setDate('');
     setIsOpen(false);
@@ -119,7 +121,6 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
                 value={name}
                 onChange={e => setName(e.target.value)}
                 required
-                autoFocus
                 className="h-14 text-lg font-bold bg-neutral-50 border-none rounded-[20px] px-5 focus:bg-neutral-100 transition-all placeholder:text-neutral-200"
               />
             </div>
@@ -129,10 +130,11 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
                 <label className="text-[8px] font-black uppercase tracking-[0.3em] text-neutral-300 ml-1">Montant Cible ({currency})</label>
                 <div className="relative">
                   <Input 
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
                     placeholder="0"
                     value={target}
-                    onChange={e => setTarget(e.target.value)}
+                    onChange={e => setTarget(e.target.value.replace(/\D/g, ''))}
                     required
                     className="h-14 text-3xl font-[1000] tracking-tighter bg-neutral-50 border-none rounded-[20px] px-5 tabular-nums placeholder:text-neutral-200"
                   />
