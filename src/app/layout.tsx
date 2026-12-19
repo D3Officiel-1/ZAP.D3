@@ -15,6 +15,9 @@ export const metadata: Metadata = {
     statusBarStyle: 'black-translucent',
     title: 'D3 ÉPARGNE',
   },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export const viewport: Viewport = {
@@ -23,7 +26,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  themeColor: '#ffffff',
+  themeColor: '#F2F2F7',
 };
 
 export default function RootLayout({
@@ -32,13 +35,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="h-full w-full">
+    <html lang="fr" className="h-full w-full bg-[#F2F2F7]">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" />
       </head>
-      <body className="font-sans antialiased selection:bg-primary/20 text-foreground bg-white min-h-screen">
+      <body className="antialiased selection:bg-primary/20 text-[#1C1C1E] bg-[#F2F2F7] min-h-screen">
         <FirebaseClientProvider>
           <NotificationEngine />
           <AuthOverlay>
