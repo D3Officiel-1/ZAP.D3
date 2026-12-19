@@ -52,11 +52,12 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden;
-    background: #ffffff !important;
+    background-color: #ffffff;
   }
 
   html {
+    /* Verrouillage du viewport pour le mode PWA */
+    overflow: hidden;
     position: fixed;
     inset: 0;
   }
@@ -65,7 +66,6 @@
     position: fixed;
     inset: 0;
     width: 100%;
-    height: 100%;
     height: 100dvh;
     min-height: 0;
 
@@ -73,8 +73,6 @@
     flex-direction: column;
 
     overflow: hidden;
-    background: #ffffff !important;
-
     color: hsl(var(--foreground));
     font-family: inherit;
 
