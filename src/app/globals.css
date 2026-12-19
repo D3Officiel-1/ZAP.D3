@@ -53,7 +53,6 @@
     margin: 0;
     padding: 0;
     background-color: #ffffff;
-    /* Le rebond est activé par défaut si overflow n'est pas hidden */
   }
 
   body {
@@ -97,9 +96,25 @@
   color: #07152D;
 }
 
+.glass-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .hide-scrollbar {
   scrollbar-width: none;
+}
+
+/* Custom Utilities */
+@layer utilities {
+  .text-giga {
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    font-weight: 1000;
+  }
 }
