@@ -2,14 +2,14 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Home, PieChart, CreditCard, User, Plus } from 'lucide-react';
+import { Home, PieChart, Briefcase, User, Plus } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
   { icon: Home, path: '/home', label: 'Accueil' },
   { icon: PieChart, path: '/stats', label: 'Analyses' },
-  { icon: CreditCard, path: '/history', label: 'Mouvements' },
+  { icon: Briefcase, path: '/projects', label: 'Coffres' },
   { icon: User, path: '/profile', label: 'Profil' },
 ] as const;
 
