@@ -102,10 +102,10 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    /* Comportement Web Standard : sélection et menu contextuel autorisés */
-    user-select: auto;
-    -webkit-user-select: auto;
-    -webkit-touch-callout: default;
+    /* Comportement App Native : sélection désactivée pour éviter les flashs bleus */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   input, textarea {

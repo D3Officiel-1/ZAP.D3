@@ -130,6 +130,18 @@ export function useSavingsGoals() {
     await setDoc(doc(firestore, 'users', user.uid, 'goals', id), newGoal);
   };
 
+  const updateGoal = async (id: string, data: Partial<{ name: string, targetAmount: number, category: string, targetDate: number | null }>) => {
+    if (!user) return;
+    const goalRef = doc(firestore, 'users', user.uid, 'goals', id);
+    
+    const updateData: any = { ...data };
+    if (data.targetAmount !== undefined) {
+      updateData.targetAmount = data.targetAmount * rate;
+    }
+    
+    await updateDoc(goalRef, updateData);
+  };
+
   const updateAmount = async (id: string, amountInSelectedCurrency: number, customTxId?: string) => {
     if (!user) return "";
     const goal = rawGoals.find(g => g.id === id);
@@ -251,7 +263,8 @@ export function useSavingsGoals() {
     transactions,
     currency,
     setCurrency,
-    addGoal, 
+    addGoal,
+    updateGoal,
     updateAmount, 
     transferAmount,
     deleteGoal, 
