@@ -1,18 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ChevronLeft,
-  ArrowRight,
-  Delete,
-  MoreHorizontal
-} from 'lucide-react';
+import { ArrowRight, Delete, Target, ChevronsUpDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useSavingsGoals, generateTransactionId } from '@/lib/savings-store';
-import { Button } from '@/components/ui/button';
 import { TransactionSuccess } from '@/components/TransactionSuccess';
+
+const SECONDARY = '#8E8E93';
+const RED = '#FF3B30';
+
+const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
+
+const tap = () => {
+  try {
+    if (typeof window !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(6);
+    }
+  } catch (e) {
+    // Fail silent
+  }
+};
 
 export default function WithdrawPage() {
   const router = useRouter();
@@ -23,9 +32,8 @@ export default function WithdrawPage() {
   
   const { goals, updateAmount, currency, isLoaded } = useSavingsGoals();
 
-  if (!isLoaded) return null;
-
   const handleKeyPress = (val: string) => {
+    tap();
     if (val === 'DEL') {
       setDisplayValue(prev => prev.length > 1 ? prev.slice(0, -1) : '0');
     } else {
@@ -37,23 +45,37 @@ export default function WithdrawPage() {
     }
   };
 
+  /* Clavier physique */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^[0-9]$/.test(e.key)) handleKeyPress(e.key);
+      else if (e.key === 'Backspace') handleKeyPress('DEL');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  if (!isLoaded) return null;
+
   const selectedGoal = goals.find(g => g.id === selectedGoalId);
   const currentVal = parseFloat(displayValue);
   const maxAvailable = selectedGoal ? selectedGoal.currentAmount : 0;
   const isInvalid = currentVal > maxAvailable;
+  const canConfirm = !!selectedGoalId && displayValue !== '0' && !isInvalid;
 
   const handleConfirm = async () => {
-    if (!selectedGoalId || displayValue === '0' || isInvalid) return;
+    if (!canConfirm) return;
 
     const newTxId = generateTransactionId();
     setTxId(newTxId);
 
-    await updateAmount(selectedGoalId, -currentVal, newTxId);
+    await updateAmount(selectedGoalId!, -currentVal, newTxId);
     setIsSuccess(true);
   };
 
   return (
-    <div className="min-h-svh w-full bg-white flex flex-col font-sans text-neutral-900 pb-safe pt-safe overflow-hidden">
+    <div className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden bg-[#F2F2F7] text-[#1C1C1E] antialiased">
       <TransactionSuccess 
         show={isSuccess}
         type="withdraw"
@@ -63,16 +85,46 @@ export default function WithdrawPage() {
         transactionId={txId}
       />
 
-      <header className="px-6 py-4 flex items-center justify-between">
-        <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
-          <ChevronLeft size={20} className="text-neutral-400" />
-        </button>
-        <h1 className="text-lg font-bold tracking-tight">Retirer</h1>
-        
-        <div className="relative">
-          <button className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
-            <MoreHorizontal size={20} className="text-primary" />
+      {/* ---------- HEADER ---------- */}
+      <header className="fixed inset-x-0 top-0 z-30 glass-header pt-safe">
+        <div className="relative flex h-12 items-center justify-between px-4">
+          <button 
+            onClick={() => router.back()} 
+            className="-ml-1 px-1 py-2 text-[17px] text-primary transition-opacity active:opacity-40"
+          >
+            Annuler
           </button>
+          
+          <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold tracking-[-0.01em]">
+            Retrait
+          </h1>
+
+          <div className="w-14" />
+        </div>
+      </header>
+
+      <main className="flex flex-1 flex-col px-5 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-[calc(env(safe-area-inset-top)+64px)]">
+        
+        {/* ---------- SOURCE SELECTOR ---------- */}
+        <section className="relative">
+          <div className="flex items-center justify-between rounded-[20px] bg-white px-4 py-3 shadow-[0_0_0_0.5px_rgba(0,0,0,0.05),0_1px_3px_rgba(0,0,0,0.04)]">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className={cn(
+                "h-9 w-9 shrink-0 rounded-[10px] flex items-center justify-center transition-colors duration-300",
+                selectedGoal ? "bg-rose-500 text-white" : "bg-black/[0.06] text-[#8E8E93]"
+              )}>
+                <Target size={18} strokeWidth={2.4} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[13px] leading-tight" style={{ color: SECONDARY }}>Depuis</p>
+                <p className="truncate text-[17px] font-medium leading-tight tracking-[-0.01em]" style={{ color: selectedGoal ? undefined : SECONDARY }}>
+                  {selectedGoal ? selectedGoal.name : 'Choisir un projet'}
+                </p>
+              </div>
+            </div>
+            <ChevronsUpDown size={17} strokeWidth={2.2} style={{ color: '#C7C7CC' }} />
+          </div>
+
           <select 
             value={selectedGoalId || ''}
             onChange={(e) => setSelectedGoalId(e.target.value)}
@@ -82,62 +134,113 @@ export default function WithdrawPage() {
             <option value="" disabled>Choisir un projet</option>
             {goals.filter(g => g.currentAmount > 0).map((goal) => (
               <option key={goal.id} value={goal.id}>
-                {goal.name}
+                {goal.name} ({fmt(goal.currentAmount)})
               </option>
             ))}
           </select>
-        </div>
-      </header>
-
-      <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar">
-        <section className="flex-1 flex flex-col items-center justify-center space-y-6">
-          <div className="text-center space-y-1">
-            {selectedGoal && (
-              <p className="text-[11px] font-black text-primary tracking-[0.2em] mb-4">
-                <span className="uppercase opacity-40 mr-1">Depuis :</span> {selectedGoal.name}
-              </p>
-            )}
-            <div className="flex flex-col items-center">
-              <span className={cn(
-                "text-6xl font-[1000] tracking-tighter tabular-nums transition-colors",
-                isInvalid ? "text-rose-500" : "text-neutral-900"
-              )}>{displayValue}</span>
-              <div className="mt-2 flex justify-center w-full">
-                <span className="text-[11px] font-black text-neutral-200 uppercase tracking-[0.3em]">{currency}</span>
-              </div>
-            </div>
-            {selectedGoal && (
-              <p className={cn(
-                "text-[10px] font-bold uppercase tracking-widest mt-6 transition-colors",
-                isInvalid ? "text-rose-400 animate-pulse" : "text-neutral-300"
-              )}>
-                Disponible : {Math.round(selectedGoal.currentAmount).toLocaleString()} {currency}
-              </p>
-            )}
-          </div>
         </section>
 
-        <section className="grid grid-cols-3 gap-y-4 gap-x-12 items-center justify-items-center w-full max-w-xs mx-auto pb-10">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-            <button key={num} onClick={() => handleKeyPress(num.toString())} className="text-2xl font-bold p-4 active:scale-90 transition-transform">{num}</button>
+        {/* ---------- DISPLAY ---------- */}
+        <section className="flex flex-1 flex-col items-center justify-center py-4 text-center">
+          <motion.div 
+            key={String(isInvalid)}
+            animate={isInvalid ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-col items-center"
+          >
+            <div className="flex items-baseline justify-center gap-2">
+              <span 
+                className="text-[68px] font-light leading-none tracking-[-0.045em] tabular-nums transition-colors duration-200 [@media(max-height:700px)]:text-[54px]"
+                style={{ color: isInvalid ? RED : displayValue === '0' ? '#C7C7CC' : '#1C1C1E' }}
+              >
+                {fmt(currentVal)}
+              </span>
+              <span className="text-[22px] font-medium" style={{ color: SECONDARY }}>{currency}</span>
+            </div>
+            
+            <div className="mt-3 h-5">
+              <AnimatePresence mode="wait">
+                {isInvalid ? (
+                  <motion.p 
+                    key="error"
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    className="text-[14px] font-medium"
+                    style={{ color: RED }}
+                  >
+                    Solde insuffisant · disponible {fmt(maxAvailable)} {currency}
+                  </motion.p>
+                ) : selectedGoal ? (
+                  <motion.p 
+                    key="info"
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    className="text-[14px]"
+                    style={{ color: SECONDARY }}
+                  >
+                    Disponible : {fmt(maxAvailable)} {currency}
+                  </motion.p>
+                ) : (
+                  <motion.p 
+                    key="hint"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="text-[14px]"
+                    style={{ color: SECONDARY }}
+                  >
+                    Choisissez un projet pour retirer des fonds
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* ---------- KEYPAD ---------- */}
+        <section className="mx-auto grid w-full max-w-[300px] grid-cols-3 justify-items-center gap-x-5 gap-y-3 [@media(max-height:700px)]:gap-y-2">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
+            <KeyButton key={num} label={num} onClick={() => handleKeyPress(num)} />
           ))}
-          <div className="w-12 h-12" />
-          <button onClick={() => handleKeyPress('0')} className="text-2xl font-bold p-4 active:scale-90 transition-transform">0</button>
-          <button onClick={() => handleKeyPress('DEL')} className="p-4 active:scale-90 transition-transform text-neutral-300">
-            <Delete size={24} />
+          <div className="h-[72px] w-[72px] [@media(max-height:700px)]:h-[60px] [@media(max-height:700px)]:w-[60px]" />
+          <KeyButton label="0" onClick={() => handleKeyPress('0')} />
+          <button 
+            onClick={() => handleKeyPress('DEL')} 
+            className="flex h-[72px] w-[72px] items-center justify-center text-[#8E8E93] transition-all duration-100 active:scale-90 active:text-[#1C1C1E] [@media(max-height:700px)]:h-[60px] [@media(max-height:700px)]:w-[60px]"
+          >
+            <Delete size={27} strokeWidth={1.6} />
           </button>
         </section>
-      </main>
 
-      <footer className="px-6 pb-6 pt-2">
-        <Button 
-          onClick={handleConfirm}
-          disabled={!selectedGoalId || displayValue === '0' || isInvalid}
-          className="w-full h-14 rounded-2xl bg-primary text-white text-[14px] font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2 group"
-        >
-          Confirmer le retrait <ArrowRight size={18} className="group-active:translate-x-1 transition-transform" />
-        </Button>
-      </footer>
+        {/* ---------- ACTION ---------- */}
+        <footer className="mt-5">
+          <button 
+            onClick={handleConfirm}
+            disabled={!canConfirm}
+            className={cn(
+              "flex h-[54px] w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold tracking-[-0.01em] transition-all duration-200",
+              canConfirm 
+                ? "bg-primary text-white shadow-[0_10px_24px_-8px_rgba(22,143,255,0.7),inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98]" 
+                : "bg-black/[0.07] text-black/25"
+            )}
+          >
+            Confirmer le retrait
+            <ArrowRight size={18} strokeWidth={2.5} />
+          </button>
+        </footer>
+      </main>
     </div>
+  );
+}
+
+function KeyButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button 
+      onClick={onClick}
+      className="flex h-[72px] w-[72px] touch-manipulation select-none items-center justify-center rounded-full bg-black/[0.05] text-[30px] font-normal tabular-nums transition-[transform,background-color] duration-100 active:scale-95 active:bg-black/[0.14] [@media(max-height:700px)]:h-[60px] [@media(max-height:700px)]:w-[60px] [@media(max-height:700px)]:text-[26px]"
+    >
+      {label}
+    </button>
   );
 }
