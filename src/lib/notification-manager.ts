@@ -2,8 +2,8 @@
 
 /**
  * @fileOverview Gestionnaire de notifications D3 Épargne.
- * Permissions, affichage des notifications locales et textes sobres, à l'iOS :
- * un titre court qui dit l'essentiel, une phrase de détail, aucun emoji.
+ * Permissions, affichage des notifications locales et textes sobres, à l'iOS.
+ * Intégration de l'App Badge API pour l'icône de l'écran d'accueil.
  */
 
 export type NotificationType =
@@ -20,13 +20,12 @@ interface NotifyPayload {
   title: string;
   body: string;
   tag?: string;
-  /** Page à ouvrir au toucher (nécessite un gestionnaire `notificationclick` côté service worker). */
   url?: string;
 }
 
 const STORAGE_KEYS = {
   enabled: 'app-notifications-enabled',
-  notifiedMilestones: 'notified-milestones', // { goalId: [25, 50, 75, 100] }
+  notifiedMilestones: 'notified-milestones',
   privacyMode: 'app-privacy-mode',
 };
 
@@ -35,6 +34,7 @@ const ICON = '/icon-512.png';
 const BADGE = '/icon-192.png';
 
 const hasNotificationApi = () => typeof window !== 'undefined' && 'Notification' in window;
+const hasBadgeApi = () => typeof navigator !== 'undefined' && 'setAppBadge' in navigator;
 
 function readJSON<T>(key: string, fallback: T): T {
   try {
@@ -45,7 +45,6 @@ function readJSON<T>(key: string, fallback: T): T {
   }
 }
 
-/** « Nom du coffre » avec espaces insécables, comme le veut la typographie française. */
 const quote = (name: string) => `«\u00A0${name}\u00A0»`;
 
 class NotificationManager {
@@ -60,9 +59,6 @@ class NotificationManager {
     return NotificationManager.instance;
   }
 
-  /**
-   * Demande la permission d'envoyer des notifications.
-   */
   public async requestPermission(): Promise<boolean> {
     if (!hasNotificationApi()) return false;
 
@@ -76,9 +72,6 @@ class NotificationManager {
     }
   }
 
-  /**
-   * Vérifie si les notifications sont activées par l'utilisateur ET autorisées par le système.
-   */
   public isEnabled(): boolean {
     if (!hasNotificationApi()) return false;
     try {
@@ -89,22 +82,29 @@ class NotificationManager {
   }
 
   /**
-   * Formate un montant pour une notification.
-   * Une notification s'affiche sur l'écran verrouillé : en mode discret, le montant est masqué.
+   * Met à jour le badge sur l'icône de l'application (écran d'accueil).
    */
+  public updateAppBadge(count?: number): void {
+    if (!hasBadgeApi()) return;
+    try {
+      if (count === undefined || count <= 0) {
+        (navigator as any).clearAppBadge();
+      } else {
+        (navigator as any).setAppBadge(count);
+      }
+    } catch (e) {
+      console.warn('Badge API error:', e);
+    }
+  }
+
   public formatAmount(amount: number, currency: string): string {
     let privacy = false;
     try {
       privacy = localStorage.getItem(STORAGE_KEYS.privacyMode) === 'true';
-    } catch {
-      /* ignoré */
-    }
+    } catch { /* ignored */ }
     return privacy ? `•••• ${currency}` : `${Math.round(amount).toLocaleString('fr-FR')} ${currency}`;
   }
 
-  /**
-   * Envoie une notification locale.
-   */
   public send(options: NotifyPayload): void {
     void this.show(options);
   }
@@ -114,14 +114,13 @@ class NotificationManager {
 
     const displayOptions = {
       body,
-      tag, // remplace la notification précédente de même tag au lieu de les empiler
+      tag,
       icon: ICON,
       badge: BADGE,
       lang: 'fr',
       data: { url },
     };
 
-    // 1. Via le service worker : seule méthode fiable sur Android et sur iOS (PWA installée)
     try {
       if ('serviceWorker' in navigator) {
         const registration = await navigator.serviceWorker.getRegistration();
@@ -130,11 +129,8 @@ class NotificationManager {
           return;
         }
       }
-    } catch {
-      /* on tente le constructeur classique */
-    }
+    } catch { /* fallback */ }
 
-    // 2. Repli : constructeur (navigateurs de bureau)
     try {
       const notif = new Notification(title, displayOptions);
       notif.onclick = () => {
@@ -143,13 +139,10 @@ class NotificationManager {
         notif.close();
       };
     } catch {
-      console.warn('Notifications non supportées sur ce navigateur/contexte.');
+      console.warn('Notifications not supported in this context.');
     }
   }
 
-  /**
-   * Notifications déclenchées par les événements de l'application.
-   */
   public notifyEvent(type: NotificationType, data: Record<string, any> = {}): void {
     switch (type) {
       case 'deposit_success':
@@ -224,10 +217,6 @@ class NotificationManager {
     }
   }
 
-  /**
-   * Notifie le palier de progression atteint, une seule fois par niveau.
-   * Si plusieurs paliers sont franchis d'un coup (ex. 0 → 100 %), seul le plus élevé est annoncé.
-   */
   public checkAndNotifyProgress(goalId: string, goalName: string, current: number, target: number): void {
     if (target <= 0) return;
     const progress = (current / target) * 100;
@@ -249,9 +238,7 @@ class NotificationManager {
     saved[goalId] = Array.from(new Set([...alreadyDone, ...crossed]));
     try {
       localStorage.setItem(STORAGE_KEYS.notifiedMilestones, JSON.stringify(saved));
-    } catch {
-      /* stockage plein ou indisponible : on ne bloque pas l'app */
-    }
+    } catch { /* full storage */ }
   }
 }
 

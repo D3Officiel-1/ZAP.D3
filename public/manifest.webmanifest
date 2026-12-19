@@ -1,25 +1,50 @@
 {
-  "name": "D3 ÉPARGNE ELITE",
-  "short_name": "D3 ÉPARGNE",
-  "description": "Système complet d’épargne intelligente et de protection financière.",
+  "name": "D3 Épargne",
+  "short_name": "D3 Épargne",
+  "description": "Épargne intelligente et protection financière Elite.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#168FFF",
-  "theme_color": "#168FFF",
-  "orientation": "portrait",
-  "scope": "/",
+  "orientation": "portrait-primary",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
   "icons": [
     {
-      "src": "/logo.svg",
+      "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/logo.svg",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nouveau versement",
+      "short_name": "Verser",
+      "url": "/deposit",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mes projets",
+      "short_name": "Projets",
+      "url": "/projects",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

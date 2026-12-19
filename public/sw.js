@@ -1,14 +1,16 @@
-const CACHE_NAME = 'd3-objectif-v1';
+/**
+ * Service Worker D3 Épargne — Architecture Elite.
+ * Gère le cache, les notifications et le cycle de vie PWA.
+ */
+
+const CACHE_NAME = 'd3-cache-v1';
 const ASSETS_TO_CACHE = [
   '/',
-  '/history',
-  '/settings',
-  '/stats',
-  '/manifest.json',
-  '/logo.svg',
+  '/manifest.webmanifest',
+  '/icon-192.png',
+  '/icon-512.png'
 ];
 
-// Installation : Mise en cache des routes prioritaires
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -18,7 +20,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activation : Nettoyage des anciens caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -34,34 +35,38 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Interception des requêtes : Réseau en priorité, Cache en secours
-self.addEventListener('fetch', (event) => {
-  // On ne met pas en cache les requêtes non-GET ou les API externes spécifiques si nécessaire
-  if (event.request.method !== 'GET') return;
+// Interception des clics sur les notifications
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
 
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        // Si la réponse est valide, on la clone et on met à jour le cache
-        if (response.status === 200) {
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
+  const urlToOpen = event.notification.data?.url || '/';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      // Si une fenêtre est déjà ouverte sur l'app, on la focus et on navigue
+      for (let i = 0; i < windowClients.length; i++) {
+        const client = windowClients[i];
+        if (client.url === urlToOpen && 'focus' in client) {
+          return client.focus();
         }
-        return response;
-      })
-      .catch(() => {
-        // En cas d'échec réseau, on cherche dans le cache
-        return caches.match(event.request).then((cachedResponse) => {
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          // Si rien n'est en cache et que c'est une navigation, on pourrait renvoyer la home
-          if (event.request.mode === 'navigate') {
-            return caches.match('/');
-          }
-        });
-      })
+      }
+      // Sinon on ouvre une nouvelle fenêtre
+      if (clients.openWindow) {
+        return clients.openWindow(urlToOpen);
+      }
+    })
   );
+});
+
+// Gestion des messages (ex: mise à jour du badge depuis le worker)
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SET_BADGE') {
+    if ('setAppBadge' in navigator) {
+      navigator.setAppBadge(event.data.count);
+    }
+  } else if (event.data && event.data.type === 'CLEAR_BADGE') {
+    if ('clearAppBadge' in navigator) {
+      navigator.clearAppBadge();
+    }
+  }
 });
