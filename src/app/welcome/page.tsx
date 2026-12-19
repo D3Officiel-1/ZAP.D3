@@ -28,20 +28,6 @@ export default function WelcomePage() {
     }
   }, [user, loading, router]);
 
-  useEffect(() => {
-    // Only apply blue background to html/body for the duration of this page
-    const originalBodyBg = document.body.style.backgroundColor;
-    const originalHtmlBg = document.documentElement.style.backgroundColor;
-    
-    document.body.style.backgroundColor = '#168FFF';
-    document.documentElement.style.backgroundColor = '#168FFF';
-    
-    return () => {
-      document.body.style.backgroundColor = originalBodyBg;
-      document.documentElement.style.backgroundColor = originalHtmlBg;
-    };
-  }, []);
-
   const handleStart = useCallback(() => {
     router.replace('/auth/register');
   }, [router]);

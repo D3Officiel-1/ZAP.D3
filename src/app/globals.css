@@ -46,21 +46,38 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  html, body {
+  html,
+  body {
     width: 100%;
     height: 100%;
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background: #ffffff;
+    background: #ffffff !important;
+  }
+
+  html {
+    position: fixed;
+    inset: 0;
   }
 
   body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
     min-height: 0;
+
     display: flex;
     flex-direction: column;
+
+    overflow: hidden;
+    background: #ffffff !important;
+
     color: hsl(var(--foreground));
     font-family: inherit;
+
     -webkit-font-smoothing: antialiased;
     user-select: none;
     -webkit-user-select: none;
