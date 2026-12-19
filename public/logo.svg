@@ -1,8 +1,12 @@
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" rx="114" fill="url(#paint0_linear)"/>
-  <path d="M120 220C120 197.88 137.88 180 160 180H352C374.12 180 392 197.88 392 220V340C392 362.12 374.12 380 352 380H160C137.88 380 120 362.12 120 340V220Z" stroke="white" stroke-width="24"/>
-  <path d="M120 260C120 237.88 137.88 220 160 220H352C374.12 220 392 237.88 392 260V290C392 312.12 374.12 330 352 330H160C137.88 330 120 312.12 120 290V260Z" fill="white" fill-opacity="0.2" stroke="white" stroke-width="20"/>
-  <circle cx="340" cy="275" r="20" fill="#FFEE00"/>
+  <!-- Fond plein opaque obligatoire pour iOS -->
+  <rect width="512" height="512" rx="112" fill="url(#paint0_linear)"/>
+  
+  <!-- Symbole Elite Portefeuille -->
+  <path d="M128 200C128 177.909 145.909 160 168 160H344C366.091 160 384 177.909 384 200V312C384 334.091 366.091 352 344 352H168C145.909 352 128 334.091 128 312V200Z" stroke="white" stroke-width="20"/>
+  <path d="M128 230C128 207.909 145.909 190 168 190H344C366.091 190 384 207.909 384 230V270C384 292.091 366.091 310 344 310H168C145.909 310 128 292.091 128 270V230Z" stroke="white" stroke-width="20"/>
+  <circle cx="330" cy="250" r="15" fill="white"/>
+  
   <defs>
     <linearGradient id="paint0_linear" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
       <stop stop-color="#168FFF"/>

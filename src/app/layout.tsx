@@ -47,7 +47,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className="bg-background">
       <head>
-        {/* Balise cruciale pour l'icône sur l'écran d'accueil iPhone */}
+        {/* Indispensable pour l'icône sur l'écran d'accueil iPhone */}
         <link rel="apple-touch-icon" href="/logo.svg" />
       </head>
       <body className="min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary/20">
