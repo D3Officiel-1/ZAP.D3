@@ -8,7 +8,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { NotificationEngine } from '@/components/NotificationEngine';
 
 /* =========================================
-   ROOT LAYOUT
+   ROOT LAYOUT — IMMERSION ÉLITE
 ========================================= */
 
 export const metadata: Metadata = {
@@ -37,19 +37,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr">
+    <html lang="fr" className="h-full w-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" />
       </head>
-      <body className="font-sans antialiased selection:bg-primary/20 text-foreground overflow-hidden">
+      <body className="font-sans antialiased selection:bg-primary/20 text-foreground h-full w-full m-0 p-0 overflow-hidden">
         <FirebaseClientProvider>
           <ThemeUpdater />
           <NotificationEngine />
           <AuthOverlay>
             {/* main id="app-content" sans bg-white forcé pour permettre l'immersion des pages colorées */}
-            <main id="app-content" className="relative flex w-full min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
+            <main id="app-content" className="relative flex w-full min-w-0 min-h-0 flex-1 flex-col overflow-hidden h-full">
               {children}
             </main>
           </AuthOverlay>

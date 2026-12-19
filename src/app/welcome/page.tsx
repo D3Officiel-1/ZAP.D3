@@ -22,7 +22,6 @@ export default function WelcomePage() {
   const reduced = Boolean(shouldReduceMotion);
 
   useEffect(() => {
-    // Redirection automatique si déjà connecté
     if (!loading && user) {
       router.replace('/home');
     }
@@ -72,7 +71,7 @@ export default function WelcomePage() {
 
   return (
     <div 
-      className="relative isolate flex h-dvh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black"
+      className="relative isolate flex h-full min-h-dvh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black"
     >
       {/* EFFETS DE FOND IMMERSIFS */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -80,7 +79,9 @@ export default function WelcomePage() {
         <div className="absolute bottom-[-5%] left-[-5%] w-[300px] h-[300px] bg-black/10 rounded-full blur-[80px]" />
       </div>
 
-      {/* HERO / 3D CARDS - Prend l'espace central en respectant la safe area du haut */}
+      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-[#168FFF] to-transparent pointer-events-none z-10" />
+
+      {/* HERO / 3D CARDS - Respecte la Safe Area Top pour le contenu mais pas pour le fond */}
       <section className="relative flex flex-1 flex-col items-center justify-center px-6 pt-safe">
         <motion.div
           initial={reduced ? false : { opacity: 0, scale: 0.92 }}
@@ -217,9 +218,8 @@ export default function WelcomePage() {
         </motion.div>
       </section>
 
-      {/* CONTENU TEXTUEL ET ACTIONS - Positionné vers le bas avec respect de la safe area */}
-      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-8 px-7 pb-safe text-center sm:px-10 mb-10">
-        {/* FEATURES BADGES */}
+      {/* CONTENU TEXTUEL ET ACTIONS — Centré vers le bas */}
+      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-8 px-7 pb-[calc(env(safe-area-inset-bottom)+2rem)] text-center sm:px-10">
         <motion.div
           variants={entrance}
           initial="hidden"
@@ -239,7 +239,6 @@ export default function WelcomePage() {
           ))}
         </motion.div>
 
-        {/* HEADLINE */}
         <motion.div
           variants={entrance}
           initial="hidden"
@@ -264,7 +263,6 @@ export default function WelcomePage() {
           </motion.p>
         </motion.div>
 
-        {/* ACTIONS */}
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
