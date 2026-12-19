@@ -38,7 +38,6 @@ export default function DashboardPage() {
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const [timeRange, setTimeRange] = useState<TimeRange>('30D');
   const router = useRouter();
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
@@ -50,10 +49,8 @@ export default function DashboardPage() {
     localStorage.setItem('app-privacy-mode', String(newState));
   };
 
-  // --- CALCULS INTELLIGENTS ---
-
   const stats = useMemo(() => {
-    if (!isLoaded) return { income: 0, expense: 0, diffMonth: 0, projection: 0 };
+    if (!isLoaded) return { income: 0, expense: 0, projection: 0, currentMonthSavings: 0 };
     
     const now = new Date();
     const startOfCurrentMonth = startOfMonth(now);
@@ -70,8 +67,7 @@ export default function DashboardPage() {
       .filter(t => isAfter(new Date(t.timestamp), startOfCurrentMonth) && t.type !== 'transfer')
       .reduce((sum, t) => sum + t.amount, 0);
 
-    // Projection simple : (Épargne mois en cours / jours écoulés) * jours restants
-    const daysInMonth = 30; // Approximation
+    const daysInMonth = 30;
     const dayOfMonth = now.getDate();
     const dailyRate = currentMonthSavings / Math.max(1, dayOfMonth);
     const projection = activeGoalsSaved + (dailyRate * (daysInMonth - dayOfMonth));
@@ -85,11 +81,7 @@ export default function DashboardPage() {
     const sortedByProgress = [...goals].sort((a, b) => (b.currentAmount / b.targetAmount) - (a.currentAmount / a.targetAmount));
     const bestGoal = sortedByProgress[0];
 
-    const closestGoal = [...goals]
-      .filter(g => g.targetDate)
-      .sort((a, b) => (a.targetDate || 0) - (b.targetDate || 0))[0];
-
-    return { bestGoal, closestGoal };
+    return { bestGoal };
   }, [goals, isLoaded]);
 
   const chartData = useMemo(() => {
@@ -103,7 +95,6 @@ export default function DashboardPage() {
       const date = subDays(now, i);
       const dayStart = startOfDay(date).getTime();
       
-      // Calcul du solde à cette date précise
       const balanceAtDate = transactions
         .filter(t => t.timestamp <= dayStart)
         .reduce((sum, t) => sum + t.amount, 0);
@@ -114,7 +105,6 @@ export default function DashboardPage() {
       });
     }
 
-    // Pour 12M, on réduit le nombre de points
     if (days > 30) {
         return data.filter((_, idx) => idx % 30 === 0);
     }
@@ -127,10 +117,7 @@ export default function DashboardPage() {
   if (!isLoaded) return null;
 
   return (
-    <div 
-      ref={containerRef}
-      className="relative h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 overflow-y-auto overscroll-none ios-scroll"
-    >
+    <div className="relative min-h-screen w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 ios-scroll">
       {/* HERO SECTION */}
       <header className="bg-primary pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-8 px-6 rounded-b-[40px] shadow-2xl shadow-primary/20 relative overflow-hidden shrink-0">
         <div className="absolute top-[-20%] right-[-10%] w-[300px] h-[300px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
@@ -151,7 +138,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* QUICK ACTIONS */}
         <div className="mt-8 bg-white/10 backdrop-blur-2xl border border-white/10 rounded-[28px] p-1.5 flex items-center justify-between">
           <ActionButton icon={ArrowUpRight} label="Verser" onClick={() => router.push('/deposit')} />
           <ActionButton icon={ArrowDownRight} label="Retirer" onClick={() => router.push('/withdraw')} />
@@ -159,10 +145,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {/* MAIN CONTENT */}
       <main className="px-5 mt-[-20px] relative z-20 space-y-6 pb-32">
-        
-        {/* GLOBAL PROGRESS CARD */}
         <section className="bg-white rounded-[32px] p-6 shadow-xl shadow-neutral-200/40 border border-neutral-100 space-y-5">
           <div className="flex justify-between items-end">
             <div className="space-y-1">
@@ -187,7 +170,6 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* ACTIVITY SUMMARY */}
         <section className="grid grid-cols-2 gap-4">
            <div className="bg-white rounded-[28px] p-5 border border-neutral-100 shadow-sm space-y-3">
               <div className="h-9 w-9 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
@@ -209,7 +191,6 @@ export default function DashboardPage() {
            </div>
         </section>
 
-        {/* EVOLUTION CHART */}
         <section className="bg-white rounded-[32px] border border-neutral-100 p-6 shadow-sm space-y-6">
            <div className="flex items-center justify-between">
               <h3 className="text-[13px] font-bold text-neutral-900">Évolution du Patrimoine</h3>
@@ -267,7 +248,6 @@ export default function DashboardPage() {
            </div>
         </section>
 
-        {/* SMART INSIGHTS */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 px-1">
             <Zap size={16} className="text-accent" />
@@ -308,7 +288,6 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* TRANSACTIONS SECTION */}
         <section className="space-y-4">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2">

@@ -57,9 +57,8 @@ export default function ProjectsListPage() {
   if (!isLoaded) return null;
 
   return (
-    <div className="min-h-dvh w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-32 overflow-y-auto ios-scroll">
+    <div className="min-h-screen w-full bg-[#F8FAFC] font-sans flex flex-col text-neutral-900 pb-32 ios-scroll">
       
-      {/* HEADER */}
       <header className="px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between sticky top-0 bg-[#F8FAFC]/80 backdrop-blur-xl z-50">
         <button onClick={() => router.push('/home')} className="h-10 w-10 flex items-center justify-center rounded-full bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
           <ChevronLeft size={20} className="text-neutral-400" />
@@ -70,7 +69,6 @@ export default function ProjectsListPage() {
 
       <main className="px-5 space-y-8">
         
-        {/* PREMIUM CARD (VIRTUAL CARD FEEL) */}
         <section className="relative h-[220px] w-full rounded-[32px] blue-gradient shadow-2xl shadow-primary/30 overflow-hidden p-7 flex flex-col justify-between group active:scale-[0.98] transition-all">
           <div className="absolute top-[-10%] right-[-10%] w-48 h-48 bg-white/10 rounded-full blur-3xl" />
           <div className="absolute bottom-0 right-0 p-6 opacity-20 group-active:opacity-40 transition-opacity">
@@ -109,7 +107,6 @@ export default function ProjectsListPage() {
           </div>
         </section>
 
-        {/* QUICK ACTIONS ROW */}
         <section className="grid grid-cols-4 gap-4 px-2">
           <ActionButton icon={PieChart} label="Analyses" onClick={() => router.push('/stats')} active />
           <ActionButton icon={Search} label="Chercher" onClick={() => {}} />
@@ -121,7 +118,6 @@ export default function ProjectsListPage() {
           }} highlight={isPrivacyActive} />
         </section>
 
-        {/* PROGRESS SECTION */}
         <section className="bg-white rounded-[28px] border border-neutral-100 p-6 shadow-sm space-y-4">
           <div className="flex justify-between items-center">
              <p className="text-[11px] font-black uppercase tracking-widest text-neutral-400">Objectif Total</p>
@@ -142,7 +138,6 @@ export default function ProjectsListPage() {
           </p>
         </section>
 
-        {/* PROJECT ACTIVITY LIST */}
         <section className="space-y-6">
           <div className="flex items-center justify-between px-2">
             <h2 className="text-[12px] font-black uppercase tracking-[0.2em] text-neutral-400">Activité des Coffres</h2>
@@ -187,7 +182,6 @@ export default function ProjectsListPage() {
              </AnimatePresence>
           </div>
         </section>
-
       </main>
     </div>
   );

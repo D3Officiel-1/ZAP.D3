@@ -38,7 +38,6 @@ export default function TransactionsHistoryPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
 
-  // Calcul des totaux pour les cartes du haut
   const stats = useMemo(() => {
     const income = transactions
       .filter(t => t.amount > 0 && t.type !== 'transfer')
@@ -52,16 +51,13 @@ export default function TransactionsHistoryPage() {
   const filteredTransactions = useMemo(() => {
     let list = transactions;
     
-    // Filtrage par type
     if (filter === 'deposit') list = list.filter(t => t.amount > 0 && t.type !== 'transfer');
     else if (filter === 'withdraw') list = list.filter(t => t.amount < 0 && t.type !== 'transfer');
-    else if (filter === 'transfer') list = list.filter(t => t.type === 'transfer' && t.amount > 0); // Un seul côté du transfert
+    else if (filter === 'transfer') list = list.filter(t => t.type === 'transfer' && t.amount > 0);
     else {
-      // Pour 'all', on déduplique aussi les transferts
       list = transactions.filter(t => !(t.type === 'transfer' && t.amount < 0));
     }
 
-    // Filtrage par recherche
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       list = list.filter(t => 
@@ -96,9 +92,8 @@ export default function TransactionsHistoryPage() {
   const showSummary = !isFocused && !searchQuery;
 
   return (
-    <div className="min-h-dvh w-full bg-white font-sans flex flex-col text-neutral-900 pb-10 overflow-y-auto ios-scroll">
+    <div className="min-h-screen w-full bg-white font-sans flex flex-col text-neutral-900 pb-10 ios-scroll">
       
-      {/* HEADER - Blanc opaque */}
       <header className="px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between sticky top-0 bg-white z-50">
         <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-2xl bg-white border border-neutral-100 active:scale-90 transition-all shadow-sm">
           <ChevronLeft size={20} className="text-neutral-400" />
@@ -108,8 +103,6 @@ export default function TransactionsHistoryPage() {
       </header>
 
       <main className="px-5 space-y-6 pt-2">
-        
-        {/* SEARCH FIELD WITH INTEGRATED FILTER */}
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-300" />
           <Input 
@@ -154,7 +147,6 @@ export default function TransactionsHistoryPage() {
           </div>
         </div>
 
-        {/* SUMMARY CARDS - Hides when searching */}
         <AnimatePresence initial={false}>
           {showSummary && (
             <motion.div 
@@ -193,7 +185,6 @@ export default function TransactionsHistoryPage() {
           )}
         </AnimatePresence>
 
-        {/* TRANSACTIONS LIST */}
         <div className="space-y-8 pb-10">
           {groupedData.length === 0 ? (
             <div className="py-20 text-center flex flex-col items-center gap-3">
@@ -224,7 +215,6 @@ export default function TransactionsHistoryPage() {
                           className="bg-white p-3.5 rounded-2xl border border-neutral-100 shadow-sm flex items-center justify-between active:scale-[0.98] transition-all cursor-pointer group relative overflow-hidden"
                           onClick={() => router.push(`/goal/${t.goalId}`)}
                         >
-                          {/* Left vertical indicator */}
                           <div className={cn(
                             "absolute left-0 top-3 bottom-3 w-1 rounded-r-full",
                             isTransfer ? "bg-primary" : isPositive ? "bg-emerald-500" : "bg-rose-500"

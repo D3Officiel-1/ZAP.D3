@@ -53,7 +53,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
 
   if (!goal) {
     return (
-      <div className="h-dvh flex flex-col items-center justify-center py-20 text-center bg-white">
+      <div className="min-h-screen flex flex-col items-center justify-center py-20 text-center bg-white">
         <p className="text-sm font-bold text-neutral-400 font-sans">Projet introuvable</p>
         <Button variant="ghost" onClick={() => router.push('/home')} className="mt-4">
           Retour à l'accueil
@@ -118,7 +118,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   };
 
   return (
-    <div className="h-dvh w-full bg-white overflow-hidden select-none font-sans relative">
+    <div className="min-h-screen w-full bg-white font-sans relative ios-scroll" ref={containerRef}>
       
       {/* PORTRAIT: STICKY COMPACT HEADER */}
       <motion.div 
@@ -144,10 +144,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
         </div>
       </motion.div>
 
-      <div className="flex flex-col landscape:flex-row h-full w-full overflow-hidden">
+      <div className="flex flex-col landscape:flex-row min-h-screen w-full">
         
         {/* LANDSCAPE SIDEBAR */}
-        <div className="hidden landscape:flex w-[35%] h-full bg-white border-r border-neutral-100 z-10 flex-col justify-center items-center p-8 shrink-0">
+        <div className="hidden landscape:flex w-[35%] min-h-screen bg-white border-r border-neutral-100 z-10 flex-col justify-center items-center p-8 shrink-0 sticky top-0">
           <div className="space-y-6 max-w-sm w-full text-center">
             <h1 className="text-4xl font-bold tracking-tight text-neutral-900 leading-[0.9]">{goal.name}</h1>
             
@@ -195,10 +195,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
         </div>
 
         {/* SCROLLABLE CONTENT */}
-        <div 
-          ref={containerRef}
-          className="flex-1 overflow-y-auto overscroll-none hide-scrollbar bg-white h-full"
-        >
+        <div className="flex-1 bg-white min-h-screen">
           {/* Portrait Hero */}
           <motion.div 
             style={{ opacity: headerOpacity, scale: headerScale }}
@@ -351,12 +348,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                           exit={{ opacity: 0, x: -100 }}
                           className="relative overflow-hidden rounded-2xl group"
                         >
-                          {/* Delete Background */}
                           <div className="absolute inset-0 bg-rose-500 flex items-center justify-end px-6">
                              <Trash2 className="text-white h-5 w-5" />
                           </div>
                           
-                          {/* Draggable Card */}
                           <motion.div
                             drag="x"
                             dragConstraints={{ left: -100, right: 0 }}
