@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+/**
+ * Gestionnaire de Thème Statique Elite.
+ * Ce fichier ne manipule plus directement le document pour éviter les conflits d'immersion iOS.
+ */
 
 export interface ThemeColors {
   primary: string;
@@ -12,27 +15,6 @@ export const defaultColors: Readonly<ThemeColors> = {
   background: '#FFFFFF',
 };
 
-/**
- * Thème fixe Bleu, Blanc, Jaune.
- * La personnalisation a été supprimée à la demande de l'utilisateur.
- */
-export const applyTheme = () => {
-  if (typeof window === 'undefined') return;
-  const root = document.documentElement;
-  
-  // Force les valeurs Bleu D3
-  root.style.setProperty('--primary', '209 100% 54%');
-  root.style.setProperty('--ring', '209 100% 54%');
-  root.style.setProperty('--accent', '56 100% 50%'); // Jaune
-};
-
-export function ThemeUpdater() {
-  useEffect(() => {
-    applyTheme();
-  }, []);
-
-  return null;
-}
-
 export const getThemeColors = (): ThemeColors => defaultColors;
+export const applyTheme = () => {}; // Laissé vide pour maintenir la compatibilité des imports
 export const saveThemeColors = () => {};

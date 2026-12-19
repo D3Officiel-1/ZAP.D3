@@ -2,13 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import { ThemeUpdater } from '@/lib/theme';
 import { AuthOverlay } from '@/components/AuthOverlay';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { NotificationEngine } from '@/components/NotificationEngine';
 
 /* =========================================
-   ROOT LAYOUT — IMMERSION ÉLITE
+   ROOT LAYOUT — IMMERSION TOTALE ELITE
+   Configuration pour une PWA bord-à-bord.
 ========================================= */
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'black-translucent', // Permet au contenu de passer sous la barre de statut
     title: 'D3 ÉPARGNE',
   },
 };
@@ -27,7 +27,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  viewportFit: 'cover',
+  viewportFit: 'cover', // INDISPENSABLE pour l'immersion sous l'encoche (notch)
   themeColor: '#ffffff',
 };
 
@@ -43,12 +43,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" />
       </head>
-      <body className="font-sans antialiased selection:bg-primary/20 text-foreground h-full w-full m-0 p-0 overflow-hidden">
+      <body className="font-sans antialiased selection:bg-primary/20 text-foreground h-full w-full m-0 p-0 overflow-hidden bg-white">
         <FirebaseClientProvider>
-          <ThemeUpdater />
           <NotificationEngine />
           <AuthOverlay>
-            {/* main id="app-content" sans bg-white forcé pour permettre l'immersion des pages colorées */}
+            {/* Le conteneur principal ne doit pas avoir de couleur forcée pour laisser les pages colorer l'écran */}
             <main id="app-content" className="relative flex w-full min-w-0 min-h-0 flex-1 flex-col overflow-hidden h-full">
               {children}
             </main>

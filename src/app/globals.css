@@ -36,7 +36,7 @@
     --ring: 209 100% 54%;
     --radius: 1.5rem;
 
-    /* iOS SAFE AREAS */
+    /* iOS SAFE AREAS - Variables critiques pour l'immersion */
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -52,12 +52,12 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    /* On laisse le fond transparent par défaut pour que les pages gèrent leur propre immersion */
+    /* On laisse transparent pour éviter les flashs de couleur lors du chargement des pages immersives */
     background-color: transparent;
   }
 
   body {
-    /* Utilisation de dvh pour une hauteur dynamique réelle */
+    /* Utilisation de dvh pour une hauteur dynamique réelle couvrant tout l'écran */
     height: 100dvh;
     min-height: 100dvh;
     display: flex;
@@ -81,6 +81,7 @@
   }
 }
 
+/* Utilitaires de décalage respectant les barres natives */
 .pt-safe { padding-top: var(--safe-top); }
 .pb-safe { padding-bottom: var(--safe-bottom); }
 
