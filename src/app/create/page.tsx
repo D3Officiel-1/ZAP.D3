@@ -11,8 +11,12 @@ import {
   Plane,
   Calendar as CalendarIcon,
   ChevronRight,
-  ChevronLeft
+  ChevronLeft,
+  Target,
+  Euro,
+  CircleDollarSign
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -20,12 +24,14 @@ import { useToast } from '@/hooks/use-toast';
 import { useSavingsGoals } from '@/lib/savings-store';
 
 const CATEGORIES = [
-  { id: 'Perso', icon: Heart, color: 'bg-rose-50 text-rose-500' },
-  { id: 'Voyage', icon: Plane, color: 'bg-blue-50 text-blue-500' },
-  { id: 'Immo', icon: Home, color: 'bg-emerald-50 text-emerald-500' },
-  { id: 'Business', icon: Briefcase, color: 'bg-amber-50 text-amber-500' },
-  { id: 'Autre', icon: Sparkles, color: 'bg-purple-50 text-purple-500' },
+  { id: 'Perso', icon: Heart, color: '#FF3B30', bg: 'rgba(255, 59, 48, 0.1)' },
+  { id: 'Voyage', icon: Plane, color: '#5856D6', bg: 'rgba(88, 86, 214, 0.1)' },
+  { id: 'Immo', icon: Home, color: '#34C759', bg: 'rgba(52, 199, 89, 0.1)' },
+  { id: 'Business', icon: Briefcase, color: '#FF9500', bg: 'rgba(255, 149, 0, 0.1)' },
+  { id: 'Autre', icon: Sparkles, color: '#AF52DE', bg: 'rgba(175, 82, 222, 0.1)' },
 ];
+
+const SF_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif';
 
 export default function CreateGoalPage() {
   const router = useRouter();
@@ -45,109 +51,152 @@ export default function CreateGoalPage() {
     
     await addGoal(name, parseFloat(target), category, date ? new Date(date).getTime() : undefined);
     toast({ title: "Projet lancé 🚀" });
-    router.push('/home');
+    router.push('/projects');
   };
 
+  const currentCat = CATEGORIES.find(c => c.id === category) || CATEGORIES[0];
+
   return (
-    <div className="min-h-svh w-full bg-white flex flex-col font-sans text-neutral-900 pb-safe pt-safe overflow-hidden">
-      {/* HEADER */}
-      <header className="px-6 py-4 flex items-center justify-between">
-        <button onClick={() => router.back()} className="h-10 w-10 flex items-center justify-center rounded-full bg-neutral-50 active:scale-90 transition-all">
-          <ChevronLeft size={20} className="text-neutral-400" />
-        </button>
-        <h1 className="text-lg font-bold tracking-tight">Nouveau Projet</h1>
-        <div className="w-10" />
+    <div 
+      className="relative flex min-h-[100dvh] w-full flex-col bg-[#F2F2F7] text-[#1C1C1E] antialiased ios-scroll"
+      style={{ fontFamily: SF_FONT }}
+    >
+      {/* ---------- HEADER ---------- */}
+      <header className="fixed inset-x-0 top-0 z-40 glass-header pt-safe">
+        <div className="relative flex h-11 items-center justify-between px-4">
+          <button
+            onClick={() => router.back()}
+            className="-ml-1 px-1 py-2 text-[17px] text-primary transition-opacity active:opacity-40"
+          >
+            Annuler
+          </button>
+
+          <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold tracking-[-0.01em]">
+            Nouveau projet
+          </h1>
+
+          <div className="w-14" />
+        </div>
       </header>
 
-      <main className="flex-1 flex flex-col px-6 space-y-8 overflow-y-auto hide-scrollbar pt-2">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-[1000] tracking-tighter text-neutral-900 leading-none">Configuration</h2>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300">Définissez vos objectifs</p>
-        </div>
+      <main className="flex flex-1 flex-col px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+64px)]">
+        
+        <form onSubmit={handleSubmit} className="flex flex-1 flex-col space-y-7">
+          
+          {/* ZONE TITRE & MONTANT */}
+          <section className="flex flex-col items-center justify-center py-6 text-center">
+            <div className="relative mb-6">
+              <motion.div 
+                key={category}
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="flex h-20 w-20 items-center justify-center rounded-[24px] shadow-xl"
+                style={{ backgroundColor: currentCat.color, color: 'white' }}
+              >
+                <currentCat.icon size={40} strokeWidth={2.2} />
+              </motion.div>
+              <div className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-sm ring-4 ring-[#F2F2F7]">
+                <Target size={14} className="text-[#8E8E93]" />
+              </div>
+            </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8 pb-10">
-          {/* CATEGORIES */}
-          <div className="space-y-3">
-            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Catégorie</label>
-            <div className="flex items-center gap-3 overflow-x-auto pb-2 -mx-1 px-1 hide-scrollbar">
+            <div className="space-y-1 w-full max-w-[280px]">
+              <input 
+                type="text"
+                placeholder="Nom du projet"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                className="w-full bg-transparent text-center text-[28px] font-bold tracking-tight outline-none placeholder:text-[#C7C7CC]"
+                autoFocus
+              />
+              <p className="text-[13px] font-medium text-[#8E8E93] uppercase tracking-wider">Identité du coffre</p>
+            </div>
+
+            <div className="mt-8 flex flex-col items-center">
+              <div className="flex items-baseline justify-center gap-2">
+                <input 
+                  type="number"
+                  placeholder="0"
+                  value={target}
+                  onChange={e => setTarget(e.target.value)}
+                  className="w-full max-w-[240px] bg-transparent text-center text-[64px] font-light leading-none tracking-[-0.045em] tabular-nums outline-none placeholder:text-[#E5E5EA]"
+                />
+                <span className="text-[22px] font-medium text-[#8E8E93]">{currency}</span>
+              </div>
+              <p className="mt-1 text-[13px] font-medium text-[#8E8E93]">Objectif de capital</p>
+            </div>
+          </section>
+
+          {/* SÉLECTEUR DE CATÉGORIE */}
+          <section className="space-y-3">
+            <h3 className="px-1 text-[13px] font-normal uppercase tracking-[0.02em] text-[#8E8E93]">Catégorie</h3>
+            <div className="hide-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5 pb-2">
               {CATEGORIES.map((cat) => {
-                const Icon = cat.icon;
-                const isActive = category === cat.id;
+                const active = category === cat.id;
                 return (
-                  <button 
-                    key={cat.id} 
-                    type="button" 
-                    onClick={() => setCategory(cat.id)} 
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCategory(cat.id)}
                     className={cn(
-                      "flex flex-col items-center gap-2 shrink-0 p-4 rounded-[28px] transition-all min-w-[85px] border-2",
-                      isActive ? "bg-primary border-primary text-white shadow-xl shadow-primary/20" : "bg-neutral-50 border-transparent text-neutral-400"
+                      'flex min-w-[95px] flex-col items-center gap-2 rounded-[22px] p-4 transition-all duration-200 active:scale-95',
+                      active 
+                        ? 'bg-white shadow-[0_8px_20px_rgba(0,0,0,0.08)] ring-1 ring-black/5' 
+                        : 'bg-black/[0.03] text-[#8E8E93]'
                     )}
                   >
-                    <Icon size={24} />
-                    <span className={cn(
-                      "text-[9px] font-black uppercase tracking-widest",
-                      isActive ? "text-white" : "text-neutral-300"
-                    )}>{cat.id}</span>
+                    <div 
+                      className="flex h-11 w-11 items-center justify-center rounded-[14px]"
+                      style={{ backgroundColor: active ? cat.bg : 'transparent' }}
+                    >
+                      <cat.icon size={22} style={{ color: active ? cat.color : undefined }} />
+                    </div>
+                    <span className={cn('text-[12px] font-semibold tracking-tight', active ? 'text-[#1C1C1E]' : 'text-[#8E8E93]')}>
+                      {cat.id}
+                    </span>
                   </button>
                 );
               })}
             </div>
-          </div>
+          </section>
 
-          {/* NAME */}
-          <div className="space-y-3">
-            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Nom du projet</label>
-            <Input 
-              placeholder="Ex: Voyage au Japon"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              required
-              className="h-16 text-xl font-bold bg-neutral-50 border-none rounded-[24px] px-6 focus:bg-neutral-100 transition-all placeholder:text-neutral-200 shadow-none"
-            />
-          </div>
-
-          {/* TARGET AMOUNT */}
-          <div className="space-y-3">
-            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Montant Cible ({currency})</label>
-            <div className="relative">
-              <Input 
-                type="number"
-                placeholder="0"
-                value={target}
-                onChange={e => setTarget(e.target.value)}
-                required
-                className="h-16 text-4xl font-[1000] tracking-tighter bg-neutral-50 border-none rounded-[24px] px-6 tabular-nums placeholder:text-neutral-200 shadow-none"
-              />
-              <div className="absolute right-6 top-1/2 -translate-y-1/2 text-sm font-black text-neutral-300 uppercase tracking-widest">{currency}</div>
+          {/* OPTIONS ADDITIONNELLES */}
+          <section className="space-y-3">
+            <h3 className="px-1 text-[13px] font-normal uppercase tracking-[0.02em] text-[#8E8E93]">Détails</h3>
+            <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.05),0_1px_3px_rgba(0,0,0,0.04)]">
+              <div className="relative flex items-center gap-3 px-4 py-3.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-black/[0.05] text-[#8E8E93]">
+                  <CalendarIcon size={18} strokeWidth={2.4} />
+                </div>
+                <span className="flex-1 text-[17px] tracking-[-0.01em]">Échéance</span>
+                <input 
+                  type="date"
+                  value={date}
+                  onChange={e => setDate(e.target.value)}
+                  className="bg-transparent text-[17px] font-medium text-primary outline-none"
+                />
+              </div>
             </div>
-          </div>
+          </section>
 
-          {/* DATE */}
-          <div className="space-y-3">
-            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300 ml-1">Échéance (Optionnel)</label>
-            <div className="relative">
-              <CalendarIcon className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-300 pointer-events-none" />
-              <Input 
-                type="date"
-                value={date}
-                onChange={e => setDate(e.target.value)}
-                className="h-16 pl-14 bg-neutral-50 border-none rounded-[24px] pr-6 font-bold text-neutral-900 shadow-none"
-              />
-            </div>
+          {/* ACTION FINALE */}
+          <div className="mt-auto pt-8">
+            <button
+              onClick={handleSubmit}
+              disabled={!name || !target}
+              className={cn(
+                'flex h-[56px] w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold tracking-[-0.01em] text-white transition-all duration-300',
+                name && target 
+                  ? 'bg-primary shadow-[0_12px_28px_-8px_rgba(22,143,255,0.7),inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98]' 
+                  : 'bg-black/[0.07] text-black/20'
+              )}
+            >
+              Lancer le projet
+              <ChevronRight size={19} strokeWidth={2.5} />
+            </button>
           </div>
         </form>
       </main>
-
-      {/* FOOTER ACTION */}
-      <footer className="px-6 pb-6 pt-2">
-        <Button 
-          onClick={handleSubmit}
-          disabled={!name || !target}
-          className="w-full h-16 rounded-[22px] bg-primary text-white text-[14px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 flex items-center justify-center gap-2 group"
-        >
-          Lancer le projet <ChevronRight size={18} className="group-active:translate-x-1 transition-transform" />
-        </Button>
-      </footer>
     </div>
   );
 }
