@@ -9,10 +9,10 @@ import { NotificationEngine } from '@/components/NotificationEngine';
 export const metadata: Metadata = {
   applicationName: 'D3 Épargne',
   title: {
-    default: 'D3 Épargne Elite',
+    default: 'D3 Épargne',
     template: '%s · D3 Épargne',
   },
-  description: 'Système complet d’épargne intelligente et de protection financière.',
+  description: 'Épargne intelligente et protection financière, dans une seule app.',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
@@ -27,16 +27,12 @@ export const metadata: Metadata = {
   },
   other: {
     'mobile-web-app-capable': 'yes',
-    'apple-mobile-web-app-capable': 'yes',
-    'apple-mobile-web-app-title': 'D3 Épargne',
   },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
   themeColor: '#F2F2F7',
   colorScheme: 'light',
@@ -48,12 +44,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="bg-[#F2F2F7] h-full">
-      <body className="bg-[#F2F2F7] text-[#1C1C1E] antialiased selection:bg-primary/20 min-h-full flex flex-col">
+    <html lang="fr" className="bg-background">
+      <body className="min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary/20">
         <FirebaseClientProvider>
           <NotificationEngine />
           <AuthOverlay>
-            <main id="app-content" className="relative flex-1 flex flex-col w-full min-h-full">
+            <main id="app-content" className="relative flex min-h-[100dvh] w-full flex-col">
               {children}
             </main>
           </AuthOverlay>
