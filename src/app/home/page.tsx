@@ -136,7 +136,6 @@ export default function DashboardPage() {
         <div className="absolute top-[-20%] right-[-10%] w-[300px] h-[300px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col items-center text-center">
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 mb-2">Patrimoine Global</p>
           <button onClick={togglePrivacy} className="group outline-none active:scale-95 transition-transform">
             <h1 className="text-white text-[42px] font-[1000] tracking-tighter tabular-nums flex items-center gap-2">
               {isPrivacyActive ? '••••••' : Math.round(activeGoalsSaved).toLocaleString()}
