@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useEffect, useRef, useLayoutEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { 
   User, 
@@ -65,19 +65,6 @@ export default function ProfilePage() {
       setNotifsEnabled(false);
     }
   };
-
-  useLayoutEffect(() => {
-    const originalBodyBg = document.body.style.backgroundColor;
-    const originalHtmlBg = document.documentElement.style.backgroundColor;
-    
-    document.body.style.backgroundColor = '#168FFF';
-    document.documentElement.style.backgroundColor = '#168FFF';
-    
-    return () => {
-      document.body.style.backgroundColor = originalBodyBg;
-      document.documentElement.style.backgroundColor = originalHtmlBg;
-    };
-  }, []);
 
   const handleSignOut = async () => {
     if (confirm("Voulez-vous vous déconnecter ?")) {

@@ -54,15 +54,6 @@ export default function DashboardPage() {
     localStorage.setItem('app-privacy-mode', String(newState));
   };
 
-  useLayoutEffect(() => {
-    document.body.style.backgroundColor = '#168FFF';
-    document.documentElement.style.backgroundColor = '#168FFF';
-    return () => {
-      document.body.style.backgroundColor = '#ffffff';
-      document.documentElement.style.backgroundColor = '#ffffff';
-    };
-  }, []);
-
   // --- CALCULS INTELLIGENTS ---
 
   const stats = useMemo(() => {

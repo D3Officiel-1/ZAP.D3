@@ -22,15 +22,15 @@ export function NavigationDock() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-[100] bg-white/90 backdrop-blur-2xl border-t border-neutral-100 pt-5 pb-[calc(env(safe-area-inset-bottom)+0.8rem)] px-6">
-      <div className="max-w-md mx-auto flex items-center justify-between">
+    <nav className="fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-neutral-100 pb-[env(safe-area-inset-bottom)]">
+      <div className="max-w-md mx-auto flex items-center justify-between px-6 pt-5 pb-3 relative">
         {navItems.map((item, idx) => {
           if (item.type === 'spacer') {
             return (
               <div key="action-btn" className="-mt-14">
                 <button 
                   onClick={() => router.push('/create')}
-                  className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center active:scale-90 transition-all border-[8px] border-[#F8FAFC] shadow-none"
+                  className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center active:scale-90 transition-all border-[8px] border-white shadow-none"
                 >
                   <Plus size={28} strokeWidth={3} />
                 </button>
