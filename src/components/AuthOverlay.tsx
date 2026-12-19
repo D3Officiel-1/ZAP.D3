@@ -19,10 +19,13 @@ import {
 } from '@/lib/webauthn';
 import { useUser } from '@/firebase/auth/use-user';
 import { useFirestore } from '@/firebase/provider';
+import { cn } from '@/lib/utils';
 
 type AuthOverlayProps = {
   children: React.ReactNode;
 };
+
+const SF_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif';
 
 export function AuthOverlay({ children }: AuthOverlayProps) {
   const { user, loading } = useUser();
@@ -48,7 +51,7 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
 
   const transition = shouldReduceMotion
     ? { duration: 0 }
-    : { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const };
+    : { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const };
 
   const readSecuritySettings = useCallback(() => {
     if (typeof window === 'undefined') return {
@@ -87,14 +90,14 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
       if (success) {
         authenticatedRef.current = true;
         setIsAuthenticated(true);
-        setIsLocked(false);
+        setTimeout(() => {
+          setIsLocked(false);
+        }, 800);
       } else {
-        setError('Authentification refusée. Réessayez.');
+        setError('Authentification refusée');
       }
     } catch {
-      setError(
-        'Authentification impossible. Vérifiez votre appareil et réessayez.',
-      );
+      setError('Erreur biométrique');
     } finally {
       requestInProgress.current = false;
       setIsAuthenticating(false);
@@ -105,15 +108,11 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
   useEffect(() => {
     if (loading) return;
 
-    // Si non connecté sur une page privée -> Welcome
     if (!user && !isPublicPage && !isAuthPage) {
       router.replace('/welcome');
       return;
     }
 
-    // Si CONNECTÉ sur une page publique (/welcome ou /) -> Home
-    // Note: On ne redirige pas automatiquement depuis /auth/login ou /auth/register 
-    // pour laisser l'animation de félicitations s'afficher.
     if (user && isPublicPage && pathname !== '/') {
       router.replace('/home');
       return;
@@ -140,10 +139,12 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
     const settings = readSecuritySettings();
     if (settings.biometricsEnabled && settings.hasCredential && !authenticatedRef.current) {
       setIsLocked(true);
+      // Tentative automatique au chargement
+      setTimeout(handleAuthenticate, 500);
     }
-  }, [readSecuritySettings, isPublicPage, isAuthPage]);
+  }, [readSecuritySettings, isPublicPage, isAuthPage, handleAuthenticate]);
 
-  // Cycle de vie du verrouillage
+  // Cycle de vie du verrouillage (Background/Foreground)
   useEffect(() => {
     if (isPublicPage || isAuthPage) return;
 
@@ -158,20 +159,8 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
       }
     };
 
-    const handleFocus = () => {
-      const settings = readSecuritySettings();
-      if (settings.biometricsEnabled && settings.hasCredential && !authenticatedRef.current) {
-        setIsLocked(true);
-      }
-    };
-
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', handleFocus);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', handleFocus);
-    };
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [readSecuritySettings, isPublicPage, isAuthPage]);
 
   if (loading || profileLoading) return null;
@@ -183,92 +172,147 @@ export function AuthOverlay({ children }: AuthOverlayProps) {
           key="auth-overlay"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.015 }}
+          exit={{ opacity: 0, scale: 1.05, filter: 'blur(20px)' }}
           transition={transition}
-          className="fixed inset-0 z-[9999] isolate flex min-h-[100dvh] flex-col overflow-y-auto bg-neutral-50 text-neutral-900 font-sans"
-          aria-label="Écran de verrouillage"
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#F2F2F7] px-6 text-[#1C1C1E]"
+          style={{ fontFamily: SF_FONT }}
         >
-          <section className="relative mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 pb-8 pt-8 text-center sm:px-8">
+          {/* FOND DYNAMIQUE */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <motion.div 
+              animate={{ 
+                scale: [1, 1.2, 1],
+                rotate: [0, 45, 0],
+                opacity: [0.1, 0.2, 0.1]
+              }}
+              transition={{ duration: 20, repeat: Infinity }}
+              className="absolute -top-[20%] -right-[20%] w-[600px] h-[600px] rounded-full bg-primary/20 blur-[120px]" 
+            />
+          </div>
+
+          <div className="relative z-10 w-full max-w-xs flex flex-col items-center">
+            
+            {/* LOCK VISUAL */}
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ ...transition, delay: 0.05 }}
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.1, type: "spring", stiffness: 200, damping: 20 }}
               className="relative mb-12"
             >
-              <div className="relative flex h-32 w-32 items-center justify-center rounded-[38px] border border-neutral-200 bg-white shadow-xl">
+              <div className="relative flex h-32 w-32 items-center justify-center rounded-[36px] bg-white shadow-[0_20px_40px_rgba(0,0,0,0.05),0_1px_1px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,1)] border-[0.5px] border-black/5">
                 <AnimatePresence mode="wait">
                   {isAuthenticated ? (
-                    <motion.div key="success" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-                      <CheckCircle2 className="relative h-14 w-14 text-emerald-500" strokeWidth={1.4} />
+                    <motion.div 
+                      key="success" 
+                      initial={{ scale: 0.5, opacity: 0 }} 
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="text-[#34C759]"
+                    >
+                      <CheckCircle2 size={56} strokeWidth={1.5} />
                     </motion.div>
                   ) : (
-                    <motion.div key="lock" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-                      <LockKeyhole className="h-12 w-12 text-primary" strokeWidth={1.35} />
+                    <motion.div 
+                      key="lock" 
+                      initial={{ scale: 0.8, opacity: 0 }} 
+                      animate={{ scale: 1, opacity: 1 }}
+                      className={cn("transition-colors duration-300", error ? "text-[#FF3B30]" : "text-primary")}
+                    >
+                      <LockKeyhole size={48} strokeWidth={1.2} />
                     </motion.div>
                   )}
                 </AnimatePresence>
+
+                {/* SCANNING RING */}
+                {isAuthenticating && (
+                  <svg className="absolute inset-0 h-full w-full -rotate-90">
+                    <motion.circle
+                      cx="64" cy="64" r="58"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      className="text-primary/20"
+                    />
+                    <motion.circle
+                      cx="64" cy="64" r="58"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      className="text-primary"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                    />
+                  </svg>
+                )}
               </div>
             </motion.div>
 
+            {/* TEXTS */}
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...transition, delay: 0.12 }}
-              className="mb-12"
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="text-center space-y-2 mb-12"
             >
-              <h1 className="text-[36px] font-bold leading-[1.08] tracking-[-0.055em]">
-                Coffre scellé<span className="text-primary">.</span>
-              </h1>
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400 mt-4">
-                {user?.displayName || 'Utilisateur Elite'}
+              <h1 className="text-[32px] font-bold tracking-tight">Coffre scellé</h1>
+              <p className="text-[13px] font-medium uppercase tracking-[0.2em] text-[#8E8E93]">
+                {user?.displayName || 'Membre Elite'}
               </p>
             </motion.div>
 
+            {/* ACTION AREA */}
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...transition, delay: 0.18 }}
-              className="w-full"
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.3 }}
+              className="w-full space-y-4"
             >
-              <div className="rounded-[30px] border border-neutral-100 bg-white p-4 shadow-2xl">
-                <AnimatePresence mode="wait">
-                  {isAuthenticating ? (
-                    <div className="flex min-h-[126px] flex-col items-center justify-center gap-4">
-                      <div className="relative flex h-12 w-12 items-center justify-center">
-                        <motion.div
-                          className="absolute inset-0 rounded-full border-2 border-primary/15 border-t-primary"
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
-                        />
-                        <ScanFace className="h-6 w-6 text-primary" />
-                      </div>
-                      <p className="text-[13px] font-semibold">Vérification...</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {error && (
-                        <div className="flex items-start gap-2.5 rounded-2xl border border-red-500/15 bg-red-500/[0.06] p-3 text-left text-[12px] text-red-600">
-                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                          <span>{error}</span>
-                        </div>
-                      )}
-                      <Button
-                        type="button"
-                        onClick={handleAuthenticate}
-                        className="group relative h-[58px] w-full overflow-hidden rounded-[20px] bg-primary text-[14px] font-semibold text-white active:scale-[0.98]"
-                      >
-                        <span className="relative flex items-center justify-center gap-3">
-                          <Fingerprint className="h-5 w-5" strokeWidth={1.8} />
-                          Déverrouiller
-                          <ArrowRight className="h-4 w-4 opacity-70" />
-                        </span>
-                      </Button>
-                    </div>
-                  )}
-                </AnimatePresence>
-              </div>
+              <AnimatePresence mode="wait">
+                {error ? (
+                  <motion.div 
+                    key="error"
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.9, opacity: 0 }}
+                    className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#FF3B30]/10 text-[#FF3B30] text-[14px] font-semibold"
+                  >
+                    <AlertCircle size={16} />
+                    {error}
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+
+              <button
+                onClick={handleAuthenticate}
+                disabled={isAuthenticating || isAuthenticated}
+                className={cn(
+                  "group relative w-full h-[58px] rounded-2xl flex items-center justify-center gap-3 text-[17px] font-semibold transition-all duration-300",
+                  isAuthenticated 
+                    ? "bg-[#34C759] text-white" 
+                    : "bg-primary text-white shadow-[0_10px_24px_-8px_rgba(22,143,255,0.5)] active:scale-[0.97]"
+                )}
+              >
+                {isAuthenticating ? (
+                  <ScanFace className="animate-pulse" />
+                ) : isAuthenticated ? (
+                  <motion.span initial={{ y: 10 }} animate={{ y: 0 }}>Ouverture...</motion.span>
+                ) : (
+                  <>
+                    <Fingerprint size={22} strokeWidth={2} />
+                    <span>Déverrouiller</span>
+                  </>
+                )}
+              </button>
+
+              {!isAuthenticating && !isAuthenticated && (
+                <p className="text-center text-[13px] text-[#8E8E93] pt-2">
+                  Accès protégé par Face ID / Touch ID
+                </p>
+              )}
             </motion.div>
-          </section>
+          </div>
         </motion.main>
       </AnimatePresence>
     );
