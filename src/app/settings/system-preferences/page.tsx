@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Wallet, TrendingUp, RefreshCcw, ChevronsUpDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Wallet, TrendingUp, RefreshCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useSavingsGoals } from '@/lib/savings-store';
 import {
+  IOS_FONT,
+  SECONDARY,
   NavBar,
   LargeTitle,
   Group,
@@ -13,10 +15,37 @@ import {
   IOSSwitch,
   BiometricSheet,
   useScrolled,
-  IOS_FONT,
-  SECONDARY
-} from '@/components/SettingsUI';
+  type BioStep,
+} from '@/components/ios-ui';
 import { registerBiometrics } from '@/lib/webauthn';
+
+const STORAGE_KEYS = {
+  advancedStats: 'app-advanced-stats',
+  biometrics: 'app-biometrics',
+} as const;
+
+const CURRENCIES = ['FCFA', 'EUR', 'USD'];
+
+function readBoolean(key: string, fallback: boolean): boolean {
+  try {
+    if (typeof window === 'undefined') return fallback;
+    const value = window.localStorage.getItem(key);
+    if (value === null) return fallback;
+    return value === 'true';
+  } catch {
+    return fallback;
+  }
+}
+
+function writeValue(key: string, value: string): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export default function SystemPreferencesPage() {
   const { toast } = useToast();
@@ -26,28 +55,40 @@ export default function SystemPreferencesPage() {
 
   const [hydrated, setHydrated] = useState(false);
   const [advancedStats, setAdvancedStats] = useState(true);
-  const [isSettingUpBio, setIsSettingUpBio] = useState(false);
-  const [bioStep, setBioStep] = useState<'intro' | 'scanning' | 'success' | 'error'>('intro');
+  const [bioOpen, setBioOpen] = useState(false);
+  const [bioStep, setBioStep] = useState<BioStep>('intro');
 
   useEffect(() => {
-    setAdvancedStats(localStorage.getItem('app-advanced-stats') !== 'false');
+    setAdvancedStats(readBoolean(STORAGE_KEYS.advancedStats, true));
     setHydrated(true);
   }, []);
 
-  const saveAdvancedStats = (val: boolean) => {
-    setAdvancedStats(val);
-    localStorage.setItem('app-advanced-stats', String(val));
+  const savePreference = useCallback((key: string, value: boolean, update: (next: boolean) => void) => {
+    update(value);
+    writeValue(key, String(value));
+  }, []);
+
+  const handleReenrollBio = () => {
+    setBioStep('intro');
+    setBioOpen(true);
   };
 
   const startBioSetup = async () => {
     setBioStep('scanning');
-    const success = await registerBiometrics();
+    let success = false;
+    try {
+      success = await registerBiometrics();
+    } catch {
+      success = false;
+    }
+
     if (success) {
       setBioStep('success');
       setTimeout(() => {
-        setIsSettingUpBio(false);
-        toast({ title: "Sécurité mise à jour" });
-      }, 1000);
+        setBioOpen(false);
+        writeValue(STORAGE_KEYS.biometrics, 'true');
+        toast({ title: 'Sécurité mise à jour' });
+      }, 1100);
     } else {
       setBioStep('error');
     }
@@ -56,38 +97,62 @@ export default function SystemPreferencesPage() {
   if (!hydrated) return null;
 
   return (
-    <div className="min-h-screen bg-[#F2F2F7] pb-32 text-[#1C1C1E] antialiased ios-scroll" style={{ fontFamily: IOS_FONT }}>
-      <NavBar title="Préférences" onBack={() => router.back()} scrolled={scrolled} />
-      
+    <div
+      className="relative min-h-screen w-full bg-[#F2F2F7] pb-16 text-[#1C1C1E] antialiased ios-scroll"
+      style={{ fontFamily: IOS_FONT }}
+    >
+      <NavBar title="Système" backLabel="Profil" onBack={() => router.back()} scrolled={scrolled} />
+
       <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)]">
         <LargeTitle>Système</LargeTitle>
 
-        <div className="mt-8 space-y-7">
-          <Group title="Comptabilité" footer="Toutes les conversions sont basées sur le taux de change fixe du marché.">
-            <div className="relative flex min-h-[48px] w-full items-center gap-3 px-4 py-2">
-              <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[8px] bg-[#34C759] text-white">
-                <Wallet size={17} strokeWidth={2.4} />
-              </div>
-              <span className="flex-1 truncate text-[17px] tracking-[-0.01em]">Devise principale</span>
-              <select 
-                value={currency} 
-                onChange={(e) => setCurrency(e.target.value)}
-                className="bg-transparent text-[17px] outline-none text-right font-medium"
-                style={{ color: SECONDARY }}
-              >
-                <option value="FCFA">FCFA</option>
-                <option value="EUR">EUR</option>
-                <option value="USD">USD</option>
-              </select>
-            </div>
+        <div className="mt-7 space-y-7">
+          <Group
+            title="Comptabilité"
+            footer="Toutes les conversions sont basées sur le taux de change fixe du marché."
+          >
+            <SettingsRow
+              icon={Wallet}
+              iconBg="#34C759"
+              label="Devise principale"
+              isLast
+              right={
+                /* Menu déroulant natif iOS, présenté comme un bouton « pop-up » */
+                <span className="relative flex items-center gap-1" style={{ color: SECONDARY }}>
+                  <span className="text-[17px]">{currency}</span>
+                  <ChevronsUpDown size={15} strokeWidth={2.4} />
+                  <select
+                    value={currency}
+                    onChange={(e) => setCurrency(e.target.value)}
+                    aria-label="Devise principale"
+                    className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+                  >
+                    {CURRENCIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              }
+            />
           </Group>
 
-          <Group title="Intelligence" footer="Active les graphiques d'évolution et les projections de fin de mois.">
+          <Group
+            title="Intelligence"
+            footer="Active les graphiques d’évolution et les projections de fin de mois."
+          >
             <SettingsRow
               icon={TrendingUp}
               iconBg="#5856D6"
               label="Analyses avancées"
-              right={<IOSSwitch checked={advancedStats} onChange={saveAdvancedStats} label="Analyses avancées" />}
+              right={
+                <IOSSwitch
+                  label="Analyses avancées"
+                  checked={advancedStats}
+                  onChange={(val) => savePreference(STORAGE_KEYS.advancedStats, val, setAdvancedStats)}
+                />
+              }
               isLast
             />
           </Group>
@@ -97,7 +162,7 @@ export default function SystemPreferencesPage() {
               icon={RefreshCcw}
               iconBg="#8E8E93"
               label="Ré-enrôler la biométrie"
-              onClick={() => { setBioStep('intro'); setIsSettingUpBio(true); }}
+              onClick={handleReenrollBio}
               isLast
             />
           </Group>
@@ -105,14 +170,14 @@ export default function SystemPreferencesPage() {
       </main>
 
       <BiometricSheet
-        open={isSettingUpBio}
+        open={bioOpen}
         step={bioStep}
         title="Ré-enrôlement"
-        description="Mettez à jour votre accès biométrique sécurisé."
+        description="Mettez à jour votre accès biométrique avec Face ID ou Touch ID."
         actionLabel="Enrôler à nouveau"
-        successTitle="Signature mise à jour"
+        successTitle="Biométrie mise à jour"
         onStart={startBioSetup}
-        onClose={() => setIsSettingUpBio(false)}
+        onClose={() => setBioOpen(false)}
       />
     </div>
   );

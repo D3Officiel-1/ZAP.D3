@@ -15,7 +15,7 @@ import {
   BiometricSheet,
   useScrolled,
   type BioStep,
-} from '@/components/SettingsUI';
+} from '@/components/ios-ui';
 import { isWebAuthnAvailable, registerBiometrics, hasRegisteredBiometrics } from '@/lib/webauthn';
 
 const STORAGE_KEYS = {
