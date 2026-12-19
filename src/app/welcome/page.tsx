@@ -72,13 +72,16 @@ export default function WelcomePage() {
 
   return (
     <div 
-      className="relative isolate flex h-full w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black"
+      className="relative isolate flex h-dvh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black"
     >
-      {/* ESPACE VIDE POUR POUSSER VERS LE BAS */}
-      <div className="h-16 sm:h-24 w-full shrink-0" aria-hidden="true" />
+      {/* EFFETS DE FOND IMMERSIFS */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-white/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-5%] left-[-5%] w-[300px] h-[300px] bg-black/10 rounded-full blur-[80px]" />
+      </div>
 
-      {/* HERO / 3D CARDS - Prend le maximum d'espace pour pousser le contenu vers le bas */}
-      <section className="relative flex min-h-[300px] flex-1 flex-col items-center justify-center px-6 py-4">
+      {/* HERO / 3D CARDS - Prend l'espace central en respectant la safe area du haut */}
+      <section className="relative flex flex-1 flex-col items-center justify-center px-6 pt-safe">
         <motion.div
           initial={reduced ? false : { opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -120,13 +123,6 @@ export default function WelcomePage() {
                 },
                 y: floatTransition,
               }}
-              whileHover={
-                reduced ? undefined : {
-                  rotateY: -8,
-                  scale: 1.035,
-                  transition: { duration: 0.35 }
-                }
-              }
               className="absolute right-0 top-0 z-0 aspect-[1.6/1] w-[89%] overflow-hidden rounded-[25px] border border-white/30 bg-gradient-to-br from-[#FFF66A] via-[#FFEE00] to-[#F6C900] shadow-[0_25px_65px_rgba(0,0,0,0.20)] [transform-style:preserve-3d] will-change-transform"
             >
               <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
@@ -180,13 +176,6 @@ export default function WelcomePage() {
                   duration: reduced ? 0 : 5.5,
                 },
               }}
-              whileHover={
-                reduced ? undefined : {
-                  rotateY: 7,
-                  scale: 1.035,
-                  transition: { duration: 0.35 }
-                }
-              }
               className="absolute left-0 top-10 z-10 aspect-[1.6/1] w-[95%] overflow-hidden rounded-[25px] border border-white/[0.14] bg-gradient-to-br from-[#183B70] via-[#0A1F44] to-[#06152F] shadow-[0_35px_80px_rgba(0,0,0,0.35)] [transform-style:preserve-3d] will-change-transform"
             >
               <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
@@ -228,8 +217,8 @@ export default function WelcomePage() {
         </motion.div>
       </section>
 
-      {/* MAIN CONTENT - Centré horizontalement et positionné vers le bas */}
-      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-8 px-7 pb-16 text-center sm:px-10">
+      {/* CONTENU TEXTUEL ET ACTIONS - Positionné vers le bas avec respect de la safe area */}
+      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-8 px-7 pb-safe text-center sm:px-10 mb-10">
         {/* FEATURES BADGES */}
         <motion.div
           variants={entrance}
