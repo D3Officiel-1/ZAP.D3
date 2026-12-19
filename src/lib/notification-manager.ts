@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * @fileOverview Gestionnaire de notifications locales pour D3 ÉPARGNE.
- * Gère les permissions, l'envoi de notifications push locales et la logique de programmation.
+ * @fileOverview Gestionnaire de notifications D3 Elite.
+ * Gère les permissions, l'envoi de notifications push locales et la sémantique prestigieuse.
  */
 
 export type NotificationType = 
@@ -11,23 +11,19 @@ export type NotificationType =
   | 'goal_reached' 
   | 'reminder_daily' 
   | 'reminder_weekly' 
-  | 'reminder_monthly' 
   | 'deadline_warning'
-  | 'financial_report';
+  | 'financial_tip'
+  | 'streak_congrats';
 
 interface NotificationOptions {
   title: string;
   body: string;
-  icon?: string;
   tag?: string;
 }
 
 const STORAGE_KEYS = {
   enabled: 'app-notifications-enabled',
-  lastDaily: 'last-notif-daily',
-  lastWeekly: 'last-notif-weekly',
-  lastMonthly: 'last-notif-monthly',
-  notifiedMilestones: 'notified-milestones', // Format: { goalId: [25, 50, 75, 100] }
+  notifiedMilestones: 'notified-milestones', // { goalId: [25, 50, 75, 100] }
 };
 
 class NotificationManager {
@@ -43,10 +39,11 @@ class NotificationManager {
   }
 
   /**
-   * Demande la permission d'envoyer des notifications.
+   * Demande la permission d'envoyer des notifications avec un retour haptique visuel.
    */
   public async requestPermission(): Promise<boolean> {
-    if (!('Notification' in window)) return false;
+    if (typeof window === 'undefined' || !('Notification' in window)) return false;
+    
     const permission = await Notification.requestPermission();
     const isGranted = permission === 'granted';
     localStorage.setItem(STORAGE_KEYS.enabled, String(isGranted));
@@ -54,7 +51,7 @@ class NotificationManager {
   }
 
   /**
-   * Vérifie si les notifications sont activées par l'utilisateur.
+   * Vérifie si les notifications sont activées par l'utilisateur et le système.
    */
   public isEnabled(): boolean {
     if (typeof window === 'undefined') return false;
@@ -62,17 +59,18 @@ class NotificationManager {
   }
 
   /**
-   * Envoie une notification push locale.
+   * Envoie une notification push locale avec un style iOS.
    */
   public send(options: NotificationOptions) {
     if (!this.isEnabled()) return;
 
     try {
+      // Utilisation d'un tag pour éviter de spammer le centre de notifications
       const notif = new Notification(options.title, {
         body: options.body,
-        icon: '/logo.svg',
-        tag: options.tag,
-        badge: '/logo.svg',
+        tag: options.tag || 'd3-general',
+        badge: '/icon-192.png', // Fallback icône
+        icon: '/icon-512.png',
       });
 
       notif.onclick = () => {
@@ -80,26 +78,26 @@ class NotificationManager {
         notif.close();
       };
     } catch (e) {
-      console.error('Erreur lors de l\'envoi de la notification:', e);
+      console.warn('Notifications non supportées sur ce navigateur/contexte.');
     }
   }
 
   /**
-   * Gère les notifications basées sur les événements (Dépôt, Progression).
+   * Gère les notifications basées sur les événements de l'utilisateur.
    */
   public notifyEvent(type: NotificationType, data: any) {
     switch (type) {
       case 'deposit_success':
         this.send({
-          title: 'Dépôt réussi ! 💎',
-          body: `Vous avez versé ${data.amount.toLocaleString()} ${data.currency} dans "${data.goalName}".`,
+          title: 'Patrimoine mis à jour 💎',
+          body: `Versement de ${Math.round(data.amount).toLocaleString()} ${data.currency} confirmé dans "${data.goalName}".`,
           tag: 'finance-update'
         });
         break;
 
       case 'progress_milestone':
         this.send({
-          title: `Étape franchie ! 🚀`,
+          title: 'Niveau Elite franchi ! 🚀',
           body: `Félicitations ! Vous avez atteint ${data.percent}% de votre objectif pour "${data.goalName}".`,
           tag: `progress-${data.goalId}`
         });
@@ -107,16 +105,24 @@ class NotificationManager {
 
       case 'goal_reached':
         this.send({
-          title: `Objectif Atteint ! 🎉`,
-          body: `Incroyable ! Votre coffre "${data.goalName}" est désormais plein.`,
+          title: 'Objectif Atteint ! 🎉',
+          body: `Incroyable ! Votre coffre "${data.goalName}" est désormais complet. Profitez de ce succès.`,
           tag: `complete-${data.goalId}`
+        });
+        break;
+        
+      case 'financial_tip':
+        this.send({
+          title: 'Conseil Elite 💡',
+          body: data.message,
+          tag: 'daily-tip'
         });
         break;
     }
   }
 
   /**
-   * Vérifie les jalons de progression pour ne notifier qu'une seule fois.
+   * Vérifie les jalons de progression pour ne notifier qu'une seule fois par niveau.
    */
   public checkAndNotifyProgress(goalId: string, goalName: string, current: number, target: number) {
     if (target <= 0) return;

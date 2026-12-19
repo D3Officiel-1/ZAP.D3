@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShieldCheck, Bell, ChevronRight, EyeOff, Settings as SettingsIcon, CreditCard } from 'lucide-react';
+import { ShieldCheck, Bell, ChevronRight, EyeOff, Settings as SettingsIcon, CreditCard, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase/auth/use-user';
 import { auth } from '@/firebase/config';
@@ -64,10 +64,13 @@ export default function ProfilePage() {
           title: 'Permission refusée',
           description: 'Activez les notifications dans les réglages système.',
         });
+      } else {
+        toast({ title: "Notifications actives 🔔" });
       }
     } else {
       localStorage.setItem('app-notifications-enabled', 'false');
       setNotifsEnabled(false);
+      toast({ title: "Notifications désactivées" });
     }
   };
 
@@ -111,6 +114,7 @@ export default function ProfilePage() {
       <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)]">
         <h1 className="pt-1 text-[34px] font-bold leading-[1.1] tracking-[-0.022em]">Profil</h1>
 
+        {/* ---------- HERO SECTION ---------- */}
         <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex flex-col items-center">
           <div className="relative">
             <div className="flex h-[96px] w-[96px] items-center justify-center rounded-full text-[40px] font-semibold text-white shadow-xl" style={{ background: 'linear-gradient(150deg, #5AC8FA 0%, #168FFF 50%, #0A5FD6 100%)' }}>
@@ -128,13 +132,31 @@ export default function ProfilePage() {
           </div>
         </motion.section>
 
+        {/* ---------- LISTES DE RÉGLAGES ---------- */}
         <div className="mt-9 space-y-7">
           <section>
             <h3 className="px-4 pb-1.5 text-[13px] font-normal uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Préférences</h3>
             <div className={CARD}>
-              <SettingsRow icon={EyeOff} iconBg="#5856D6" label="Mode discret" right={<IOSSwitch checked={isPrivacyActive} onChange={togglePrivacy} label="Mode discret" />} />
-              <SettingsRow icon={Bell} iconBg="#FF9500" label="Notifications" right={<IOSSwitch checked={notifsEnabled} onChange={handleToggleNotifs} label="Notifications" />} />
-              <SettingsRow icon={CreditCard} iconBg={GREEN} label="Devise" value={currency} onClick={() => router.push('/settings/system-preferences')} isLast />
+              <SettingsRow 
+                icon={EyeOff} 
+                iconBg="#5856D6" 
+                label="Mode discret" 
+                right={<IOSSwitch checked={isPrivacyActive} onChange={togglePrivacy} label="Mode discret" />} 
+              />
+              <SettingsRow 
+                icon={Bell} 
+                iconBg="#FF9500" 
+                label="Notifications" 
+                right={<IOSSwitch checked={notifsEnabled} onChange={handleToggleNotifs} label="Notifications" />} 
+              />
+              <SettingsRow 
+                icon={CreditCard} 
+                iconBg={GREEN} 
+                label="Devise" 
+                value={currency} 
+                onClick={() => router.push('/settings/system-preferences')} 
+                isLast 
+              />
             </div>
           </section>
 
@@ -154,12 +176,16 @@ export default function ProfilePage() {
             </div>
           </section>
         </div>
+
+        <footer className="mt-12 pb-10 text-center opacity-40">
+          <p className="text-[12px] font-medium tracking-wide">D3 ÉPARGNE ELITE · VERSION 4.2.0</p>
+        </footer>
       </main>
 
       <ActionSheet 
         open={sheetOpen} 
         onClose={() => setSheetOpen(false)} 
-        message="Voulez-vous vraiment vous déconnecter ?" 
+        message="Voulez-vous vraiment vous déconnecter de votre session Elite ?" 
         confirmLabel="Se déconnecter" 
         busy={isSigningOut}
         onConfirm={handleSignOut} 
