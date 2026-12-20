@@ -134,9 +134,12 @@ export default function ProjectsListPage() {
           <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="relative mt-8">
             <div className="absolute inset-x-6 -top-3 h-full rounded-[28px] bg-primary/20" />
             <div className="absolute inset-x-3 -top-1.5 h-full rounded-[28px] bg-primary/40" />
-            <button
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => router.push('/stats')}
-              className="relative block aspect-[1.8/1] w-full overflow-hidden rounded-[28px] p-6 text-left text-white shadow-2xl transition-transform active:scale-[0.985]"
+              onKeyDown={(e) => e.key === 'Enter' && router.push('/stats')}
+              className="relative block aspect-[1.8/1] w-full overflow-hidden rounded-[28px] p-6 text-left text-white shadow-2xl transition-transform active:scale-[0.985] cursor-pointer"
               style={{ background: 'linear-gradient(150deg, #3AA7FF 0%, #168FFF 38%, #0A5FD6 100%)' }}
             >
               <div className="relative flex h-full flex-col justify-between z-10">
@@ -147,7 +150,11 @@ export default function ProjectsListPage() {
                      </div>
                      <span className="text-sm font-black uppercase tracking-widest">Patrimoine Elite</span>
                    </div>
-                   <button onClick={(e) => { e.stopPropagation(); togglePrivacy(); }} className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center">
+                   <button 
+                     onClick={(e) => { e.stopPropagation(); togglePrivacy(); }} 
+                     className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center relative z-20"
+                     aria-label={isPrivacyActive ? "Afficher les montants" : "Masquer les montants"}
+                   >
                       {isPrivacyActive ? <EyeOff size={16} /> : <Eye size={16} />}
                    </button>
                 </div>
@@ -160,7 +167,7 @@ export default function ProjectsListPage() {
                 </div>
               </div>
               <div className="absolute top-0 right-0 h-48 w-48 bg-white/5 rounded-full -mr-16 -mt-16 blur-3xl" />
-            </button>
+            </div>
           </motion.section>
         )}
 
