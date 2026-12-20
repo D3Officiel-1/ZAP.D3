@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -32,14 +31,6 @@ const TITLES = [
   'Code de sécurité', 
   'Préférences financières', 
   'Dernière étape'
-];
-const SUBTITLES = [
-  undefined,
-  'Il servira à vous connecter et à récupérer votre accès.',
-  undefined,
-  'Définissez un code PIN à 4 chiffres pour protéger vos accès rapides.',
-  'Choisissez la devise principale pour vos rapports et objectifs.',
-  'Confirmez votre engagement pour commencer à bâtir votre liberté.'
 ];
 
 const CURRENCIES = [
@@ -162,7 +153,6 @@ export default function RegisterPage() {
           badges: []
         });
         
-        // Sauvegarder localement la devise préférée
         localStorage.setItem('app-currency', currency);
       } catch {
         toast({
@@ -188,7 +178,6 @@ export default function RegisterPage() {
 
       <AuthShell
         title={TITLES[step - 1]}
-        subtitle={SUBTITLES[step - 1]}
         step={step}
         totalSteps={6}
         footer={
@@ -383,7 +372,7 @@ export default function RegisterPage() {
                   />
                   
                   <p className="px-1 text-[13px] text-muted-foreground">
-                    C'est dans cette devise que sera affiché votre patrimoine total. Vous pourrez la changer plus tard dans les réglages.
+                    C'est dans cette devise que sera affiché votre patrimoine total.
                   </p>
                 </div>
 

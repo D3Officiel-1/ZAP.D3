@@ -15,14 +15,12 @@ import { IOS_FONT } from '@/components/ios-ui';
 
 export function AuthShell({
   title,
-  subtitle,
   step,
   totalSteps,
   footer,
   children,
 }: {
   title: string;
-  subtitle?: string;
   step: number;
   totalSteps: number;
   onBack?: () => void;
@@ -39,7 +37,6 @@ export function AuthShell({
         <header className="pb-8 pt-12">
           <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-primary">D3 Épargne</p>
           <h1 className="mt-2 text-[34px] font-bold leading-[1.1] tracking-[-0.022em]">{title}</h1>
-          {subtitle && <p className="mt-2 text-[17px] leading-snug text-muted-foreground">{subtitle}</p>}
         </header>
 
         {/* Étapes */}

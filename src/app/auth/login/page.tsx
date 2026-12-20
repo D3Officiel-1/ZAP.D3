@@ -52,14 +52,12 @@ export default function LoginPage() {
 
   const emailValid = EMAIL_RE.test(email.trim());
 
-  // Déjà connecté (hors connexion en cours) → on file à l'accueil
   useEffect(() => {
     if (!authLoading && user && !isSuccess && !loading) {
       router.replace('/home');
     }
   }, [user, authLoading, isSuccess, loading, router]);
 
-  // Laisse la célébration se jouer avant de naviguer
   useEffect(() => {
     if (!isSuccess) return;
     const t = setTimeout(() => router.replace('/home'), 2200);
@@ -108,7 +106,6 @@ export default function LoginPage() {
 
       <AuthShell
         title={step === 1 ? 'Bon retour' : 'Mot de passe'}
-        subtitle={step === 1 ? 'Connectez-vous pour retrouver vos coffres.' : undefined}
         step={step}
         totalSteps={2}
         footer={
