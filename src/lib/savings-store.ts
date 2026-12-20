@@ -35,11 +35,13 @@ export type SavingsGoal = {
   category: string;
   createdAt: number;
   targetDate?: number;
+  unlockDate?: number; // Nouveau: date avant laquelle les retraits sont bloqués
   color?: string;
   image?: string;
   isPriority?: boolean;
   isArchived?: boolean;
   isPrivate?: boolean;
+  isMain?: boolean; // Nouveau: coffre principal
   minDeposit?: number;
 };
 
@@ -175,6 +177,11 @@ export function useSavingsGoals() {
     const goal = rawGoals.find(g => g.id === id);
     if (!goal) return "";
 
+    // Sécurité: vérifier si le coffre est verrouillé pour un retrait
+    if (amountInSelectedCurrency < 0 && goal.unlockDate && Date.now() < goal.unlockDate) {
+      throw new Error("Ce coffre est verrouillé temporairement.");
+    }
+
     const amountFCFA = amountInSelectedCurrency * rate;
     const newAmount = Math.max(0, goal.currentAmount + amountFCFA);
 
@@ -223,6 +230,11 @@ export function useSavingsGoals() {
     const sourceGoal = rawGoals.find(g => g.id === sourceId);
     const destGoal = rawGoals.find(g => g.id === destId);
     if (!sourceGoal || !destGoal) return "";
+
+    // Sécurité: vérifier si la source est verrouillée
+    if (sourceGoal.unlockDate && Date.now() < sourceGoal.unlockDate) {
+      throw new Error("La source est verrouillée.");
+    }
 
     const amountFCFA = amountInSelectedCurrency * rate;
     const newDestAmount = destGoal.currentAmount + amountFCFA;

@@ -16,16 +16,19 @@ import {
   Archive,
   Star,
   Shield,
-  MoreVertical
+  MoreVertical,
+  Lock,
+  Unlock
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
-import { format, differenceInDays } from 'date-fns';
+import { format, differenceInDays, isBefore } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { ActionSheet, useScrolled } from '@/components/ios-ui';
 import { NavigationDock } from '@/components/NavigationDock';
 import { EditGoalDialog } from '@/components/EditGoalDialog';
+import { Button } from '@/components/ui/button';
 
 const SF_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif';
 const SECONDARY = '#8E8E93';
@@ -81,6 +84,9 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const isComplete = progress >= 100;
   const remainingAmount = Math.max(0, goal.targetAmount - goal.currentAmount);
 
+  // Sécurité: coffre verrouillé
+  const isLocked = goal.unlockDate ? isBefore(new Date(), new Date(goal.unlockDate)) : false;
+
   const daysLeft = goal.targetDate ? differenceInDays(new Date(goal.targetDate), new Date()) : null;
   const dailyTarget = daysLeft && daysLeft > 0 && remainingAmount > 0 ? Math.ceil(remainingAmount / daysLeft) : null;
 
@@ -89,21 +95,24 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   
   const minDepositError = goal.minDeposit && val > 0 && val < goal.minDeposit;
   const depositBlocked = (val > 0 && goal.targetAmount > 0 && val > remainingAmount) || minDepositError;
-  const withdrawBlocked = val > goal.currentAmount;
+  const withdrawBlocked = val > goal.currentAmount || isLocked;
 
-  let caption = `Disponible ${mask(fmt(goal.currentAmount))} · reste ${mask(fmt(remainingAmount))} ${currency}`;
+  let caption = isLocked 
+    ? `Verrouillé jusqu'au ${format(new Date(goal.unlockDate!), 'd MMMM yyyy', { locale: fr })}`
+    : `Disponible ${mask(fmt(goal.currentAmount))} · reste ${mask(fmt(remainingAmount))} ${currency}`;
+  
   let captionIsError = false;
   if (val > 0 && minDepositError) {
     caption = `Le versement minimum est de ${fmt(goal.minDeposit || 0)} ${currency}`;
     captionIsError = true;
   } else if (val > 0 && depositBlocked && withdrawBlocked) {
-    caption = 'Ce montant dépasse le solde et la cible.';
+    caption = isLocked ? "Coffre verrouillé pour les retraits." : 'Ce montant dépasse le solde et la cible.';
     captionIsError = true;
   } else if (val > 0 && depositBlocked) {
     caption = `Dépasse la cible · maximum : ${fmt(remainingAmount)} ${currency}`;
     captionIsError = true;
   } else if (val > 0 && withdrawBlocked) {
-    caption = `Solde insuffisant · maximum : ${fmt(goal.currentAmount)} ${currency}`;
+    caption = isLocked ? "Coffre verrouillé temporairement." : `Solde insuffisant · maximum : ${fmt(goal.currentAmount)} ${currency}`;
     captionIsError = true;
   }
 
@@ -117,8 +126,8 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
       await updateAmount(goal.id, type === 'deposit' ? val : -val);
       setAmountDigits('');
       toast({ title: type === 'deposit' ? 'Versement effectué' : 'Retrait effectué' });
-    } catch {
-      toast({ variant: 'destructive', title: 'Opération impossible' });
+    } catch (e: any) {
+      toast({ variant: 'destructive', title: e.message || 'Opération impossible' });
     } finally {
       setIsBusy(false);
     }
@@ -192,6 +201,11 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             {goal.isPrivate && (
               <span className="flex items-center gap-1 bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
                 <Shield size={10} /> Privé
+              </span>
+            )}
+            {isLocked && (
+              <span className="flex items-center gap-1 bg-amber-100 text-amber-600 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
+                <Lock size={10} /> Verrouillé
               </span>
             )}
             <span className="text-[11px] font-black uppercase tracking-[0.1em] text-neutral-400">
@@ -301,7 +315,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               <ArrowUpRight size={22} strokeWidth={3} /> Verser
             </Button>
             <Button variant="secondary" onClick={() => handleAction('withdraw')} disabled={!canWithdraw} className="h-16 rounded-[24px]">
-              <ArrowDownRight size={22} strokeWidth={3} /> Retirer
+              {isLocked ? <Lock size={20} className="mr-1" /> : <ArrowDownRight size={22} strokeWidth={3} />} Retirer
             </Button>
           </div>
         </section>
@@ -309,7 +323,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
         {/* ---------- ACTIVITÉ ---------- */}
         <section className="mt-12 space-y-4">
           <div className="flex items-baseline justify-between px-1">
-            <h2 className="text-2xl font-black uppercase tracking-tight text-neutral-900">Activité</h2>
+            <h2 className="text-2xl font-black uppercase tracking-tight text-neutral-900">Activité du Coffre</h2>
             <span className="text-xs font-bold text-neutral-400 uppercase tracking-widest">{goalTransactions.length} mouvements</span>
           </div>
 

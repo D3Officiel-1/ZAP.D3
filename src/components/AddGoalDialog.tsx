@@ -13,7 +13,10 @@ import {
   ChevronRight,
   Shield,
   Star,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Car,
+  Lock,
+  Target
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -34,25 +37,30 @@ interface AddGoalDialogProps {
 }
 
 const CATEGORIES = [
-  { id: 'Perso', icon: Heart, color: '#FF2D55' },
-  { id: 'Voyage', icon: Plane, color: '#007AFF' },
+  { id: 'Principal', icon: Target, color: '#007AFF' },
+  { id: 'Urgence', icon: Shield, color: '#FF3B30' },
   { id: 'Immo', icon: Home, color: '#34C759' },
-  { id: 'Business', icon: Briefcase, color: '#FF9500' },
+  { id: 'Voyage', icon: Plane, color: '#5856D6' },
+  { id: 'Auto', icon: Car, color: '#FF9500' },
+  { id: 'Pro', icon: Briefcase, color: '#5AC8FA' },
+  { id: 'Perso', icon: Heart, color: '#FF2D55' },
   { id: 'Autre', icon: Sparkles, color: '#AF52DE' },
 ];
 
-const COLORS = ['#FF2D55', '#007AFF', '#34C759', '#FF9500', '#AF52DE', '#5AC8FA', '#1C1C1E'];
+const COLORS = ['#007AFF', '#FF3B30', '#34C759', '#FF9500', '#5856D6', '#5AC8FA', '#AF52DE', '#1C1C1E'];
 
 export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
-  const [category, setCategory] = useState('Perso');
+  const [category, setCategory] = useState('Principal');
   const [date, setDate] = useState<string>('');
+  const [unlockDate, setUnlockDate] = useState<string>('');
   const [color, setColor] = useState(COLORS[0]);
   const [image, setImage] = useState('');
   const [isPriority, setIsPriority] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
+  const [isMain, setIsMain] = useState(false);
   const [minDeposit, setMinDeposit] = useState('');
 
   const { toast } = useToast();
@@ -68,15 +76,17 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
       targetAmount: parsedTarget,
       category,
       targetDate: date ? new Date(date).getTime() : undefined,
+      unlockDate: unlockDate ? new Date(unlockDate).getTime() : undefined,
       color,
       image,
       isPriority,
       isPrivate,
+      isMain,
       minDeposit: parseFloat(minDeposit) || 0
     });
 
-    toast({ title: "Projet lancé 🚀" });
-    setName(''); setTarget(''); setCategory('Perso'); setDate(''); setImage(''); setIsPriority(false); setIsPrivate(false); setMinDeposit('');
+    toast({ title: "Coffre initialisé 🚀" });
+    setName(''); setTarget(''); setCategory('Principal'); setDate(''); setUnlockDate(''); setImage(''); setIsPriority(false); setIsPrivate(false); setIsMain(false); setMinDeposit('');
     setIsOpen(false);
   };
 
@@ -98,8 +108,8 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col pt-[calc(env(safe-area-inset-top)+1rem)] px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] overflow-hidden">
           <div className="flex justify-between items-center mb-6">
             <div className="space-y-0.5">
-              <h2 className="text-2xl font-[1000] tracking-tighter text-neutral-900">Nouveau Projet</h2>
-              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300">Phase d'initialisation</p>
+              <h2 className="text-2xl font-[1000] tracking-tighter text-neutral-900">Initialisation</h2>
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-300">Nouveau Coffre d'épargne</p>
             </div>
             <DialogClose asChild>
               <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 bg-neutral-50 active:scale-90">
@@ -112,9 +122,9 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
             {/* Nom & Cible */}
             <div className="space-y-4">
                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Nom du projet</label>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Désignation</label>
                   <Input 
-                    placeholder="Ex: Villa de rêve"
+                    placeholder="Ex: Réserve de sécurité"
                     value={name}
                     onChange={e => setName(e.target.value)}
                     required
@@ -123,7 +133,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
                </div>
                <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Cible ({currency})</label>
+                    <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Objectif ({currency})</label>
                     <Input 
                       type="text"
                       inputMode="numeric"
@@ -134,7 +144,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Échéance</label>
+                    <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Date cible</label>
                     <Input 
                       type="date"
                       value={date}
@@ -147,7 +157,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
 
             {/* Catégorie & Couleur */}
             <div className="space-y-4">
-              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Style & Catégorie</label>
+              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Configuration Type</label>
               <div className="flex items-center gap-2.5 overflow-x-auto pb-2 -mx-1 px-1 hide-scrollbar">
                 {CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
@@ -184,10 +194,32 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
               </div>
             </div>
 
+            {/* Verrouillage temporaire */}
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Déblocage sécurisé</label>
+              <div className="bg-neutral-50 p-4 rounded-[24px] space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-9 w-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <Lock size={18} />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-[13px] font-bold">Verrouillage Elite</p>
+                    <p className="text-[10px] text-neutral-400">Aucun retrait possible avant la date choisie.</p>
+                  </div>
+                </div>
+                <Input 
+                  type="date"
+                  value={unlockDate}
+                  onChange={e => setUnlockDate(e.target.value)}
+                  className="h-12 bg-white border-none rounded-xl px-4 font-bold text-neutral-900"
+                />
+              </div>
+            </div>
+
             {/* Image de couverture */}
             <div className="space-y-3">
-              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Image de couverture</label>
-              <div className="grid grid-cols-4 gap-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Style Visuel</label>
+              <div className="grid grid-cols-4 gap-2 px-1">
                 {PlaceHolderImages.slice(0, 8).map(img => (
                   <button
                     key={img.id}
@@ -206,7 +238,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
 
             {/* Paramètres avancés */}
             <div className="space-y-4">
-              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Réglages Elite</label>
+              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Status du Coffre</label>
               <div className="bg-neutral-50 rounded-[28px] p-2 space-y-1">
                 <button 
                   type="button"
@@ -217,7 +249,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
                     <div className={cn("h-8 w-8 rounded-lg flex items-center justify-center", isPriority ? "bg-amber-100 text-amber-600" : "bg-neutral-200 text-neutral-400")}>
                       <Star size={16} fill={isPriority ? "currentColor" : "none"} />
                     </div>
-                    <span className="text-[14px] font-bold">Objectif prioritaire</span>
+                    <span className="text-[14px] font-bold">Patrimoine prioritaire</span>
                   </div>
                   <div className={cn("h-6 w-11 rounded-full transition-colors relative", isPriority ? "bg-emerald-500" : "bg-neutral-300")}>
                     <div className={cn("absolute top-1 h-4 w-4 bg-white rounded-full transition-all", isPriority ? "left-6" : "left-1")} />
@@ -233,7 +265,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
                     <div className={cn("h-8 w-8 rounded-lg flex items-center justify-center", isPrivate ? "bg-indigo-100 text-indigo-600" : "bg-neutral-200 text-neutral-400")}>
                       <Shield size={16} />
                     </div>
-                    <span className="text-[14px] font-bold">Coffre privé</span>
+                    <span className="text-[14px] font-bold">Mode Privé</span>
                   </div>
                   <div className={cn("h-6 w-11 rounded-full transition-colors relative", isPrivate ? "bg-emerald-500" : "bg-neutral-300")}>
                     <div className={cn("absolute top-1 h-4 w-4 bg-white rounded-full transition-all", isPrivate ? "left-6" : "left-1")} />
@@ -245,12 +277,12 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
                      <div className="h-8 w-8 rounded-lg bg-neutral-200 text-neutral-400 flex items-center justify-center">
                         <Plus size={16} />
                      </div>
-                     <span className="text-[14px] font-bold">Dépôt minimum ({currency})</span>
+                     <span className="text-[14px] font-bold">Versement minimum ({currency})</span>
                   </div>
                   <Input 
                     type="text"
                     inputMode="numeric"
-                    placeholder="0 (aucun minimum)"
+                    placeholder="0 (aucune restriction)"
                     value={minDeposit}
                     onChange={e => setMinDeposit(e.target.value.replace(/\D/g, ''))}
                     className="h-12 bg-white/80 border-none rounded-xl px-4 font-bold tabular-nums"
@@ -265,7 +297,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
               type="submit" 
               className="w-full h-16 rounded-[24px] text-[12px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 bg-primary text-white active:scale-95 transition-transform"
             >
-              Créer le projet <ChevronRight className="ml-2 h-4 w-4" />
+              Déployer le coffre <ChevronRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </form>
