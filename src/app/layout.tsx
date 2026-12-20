@@ -27,10 +27,9 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: '/icons/icon-32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/logo.svg', type: 'image/svg+xml' },
+      { url: '/icons/logo.svg', type: 'image/svg+xml' },
     ],
-    // iOS n'accepte que le PNG pour l'icône de l'écran d'accueil (le SVG est ignoré)
-    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    apple: [{ url: '/icons/apple-touch.png', sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {
     capable: true,
