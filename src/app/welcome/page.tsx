@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useCallback, useEffect } from 'react';
-import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ChevronRight, ShieldCheck, Zap, Brain, Target, ArrowUpRight } from 'lucide-react';
+import { ChevronRight, ShieldCheck, Brain, Target, ArrowUpRight } from 'lucide-react';
 import { useUser } from '@/firebase/auth/use-user';
 import { IOS_FONT, haptic } from '@/components/ios-ui';
 
@@ -48,32 +48,10 @@ export default function WelcomePage() {
       className="relative flex h-full min-h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
       style={{ fontFamily: IOS_FONT }}
     >
-      {/* ---------- ARRIÈRE-PLAN DYNAMIQUE ---------- */}
+      {/* ---------- ARRIÈRE-PLAN SOBRE ---------- */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        {/* Cercles de lumière diffus */}
-        <motion.div 
-          animate={{ 
-            scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
-            x: [0, 50, 0],
-            y: [0, -30, 0]
-          }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-[10%] -right-[10%] w-[500px] h-[500px] rounded-full bg-primary/15 blur-[120px]" 
-        />
-        <motion.div 
-          animate={{ 
-            scale: [1, 1.1, 1],
-            opacity: [0.2, 0.4, 0.2],
-            x: [0, -40, 0],
-            y: [0, 40, 0]
-          }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          className="absolute -bottom-[5%] -left-[5%] w-[400px] h-[400px] rounded-full bg-accent/10 blur-[100px]" 
-        />
-        
-        {/* Grain de texture élégant */}
-        <div className="absolute inset-0 opacity-[0.03] bg-[url('https://grainy-gradients.vercel.app/noise.svg')] brightness-100 contrast-150" />
+        {/* Grain de texture élégant uniquement */}
+        <div className="absolute inset-0 opacity-[0.02] bg-[url('https://grainy-gradients.vercel.app/noise.svg')] brightness-100 contrast-150" />
       </div>
 
       {/* ---------- HERO : CARTES 3D ---------- */}
@@ -94,7 +72,7 @@ export default function WelcomePage() {
                 rotateY: [-14, -12, -14],
               }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute right-0 top-0 z-0 aspect-[1.6/1] w-[90%] overflow-hidden rounded-[28px] border border-white/40 bg-gradient-to-br from-accent via-accent to-[#F6C900] shadow-[0_30px_70px_rgba(0,0,0,0.15)] [transform-style:preserve-3d]"
+              className="absolute right-0 top-0 z-0 aspect-[1.6/1] w-[90%] overflow-hidden rounded-[28px] border border-white/40 bg-accent shadow-[0_30px_70px_rgba(0,0,0,0.1)] [transform-style:preserve-3d]"
             >
               <div className="relative flex h-full flex-col justify-between p-6">
                 <div className="flex items-start justify-between">
@@ -112,7 +90,7 @@ export default function WelcomePage() {
               </div>
             </motion.div>
 
-            {/* CARTE PRINCIPALE (LIQUID GLASS / NAVY) */}
+            {/* CARTE PRINCIPALE (NAVY) */}
             <motion.div
               animate={{ 
                 y: [30, 42, 30],
@@ -120,13 +98,12 @@ export default function WelcomePage() {
                 rotateY: [13, 15, 13],
               }}
               transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-              className="absolute left-0 top-12 z-10 aspect-[1.6/1] w-full overflow-hidden rounded-[30px] border border-white/20 bg-gradient-to-br from-[#1C1C1E] via-[#0A0A0B] to-black shadow-[0_40px_90px_rgba(0,0,0,0.4)] [transform-style:preserve-3d]"
+              className="absolute left-0 top-12 z-10 aspect-[1.6/1] w-full overflow-hidden rounded-[30px] border border-white/10 bg-[#1C1C1E] shadow-[0_40px_90px_rgba(0,0,0,0.3)] [transform-style:preserve-3d]"
             >
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent opacity-50" />
               <div className="relative flex h-full flex-col justify-between p-7">
                 <div className="flex items-start justify-between">
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-inner">
-                    <div className="h-3.5 w-3.5 rounded-full bg-accent shadow-[0_0_20px_rgba(255,238,0,0.6)]" />
+                    <div className="h-3.5 w-3.5 rounded-full bg-accent" />
                   </div>
                   <div className="text-right">
                     <p className="text-[12px] font-black uppercase tracking-[0.25em] text-white">
@@ -192,7 +169,7 @@ export default function WelcomePage() {
         >
           <h1 className="text-[42px] font-bold leading-[1.05] tracking-[-0.04em] text-foreground">
             Bâtissez votre<br />
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            <span className="text-primary">
               liberté.
             </span>
           </h1>

@@ -73,7 +73,6 @@ export default function EntryPage() {
           <h1 className="text-[30px] font-bold tracking-[-0.03em]">
             D3 Épargne<span className="text-primary">.</span>
           </h1>
-          <p className="mt-1.5 text-[15px] text-muted-foreground">Épargne intelligente</p>
         </motion.div>
       </motion.div>
 
