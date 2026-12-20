@@ -1,2 +1,0 @@
-// Obsolète
-export {};

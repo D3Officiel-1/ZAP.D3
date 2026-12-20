@@ -1,25 +1,29 @@
 'use client';
 
 import React, { useCallback, useEffect } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ChevronRight, ShieldCheck, Zap, Brain } from 'lucide-react';
+import { ChevronRight, ShieldCheck, Zap, Brain, Target, ArrowUpRight } from 'lucide-react';
 import { useUser } from '@/firebase/auth/use-user';
+import { IOS_FONT, haptic } from '@/components/ios-ui';
+
+/* =========================================================
+   PAGE BIENVENUE — ELITE FINANCIAL iOS 27
+   Immersive · Luxueuse · Cinétique
+   ========================================================= */
 
 const FEATURES = [
-  { label: 'Sécurisé', icon: ShieldCheck },
-  { label: 'Rapide', icon: Zap },
-  { label: 'Intelligent', icon: Brain },
+  { label: 'SÉCURISÉ', icon: ShieldCheck, color: '#34C759' },
+  { label: 'PRÉCIS', icon: Target, color: '#FFEE00' },
+  { label: 'INTELLIGENT', icon: Brain, color: '#168FFF' },
 ] as const;
 
 export default function WelcomePage() {
   const router = useRouter();
   const { user, loading } = useUser();
   const shouldReduceMotion = useReducedMotion();
-
-  const reduced = Boolean(shouldReduceMotion);
 
   useEffect(() => {
     if (!loading && user) {
@@ -28,187 +32,127 @@ export default function WelcomePage() {
   }, [user, loading, router]);
 
   const handleStart = useCallback(() => {
+    haptic('medium');
     router.replace('/auth/register');
   }, [router]);
 
   const handleLogin = useCallback(() => {
+    haptic('light');
     router.replace('/auth/login');
   }, [router]);
-
-  const entrance = {
-    hidden: { opacity: 0, y: reduced ? 0 : 22 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: reduced ? 0 : 0.65,
-        ease: [0.22, 1, 0.36, 1] as const,
-        staggerChildren: reduced ? 0 : 0.12,
-      },
-    },
-  };
-
-  const itemEntrance = {
-    hidden: { opacity: 0, y: reduced ? 0 : 14 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: reduced ? 0 : 0.5,
-        ease: 'easeOut' as const,
-      },
-    },
-  };
-
-  const floatTransition = {
-    duration: reduced ? 0 : 5,
-    repeat: reduced ? 0 : Infinity,
-    repeatType: 'mirror' as const,
-    ease: 'easeInOut' as const,
-  };
 
   if (loading || user) return null;
 
   return (
     <div 
-      className="relative isolate flex h-full min-h-dvh w-full flex-col overflow-hidden bg-[#168FFF] font-sans text-white selection:bg-[#FFEE00] selection:text-black"
+      className="relative flex h-full min-h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
+      style={{ fontFamily: IOS_FONT }}
     >
-      {/* EFFETS DE FOND IMMERSIFS */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-white/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-5%] left-[-5%] w-[300px] h-[300px] bg-black/10 rounded-full blur-[80px]" />
+      {/* ---------- ARRIÈRE-PLAN DYNAMIQUE ---------- */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        {/* Cercles de lumière diffus */}
+        <motion.div 
+          animate={{ 
+            scale: [1, 1.2, 1],
+            opacity: [0.3, 0.5, 0.3],
+            x: [0, 50, 0],
+            y: [0, -30, 0]
+          }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -top-[10%] -right-[10%] w-[500px] h-[500px] rounded-full bg-primary/15 blur-[120px]" 
+        />
+        <motion.div 
+          animate={{ 
+            scale: [1, 1.1, 1],
+            opacity: [0.2, 0.4, 0.2],
+            x: [0, -40, 0],
+            y: [0, 40, 0]
+          }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          className="absolute -bottom-[5%] -left-[5%] w-[400px] h-[400px] rounded-full bg-accent/10 blur-[100px]" 
+        />
+        
+        {/* Grain de texture élégant */}
+        <div className="absolute inset-0 opacity-[0.03] bg-[url('https://grainy-gradients.vercel.app/noise.svg')] brightness-100 contrast-150" />
       </div>
 
-      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-[#168FFF] to-transparent pointer-events-none z-10" />
-
-      {/* HERO / 3D CARDS - Respecte la Safe Area Top pour le contenu mais pas pour le fond */}
-      <section className="relative flex flex-1 flex-col items-center justify-center px-6 pt-safe">
+      {/* ---------- HERO : CARTES 3D ---------- */}
+      <section className="relative flex flex-[1.2] flex-col items-center justify-center px-6 pt-safe">
         <motion.div
-          initial={reduced ? false : { opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{
-            duration: reduced ? 0 : 0.9,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="relative w-full max-w-[280px] sm:max-w-[310px]"
+          initial={{ opacity: 0, scale: 0.9, rotateY: 15 }}
+          animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-full max-w-[320px]"
           style={{ perspective: 1200 }}
         >
           <div className="relative aspect-[4/5] w-full">
-            {/* YELLOW CARD */}
+            {/* CARTE ACCENT (JAUNE) */}
             <motion.div
-              initial={
-                reduced
-                  ? false
-                  : {
-                      opacity: 0,
-                      rotateX: 22,
-                      rotateY: -24,
-                      rotateZ: -15,
-                      x: 35,
-                      y: 20,
-                    }
-              }
-              animate={{
-                opacity: 1,
-                rotateX: reduced ? 0 : 10,
-                rotateY: reduced ? 0 : -14,
-                rotateZ: reduced ? 0 : -11,
-                x: reduced ? 0 : 12,
-                y: reduced ? 0 : [0, -9, 0],
+              animate={{ 
+                y: [0, -12, 0],
+                rotateX: [10, 12, 10],
+                rotateY: [-14, -12, -14],
               }}
-              transition={{
-                opacity: { duration: 0.7 },
-                default: {
-                  duration: reduced ? 0 : 1.1,
-                  ease: [0.22, 1, 0.36, 1],
-                },
-                y: floatTransition,
-              }}
-              className="absolute right-0 top-0 z-0 aspect-[1.6/1] w-[89%] overflow-hidden rounded-[25px] border border-white/30 bg-gradient-to-br from-[#FFF66A] via-[#FFEE00] to-[#F6C900] shadow-[0_25px_65px_rgba(0,0,0,0.20)] [transform-style:preserve-3d] will-change-transform"
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute right-0 top-0 z-0 aspect-[1.6/1] w-[90%] overflow-hidden rounded-[28px] border border-white/40 bg-gradient-to-br from-accent via-accent to-[#F6C900] shadow-[0_30px_70px_rgba(0,0,0,0.15)] [transform-style:preserve-3d]"
             >
-              <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
+              <div className="relative flex h-full flex-col justify-between p-6">
                 <div className="flex items-start justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/[0.07]">
-                    <div className="h-3 w-3 rounded-full bg-black/60" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-black/5 backdrop-blur-sm">
+                    <ArrowUpRight size={20} className="text-black/60" />
                   </div>
-                  <span className="text-[9px] font-black uppercase tracking-[0.25em] text-black/35">
-                    D3 OBJECTIF
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-black/30">
+                    Elite Vault
                   </span>
                 </div>
                 <div className="space-y-2">
-                  <div className="h-[3px] w-12 rounded-full bg-black/15" />
-                  <div className="h-[3px] w-20 rounded-full bg-black/15" />
+                  <div className="h-1 w-16 rounded-full bg-black/10" />
+                  <div className="h-1 w-24 rounded-full bg-black/10" />
                 </div>
               </div>
             </motion.div>
 
-            {/* NAVY CARD */}
+            {/* CARTE PRINCIPALE (LIQUID GLASS / NAVY) */}
             <motion.div
-              initial={
-                reduced
-                  ? false
-                  : {
-                      opacity: 0,
-                      rotateX: -12,
-                      rotateY: 25,
-                      rotateZ: -2,
-                      x: -30,
-                      y: 45,
-                    }
-              }
-              animate={{
-                opacity: 1,
-                rotateX: reduced ? 0 : 5,
-                rotateY: reduced ? 0 : 13,
-                rotateZ: reduced ? 0 : -5,
-                x: reduced ? 0 : -9,
-                y: reduced ? 0 : [30, 39, 30],
+              animate={{ 
+                y: [30, 42, 30],
+                rotateX: [5, 3, 5],
+                rotateY: [13, 15, 13],
               }}
-              transition={{
-                opacity: { duration: 0.7, delay: 0.15 },
-                default: {
-                  duration: reduced ? 0 : 1.1,
-                  delay: 0.15,
-                  ease: [0.22, 1, 0.36, 1],
-                },
-                y: {
-                  ...floatTransition,
-                  delay: 0.4,
-                  duration: reduced ? 0 : 5.5,
-                },
-              }}
-              className="absolute left-0 top-10 z-10 aspect-[1.6/1] w-[95%] overflow-hidden rounded-[25px] border border-white/[0.14] bg-gradient-to-br from-[#183B70] via-[#0A1F44] to-[#06152F] shadow-[0_35px_80px_rgba(0,0,0,0.35)] [transform-style:preserve-3d] will-change-transform"
+              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+              className="absolute left-0 top-12 z-10 aspect-[1.6/1] w-full overflow-hidden rounded-[30px] border border-white/20 bg-gradient-to-br from-[#1C1C1E] via-[#0A0A0B] to-black shadow-[0_40px_90px_rgba(0,0,0,0.4)] [transform-style:preserve-3d]"
             >
-              <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
+              <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent opacity-50" />
+              <div className="relative flex h-full flex-col justify-between p-7">
                 <div className="flex items-start justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.09] shadow-inner">
-                    <div className="h-3 w-3 rounded-full bg-[#FFEE00] shadow-[0_0_15px_rgba(255,238,0,0.5)]" />
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-inner">
+                    <div className="h-3.5 w-3.5 rounded-full bg-accent shadow-[0_0_20px_rgba(255,238,0,0.6)]" />
                   </div>
                   <div className="text-right">
-                    <p className="text-[11px] font-black uppercase tracking-[0.22em] text-white">
-                      D3 ELITE
+                    <p className="text-[12px] font-black uppercase tracking-[0.25em] text-white">
+                      ELITE
                     </p>
-                    <p className="mt-1 text-[8px] font-medium tracking-widest text-white/35">
-                      ÉPARGNE INTELLIGENTE
+                    <p className="mt-1 text-[8px] font-medium tracking-[0.3em] text-white/30">
+                      FINANCIAL SYSTEM
                     </p>
                   </div>
                 </div>
-                <div className="space-y-3">
-                  <div className="font-mono text-[12px] tracking-[0.22em] text-white/75 sm:text-[13px]">
-                    •••• •••• •••• 4821
+                <div className="space-y-4">
+                  <div className="font-mono text-[14px] tracking-[0.25em] text-white/70">
+                    •••• •••• •••• 8827
                   </div>
                   <div className="flex items-end justify-between">
                     <div>
-                      <p className="text-[8px] font-bold uppercase tracking-[0.25em] text-white/35">
-                        Votre patrimoine
+                      <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/25">
+                        Patrimoine
                       </p>
-                      <p className="mt-1 text-[10px] font-semibold text-white/80">
-                        D3 Épargne
+                      <p className="mt-1 text-[11px] font-semibold text-white/90">
+                        Membre Certifié
                       </p>
                     </div>
-                    <div className="flex -space-x-2">
-                      <div className="h-6 w-6 rounded-full border border-white/20 bg-[#FFEE00]/90" />
-                      <div className="h-6 w-6 rounded-full border border-white/20 bg-[#168FFF]" />
+                    <div className="flex -space-x-2.5">
+                      <div className="h-7 w-7 rounded-full border-2 border-black bg-accent/90" />
+                      <div className="h-7 w-7 rounded-full border-2 border-black bg-primary" />
                     </div>
                   </div>
                 </div>
@@ -218,82 +162,84 @@ export default function WelcomePage() {
         </motion.div>
       </section>
 
-      {/* CONTENU TEXTUEL ET ACTIONS — Centré vers le bas */}
-      <main className="relative z-20 mx-auto w-full max-w-[520px] space-y-8 px-7 pb-[calc(env(safe-area-inset-bottom)+2rem)] text-center sm:px-10">
+      {/* ---------- TEXTE & ACTIONS ---------- */}
+      <main className="relative z-20 flex flex-1 flex-col items-center justify-end px-8 pb-[calc(env(safe-area-inset-bottom,0px)+32px)] text-center">
+        {/* Badges de fonctionnalités */}
         <motion.div
-          variants={entrance}
-          initial="hidden"
-          animate="visible"
-          className="flex flex-wrap gap-2 justify-center"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="mb-8 flex flex-wrap justify-center gap-2.5"
         >
-          {FEATURES.map(({ label, icon: Icon }) => (
-            <motion.div key={label} variants={itemEntrance}>
-              <Badge
-                variant="glass"
-                className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.10] px-3 py-1.5 text-[10px] font-semibold tracking-wide text-white shadow-sm backdrop-blur-xl"
-              >
-                <Icon size={12} strokeWidth={2.2} />
-                {label}
-              </Badge>
-            </motion.div>
+          {FEATURES.map(({ label, icon: Icon, color }) => (
+            <Badge
+              key={label}
+              variant="outline"
+              className="flex items-center gap-1.5 border-none bg-secondary/50 px-3.5 py-2 text-[10px] font-bold tracking-widest text-foreground/80 backdrop-blur-md"
+            >
+              <Icon size={12} style={{ color }} strokeWidth={2.5} />
+              {label}
+            </Badge>
           ))}
         </motion.div>
 
+        {/* Titre & Slogan */}
         <motion.div
-          variants={entrance}
-          initial="hidden"
-          animate="visible"
-          className="space-y-4"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+          className="mb-10 space-y-4"
         >
-          <motion.h1
-            variants={itemEntrance}
-            className="text-[36px] font-black leading-[1.05] tracking-[-0.055em] text-white sm:text-[48px]"
-          >
-            Épargnez mieux,
-            <br />
-            <span className="text-[#FFEE00]">
-              vivez libre.
+          <h1 className="text-[42px] font-bold leading-[1.05] tracking-[-0.04em] text-foreground">
+            Bâtissez votre<br />
+            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              liberté.
             </span>
-          </motion.h1>
-          <motion.p
-            variants={itemEntrance}
-            className="mx-auto max-w-[310px] text-[14px] font-medium leading-[1.6] text-white/75 sm:text-[15px]"
-          >
-            Gérez vos projets, vos versements et votre épargne au même endroit avec Elite Financial.
-          </motion.p>
+          </h1>
+          <p className="mx-auto max-w-[280px] text-[16px] font-medium leading-snug text-muted-foreground">
+            Le coffre-fort numérique intelligent pour votre patrimoine Elite Financial.
+          </p>
         </motion.div>
 
+        {/* Boutons d'action */}
         <motion.div
-          initial={reduced ? false : { opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: reduced ? 0 : 0.6,
-            delay: reduced ? 0 : 0.45,
-            ease: 'easeOut',
-          }}
-          className="flex flex-col gap-3"
+          transition={{ delay: 1 }}
+          className="flex w-full max-w-[340px] flex-col gap-3.5"
         >
           <Button
             onClick={handleStart}
-            className="group relative h-[62px] w-full overflow-hidden rounded-[22px] border-0 bg-[#FFEE00] text-[13px] font-black uppercase tracking-[0.16em] text-[#07152D] shadow-lg transition-all duration-300 hover:bg-[#FFF36A] active:scale-[0.98]"
+            size="lg"
+            className="group relative h-[64px] w-full overflow-hidden rounded-[24px] border-none bg-foreground text-[14px] font-bold uppercase tracking-[0.2em] text-background shadow-xl transition-all duration-300 active:scale-[0.97]"
           >
-            <span className="flex items-center justify-center gap-3">
-              Commencer
+            <span className="relative z-10 flex items-center justify-center gap-3">
+              Commencer l'aventure
               <ChevronRight
-                size={19}
-                strokeWidth={2.8}
+                size={20}
+                strokeWidth={3}
                 className="transition-transform duration-300 group-hover:translate-x-1"
               />
             </span>
           </Button>
-          <Button
-            variant="ghost"
+          
+          <button
             onClick={handleLogin}
-            className="h-[56px] w-full rounded-[20px] border border-white/10 bg-white/[0.06] text-[12px] font-bold uppercase tracking-[0.13em] text-white transition-all duration-300 active:scale-[0.98]"
+            className="flex h-[56px] w-full items-center justify-center rounded-[24px] text-[13px] font-bold uppercase tracking-[0.15em] text-muted-foreground transition-all hover:text-foreground active:opacity-60"
           >
             J'ai déjà un compte
-          </Button>
+          </button>
         </motion.div>
+
+        {/* Mentions légales discrètes */}
+        <motion.p 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.3 }}
+          transition={{ delay: 1.5 }}
+          className="mt-8 text-[10px] font-medium uppercase tracking-[0.1em]"
+        >
+          Elite Financial © 2024 · Systèmes Sécurisés
+        </motion.p>
       </main>
     </div>
   );
