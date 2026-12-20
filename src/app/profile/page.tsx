@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo, useState, useEffect } from 'react';
@@ -12,7 +11,8 @@ import {
   CreditCard, 
   Clock,
   FileText,
-  PieChart
+  PieChart,
+  Database
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase/auth/use-user';
@@ -148,59 +148,19 @@ export default function ProfilePage() {
           <section>
             <h3 className="px-4 pb-1.5 text-[13px] font-normal uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Documents & Rapports</h3>
             <div className={CARD}>
-              <SettingsRow 
-                icon={FileText} 
-                iconBg="#FF2D55" 
-                label="Rapports financiers" 
-                onClick={() => router.push('/reports')} 
-              />
-              <SettingsRow 
-                icon={PieChart} 
-                iconBg="#AF52DE" 
-                label="Statistiques détaillées" 
-                onClick={() => router.push('/stats')} 
-                isLast
-              />
+              <SettingsRow icon={FileText} iconBg="#FF2D55" label="Rapports financiers" onClick={() => router.push('/reports')} />
+              <SettingsRow icon={PieChart} iconBg="#AF52DE" label="Statistiques détaillées" onClick={() => router.push('/stats')} />
+              <SettingsRow icon={Database} iconBg="#5856D6" label="Gestion des données" onClick={() => router.push('/settings/data-management')} isLast />
             </div>
           </section>
 
           <section>
             <h3 className="px-4 pb-1.5 text-[13px] font-normal uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Épargne</h3>
             <div className={CARD}>
-              <SettingsRow 
-                icon={Clock} 
-                iconBg="#5AC8FA" 
-                label="Versements programmés" 
-                onClick={() => router.push('/settings/auto-deposits')} 
-              />
-              <SettingsRow 
-                icon={EyeOff} 
-                iconBg="#5856D6" 
-                label="Mode discret" 
-                right={<IOSSwitch checked={isPrivacyActive} onChange={togglePrivacy} label="Mode discret" />} 
-              />
-              <SettingsRow 
-                icon={Bell} 
-                iconBg="#FF9500" 
-                label="Notifications" 
-                right={<IOSSwitch checked={notifsEnabled} onChange={handleToggleNotifs} label="Notifications" />} 
-              />
-              <SettingsRow 
-                icon={CreditCard} 
-                iconBg={GREEN} 
-                label="Devise" 
-                value={currency} 
-                onClick={() => router.push('/settings/system-preferences')} 
-                isLast 
-              />
-            </div>
-          </section>
-
-          <section>
-            <h3 className="px-4 pb-1.5 text-[13px] font-normal uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Sécurité et système</h3>
-            <div className={CARD}>
-              <SettingsRow icon={ShieldCheck} iconBg="#168FFF" label="Confidentialité et données" onClick={() => router.push('/settings/privacy-data')} />
-              <SettingsRow icon={SettingsIcon} iconBg="#8E8E93" label="Préférences système" onClick={() => router.push('/settings/system-preferences')} isLast />
+              <SettingsRow icon={Clock} iconBg="#5AC8FA" label="Versements programmés" onClick={() => router.push('/settings/auto-deposits')} />
+              <SettingsRow icon={EyeOff} iconBg="#5856D6" label="Mode discret" right={<IOSSwitch checked={isPrivacyActive} onChange={togglePrivacy} label="Mode discret" />} />
+              <SettingsRow icon={Bell} iconBg="#FF9500" label="Notifications" right={<IOSSwitch checked={notifsEnabled} onChange={handleToggleNotifs} label="Notifications" />} />
+              <SettingsRow icon={CreditCard} iconBg={GREEN} label="Devise" value={currency} onClick={() => router.push('/settings/system-preferences')} isLast />
             </div>
           </section>
 

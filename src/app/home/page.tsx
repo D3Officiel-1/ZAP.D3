@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo, useState, useEffect } from 'react';
@@ -19,7 +18,8 @@ import {
   ChevronRight,
   Target,
   Clock,
-  ArrowRight
+  ArrowRight,
+  Calendar
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
@@ -43,7 +43,7 @@ const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
 const SF_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif';
 
 export default function DashboardPage() {
-  const { goals, transactions, currency, userStats, challenges, isLoaded, activeGoalsSaved, totalTarget } = useSavingsGoals();
+  const { goals, transactions, autoDeposits, currency, userStats, challenges, isLoaded, activeGoalsSaved, totalTarget } = useSavingsGoals();
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
@@ -55,12 +55,56 @@ export default function DashboardPage() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const intelligence = useMemo(() => {
+    if (!isLoaded) return null;
+    const now = new Date();
+
+    // 1. Projection à fin de mois
+    const monthEnd = endOfMonth(now);
+    const daysRemaining = differenceInDays(monthEnd, now);
+    
+    // Calcul de l'épargne auto prévue
+    let projectedSavings = 0;
+    autoDeposits.forEach(ad => {
+       if (ad.isActive) {
+          if (ad.frequency === 'daily') projectedSavings += ad.amount * daysRemaining;
+          if (ad.frequency === 'weekly') projectedSavings += ad.amount * Math.floor(daysRemaining / 7);
+          if (ad.frequency === 'monthly' && ad.nextRun <= monthEnd.getTime()) projectedSavings += ad.amount;
+       }
+    });
+
+    // 2. Moyenne mensuelle historique
+    const threeMonthsAgo = subMonths(now, 3);
+    const recentDeposits = transactions.filter(t => t.amount > 0 && t.timestamp >= threeMonthsAgo.getTime());
+    const monthlyAverage = recentDeposits.reduce((s, t) => s + t.amount, 0) / 3;
+
+    // 3. Prévision de date d'atteinte
+    const remainingToSave = Math.max(0, totalTarget - activeGoalsSaved);
+    const monthsToGoal = monthlyAverage > 0 ? remainingToSave / monthlyAverage : Infinity;
+    const forecastedDate = monthsToGoal !== Infinity ? format(addMonths(now, Math.ceil(monthsToGoal)), 'MMMM yyyy', { locale: fr }) : 'Indéterminée';
+
+    // 4. Meilleur objectif (plus gros montant)
+    const bestGoal = [...goals].sort((a, b) => b.currentAmount - a.currentAmount)[0];
+    
+    // 5. Objectif le plus proche (en %)
+    const nearestGoal = [...goals].sort((a, b) => (b.currentAmount/b.targetAmount) - (a.currentAmount/a.targetAmount))[0];
+
+    return {
+      projectedSavings,
+      monthlyAverage,
+      forecastedDate,
+      bestGoal,
+      nearestGoal,
+      endOfMonthBalance: activeGoalsSaved + projectedSavings
+    };
+  }, [isLoaded, goals, transactions, autoDeposits, activeGoalsSaved, totalTarget]);
+
   const insights = useMemo(() => {
     if (!isLoaded) return [];
     const list = [];
     const now = new Date();
 
-    // 1. Détection de latence d'épargne
+    // Latence
     const lastDeposit = transactions.find(t => t.amount > 0 && t.type !== 'transfer');
     if (lastDeposit) {
       const daysSince = differenceInDays(now, new Date(lastDeposit.timestamp));
@@ -69,67 +113,37 @@ export default function DashboardPage() {
           id: 'latency',
           type: 'warning',
           icon: Clock,
-          title: 'Pause d\'épargne détectée',
-          desc: `Cela fait ${daysSince} jours sans versement. Un petit dépôt de 500 ${currency} réactiverait votre série.`,
+          title: 'Pause détectée',
+          desc: `${daysSince} jours sans versement. Un petit dépôt réactiverait votre série.`,
           action: () => router.push('/deposit')
         });
       }
     }
 
-    // 2. Alertes de retard sur objectifs
-    goals.forEach(g => {
-      if (g.targetDate && g.currentAmount < g.targetAmount) {
-        const daysLeft = differenceInDays(new Date(g.targetDate), now);
-        const remaining = g.targetAmount - g.currentAmount;
-        if (daysLeft > 0) {
-          const dailyNeeded = remaining / daysLeft;
-          // Si le besoin quotidien dépasse 20% de l'épargne moyenne du user
-          if (dailyNeeded > 5000) { // Seuil arbitraire pour l'exemple
-             list.push({
-               id: `delay-${g.id}`,
-               type: 'info',
-               icon: AlertCircle,
-               title: `Objectif « ${g.name} » en tension`,
-               desc: `Pour réussir d'ici l'échéance, visez ${fmt(Math.ceil(dailyNeeded))} ${currency} / jour.`,
-               action: () => router.push(`/goal/${g.id}`)
-             });
-          }
-        }
-      }
-    });
-
-    // 3. Performance mensuelle
+    // Performance
     const startThisMonth = startOfMonth(now);
     const startLastMonth = startOfMonth(subMonths(now, 1));
     const endLastMonth = endOfMonth(subMonths(now, 1));
-
-    const currentMonthTotal = transactions
-      .filter(t => isAfter(new Date(t.timestamp), startThisMonth) && t.amount > 0 && t.type !== 'transfer')
-      .reduce((s, t) => s + t.amount, 0);
-
-    const lastMonthTotal = transactions
-      .filter(t => isWithinInterval(new Date(t.timestamp), { start: startLastMonth, end: endLastMonth }) && t.amount > 0 && t.type !== 'transfer')
-      .reduce((s, t) => s + t.amount, 0);
+    const currentMonthTotal = transactions.filter(t => isAfter(new Date(t.timestamp), startThisMonth) && t.amount > 0).reduce((s, t) => s + t.amount, 0);
+    const lastMonthTotal = transactions.filter(t => isWithinInterval(new Date(t.timestamp), { start: startLastMonth, end: endLastMonth }) && t.amount > 0).reduce((s, t) => s + t.amount, 0);
 
     if (currentMonthTotal > lastMonthTotal && lastMonthTotal > 0) {
-       const gain = ((currentMonthTotal - lastMonthTotal) / lastMonthTotal) * 100;
        list.push({
-         id: 'perf-boost',
+         id: 'perf',
          type: 'success',
          icon: TrendingUp,
-         title: 'Performance en hausse',
-         desc: `Vous épargnez ${Math.round(gain)}% de plus que le mois dernier. Exceptionnel !`,
+         title: 'En hausse !',
+         desc: `Vous épargnez ${Math.round(((currentMonthTotal-lastMonthTotal)/lastMonthTotal)*100)}% de plus que le mois dernier.`,
        });
     }
 
     return list;
-  }, [transactions, goals, isLoaded, currency, router]);
+  }, [transactions, isLoaded, router]);
 
   const globalProgress = totalTarget > 0 ? (activeGoalsSaved / totalTarget) * 100 : 0;
+  const mask = (v: string) => (isPrivacyActive ? '••••' : v);
 
   if (!isLoaded) return null;
-
-  const mask = (v: string) => (isPrivacyActive ? '••••' : v);
 
   return (
     <div className="relative min-h-screen w-full bg-[#F2F2F7] text-[#1C1C1E] ios-scroll antialiased pb-40" style={{ fontFamily: SF_FONT }}>
@@ -142,9 +156,14 @@ export default function DashboardPage() {
             </div>
             <span className="text-[17px] font-bold tracking-tight">Elite Financial</span>
           </div>
-          <button onClick={() => setIsPrivacyActive(!isPrivacyActive)} className="flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.04] active:scale-90 transition-transform">
-            {isPrivacyActive ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
+          <div className="flex gap-2">
+             <button onClick={() => router.push('/calendar')} className="flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.04] active:scale-90 transition-transform">
+               <Calendar size={18} />
+             </button>
+             <button onClick={() => setIsPrivacyActive(!isPrivacyActive)} className="flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.04] active:scale-90 transition-transform">
+               {isPrivacyActive ? <EyeOff size={18} /> : <Eye size={18} />}
+             </button>
+          </div>
         </div>
       </div>
 
@@ -196,6 +215,24 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        {/* INTELLIGENT PROJECTIONS */}
+        {intelligence && (
+          <section className="grid grid-cols-2 gap-3">
+             <div className="bg-white rounded-[24px] p-5 shadow-apple border border-neutral-100/50 space-y-1">
+                <p className="text-[10px] font-black uppercase text-neutral-300 tracking-widest">Projection Fin de Mois</p>
+                <p className="text-[20px] font-black tracking-tight tabular-nums">
+                   {mask(fmt(intelligence.endOfMonthBalance))} <span className="text-[10px] opacity-40 uppercase">{currency}</span>
+                </p>
+                <p className="text-[9px] font-bold text-emerald-500 uppercase">+{fmt(intelligence.projectedSavings)} en auto</p>
+             </div>
+             <div className="bg-white rounded-[24px] p-5 shadow-apple border border-neutral-100/50 space-y-1">
+                <p className="text-[10px] font-black uppercase text-neutral-300 tracking-widest">Liberté Estimée</p>
+                <p className="text-[20px] font-black tracking-tight">{intelligence.forecastedDate}</p>
+                <p className="text-[9px] font-bold text-primary uppercase">Rythme: {fmt(intelligence.monthlyAverage)} /mois</p>
+             </div>
+          </section>
+        )}
+
         {/* QUICK ACTIONS */}
         <section className="grid grid-cols-3 gap-3">
           <button onClick={() => router.push('/deposit')} className="flex flex-col items-center gap-2 p-4 rounded-[24px] bg-primary text-white shadow-lg active:scale-95 transition-all">
@@ -218,7 +255,7 @@ export default function DashboardPage() {
           </button>
         </section>
 
-        {/* ELITE INSIGHTS - L'intelligence sans IA */}
+        {/* ELITE INSIGHTS */}
         {insights.length > 0 && (
           <section className="space-y-3">
             <div className="flex items-center gap-2 px-1">
@@ -256,27 +293,6 @@ export default function DashboardPage() {
           </section>
         )}
 
-        {/* ACTIVE CHALLENGE */}
-        {challenges.find(c => !c.isCompleted) && (
-          <section onClick={() => router.push('/challenges')} className="bg-gradient-to-r from-orange-500 to-rose-500 rounded-[28px] p-5 text-white shadow-xl active:scale-[0.98] transition-all cursor-pointer overflow-hidden relative">
-             <div className="absolute top-0 right-0 -mr-4 -mt-4 opacity-10">
-                <Flame size={120} fill="white" />
-             </div>
-             <div className="relative z-10">
-                <div className="flex justify-between items-center mb-4">
-                   <div className="flex items-center gap-2">
-                      <Flame size={18} fill="white" />
-                      <h3 className="text-sm font-black uppercase tracking-widest">Défi en cours</h3>
-                   </div>
-                   <span className="text-[10px] font-black px-2 py-1 bg-white/20 rounded-full">Dépôt quotidien</span>
-                </div>
-                <div className="flex items-baseline gap-2">
-                   <span className="text-3xl font-black">{challenges.find(c => !c.isCompleted)?.progress} / {challenges.find(c => !c.isCompleted)?.target}</span>
-                   <span className="text-xs font-bold text-white/50 uppercase">jours réussis</span>
-                </div>
-             </div>
-          </section>
-        )}
       </main>
       <NavigationDock />
     </div>

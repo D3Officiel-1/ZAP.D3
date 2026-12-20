@@ -210,6 +210,16 @@ export function useSavingsGoals() {
     await updateDoc(goalRef, updateData);
   };
 
+  const duplicateGoal = async (id: string) => {
+    const original = rawGoals.find(g => g.id === id);
+    if (!original) return;
+    await addGoal({
+      ...original,
+      name: `${original.name} (Copie)`,
+      currentAmount: 0,
+    });
+  };
+
   const processGamification = async (amountFCFA: number) => {
     if (!user || amountFCFA <= 0) return;
     const userRef = doc(firestore, 'users', user.uid);
@@ -375,6 +385,39 @@ export function useSavingsGoals() {
   const activeGoalsSaved = useMemo(() => activeGoals.reduce((sum, goal) => sum + goal.currentAmount, 0), [activeGoals]);
   const totalTarget = useMemo(() => activeGoals.reduce((sum, goal) => sum + goal.targetAmount, 0), [activeGoals]);
 
+  const addAutoDeposit = async (goalId: string, amount: number, frequency: 'daily' | 'weekly' | 'monthly') => {
+    if (!user) return;
+    const goal = rawGoals.find(g => g.id === goalId);
+    if (!goal) return;
+    const id = Math.random().toString(36).substring(2, 9);
+    const amountFCFA = amount * rate;
+    
+    let nextRun = Date.now();
+    if (frequency === 'daily') nextRun = addDays(new Date(), 1).getTime();
+    else if (frequency === 'weekly') nextRun = addWeeks(new Date(), 1).getTime();
+    else if (frequency === 'monthly') nextRun = addMonths(new Date(), 1).getTime();
+
+    await setDoc(doc(firestore, 'users', user.uid, 'autoDeposits', id), {
+      id,
+      goalId,
+      goalName: goal.name,
+      amount: amountFCFA,
+      frequency,
+      nextRun,
+      isActive: true
+    });
+  };
+
+  const toggleAutoDeposit = async (id: string, isActive: boolean) => {
+    if (!user) return;
+    await updateDoc(doc(firestore, 'users', user.uid, 'autoDeposits', id), { isActive });
+  };
+
+  const deleteAutoDeposit = async (id: string) => {
+    if (!user) return;
+    await deleteDoc(doc(firestore, 'users', user.uid, 'autoDeposits', id));
+  };
+
   return { 
     goals: activeGoals, 
     archivedGoals: rawGoals.filter(g => g.isArchived),
@@ -386,9 +429,13 @@ export function useSavingsGoals() {
     setCurrency,
     addGoal,
     updateGoal,
+    duplicateGoal,
     updateAmount, 
     transferAmount,
     startChallenge,
+    addAutoDeposit,
+    toggleAutoDeposit,
+    deleteAutoDeposit,
     deleteGoal: (id: string) => user && deleteDoc(doc(firestore, 'users', user.uid, 'goals', id)),
     deleteTransaction: (id: string) => user && deleteDoc(doc(firestore, 'users', user.uid, 'transactions', id)),
     activeGoalsSaved,

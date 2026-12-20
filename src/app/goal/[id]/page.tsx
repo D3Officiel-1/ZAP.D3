@@ -17,7 +17,8 @@ import {
   Lock,
   Zap,
   Clock,
-  PieChart
+  PieChart,
+  Copy
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { format, differenceInDays, isBefore } from 'date-fns';
@@ -51,7 +52,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
 
-  const { goals, transactions, currency, updateAmount, deleteGoal, updateGoal, isLoaded } = useSavingsGoals();
+  const { goals, transactions, currency, updateAmount, deleteGoal, updateGoal, duplicateGoal, isLoaded } = useSavingsGoals();
 
   useEffect(() => {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
@@ -63,7 +64,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     [transactions, id]
   );
 
-  // Correction: Placer tous les hooks (useMemo) avant les retours conditionnels
   const daysLeft = useMemo(() => {
     if (!goal?.targetDate) return null;
     return Math.max(1, differenceInDays(new Date(goal.targetDate), new Date()));
@@ -74,7 +74,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     return Math.max(0, goal.targetAmount - goal.currentAmount);
   }, [goal?.targetAmount, goal?.currentAmount]);
   
-  // Effort Intelligent
   const effort = useMemo(() => {
     if (!daysLeft || remainingAmount <= 0) return null;
     return {
@@ -123,6 +122,14 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     }
   };
 
+  const handleDuplicate = async () => {
+    setIsActionBusy(true);
+    await duplicateGoal(goal.id);
+    setIsActionBusy(false);
+    toast({ title: "Coffre dupliqué" });
+    router.push('/projects');
+  };
+
   return (
     <div className="relative min-h-screen w-full bg-[#F2F2F7] pb-40 text-[#1C1C1E] antialiased ios-scroll" style={{ fontFamily: SF_FONT }}>
       <header className={cn(
@@ -134,7 +141,10 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             <ChevronLeft size={24} strokeWidth={2.4} className="-ml-1" />
             Retour
           </button>
-          <button onClick={() => setIsEditOpen(true)} className="px-2 py-1 text-[17px] font-bold text-primary active:opacity-40">Modifier</button>
+          <div className="flex gap-4">
+             <button onClick={handleDuplicate} className="p-1 text-primary active:scale-90 transition-transform"><Copy size={20} /></button>
+             <button onClick={() => setIsEditOpen(true)} className="px-2 py-1 text-[17px] font-bold text-primary active:opacity-40">Modifier</button>
+          </div>
         </div>
       </header>
 
