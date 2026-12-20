@@ -4,8 +4,7 @@ import React, { useCallback, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ChevronRight, ShieldCheck, Brain, Target, ArrowUpRight } from 'lucide-react';
+import { ChevronRight, ArrowUpRight } from 'lucide-react';
 import { useUser } from '@/firebase/auth/use-user';
 import { IOS_FONT, haptic } from '@/components/ios-ui';
 
@@ -13,12 +12,6 @@ import { IOS_FONT, haptic } from '@/components/ios-ui';
    PAGE BIENVENUE — ELITE FINANCIAL iOS 27
    Immersive · Luxueuse · Cinétique
    ========================================================= */
-
-const FEATURES = [
-  { label: 'SÉCURISÉ', icon: ShieldCheck, color: '#34C759' },
-  { label: 'PRÉCIS', icon: Target, color: '#FFEE00' },
-  { label: 'INTELLIGENT', icon: Brain, color: '#168FFF' },
-] as const;
 
 export default function WelcomePage() {
   const router = useRouter();
@@ -141,25 +134,6 @@ export default function WelcomePage() {
 
       {/* ---------- TEXTE & ACTIONS ---------- */}
       <main className="relative z-20 flex flex-1 flex-col items-center justify-end px-8 pb-[calc(env(safe-area-inset-bottom,0px)+40px)] text-center">
-        {/* Badges de fonctionnalités */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="mb-8 flex flex-wrap justify-center gap-2.5"
-        >
-          {FEATURES.map(({ label, icon: Icon, color }) => (
-            <Badge
-              key={label}
-              variant="outline"
-              className="flex items-center gap-1.5 border-none bg-secondary/50 px-3.5 py-2 text-[10px] font-bold tracking-widest text-foreground/80 backdrop-blur-md"
-            >
-              <Icon size={12} style={{ color }} strokeWidth={2.5} />
-              {label}
-            </Badge>
-          ))}
-        </motion.div>
-
         {/* Titre & Slogan */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
