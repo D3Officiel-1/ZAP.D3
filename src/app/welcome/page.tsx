@@ -147,9 +147,6 @@ export default function WelcomePage() {
               liberté.
             </span>
           </h1>
-          <p className="mx-auto max-w-[280px] text-[16px] font-medium leading-snug text-muted-foreground">
-            Le coffre-fort numérique intelligent pour votre patrimoine Elite Financial.
-          </p>
         </motion.div>
 
         {/* Boutons d'action */}
