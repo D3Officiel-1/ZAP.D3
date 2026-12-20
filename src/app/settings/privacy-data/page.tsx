@@ -17,6 +17,7 @@ import {
   type BioStep,
 } from '@/components/ios-ui';
 import { isWebAuthnAvailable, registerBiometrics, hasRegisteredBiometrics } from '@/lib/webauthn';
+import { notificationManager } from '@/lib/notification-manager';
 
 const STORAGE_KEYS = {
   privacyMode: 'app-privacy-mode',
@@ -149,9 +150,9 @@ export default function PrivacyDataPage() {
       const filename = `d3-backup-${new Date().toISOString().slice(0, 10)}.json`;
       const file = new File([JSON.stringify(backup, null, 2)], filename, { type: 'application/json' });
 
-      // iOS (PWA) : la feuille de partage permet « Enregistrer dans Fichiers »
       if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], title: 'Sauvegarde D3 Épargne' });
+        notificationManager.notifyEvent('backup_success');
         toast({ title: 'Sauvegarde prête' });
         return;
       }
@@ -162,14 +163,15 @@ export default function PrivacyDataPage() {
       anchor.download = filename;
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notificationManager.notifyEvent('backup_success');
       toast({ title: 'Sauvegarde exportée' });
     } catch (error) {
-      if ((error as DOMException)?.name === 'AbortError') return; // partage annulé
+      if ((error as DOMException)?.name === 'AbortError') return;
       toast({ variant: 'destructive', title: "Échec de l'export" });
     }
   };
 
-  /* ---------- Import (lecture, puis confirmation avant remplacement) ---------- */
+  /* ---------- Import ---------- */
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
     const file = input.files?.[0];
@@ -179,7 +181,6 @@ export default function PrivacyDataPage() {
       const backup = JSON.parse(await file.text());
       if (!backup || typeof backup.data !== 'object' || backup.data === null) throw new Error('format');
 
-      // Seules les clés connues de l'application sont acceptées
       const entries: Record<string, string> = {};
       Object.entries(backup.data).forEach(([key, value]) => {
         if (!ALLOWED_KEYS.has(key)) return;
@@ -281,7 +282,6 @@ export default function PrivacyDataPage() {
         </div>
       </main>
 
-      {/* ---------- Feuilles ---------- */}
       <BiometricSheet
         open={bioOpen}
         step={bioStep}

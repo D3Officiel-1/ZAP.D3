@@ -16,7 +16,8 @@ export type NotificationType =
   | 'reminder_weekly'
   | 'deadline_warning'
   | 'financial_tip'
-  | 'streak_congrats';
+  | 'streak_congrats'
+  | 'backup_success';
 
 interface NotifyPayload {
   title: string;
@@ -174,16 +175,16 @@ class NotificationManager {
       case 'progress_milestone':
         this.send({
           title: `${data.percent} % atteint`,
-          body: `${quote(data.goalName)} avance bien.`,
-          tag: `progress-${data.goalId}`,
+          body: `${quote(data.goalName)} avance bien. Félicitations !`,
+          tag: `progress-${data.goalId}-${data.percent}`,
           url: `/goal/${data.goalId}`,
         });
         break;
 
       case 'goal_reached':
         this.send({
-          title: 'Objectif atteint',
-          body: `${quote(data.goalName)} est complet.`,
+          title: 'Objectif atteint 🎉',
+          body: `${quote(data.goalName)} est désormais complet. Votre capital est prêt.`,
           tag: `complete-${data.goalId}`,
           url: `/goal/${data.goalId}`,
         });
@@ -191,8 +192,8 @@ class NotificationManager {
 
       case 'reminder_daily':
         this.send({
-          title: 'Rappel du jour',
-          body: 'Aucun versement aujourd’hui. Un petit pas suffit.',
+          title: 'Discipline Elite',
+          body: 'Maintenez votre série : effectuez un petit versement aujourd’hui.',
           tag: 'daily-briefing',
           url: '/deposit',
         });
@@ -200,17 +201,17 @@ class NotificationManager {
 
       case 'reminder_weekly':
         this.send({
-          title: 'Votre semaine',
-          body: `Épargne totale : ${this.formatAmount(data.total, data.currency)}.`,
+          title: 'Rapport Hebdomadaire',
+          body: `Patrimoine total : ${this.formatAmount(data.total, data.currency)}. Une belle semaine pour votre épargne !`,
           tag: 'weekly-report',
-          url: '/home',
+          url: '/stats',
         });
         break;
 
       case 'deadline_warning':
         this.send({
           title: data.daysLeft === 1 ? 'Échéance demain' : `Échéance dans ${data.daysLeft} jours`,
-          body: `${quote(data.goalName)} : il reste ${this.formatAmount(data.remaining, data.currency)} à épargner.`,
+          body: `${quote(data.goalName)} : il reste ${this.formatAmount(data.remaining, data.currency)} pour atteindre la cible.`,
           tag: `deadline-${data.goalId}`,
           url: `/goal/${data.goalId}`,
         });
@@ -218,15 +219,23 @@ class NotificationManager {
 
       case 'streak_congrats':
         this.send({
-          title: `${data.days} jours de suite`,
-          body: 'Votre régularité paie. Continuez ainsi.',
+          title: `${data.days} jours de suite !`,
+          body: 'Votre régularité est exemplaire. Vous débloquez des bonus d\'XP.',
           tag: 'streak',
+        });
+        break;
+
+      case 'backup_success':
+        this.send({
+          title: 'Sauvegarde réussie',
+          body: 'Vos données financières sont désormais en sécurité.',
+          tag: 'system-update',
         });
         break;
 
       case 'financial_tip':
         this.send({
-          title: 'Conseil',
+          title: 'Conseil Stratégique',
           body: String(data.message ?? ''),
           tag: 'daily-tip',
         });

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -230,7 +229,6 @@ export function useSavingsGoals() {
       newStreak = 1;
     }
 
-    // Calcul XP : 1 XP par 100 FCFA + bonus streak
     const gainedXp = Math.floor(amountFCFA / 100) + (newStreak * 5);
     const totalXp = (data.xp || 0) + gainedXp;
     const newLevel = Math.floor(Math.sqrt(totalXp / 100)) + 1;
@@ -242,7 +240,6 @@ export function useSavingsGoals() {
       lastSavingsDate: Date.now()
     };
 
-    // Badges simples
     const currentBadges = data.badges || [];
     if (newStreak >= 7 && !currentBadges.includes('week_streak')) {
       currentBadges.push('week_streak');
@@ -252,13 +249,11 @@ export function useSavingsGoals() {
 
     await updateDoc(userRef, updates);
 
-    // Update Challenges progress
     const challRef = collection(firestore, 'users', user.uid, 'challenges');
     rawChallenges.forEach(async (c) => {
       if (!c.isCompleted) {
         let newProgress = c.progress;
         if (c.type === '30days' && isToday(today)) newProgress += 1;
-        // logic for other challenges could be added here
         if (newProgress >= c.target) {
           await updateDoc(doc(challRef, c.id), { progress: c.target, isCompleted: true });
           await updateDoc(userRef, { xp: increment(c.rewardXp) });
@@ -308,9 +303,54 @@ export function useSavingsGoals() {
           goalId: id
         });
       }
+    } else if (amountFCFA < 0) {
+      notificationManager.notifyEvent('withdraw_success', {
+        amount: Math.abs(amountInSelectedCurrency),
+        currency,
+        goalName: goal.name,
+        goalId: id
+      });
     }
 
     notificationManager.checkAndNotifyProgress(id, goal.name, newAmount, goal.targetAmount);
+    return tid;
+  };
+
+  const transferAmount = async (sourceId: string, destId: string, amountInSelectedCurrency: number, customTxId?: string) => {
+    if (!user) return "";
+    const source = rawGoals.find(g => g.id === sourceId);
+    const dest = rawGoals.find(g => g.id === destId);
+    if (!source || !dest) return "";
+
+    const amountFCFA = amountInSelectedCurrency * rate;
+    const tid = customTxId || generateTransactionId();
+    
+    const batch = writeBatch(firestore);
+    batch.update(doc(firestore, 'users', user.uid, 'goals', sourceId), { currentAmount: source.currentAmount - amountFCFA });
+    batch.update(doc(firestore, 'users', user.uid, 'goals', destId), { currentAmount: dest.currentAmount + amountFCFA });
+
+    const txRef = doc(firestore, 'users', user.uid, 'transactions', tid);
+    batch.set(txRef, {
+      id: tid,
+      goalId: destId,
+      goalName: dest.name,
+      otherGoalName: source.name,
+      amount: amountFCFA,
+      timestamp: Date.now(),
+      type: 'transfer'
+    });
+
+    await batch.commit();
+
+    notificationManager.notifyEvent('transfer_success', {
+      amount: amountInSelectedCurrency,
+      currency,
+      sourceGoalName: source.name,
+      destGoalName: dest.name,
+      sourceId
+    });
+
+    notificationManager.checkAndNotifyProgress(destId, dest.name, dest.currentAmount + amountFCFA, dest.targetAmount);
     return tid;
   };
 
@@ -331,13 +371,13 @@ export function useSavingsGoals() {
     });
   };
 
-  const activeGoals = useMemo(() => goals.filter(g => !g.isArchived), [goals]);
+  const activeGoals = useMemo(() => rawGoals.filter(g => !g.isArchived), [rawGoals]);
   const activeGoalsSaved = useMemo(() => activeGoals.reduce((sum, goal) => sum + goal.currentAmount, 0), [activeGoals]);
   const totalTarget = useMemo(() => activeGoals.reduce((sum, goal) => sum + goal.targetAmount, 0), [activeGoals]);
 
   return { 
     goals: activeGoals, 
-    archivedGoals: goals.filter(g => g.isArchived),
+    archivedGoals: rawGoals.filter(g => g.isArchived),
     transactions,
     autoDeposits,
     challenges: rawChallenges,
@@ -347,12 +387,12 @@ export function useSavingsGoals() {
     addGoal,
     updateGoal,
     updateAmount, 
+    transferAmount,
     startChallenge,
     deleteGoal: (id: string) => user && deleteDoc(doc(firestore, 'users', user.uid, 'goals', id)),
+    deleteTransaction: (id: string) => user && deleteDoc(doc(firestore, 'users', user.uid, 'transactions', id)),
     activeGoalsSaved,
     totalTarget, 
     isLoaded 
   };
 }
-
-    
