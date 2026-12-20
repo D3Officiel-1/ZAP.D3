@@ -3,7 +3,17 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShieldCheck, Bell, ChevronRight, EyeOff, Settings as SettingsIcon, CreditCard, Clock } from 'lucide-react';
+import { 
+  ShieldCheck, 
+  Bell, 
+  ChevronRight, 
+  EyeOff, 
+  Settings as SettingsIcon, 
+  CreditCard, 
+  Clock,
+  FileText,
+  PieChart
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase/auth/use-user';
 import { auth } from '@/firebase/config';
@@ -135,6 +145,25 @@ export default function ProfilePage() {
 
         {/* ---------- LISTES DE RÉGLAGES ---------- */}
         <div className="mt-9 space-y-7">
+          <section>
+            <h3 className="px-4 pb-1.5 text-[13px] font-normal uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Documents & Rapports</h3>
+            <div className={CARD}>
+              <SettingsRow 
+                icon={FileText} 
+                iconBg="#FF2D55" 
+                label="Rapports financiers" 
+                onClick={() => router.push('/reports')} 
+              />
+              <SettingsRow 
+                icon={PieChart} 
+                iconBg="#AF52DE" 
+                label="Statistiques détaillées" 
+                onClick={() => router.push('/stats')} 
+                isLast
+              />
+            </div>
+          </section>
+
           <section>
             <h3 className="px-4 pb-1.5 text-[13px] font-normal uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Épargne</h3>
             <div className={CARD}>
