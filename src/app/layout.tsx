@@ -6,6 +6,7 @@ import { AuthOverlay } from '@/components/AuthOverlay';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { NotificationEngine } from '@/components/NotificationEngine';
 import { AutoDepositEngine } from '@/components/AutoDepositEngine';
+import { ThemeInitializer } from '@/components/ThemeInitializer';
 
 /* =========================================================
    D3 ÉPARGNE — ROOT LAYOUT (iOS 27)
@@ -28,7 +29,6 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'D3 Épargne',
-    // Barre d'état translucide : le contenu passe sous l'heure et la batterie
     statusBarStyle: 'black-translucent',
   },
   formatDetection: {
@@ -71,12 +71,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="bg-background" suppressHydrationWarning>
+    <html lang="fr" suppressHydrationWarning>
       <head>
-        {/* Indispensable pour Safari lors de l'ajout à l'écran d'accueil */}
         <link rel="apple-touch-icon" href="/logo.svg" />
       </head>
       <body className="min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary/20 overflow-x-hidden">
+        <ThemeInitializer />
+        
         <a
           href="#app-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-[calc(var(--safe-top)+12px)] focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
