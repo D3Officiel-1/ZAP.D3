@@ -200,6 +200,7 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overscroll-behavior-y: none;
+    /* Comportement app native : pas de sélection accidentelle */
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -213,6 +214,7 @@
     caret-color: hsl(var(--primary));
   }
 
+  /* Désactive le délai de clic et le zoom au tap */
   button, a {
     touch-action: manipulation;
     cursor: pointer;

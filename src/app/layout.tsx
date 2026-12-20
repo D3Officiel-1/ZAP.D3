@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import './globals.css';
@@ -8,23 +7,29 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { NotificationEngine } from '@/components/NotificationEngine';
 import { AutoDepositEngine } from '@/components/AutoDepositEngine';
 
+/* =========================================================
+   D3 ÉPARGNE — ROOT LAYOUT (iOS 27)
+   Sobre · Natif · Accessible · Clair / Sombre
+   ========================================================= */
+
 export const metadata: Metadata = {
   applicationName: 'D3 Épargne',
   title: {
     default: 'D3 Épargne',
     template: '%s · D3 Épargne',
   },
-  description: 'Épargne intelligente et protection financière, dans une seule app.',
+  description:
+    'Épargne intelligente et protection financière, dans une seule app.',
   manifest: '/manifest.webmanifest',
   icons: {
-    apple: [
-      { url: '/logo.svg', sizes: '180x180', type: 'image/svg+xml' },
-    ],
+    icon: [{ url: '/logo.svg', type: 'image/svg+xml' }],
+    apple: [{ url: '/logo.svg', sizes: '180x180', type: 'image/svg+xml' }],
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'default',
     title: 'D3 Épargne',
+    // Barre d'état translucide : le contenu passe sous l'heure et la batterie
+    statusBarStyle: 'black-translucent',
   },
   formatDetection: {
     telephone: false,
@@ -32,6 +37,15 @@ export const metadata: Metadata = {
     address: false,
     email: false,
   },
+  openGraph: {
+    type: 'website',
+    siteName: 'D3 Épargne',
+    title: 'D3 Épargne',
+    description:
+      'Épargne intelligente et protection financière, dans une seule app.',
+    locale: 'fr_FR',
+  },
+  robots: { index: false, follow: false },
   other: {
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-capable': 'yes',
@@ -41,9 +55,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: 'cover',
-  themeColor: '#F2F2F7',
-  colorScheme: 'light',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F2F2F7' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+  ],
+  colorScheme: 'light dark',
 };
 
 export default function RootLayout({
@@ -52,22 +71,36 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="bg-background">
+    <html lang="fr" className="bg-background" suppressHydrationWarning>
       <head>
-        {/* Indispensable pour forcer Safari à utiliser le logo lors de l'ajout à l'écran d'accueil */}
+        {/* Indispensable pour Safari lors de l'ajout à l'écran d'accueil */}
         <link rel="apple-touch-icon" href="/logo.svg" />
       </head>
-      <body className="min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary/20">
+      <body className="min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary/20 overflow-x-hidden">
+        <a
+          href="#app-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-[calc(var(--safe-top)+12px)] focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        >
+          Aller au contenu
+        </a>
+
         <FirebaseClientProvider>
           <NotificationEngine />
           <AutoDepositEngine />
+
           <AuthOverlay>
-            <main id="app-content" className="relative flex min-h-[100dvh] w-full flex-col">
+            <main
+              id="app-content"
+              className="relative mx-auto flex min-h-[100dvh] w-full max-w-[640px] flex-col pt-safe pb-safe"
+            >
               {children}
             </main>
           </AuthOverlay>
+
           <Toaster />
         </FirebaseClientProvider>
+
+        <div id="portal-root" />
       </body>
     </html>
   );
