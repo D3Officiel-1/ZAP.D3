@@ -12,11 +12,15 @@ import {
   Eye,
   EyeOff,
   Inbox,
+  Target,
+  Calendar,
+  Zap,
+  ArrowRight
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { format, subDays, startOfDay, isAfter, startOfMonth } from 'date-fns';
+import { format, subDays, startOfDay, isAfter, startOfMonth, endOfMonth, differenceInDays, subMonths, isWithinInterval } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { NavigationDock } from '@/components/NavigationDock';
 import {
@@ -42,10 +46,10 @@ const SF_FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif';
 
 const CARD =
-  'rounded-[22px] bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.05),0_1px_3px_rgba(0,0,0,0.04)]';
+  'rounded-[28px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.05)] overflow-hidden';
 
 export default function DashboardPage() {
-  const { transactions, currency, isLoaded, activeGoalsSaved, totalTarget } = useSavingsGoals();
+  const { goals, transactions, currency, isLoaded, activeGoalsSaved, totalTarget } = useSavingsGoals();
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const [timeRange, setTimeRange] = useState<TimeRange>('30D');
   const [scrolled, setScrolled] = useState(false);
@@ -67,23 +71,63 @@ export default function DashboardPage() {
     localStorage.setItem('app-privacy-mode', String(next));
   };
 
-  const stats = useMemo(() => {
-    if (!isLoaded) return { projection: 0, currentMonthSavings: 0 };
+  const intelligence = useMemo(() => {
+    if (!isLoaded) return null;
 
     const now = new Date();
-    const startOfCurrentMonth = startOfMonth(now);
+    const startThisMonth = startOfMonth(now);
+    const startLastMonth = startOfMonth(subMonths(now, 1));
+    const endLastMonth = endOfMonth(subMonths(now, 1));
 
-    const currentMonthSavings = transactions
-      .filter((t) => isAfter(new Date(t.timestamp), startOfCurrentMonth) && t.type !== 'transfer')
+    // 1. Épargne du mois en cours (uniquement les dépôts/auto, pas les transferts ni retraits pour le calcul de perf)
+    const currentMonthDeposits = transactions
+      .filter((t) => isAfter(new Date(t.timestamp), startThisMonth) && t.amount > 0 && t.type !== 'transfer')
       .reduce((s, t) => s + t.amount, 0);
 
-    const daysInMonth = 30;
-    const dayOfMonth = now.getDate();
-    const dailyRate = currentMonthSavings / Math.max(1, dayOfMonth);
-    const projection = activeGoalsSaved + dailyRate * Math.max(0, daysInMonth - dayOfMonth);
+    // 2. Épargne du mois précédent
+    const lastMonthDeposits = transactions
+      .filter((t) => isWithinInterval(new Date(t.timestamp), { start: startLastMonth, end: endLastMonth }) && t.amount > 0 && t.type !== 'transfer')
+      .reduce((s, t) => s + t.amount, 0);
 
-    return { projection, currentMonthSavings };
-  }, [transactions, isLoaded, activeGoalsSaved]);
+    // 3. Delta performance
+    const perfDelta = lastMonthDeposits > 0 ? ((currentMonthDeposits - lastMonthDeposits) / lastMonthDeposits) * 100 : 0;
+
+    // 4. Projection fin de mois
+    const daysInMonth = differenceInDays(endOfMonth(now), startThisMonth) + 1;
+    const dayOfMonth = now.getDate();
+    const dailyRate = currentMonthDeposits / Math.max(1, dayOfMonth);
+    const projectedEndOfMonth = activeGoalsSaved + (dailyRate * (daysInMonth - dayOfMonth));
+
+    // 5. Prévision date d'atteinte (basé sur la moyenne mensuelle des 3 derniers mois)
+    const threeMonthsAgo = subMonths(now, 3);
+    const recentDeposits = transactions
+      .filter(t => isAfter(new Date(t.timestamp), threeMonthsAgo) && t.amount > 0 && t.type !== 'transfer')
+      .reduce((s, t) => s + t.amount, 0);
+    const monthlyAverage = recentDeposits / 3;
+    const remainingToSave = Math.max(0, totalTarget - activeGoalsSaved);
+    const monthsToGoal = monthlyAverage > 0 ? remainingToSave / monthlyAverage : Infinity;
+    const forecastedDate = monthsToGoal !== Infinity ? format(addMonths(now, Math.ceil(monthsToGoal)), 'MMMM yyyy', { locale: fr }) : 'Indéterminée';
+
+    // 6. Meilleur objectif (plus gros montant)
+    const bestGoal = [...goals].sort((a, b) => b.currentAmount - a.currentAmount)[0];
+
+    // 7. Objectif le plus proche (plus gros %)
+    const closestGoal = [...goals]
+      .filter(g => g.targetAmount > 0 && g.currentAmount < g.targetAmount)
+      .sort((a, b) => (b.currentAmount / b.targetAmount) - (a.currentAmount / a.targetAmount))[0];
+
+    return {
+      currentMonthDeposits,
+      lastMonthDeposits,
+      perfDelta,
+      projectedEndOfMonth,
+      forecastedDate,
+      bestGoal,
+      closestGoal,
+      remainingToSave,
+      globalProgress: totalTarget > 0 ? (activeGoalsSaved / totalTarget) * 100 : 0
+    };
+  }, [transactions, goals, isLoaded, activeGoalsSaved, totalTarget]);
 
   const chartData = useMemo(() => {
     if (!isLoaded) return [];
@@ -104,344 +148,307 @@ export default function DashboardPage() {
     return days > 30 ? data.filter((_, idx) => idx % 30 === 0) : data;
   }, [transactions, timeRange, isLoaded]);
 
-  const rangeDelta = useMemo(() => {
-    if (chartData.length < 2) return 0;
-    return chartData[chartData.length - 1].value - chartData[0].value;
-  }, [chartData]);
-
-  const globalProgress = totalTarget > 0 ? Math.min(100, (activeGoalsSaved / totalTarget) * 100) : 0;
-  const monthPositive = stats.currentMonthSavings >= 0;
-
-  if (!isLoaded) return null;
+  if (!isLoaded || !intelligence) return null;
 
   const mask = (v: string) => (isPrivacyActive ? '••••' : v);
   const today = format(new Date(), 'EEEE d MMMM', { locale: fr });
 
   return (
     <div
-      className="relative min-h-screen w-full bg-[#F2F2F7] text-[#1C1C1E] overflow-x-hidden ios-scroll antialiased"
+      className="relative min-h-screen w-full bg-[#F2F2F7] text-[#1C1C1E] overflow-x-hidden ios-scroll antialiased pb-40"
       style={{ fontFamily: SF_FONT }}
     >
-      {/* =====================================================
-          BARRE DE NAVIGATION — matériau translucide
-          ===================================================== */}
+      {/* ---------- HEADER ---------- */}
       <div
         className={cn(
-          'fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300',
-          scrolled
-            ? 'bg-[#F2F2F7]/70 backdrop-blur-2xl backdrop-saturate-[180%] shadow-[0_0.5px_0_rgba(0,0,0,0.12)]'
-            : 'bg-transparent'
+          'fixed inset-x-0 top-0 z-40 transition-all duration-300',
+          scrolled ? 'bg-[#F2F2F7]/80 backdrop-blur-2xl border-b border-black/[0.05]' : 'bg-transparent'
         )}
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="relative mx-auto flex h-11 w-full max-w-[1100px] items-center justify-between px-4">
-          <div className="h-8 w-8" />
-
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <AnimatePresence>
-              {scrolled && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.2 }}
-                  className="text-center leading-tight"
-                >
-                  <p className="text-[15px] font-semibold tabular-nums tracking-tight">
-                    {isPrivacyActive ? '••••••' : fmt(activeGoalsSaved)}{' '}
-                    <span className="text-[12px] font-medium" style={{ color: SECONDARY }}>{currency}</span>
-                  </p>
-                </motion.div>
-              )}
-            </AnimatePresence>
+        <div className="mx-auto flex h-12 w-full max-w-xl items-center justify-between px-4">
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
+              <Zap size={16} strokeWidth={2.5} fill="currentColor" />
+            </div>
+            <span className="text-[17px] font-bold tracking-tight">Elite Financial</span>
           </div>
 
           <button
             onClick={togglePrivacy}
-            aria-label="Masquer les montants"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.06] backdrop-blur-xl text-[#3A3A3C] transition-transform duration-150 active:scale-90"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.04] active:scale-90 transition-transform"
           >
-            {isPrivacyActive ? <EyeOff size={15} strokeWidth={2.2} /> : <Eye size={15} strokeWidth={2.2} />}
+            {isPrivacyActive ? <EyeOff size={18} strokeWidth={2} /> : <Eye size={18} strokeWidth={2} />}
           </button>
         </div>
       </div>
 
-      {/* =====================================================
-          CONTENU
-          ===================================================== */}
-      <div
-        className={cn(
-          'mx-auto w-full max-w-[640px] px-4 pb-32',
-          'landscape:max-w-[1100px] landscape:grid landscape:grid-cols-[360px_1fr] landscape:gap-8 landscape:items-start landscape:pb-12'
-        )}
-        style={{ paddingTop: 'calc(env(safe-area-inset-top) + 44px)' }}
-      >
-        {/* ---------- COLONNE GAUCHE : titre, solde, actions ---------- */}
-        <section className="landscape:sticky landscape:top-[calc(env(safe-area-inset-top)+56px)]">
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <p className="pt-2 text-[13px] font-medium uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>
-              {today}
-            </p>
-            <h2 className="text-[34px] font-bold leading-[1.1] tracking-[-0.022em]">Épargne</h2>
-
-            <div className="mt-7">
-              <p className="text-[15px] font-medium" style={{ color: SECONDARY }}>Capital global</p>
-              <div className="mt-0.5 flex items-baseline gap-2">
-                <h1 className="text-[52px] font-semibold leading-none tracking-[-0.035em] tabular-nums">
-                  {isPrivacyActive ? '••••••' : <AnimatedNumber value={activeGoalsSaved} />}
-                </h1>
-                <span className="text-[20px] font-medium" style={{ color: SECONDARY }}>{currency}</span>
-              </div>
-
-              <p
-                className="mt-2.5 flex items-center gap-1.5 text-[15px] font-medium tabular-nums"
-                style={{ color: monthPositive ? GREEN : RED }}
-              >
-                <TrendingUp size={15} strokeWidth={2.4} className={cn(!monthPositive && 'rotate-180')} />
-                {mask(`${monthPositive ? '+' : '−'}${fmt(Math.abs(stats.currentMonthSavings))} ${currency}`)}
-                <span className="font-normal" style={{ color: SECONDARY }}>ce mois-ci</span>
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Actions */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-7 grid grid-cols-3 gap-2.5"
-          >
-            <ActionButton icon={ArrowUpRight} label="Verser" onClick={() => router.push('/deposit')} filled />
-            <ActionButton icon={ArrowDownRight} label="Retirer" onClick={() => router.push('/withdraw')} />
-            <ActionButton icon={ArrowLeftRight} label="Transfert" onClick={() => router.push('/transfer')} />
-          </motion.div>
+      <main className="mx-auto w-full max-w-xl px-4 pt-[calc(env(safe-area-inset-top)+60px)] space-y-6">
+        
+        {/* ---------- HERO SECTION ---------- */}
+        <section className="space-y-1">
+          <p className="text-[13px] font-semibold text-primary uppercase tracking-wider">{today}</p>
+          <h1 className="text-[34px] font-[1000] tracking-tight leading-tight">Tableau de Bord</h1>
         </section>
 
-        {/* ---------- COLONNE DROITE ---------- */}
-        <div className="mt-6 space-y-3 landscape:mt-2">
-          {/* Objectif + Projection */}
-          <section className="grid grid-cols-5 gap-3">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className={cn(CARD, 'col-span-3 flex items-center gap-4 p-4')}
-            >
-              <div className="relative h-[72px] w-[72px] shrink-0">
-                <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
-                  <defs>
-                    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#5AC8FA" />
-                      <stop offset="100%" stopColor="#168FFF" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="50" cy="50" r="40" fill="none" stroke="#168FFF" strokeOpacity="0.14" strokeWidth="14" />
-                  <motion.circle
-                    cx="50" cy="50" r="40" fill="none" stroke="url(#ring)" strokeWidth="14"
-                    strokeLinecap="round" pathLength={1}
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: Math.max(0.001, globalProgress / 100) }}
-                    transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-[15px] font-semibold tabular-nums tracking-tight">
-                    {Math.round(globalProgress)}<span className="text-[10px]" style={{ color: SECONDARY }}>%</span>
+        {/* ---------- SOLDE GLOBAL ---------- */}
+        <section className="hero-card relative">
+          <div className="relative z-10 space-y-6">
+            <div className="flex justify-between items-start">
+              <div>
+                <p className="text-white/70 text-[13px] font-bold uppercase tracking-widest">Patrimoine Total</p>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-5xl font-black tabular-nums tracking-tighter">
+                    {isPrivacyActive ? '••••••' : <AnimatedNumber value={activeGoalsSaved} />}
                   </span>
+                  <span className="text-xl font-bold opacity-60 uppercase">{currency}</span>
                 </div>
               </div>
-
-              <div className="min-w-0">
-                <p className="text-[13px] font-medium" style={{ color: SECONDARY }}>Reste à épargner</p>
-                <p className="mt-0.5 truncate text-[20px] font-semibold tracking-tight tabular-nums">
-                  {mask(fmt(Math.max(0, totalTarget - activeGoalsSaved)))}
-                </p>
-                <p className="text-[12px]" style={{ color: SECONDARY }}>{currency}</p>
-              </div>
-            </motion.div>
-
-            <motion.button
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              onClick={() => router.push('/stats')}
-              className="col-span-2 flex flex-col justify-between rounded-[22px] bg-[#1C1C1E] p-4 text-left text-white shadow-[0_1px_3px_rgba(0,0,0,0.15)] transition-transform duration-150 active:scale-[0.97]"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-[13px] font-medium text-white/55">Projection</p>
-                <Sparkles size={14} className="text-accent" />
-              </div>
-              <div className="mt-5">
-                <p className="text-[20px] font-semibold tracking-tight tabular-nums">{mask(fmt(stats.projection))}</p>
-                <p className="text-[12px] text-white/45">{currency} · fin de mois</p>
-              </div>
-            </motion.button>
-          </section>
-
-          {/* Évolution */}
-          <motion.section
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className={cn(CARD, 'overflow-hidden')}
-          >
-            <div className="p-4 pb-0">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-[13px] font-medium" style={{ color: SECONDARY }}>Évolution</p>
-                  <p
-                    className="mt-0.5 text-[22px] font-semibold tracking-tight tabular-nums"
-                    style={{ color: rangeDelta >= 0 ? LABEL : RED }}
-                  >
-                    {mask(`${rangeDelta >= 0 ? '+' : '−'}${fmt(Math.abs(rangeDelta))}`)}
-                    <span className="ml-1 text-[13px] font-medium" style={{ color: SECONDARY }}>{currency}</span>
-                  </p>
-                </div>
-              </div>
-
-              {/* Segmented control iOS */}
-              <div className="mt-3 flex rounded-[9px] bg-[#767680]/[0.12] p-[2px]">
-                {(['7D', '30D', '12M'] as TimeRange[]).map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => setTimeRange(r)}
-                    className="relative flex-1 py-1 text-[13px] font-medium"
-                  >
-                    {timeRange === r && (
-                      <motion.span
-                        layoutId="segment"
-                        className="absolute inset-0 rounded-[7px] bg-white shadow-[0_3px_8px_rgba(0,0,0,0.12),0_3px_1px_rgba(0,0,0,0.04)]"
-                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      />
-                    )}
-                    <span className="relative z-10">{r === '7D' ? '7 j' : r === '30D' ? '30 j' : '12 m'}</span>
-                  </button>
-                ))}
+              <div className="bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+                <p className="text-[11px] font-black text-white uppercase tracking-wider">Compte Elite</p>
               </div>
             </div>
 
-            <div className="mt-2 h-44 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 12, right: 0, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="balGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#168FFF" stopOpacity={0.22} />
-                      <stop offset="100%" stopColor="#168FFF" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="name" hide />
-                  <YAxis hide domain={['dataMin - 20', 'dataMax + 20']} />
-                  <RechartsTooltip
-                    cursor={{ stroke: '#C7C7CC', strokeWidth: 1 }}
-                    content={({ active, payload }) => {
-                      if (active && payload?.length) {
-                        return (
-                          <div className="rounded-xl bg-white/80 px-3 py-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.12)] ring-[0.5px] ring-black/5 backdrop-blur-xl">
-                            <p className="text-[11px] capitalize" style={{ color: SECONDARY }}>{payload[0].payload.name}</p>
-                            <p className="text-[14px] font-semibold tabular-nums">
-                              {mask(fmt(Number(payload[0].value)))} {currency}
-                            </p>
-                          </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="value"
-                    stroke="#168FFF"
-                    strokeWidth={2.25}
-                    fill="url(#balGrad)"
-                    animationDuration={1000}
-                    dot={false}
-                    activeDot={{ r: 5, fill: '#fff', stroke: '#168FFF', strokeWidth: 2.5 }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-black/10 rounded-2xl p-3 backdrop-blur-sm">
+                <p className="text-white/50 text-[10px] font-black uppercase tracking-wider">Objectif Global</p>
+                <p className="text-lg font-bold tabular-nums">{mask(fmt(totalTarget))} {currency}</p>
+              </div>
+              <div className="bg-black/10 rounded-2xl p-3 backdrop-blur-sm">
+                <p className="text-white/50 text-[10px] font-black uppercase tracking-wider">Reste à épargner</p>
+                <p className="text-lg font-bold tabular-nums">{mask(fmt(intelligence.remainingToSave))} {currency}</p>
+              </div>
             </div>
-          </motion.section>
 
-          {/* Activité récente — liste groupée inset */}
-          <motion.section
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="pt-3"
-          >
-            <div className="flex items-baseline justify-between px-1 pb-2">
-              <h2 className="text-[22px] font-bold tracking-[-0.02em]">Activité</h2>
-              <button
-                onClick={() => router.push('/history')}
-                className="flex items-center text-[15px] font-normal text-primary transition-opacity active:opacity-40"
+            <div className="space-y-2">
+              <div className="flex justify-between items-center text-[12px] font-bold">
+                <span className="text-white/70 uppercase tracking-widest">Progression Globale</span>
+                <span className="text-accent">{Math.round(intelligence.globalProgress)}%</span>
+              </div>
+              <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+                <motion.div 
+                  initial={{ width: 0 }}
+                  animate={{ width: `${intelligence.globalProgress}%` }}
+                  className="h-full bg-accent"
+                  transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- ACTIONS RAPIDES ---------- */}
+        <section className="grid grid-cols-3 gap-3">
+          <ActionButton icon={ArrowUpRight} label="Verser" onClick={() => router.push('/deposit')} active />
+          <ActionButton icon={ArrowDownRight} label="Retirer" onClick={() => router.push('/withdraw')} />
+          <ActionButton icon={ArrowLeftRight} label="Transférer" onClick={() => router.push('/transfer')} />
+        </section>
+
+        {/* ---------- BENTO INTELLIGENCE ---------- */}
+        <section className="grid grid-cols-2 gap-3">
+          {/* Projection Fin de Mois */}
+          <div className={cn(CARD, "col-span-2 p-5 bg-[#1C1C1E] text-white border-none shadow-xl")}>
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-xl bg-accent flex items-center justify-center text-neutral-900">
+                  <Sparkles size={16} strokeWidth={2.5} />
+                </div>
+                <h3 className="text-sm font-black uppercase tracking-widest text-white/50">Projection</h3>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] font-black uppercase tracking-wider text-accent">Fin de mois</p>
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-4xl font-black tabular-nums tracking-tighter">
+                {mask(fmt(intelligence.projectedEndOfMonth))}
+              </span>
+              <span className="text-sm font-bold text-white/40 uppercase">{currency}</span>
+            </div>
+            <p className="mt-2 text-[11px] font-medium text-white/40 leading-relaxed">
+              Basé sur votre rythme d'épargne actuel de <span className="text-white font-bold">{mask(fmt(intelligence.currentMonthDeposits / new Date().getDate()))} {currency}/jour</span>.
+            </p>
+          </div>
+
+          {/* Comparaison Mois Précédent */}
+          <div className={cn(CARD, "p-5 space-y-3")}>
+            <div className="flex items-center gap-2 text-neutral-400">
+              <TrendingUp size={14} />
+              <span className="text-[10px] font-black uppercase tracking-wider">Performance</span>
+            </div>
+            <div className="space-y-1">
+              <p className="text-2xl font-black tabular-nums">
+                {intelligence.perfDelta >= 0 ? '+' : ''}{Math.round(intelligence.perfDelta)}%
+              </p>
+              <p className="text-[10px] font-bold text-neutral-400 uppercase leading-none">vs mois dernier</p>
+            </div>
+            <div className={cn(
+              "h-1 w-10 rounded-full",
+              intelligence.perfDelta >= 0 ? "bg-emerald-500" : "bg-rose-500"
+            )} />
+          </div>
+
+          {/* Échéance Totale */}
+          <div className={cn(CARD, "p-5 space-y-3")}>
+            <div className="flex items-center gap-2 text-neutral-400">
+              <Calendar size={14} />
+              <span className="text-[10px] font-black uppercase tracking-wider">Horizon</span>
+            </div>
+            <div className="space-y-1">
+              <p className="text-[15px] font-black uppercase leading-tight truncate">
+                {intelligence.forecastedDate}
+              </p>
+              <p className="text-[10px] font-bold text-neutral-400 uppercase leading-none">Objectifs atteints</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- ANALYSE GRAPHIQUE ---------- */}
+        <section className={cn(CARD, "p-5 space-y-4")}>
+          <div className="flex justify-between items-center">
+            <h3 className="text-[15px] font-black uppercase tracking-widest text-neutral-400">Évolution</h3>
+            <div className="flex bg-neutral-100 p-1 rounded-xl">
+              {(['7D', '30D', '12M'] as TimeRange[]).map((r) => (
+                <button
+                  key={r}
+                  onClick={() => setTimeRange(r)}
+                  className={cn(
+                    "px-3 py-1 text-[10px] font-black uppercase rounded-lg transition-all",
+                    timeRange === r ? "bg-white text-primary shadow-sm" : "text-neutral-400"
+                  )}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="h-48 w-full -mx-5">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartData}>
+                <defs>
+                  <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#168FFF" stopOpacity={0.15} />
+                    <stop offset="100%" stopColor="#168FFF" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#168FFF"
+                  strokeWidth={3}
+                  fill="url(#chartGrad)"
+                  animationDuration={1500}
+                />
+                <XAxis dataKey="name" hide />
+                <YAxis hide domain={['dataMin - 100', 'dataMax + 100']} />
+                <RechartsTooltip 
+                  content={({ active, payload }) => {
+                    if (active && payload?.length) {
+                      return (
+                        <div className="bg-white/90 backdrop-blur-xl border border-black/5 p-3 rounded-2xl shadow-xl">
+                          <p className="text-[10px] font-black text-neutral-400 uppercase mb-1">{payload[0].payload.name}</p>
+                          <p className="text-sm font-black tabular-nums">{mask(fmt(Number(payload[0].value)))} {currency}</p>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        {/* ---------- MEILLEURS OBJECTIFS ---------- */}
+        <section className="space-y-4">
+          <div className="flex justify-between items-baseline px-1">
+            <h2 className="text-xl font-black uppercase tracking-widest text-neutral-400">Stratégie</h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3">
+            {intelligence.bestGoal && (
+              <button 
+                onClick={() => router.push(`/goal/${intelligence.bestGoal?.id}`)}
+                className={cn(CARD, "p-4 flex items-center gap-4 text-left active:scale-[0.98] transition-all border border-transparent hover:border-primary/20")}
               >
-                Tout voir <ChevronRight size={16} strokeWidth={2.4} className="-mr-1" />
-              </button>
-            </div>
-
-            <div className={cn(CARD, 'overflow-hidden')}>
-              {transactions.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-10" style={{ color: '#C7C7CC' }}>
-                  <Inbox size={28} strokeWidth={1.5} />
-                  <p className="text-[15px]" style={{ color: SECONDARY }}>Aucun mouvement</p>
+                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                  <ArrowUpRight size={24} strokeWidth={2.5} />
                 </div>
-              ) : (
-                transactions.slice(0, 5).map((t, idx, arr) => {
-                  const isPositive = t.amount > 0;
-                  const isTransfer = t.type === 'transfer';
-                  const tint = isTransfer ? 'var(--color-primary, #168FFF)' : isPositive ? GREEN : RED;
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-black text-primary uppercase tracking-widest">Meilleur Atout</span>
+                  </div>
+                  <p className="text-[17px] font-bold truncate leading-tight mt-0.5">{intelligence.bestGoal.name}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[15px] font-black tabular-nums">{mask(fmt(intelligence.bestGoal.currentAmount))} {currency}</p>
+                </div>
+              </button>
+            )}
+
+            {intelligence.closestGoal && (
+              <button 
+                onClick={() => router.push(`/goal/${intelligence.closestGoal?.id}`)}
+                className={cn(CARD, "p-4 flex items-center gap-4 text-left active:scale-[0.98] transition-all border border-transparent hover:border-emerald-500/20")}
+              >
+                <div className="h-12 w-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 shrink-0">
+                  <Target size={24} strokeWidth={2.5} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Bientôt Fini</span>
+                  </div>
+                  <p className="text-[17px] font-bold truncate leading-tight mt-0.5">{intelligence.closestGoal.name}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[15px] font-black tabular-nums text-emerald-500">{Math.round((intelligence.closestGoal.currentAmount / intelligence.closestGoal.targetAmount) * 100)}%</p>
+                </div>
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* ---------- ACTIVITÉ RÉCENTE ---------- */}
+        <section className="space-y-4">
+          <div className="flex justify-between items-baseline px-1">
+            <h2 className="text-xl font-black uppercase tracking-widest text-neutral-400">Activité</h2>
+            <button onClick={() => router.push('/history')} className="text-xs font-bold text-primary uppercase tracking-widest">Tout voir</button>
+          </div>
+
+          <div className={cn(CARD)}>
+            {transactions.length === 0 ? (
+              <div className="p-12 text-center space-y-3">
+                <Inbox size={40} className="mx-auto text-neutral-200" />
+                <p className="text-sm font-bold text-neutral-300 uppercase tracking-widest">Aucun mouvement</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-black/[0.03]">
+                {transactions.slice(0, 4).map((t) => {
+                  const isPos = t.amount > 0;
                   return (
-                    <button
-                      key={t.id}
-                      onClick={() => router.push(`/goal/${t.goalId}`)}
-                      className="relative flex w-full items-center gap-3 py-2.5 pl-4 pr-3 text-left transition-colors duration-100 active:bg-black/[0.04]"
-                    >
-                      <div
-                        className={cn(
-                          'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] text-white',
-                          isTransfer && 'bg-primary'
-                        )}
-                        style={isTransfer ? undefined : { backgroundColor: tint }}
-                      >
-                        {isTransfer ? (
-                          <ArrowLeftRight size={16} strokeWidth={2.5} />
-                        ) : isPositive ? (
-                          <ArrowUpRight size={17} strokeWidth={2.5} />
-                        ) : (
-                          <ArrowDownRight size={17} strokeWidth={2.5} />
-                        )}
+                    <div key={t.id} className="p-4 flex items-center gap-4">
+                      <div className={cn(
+                        "h-10 w-10 rounded-xl flex items-center justify-center text-white shrink-0",
+                        t.type === 'transfer' ? "bg-primary" : isPos ? "bg-emerald-500" : "bg-rose-500"
+                      )}>
+                        {t.type === 'transfer' ? <ArrowLeftRight size={18} /> : isPos ? <ArrowUpRight size={18} /> : <ArrowDownRight size={18} />}
                       </div>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[16px] leading-tight tracking-[-0.01em]">{t.goalName}</p>
-                        <p className="text-[13px] capitalize" style={{ color: SECONDARY }}>
-                          {format(t.timestamp, "d MMM 'à' HH:mm", { locale: fr })}
-                        </p>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[15px] font-bold truncate leading-tight">{t.goalName}</p>
+                        <p className="text-[10px] font-black text-neutral-300 uppercase mt-0.5">{format(t.timestamp, 'd MMM, HH:mm', { locale: fr })}</p>
                       </div>
-
-                      <p
-                        className="shrink-0 text-[16px] font-medium tabular-nums tracking-[-0.01em]"
-                        style={{ color: isTransfer ? LABEL : isPositive ? GREEN : LABEL }}
-                      >
-                        {mask(`${isTransfer ? '' : isPositive ? '+' : '−'}${fmt(Math.abs(t.amount))}`)}
+                      <p className={cn("text-[15px] font-black tabular-nums", isPos ? "text-emerald-500" : "text-neutral-900")}>
+                        {mask(`${isPos ? '+' : ''}${fmt(t.amount)}`)}
                       </p>
-                      <ChevronRight size={15} strokeWidth={2.6} className="shrink-0" style={{ color: '#C7C7CC' }} />
-
-                      {idx < arr.length - 1 && (
-                        <span className="absolute bottom-0 left-[62px] right-0 h-[0.5px] bg-black/[0.12]" />
-                      )}
-                    </button>
+                    </div>
                   );
-                })
-              )}
-            </div>
-          </motion.section>
-        </div>
-      </div>
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
+      </main>
 
       <NavigationDock />
     </div>
@@ -456,7 +463,7 @@ function AnimatedNumber({ value }: { value: number }) {
 
   useEffect(() => {
     const controls = animate(last.current, value, {
-      duration: 1.1,
+      duration: 1.2,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (v) => {
         last.current = v;
@@ -469,29 +476,25 @@ function AnimatedNumber({ value }: { value: number }) {
   return <>{fmt(display)}</>;
 }
 
-function ActionButton({
-  icon: Icon,
-  label,
-  onClick,
-  filled = false,
-}: {
-  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
-  label: string;
-  onClick: () => void;
-  filled?: boolean;
-}) {
+function ActionButton({ icon: Icon, label, onClick, active = false }: { icon: any, label: string, onClick: () => void, active?: boolean }) {
   return (
-    <button
+    <button 
       onClick={onClick}
       className={cn(
-        'flex h-[76px] flex-col items-center justify-center gap-1.5 rounded-[20px] transition-transform duration-150 active:scale-[0.96]',
-        filled
-          ? 'bg-primary text-white shadow-[0_6px_16px_-6px] shadow-primary/60'
-          : 'bg-white text-primary shadow-[0_0_0_0.5px_rgba(0,0,0,0.05),0_1px_3px_rgba(0,0,0,0.04)]'
+        "flex flex-col items-center justify-center gap-2 p-4 rounded-[24px] transition-all active:scale-95",
+        active 
+          ? "bg-primary text-white shadow-lg shadow-primary/30" 
+          : "bg-white text-neutral-900 shadow-sm border border-neutral-100"
       )}
     >
-      <Icon size={22} strokeWidth={2.3} />
-      <span className="text-[13px] font-medium tracking-[-0.01em]">{label}</span>
+      <div className={cn(
+        "h-10 w-10 rounded-2xl flex items-center justify-center transition-colors",
+        active ? "bg-white/20" : "bg-neutral-50"
+      )}>
+        <Icon size={20} strokeWidth={2.5} />
+      </div>
+      <span className="text-[11px] font-black uppercase tracking-widest">{label}</span>
     </button>
   );
 }
+
