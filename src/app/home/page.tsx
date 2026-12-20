@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
@@ -18,7 +17,8 @@ import {
   Zap,
   Flame,
   Trophy,
-  ArrowRight
+  ArrowRight,
+  Star
 } from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
@@ -225,7 +225,16 @@ export default function DashboardPage() {
             <h3 className="text-[15px] font-black uppercase tracking-widest text-neutral-400">Analytique</h3>
             <div className="flex bg-neutral-100 p-1 rounded-xl">
               {(['7D', '30D', '12M'] as TimeRange[]).map((r) => (
-                <button key={r} onClick={() => setTimeRange(r)} className={cn("relative px-3 py-1 text-[10px] font-black uppercase rounded-lg transition-all", timeRange === r ? "bg-white text-primary shadow-sm" : "text-neutral-400")}>{r}</button>
+                <button 
+                  key={r} 
+                  onClick={() => setTimeRange(r)} 
+                  className={cn(
+                    "relative px-3 py-1 text-[10px] font-black uppercase rounded-lg transition-all", 
+                    timeRange === r ? "bg-white text-primary shadow-sm" : "text-neutral-400"
+                  )}
+                >
+                  {r}
+                </button>
               ))}
             </div>
           </div>
@@ -242,5 +251,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
