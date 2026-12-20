@@ -1,19 +1,36 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
-  ({ className, type, ...props }, ref) => {
+/* =========================================================
+   INPUT — iOS 27
+   Fond teinté, halo bleu au focus, état d'erreur discret.
+   ========================================================= */
+
+export interface InputProps extends React.ComponentProps<"input"> {
+  /** Met le champ en erreur (bord et halo rouges). */
+  invalid?: boolean
+}
+
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, type, invalid, ...props }, ref) => {
     return (
       <input
         type={type}
-        className={cn(
-          "flex h-13 w-full rounded-[16px] border border-neutral-100 bg-neutral-50 px-4 py-3 text-[17px] font-medium transition-all duration-300 placeholder:text-neutral-300 focus:bg-white focus:border-primary/30 outline-none ring-0 focus:ring-0 focus-visible:ring-0 shadow-none disabled:cursor-not-allowed disabled:opacity-40 appearance-none",
-          className
-        )}
         ref={ref}
         autoComplete="off"
         autoCorrect="off"
-        spellCheck="false"
+        spellCheck={false}
+        aria-invalid={invalid || undefined}
+        className={cn(
+          "flex h-[50px] w-full appearance-none rounded-[14px] border-[1.5px] border-transparent",
+          "bg-[var(--fill-secondary)] px-4 text-[17px] tracking-[-0.01em] text-foreground caret-primary",
+          "outline-none transition-[background-color,border-color,box-shadow] duration-200",
+          "placeholder:text-muted-foreground/60",
+          "focus:border-primary focus:bg-card focus:shadow-[0_0_0_4px_hsl(var(--primary)/0.15)]",
+          "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:shadow-[0_0_0_4px_hsl(var(--destructive)/0.15)]",
+          "disabled:cursor-not-allowed disabled:opacity-40",
+          className
+        )}
         {...props}
       />
     )
