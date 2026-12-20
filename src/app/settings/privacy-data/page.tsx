@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { EyeOff, Lock, Trash2, Download, Upload, ShieldCheck } from 'lucide-react';
+import { EyeOff, Lock, Trash2, Download, Upload, ShieldCheck, History } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -17,42 +17,21 @@ import {
   type BioStep,
 } from '@/components/ios-ui';
 import { isWebAuthnAvailable, registerBiometrics, hasRegisteredBiometrics } from '@/lib/webauthn';
-import { notificationManager } from '@/lib/notification-manager';
+import { collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
+import { firestore } from '@/firebase/config';
+import { useUser } from '@/firebase/auth/use-user';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 const STORAGE_KEYS = {
   privacyMode: 'app-privacy-mode',
   biometrics: 'app-biometrics',
   autoLock: 'app-autolock',
-  goals: 'savings-goals-local',
-  history: 'savings-history-local',
-  currency: 'app-currency',
 } as const;
-
-const ALLOWED_KEYS = new Set<string>(Object.values(STORAGE_KEYS));
-
-function readBoolean(key: string, fallback: boolean): boolean {
-  try {
-    if (typeof window === 'undefined') return fallback;
-    const value = window.localStorage.getItem(key);
-    if (value === null) return fallback;
-    return value === 'true';
-  } catch {
-    return fallback;
-  }
-}
-
-function writeValue(key: string, value: string): boolean {
-  try {
-    if (typeof window === 'undefined') return false;
-    window.localStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export default function PrivacyDataPage() {
   const { toast } = useToast();
+  const { user } = useUser();
   const router = useRouter();
   const scrolled = useScrolled();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -61,46 +40,52 @@ export default function PrivacyDataPage() {
   const [privacyMode, setPrivacyMode] = useState(false);
   const [biometrics, setBiometrics] = useState(false);
   const [autoLock, setAutoLock] = useState(true);
+  const [logs, setLogs] = useState<any[]>([]);
 
   const [bioOpen, setBioOpen] = useState(false);
   const [bioStep, setBioStep] = useState<BioStep>('intro');
-
   const [resetOpen, setResetOpen] = useState(false);
-  const [pendingImport, setPendingImport] = useState<Record<string, string> | null>(null);
 
   useEffect(() => {
-    setPrivacyMode(readBoolean(STORAGE_KEYS.privacyMode, false));
-    setBiometrics(readBoolean(STORAGE_KEYS.biometrics, false) && hasRegisteredBiometrics());
-    setAutoLock(readBoolean(STORAGE_KEYS.autoLock, true));
-    setHydrated(true);
+    if (typeof window !== 'undefined') {
+      setPrivacyMode(localStorage.getItem(STORAGE_KEYS.privacyMode) === 'true');
+      setBiometrics(localStorage.getItem(STORAGE_KEYS.biometrics) === 'true' && hasRegisteredBiometrics());
+      setAutoLock(localStorage.getItem(STORAGE_KEYS.autoLock) !== 'false');
+      setHydrated(true);
+    }
   }, []);
 
-  const savePreference = useCallback((key: string, value: boolean, update: (next: boolean) => void) => {
-    update(value);
-    writeValue(key, String(value));
-  }, []);
+  useEffect(() => {
+    if (user && firestore) {
+      const fetchLogs = async () => {
+        const q = query(collection(firestore, 'users', user.uid, 'logs'), orderBy('timestamp', 'desc'), limit(5));
+        const snap = await getDocs(q);
+        setLogs(snap.docs.map(d => d.data()));
+      };
+      fetchLogs();
+    }
+  }, [user]);
 
-  /* ---------- Biométrie ---------- */
+  const savePref = (key: string, val: boolean) => {
+    localStorage.setItem(key, String(val));
+  };
+
   const handleToggleBio = async (enabled: boolean) => {
     if (!enabled) {
       setBiometrics(false);
-      writeValue(STORAGE_KEYS.biometrics, 'false');
+      savePref(STORAGE_KEYS.biometrics, false);
       return;
     }
 
     const available = await isWebAuthnAvailable();
     if (!available) {
-      toast({
-        variant: 'destructive',
-        title: 'Non supporté',
-        description: 'Cet appareil ne permet pas la connexion biométrique.',
-      });
+      toast({ variant: 'destructive', title: 'Non supporté', description: 'Cet appareil ne permet pas la connexion biométrique.' });
       return;
     }
 
     if (hasRegisteredBiometrics()) {
       setBiometrics(true);
-      writeValue(STORAGE_KEYS.biometrics, 'true');
+      savePref(STORAGE_KEYS.biometrics, true);
     } else {
       setBioStep('intro');
       setBioOpen(true);
@@ -109,205 +94,76 @@ export default function PrivacyDataPage() {
 
   const startBioSetup = async () => {
     setBioStep('scanning');
-    let success = false;
-    try {
-      success = await registerBiometrics();
-    } catch {
-      success = false;
-    }
-
+    const success = await registerBiometrics();
     if (success) {
       setBioStep('success');
       setTimeout(() => {
         setBioOpen(false);
         setBiometrics(true);
-        writeValue(STORAGE_KEYS.biometrics, 'true');
-      }, 1100);
+        savePref(STORAGE_KEYS.biometrics, true);
+      }, 1000);
     } else {
       setBioStep('error');
     }
   };
 
-  /* ---------- Export ---------- */
-  const handleExport = async () => {
-    try {
-      const backup: Record<string, any> = {
-        version: '4.2.0',
-        exportedAt: new Date().toISOString(),
-        data: {},
-      };
-      Object.values(STORAGE_KEYS).forEach((key) => {
-        const value = window.localStorage.getItem(key);
-        if (value !== null) {
-          try {
-            backup.data[key] = JSON.parse(value);
-          } catch {
-            backup.data[key] = value;
-          }
-        }
-      });
-
-      const filename = `d3-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      const file = new File([JSON.stringify(backup, null, 2)], filename, { type: 'application/json' });
-
-      if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Sauvegarde D3 Épargne' });
-        notificationManager.notifyEvent('backup_success');
-        toast({ title: 'Sauvegarde prête' });
-        return;
-      }
-
-      const url = URL.createObjectURL(file);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = filename;
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      notificationManager.notifyEvent('backup_success');
-      toast({ title: 'Sauvegarde exportée' });
-    } catch (error) {
-      if ((error as DOMException)?.name === 'AbortError') return;
-      toast({ variant: 'destructive', title: "Échec de l'export" });
-    }
-  };
-
-  /* ---------- Import ---------- */
-  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
-
-    try {
-      const backup = JSON.parse(await file.text());
-      if (!backup || typeof backup.data !== 'object' || backup.data === null) throw new Error('format');
-
-      const entries: Record<string, string> = {};
-      Object.entries(backup.data).forEach(([key, value]) => {
-        if (!ALLOWED_KEYS.has(key)) return;
-        entries[key] = typeof value === 'string' ? value : JSON.stringify(value);
-      });
-
-      if (Object.keys(entries).length === 0) throw new Error('vide');
-      setPendingImport(entries);
-    } catch {
-      toast({ variant: 'destructive', title: 'Fichier invalide', description: 'Choisissez une sauvegarde D3 Épargne (.json).' });
-    } finally {
-      input.value = '';
-    }
-  };
-
-  const confirmImport = () => {
-    if (!pendingImport) return;
-    Object.entries(pendingImport).forEach(([key, value]) => writeValue(key, value));
-    setPendingImport(null);
-    toast({ title: 'Importation réussie' });
-    setTimeout(() => window.location.reload(), 900);
-  };
-
-  const confirmReset = () => {
-    localStorage.clear();
-    window.location.assign('/');
-  };
-
   if (!hydrated) return null;
 
   return (
-    <div
-      className="relative min-h-screen w-full bg-[#F2F2F7] pb-16 text-[#1C1C1E] antialiased ios-scroll"
-      style={{ fontFamily: IOS_FONT }}
-    >
-      <NavBar title="Confidentialité" backLabel="Profil" onBack={() => router.back()} scrolled={scrolled} />
+    <div className="relative min-h-screen w-full bg-[#F2F2F7] pb-32 text-[#1C1C1E] antialiased ios-scroll" style={{ fontFamily: IOS_FONT }}>
+      <NavBar title="Sécurité" backLabel="Profil" onBack={() => router.back()} scrolled={scrolled} />
 
-      <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)]">
+      <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)] space-y-8">
         <LargeTitle>Confidentialité</LargeTitle>
 
-        <input ref={fileInputRef} type="file" onChange={handleFileChange} accept=".json,application/json" className="sr-only" />
+        <Group title="Accès Biométrique" footer="Face ID ou Touch ID protègent l'ouverture de l'app et valident vos retraits.">
+          <SettingsRow 
+            icon={ShieldCheck} iconBg="#168FFF" label="Sécurité Biométrique" 
+            right={<IOSSwitch checked={biometrics} onChange={handleToggleBio} label="Biométrie" />} 
+          />
+          <SettingsRow 
+            icon={Lock} iconBg="#3A3A3C" label="Verrouillage Auto" isLast
+            right={<IOSSwitch checked={autoLock} onChange={(v) => { setAutoLock(v); savePref(STORAGE_KEYS.autoLock, v); }} label="AutoLock" />} 
+          />
+        </Group>
 
-        <div className="mt-7 space-y-7">
-          <Group title="Visibilité" footer="Le mode discret masque tous les montants dans l’application.">
-            <SettingsRow
-              icon={EyeOff}
-              iconBg="#5856D6"
-              label="Mode discret"
-              right={
-                <IOSSwitch
-                  label="Mode discret"
-                  checked={privacyMode}
-                  onChange={(val) => savePreference(STORAGE_KEYS.privacyMode, val, setPrivacyMode)}
-                />
-              }
-              isLast
-            />
-          </Group>
+        <Group title="Affichage" footer="Masque tous les montants et transactions pour plus de discrétion.">
+          <SettingsRow 
+            icon={EyeOff} iconBg="#5856D6" label="Mode Discret Global" isLast
+            right={<IOSSwitch checked={privacyMode} onChange={(v) => { setPrivacyMode(v); savePref(STORAGE_KEYS.privacyMode, v); }} label="Discret" />} 
+          />
+        </Group>
 
-          <Group title="Sécurité" footer="Face ID ou Touch ID protègent l’accès à vos coffres.">
-            <SettingsRow
-              icon={ShieldCheck}
-              iconBg="#168FFF"
-              label="Biométrie"
-              right={<IOSSwitch label="Biométrie" checked={biometrics} onChange={handleToggleBio} />}
-            />
-            <SettingsRow
-              icon={Lock}
-              iconBg="#3A3A3C"
-              label="Verrouillage automatique"
-              right={
-                <IOSSwitch
-                  label="Verrouillage automatique"
-                  checked={autoLock}
-                  onChange={(val) => savePreference(STORAGE_KEYS.autoLock, val, setAutoLock)}
-                />
-              }
-              isLast
-            />
-          </Group>
+        <Group title="Historique de Sécurité" footer="Dernières connexions détectées sur ce compte.">
+           {logs.length === 0 ? (
+             <div className="p-4 text-center text-xs text-neutral-400 font-bold uppercase tracking-widest">Aucun log récent</div>
+           ) : (
+             logs.map((log, i) => (
+               <div key={i} className="flex items-center gap-3 px-4 py-3 relative">
+                  <div className="h-8 w-8 rounded-full bg-neutral-50 flex items-center justify-center text-neutral-400"><History size={16} /></div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[14px] font-bold truncate">{log.platform || 'Appareil inconnu'}</p>
+                    <p className="text-[10px] font-black uppercase text-neutral-300">
+                      {log.timestamp?.toDate ? format(log.timestamp.toDate(), "d MMM, HH:mm", { locale: fr }) : 'Instant T'}
+                    </p>
+                  </div>
+                  {i < logs.length - 1 && <div className="absolute bottom-0 left-[60px] right-0 h-[0.5px] bg-black/[0.05]" />}
+               </div>
+             ))
+           )}
+        </Group>
 
-          <Group title="Maintenance">
-            <SettingsRow icon={Download} iconBg="#34C759" label="Exporter mes données" onClick={handleExport} />
-            <SettingsRow
-              icon={Upload}
-              iconBg="#5AC8FA"
-              label="Importer une sauvegarde"
-              onClick={() => fileInputRef.current?.click()}
-            />
-            <SettingsRow
-              icon={Trash2}
-              iconBg="#FF3B30"
-              label="Réinitialiser l’application"
-              onClick={() => setResetOpen(true)}
-              destructive
-              isLast
-            />
-          </Group>
-        </div>
+        <Group title="Danger Zone">
+          <SettingsRow 
+            icon={Trash2} iconBg="#FF3B30" label="Réinitialiser les accès" destructive isLast
+            onClick={() => setResetOpen(true)} 
+          />
+        </Group>
       </main>
 
-      <BiometricSheet
-        open={bioOpen}
-        step={bioStep}
-        title="Activer la biométrie"
-        description="Sécurisez l’accès à l’app avec Face ID ou Touch ID."
-        actionLabel="Continuer"
-        successTitle="Biométrie activée"
-        onStart={startBioSetup}
-        onClose={() => setBioOpen(false)}
-      />
-
-      <ActionSheet
-        open={resetOpen}
-        onClose={() => setResetOpen(false)}
-        message="Cette action est irréversible. Toutes vos données locales et vos coffres seront effacés définitivement."
-        confirmLabel="Effacer toutes les données"
-        onConfirm={confirmReset}
-      />
-
-      <ActionSheet
-        open={pendingImport !== null}
-        onClose={() => setPendingImport(null)}
-        message="Les données actuelles de cet appareil seront remplacées par celles de la sauvegarde."
-        confirmLabel="Remplacer les données"
-        onConfirm={confirmImport}
-      />
+      <BiometricSheet open={bioOpen} step={bioStep} title="Activer Face ID" description="Sécurisez l'accès à vos coffres avec la reconnaissance biométrique." actionLabel="Configurer maintenant" successTitle="Configuration réussie" onStart={startBioSetup} onClose={() => setBioOpen(false)} />
+      
+      <ActionSheet open={resetOpen} onClose={() => setResetOpen(false)} message="Voulez-vous supprimer les empreintes biométriques enregistrées sur cet appareil ?" confirmLabel="Supprimer les accès" onConfirm={() => { localStorage.removeItem('app-webauthn-credential-id'); setBiometrics(false); setResetOpen(false); }} />
     </div>
   );
 }

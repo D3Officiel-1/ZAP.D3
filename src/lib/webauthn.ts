@@ -6,12 +6,13 @@
 const STORAGE_KEY = 'app-webauthn-credential-id';
 
 export async function isWebAuthnAvailable(): Promise<boolean> {
-  return (
-    typeof window !== 'undefined' &&
-    window.PublicKeyCredential !== undefined &&
-    typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function' &&
-    (await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())
-  );
+  if (typeof window === 'undefined' || !window.PublicKeyCredential) return false;
+  
+  try {
+    return await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -22,7 +23,7 @@ export function hasRegisteredBiometrics(): boolean {
   return !!localStorage.getItem(STORAGE_KEY);
 }
 
-export async function registerBiometrics(username: string = 'utilisateur-d3-objectif'): Promise<boolean> {
+export async function registerBiometrics(username: string = 'utilisateur-elite'): Promise<boolean> {
   if (!(await isWebAuthnAvailable())) return false;
 
   const challenge = crypto.getRandomValues(new Uint8Array(32));
@@ -31,7 +32,7 @@ export async function registerBiometrics(username: string = 'utilisateur-d3-obje
   const publicKey: PublicKeyCredentialCreationOptions = {
     challenge,
     rp: {
-      name: 'D3 OBJECTIF',
+      name: 'ELITE FINANCIAL',
       id: window.location.hostname,
     },
     user: {
@@ -51,7 +52,6 @@ export async function registerBiometrics(username: string = 'utilisateur-d3-obje
   try {
     const credential = (await navigator.credentials.create({ publicKey })) as PublicKeyCredential;
     if (credential) {
-      // Stocker l'ID du credential pour validation ultérieure
       localStorage.setItem(STORAGE_KEY, btoa(String.fromCharCode(...new Uint8Array(credential.rawId))));
       return true;
     }
