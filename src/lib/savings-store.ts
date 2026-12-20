@@ -8,7 +8,9 @@ import {
   setDoc, 
   updateDoc, 
   deleteDoc, 
-  writeBatch
+  writeBatch,
+  query,
+  orderBy
 } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
 import { useUser } from '@/firebase/auth/use-user';
@@ -24,7 +26,7 @@ export type Transaction = {
   otherGoalName?: string; 
   amount: number; 
   timestamp: number;
-  type?: TransactionType;
+  type: TransactionType;
 };
 
 export type SavingsGoal = {
@@ -35,13 +37,13 @@ export type SavingsGoal = {
   category: string;
   createdAt: number;
   targetDate?: number;
-  unlockDate?: number; // Nouveau: date avant laquelle les retraits sont bloqués
+  unlockDate?: number;
   color?: string;
   image?: string;
   isPriority?: boolean;
   isArchived?: boolean;
   isPrivate?: boolean;
-  isMain?: boolean; // Nouveau: coffre principal
+  isMain?: boolean;
   minDeposit?: number;
 };
 
@@ -107,9 +109,9 @@ export function useSavingsGoals() {
       setRawGoals(goalsData);
     });
 
-    const unsubscribeTrans = onSnapshot(transRef, (snapshot) => {
+    const unsubscribeTrans = onSnapshot(query(transRef, orderBy('timestamp', 'desc')), (snapshot) => {
       const transData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
-      setRawTransactions(transData.sort((a, b) => b.timestamp - a.timestamp));
+      setRawTransactions(transData);
     });
 
     const unsubscribeAuto = onSnapshot(autoRef, (snapshot) => {
@@ -177,7 +179,6 @@ export function useSavingsGoals() {
     const goal = rawGoals.find(g => g.id === id);
     if (!goal) return "";
 
-    // Sécurité: vérifier si le coffre est verrouillé pour un retrait
     if (amountInSelectedCurrency < 0 && goal.unlockDate && Date.now() < goal.unlockDate) {
       throw new Error("Ce coffre est verrouillé temporairement.");
     }
@@ -225,13 +226,36 @@ export function useSavingsGoals() {
     return tid;
   };
 
+  const deleteTransaction = async (txId: string) => {
+    if (!user) return;
+    const tx = rawTransactions.find(t => t.id === txId);
+    if (!tx) return;
+
+    const goal = rawGoals.find(g => g.id === tx.goalId);
+    if (!goal) return;
+
+    const batch = writeBatch(firestore);
+    const goalRef = doc(firestore, 'users', user.uid, 'goals', tx.goalId);
+    const transRef = doc(firestore, 'users', user.uid, 'transactions', txId);
+
+    // Revert balance
+    const revertedAmount = goal.currentAmount - tx.amount;
+    batch.update(goalRef, { currentAmount: Math.max(0, revertedAmount) });
+    batch.delete(transRef);
+
+    await batch.commit();
+    notificationManager.send({
+      title: 'Opération annulée',
+      body: `L'opération de ${Math.round(Math.abs(tx.amount / rate)).toLocaleString()} ${currency} a été supprimée.`
+    });
+  };
+
   const transferAmount = async (sourceId: string, destId: string, amountInSelectedCurrency: number, customBaseId?: string) => {
     if (!user) return "";
     const sourceGoal = rawGoals.find(g => g.id === sourceId);
     const destGoal = rawGoals.find(g => g.id === destId);
     if (!sourceGoal || !destGoal) return "";
 
-    // Sécurité: vérifier si la source est verrouillée
     if (sourceGoal.unlockDate && Date.now() < sourceGoal.unlockDate) {
       throw new Error("La source est verrouillée.");
     }
@@ -284,8 +308,6 @@ export function useSavingsGoals() {
       sourceId,
       destId
     });
-
-    notificationManager.checkAndNotifyProgress(destId, destGoal.name, newDestAmount, destGoal.targetAmount);
 
     return baseId;
   };
@@ -348,6 +370,7 @@ export function useSavingsGoals() {
     updateGoal,
     updateAmount, 
     transferAmount,
+    deleteTransaction,
     addAutoDeposit,
     toggleAutoDeposit,
     deleteAutoDeposit,
