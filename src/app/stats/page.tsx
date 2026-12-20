@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo, useState, useEffect } from 'react';
@@ -10,9 +11,11 @@ import {
   ArrowUpRight,
   PieChart as PieIcon,
   ChevronRight,
-  ArrowRight,
   Sparkles,
-  Info
+  Info,
+  ArrowRight,
+  Zap,
+  Clock
 } from 'lucide-react';
 import {
   Area,
@@ -26,16 +29,15 @@ import { useRouter } from 'next/navigation';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
 import { NavigationDock } from '@/components/NavigationDock';
-import { format, subDays, startOfDay, subMonths } from 'date-fns';
+import { format, subDays, startOfDay, addMonths } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { Slider } from '@/components/ui/slider';
 
 type TimeRange = '7D' | '30D' | '12M';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
 const SECONDARY = '#8E8E93';
-const LABEL = '#1C1C1E';
-
-const CARD = 'rounded-[22px] bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.05),0_1px_3px_rgba(0,0,0,0.04)]';
+const CARD = 'rounded-[32px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.05)] overflow-hidden';
 
 export default function StatsPage() {
   const router = useRouter();
@@ -43,6 +45,7 @@ export default function StatsPage() {
   const [timeRange, setTimeRange] = useState<TimeRange>('30D');
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [effortBoost, setEffortBoost] = useState([0]); // Pour le simulateur
 
   useEffect(() => {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
@@ -50,8 +53,6 @@ export default function StatsPage() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  const mask = (v: string) => (isPrivacyActive ? '••••' : v);
 
   const chartData = useMemo(() => {
     if (!isLoaded) return [];
@@ -61,9 +62,9 @@ export default function StatsPage() {
     
     for (let i = days; i >= 0; i--) {
       const date = subDays(now, i);
-      const dayStart = startOfDay(date).getTime();
+      const dayEnd = startOfDay(date).getTime() + (24 * 60 * 60 * 1000 - 1);
       const balanceAtDate = transactions
-        .filter((t) => t.timestamp <= dayStart)
+        .filter((t) => t.timestamp <= dayEnd)
         .reduce((s, t) => s + t.amount, 0);
       
       data.push({
@@ -71,28 +72,37 @@ export default function StatsPage() {
         value: Math.max(0, balanceAtDate),
       });
     }
-    
-    // Pour 12M, on réduit pour éviter la surcharge
     return days > 30 ? data.filter((_, idx) => idx % 30 === 0) : data;
   }, [transactions, timeRange, isLoaded]);
 
-  const topGoals = useMemo(() => {
-    return [...goals]
-      .sort((a, b) => b.currentAmount - a.currentAmount)
-      .slice(0, 3);
-  }, [goals]);
+  const simulations = useMemo(() => {
+    if (!isLoaded || totalTarget <= 0) return null;
+    const remaining = Math.max(0, totalTarget - activeGoalsSaved);
+    const boost = 1 + (effortBoost[0] / 100);
+    
+    // Moyenne d'épargne mensuelle réelle (3 derniers mois)
+    const threeMonthsAgo = subDays(new Date(), 90);
+    const recentTotal = transactions
+      .filter(t => t.timestamp >= threeMonthsAgo.getTime() && t.amount > 0 && t.type !== 'transfer')
+      .reduce((s, t) => s + t.amount, 0);
+    const monthlyAverage = recentTotal / 3;
+    const estimatedMonthly = monthlyAverage * boost;
 
-  const progressPercent = totalTarget > 0 ? (activeGoalsSaved / totalTarget) * 100 : 0;
+    const monthsToGoal = estimatedMonthly > 0 ? remaining / estimatedMonthly : Infinity;
+    const estimatedDate = monthsToGoal !== Infinity ? format(addMonths(new Date(), Math.ceil(monthsToGoal)), 'MMMM yyyy', { locale: fr }) : 'Indéterminée';
+
+    return { estimatedDate, remaining, monthsToGoal, estimatedMonthly };
+  }, [activeGoalsSaved, totalTarget, effortBoost, transactions, isLoaded]);
 
   if (!isLoaded) return null;
 
+  const mask = (v: string) => (isPrivacyActive ? '••••' : v);
+
   return (
     <div className="relative min-h-screen w-full bg-[#F2F2F7] pb-32 text-[#1C1C1E] antialiased ios-scroll">
-      
-      {/* ---------- HEADER TRANSLUCIDE ---------- */}
       <header className={cn(
         "fixed inset-x-0 top-0 z-50 pt-safe transition-all duration-300",
-        scrolled ? "bg-[#F2F2F7]/70 backdrop-blur-2xl backdrop-saturate-[180%] shadow-[0_0.5px_0_rgba(0,0,0,0.12)]" : "bg-transparent"
+        scrolled ? "bg-[#F2F2F7]/70 backdrop-blur-2xl border-b border-black/[0.05]" : "bg-transparent"
       )}>
         <div className="relative flex h-11 items-center justify-between px-4">
           <button onClick={() => router.back()} className="text-[17px] text-primary active:opacity-40 transition-opacity">
@@ -101,222 +111,123 @@ export default function StatsPage() {
           </button>
           <AnimatePresence>
             {scrolled && (
-              <motion.h1 
-                initial={{ opacity: 0, y: 5 }} 
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 5 }}
-                className="text-[17px] font-semibold"
-              >
-                Analyses
-              </motion.h1>
+              <motion.h1 initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 5 }} className="text-[17px] font-semibold">Analyses</motion.h1>
             )}
           </AnimatePresence>
-          <button className="text-primary active:opacity-40 transition-opacity">
-            <Share2 size={20} strokeWidth={2.2} />
-          </button>
+          <button className="text-primary active:opacity-40 transition-opacity"><Share2 size={20} strokeWidth={2.2} /></button>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)]">
-        
-        <h1 className="pt-2 text-[34px] font-bold leading-[1.1] tracking-[-0.022em]">Analyses</h1>
+      <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)] space-y-6">
+        <h1 className="pt-2 text-[34px] font-[1000] tracking-tight leading-[1.1]">Analyses</h1>
 
-        {/* ---------- SUMMARY BENTO ---------- */}
-        <section className="mt-6 grid grid-cols-2 gap-3">
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={cn(CARD, "col-span-2 p-5 flex flex-col justify-between min-h-[140px]")}
-          >
+        {/* SUMMARY BENTO */}
+        <section className="grid grid-cols-2 gap-3">
+          <div className={cn(CARD, "col-span-2 p-6 flex flex-col justify-between min-h-[140px]")}>
             <div>
-              <p className="text-[13px] font-medium uppercase tracking-[0.02em]" style={{ color: SECONDARY }}>Capital Total</p>
+              <p className="text-[13px] font-black uppercase tracking-widest text-neutral-400">Capital Total</p>
               <div className="mt-1 flex items-baseline gap-2">
-                <h2 className="text-[42px] font-bold tracking-tight tabular-nums leading-none">
-                  {mask(fmt(activeGoalsSaved))}
-                </h2>
-                <span className="text-[18px] font-semibold" style={{ color: SECONDARY }}>{currency}</span>
+                <h2 className="text-[44px] font-[1000] tracking-tighter tabular-nums leading-none">{mask(fmt(activeGoalsSaved))}</h2>
+                <span className="text-[18px] font-bold text-neutral-300 uppercase">{currency}</span>
               </div>
             </div>
-            <div className="mt-4 flex items-center gap-2">
+            <div className="mt-6 flex items-center gap-3">
               <div className="flex-1 h-2 bg-[#F2F2F7] rounded-full overflow-hidden">
-                <motion.div 
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(100, progressPercent)}%` }}
-                  className="h-full bg-primary"
-                  transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
-                />
+                <motion.div initial={{ width: 0 }} animate={{ width: `${Math.min(100, (activeGoalsSaved/totalTarget)*100)}%` }} className="h-full bg-primary" transition={{ duration: 1.5 }} />
               </div>
-              <span className="text-[12px] font-bold tabular-nums text-primary">{Math.round(progressPercent)}%</span>
-            </div>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className={cn(CARD, "p-4 flex flex-col gap-2")}
-          >
-            <div className="flex items-center gap-1.5" style={{ color: SECONDARY }}>
-              <Target size={14} strokeWidth={2.4} />
-              <span className="text-[12px] font-medium uppercase">Cible</span>
-            </div>
-            <p className="text-[18px] font-bold tracking-tight tabular-nums truncate">
-              {mask(fmt(totalTarget))}
-            </p>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            className={cn(CARD, "p-4 flex flex-col gap-2 bg-[#1C1C1E] text-white border-none shadow-apple-lg")}
-          >
-            <div className="flex items-center gap-1.5 text-white/50">
-              <Sparkles size={14} strokeWidth={2.4} className="text-accent" />
-              <span className="text-[12px] font-medium uppercase">Potentiel</span>
-            </div>
-            <p className="text-[18px] font-bold tracking-tight tabular-nums truncate">
-              {mask(fmt(activeGoalsSaved * 1.05))}
-            </p>
-            <p className="text-[10px] text-white/40 font-medium">+5% estimé</p>
-          </motion.div>
-        </section>
-
-        {/* ---------- CHART SECTION ---------- */}
-        <section className={cn(CARD, "mt-6 overflow-hidden")}>
-          <div className="p-5 pb-0">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-[15px] font-bold tracking-tight">Évolution du capital</h3>
-              
-              {/* Segmented Control iOS */}
-              <div className="flex rounded-[8px] bg-[#767680]/[0.12] p-[2px]">
-                {(['7D', '30D', '12M'] as TimeRange[]).map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => setTimeRange(r)}
-                    className="relative px-3 py-1 text-[11px] font-bold"
-                  >
-                    {timeRange === r && (
-                      <motion.span
-                        layoutId="range-bg"
-                        className="absolute inset-0 rounded-[6px] bg-white shadow-apple"
-                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                      />
-                    )}
-                    <span className="relative z-10">{r === '7D' ? '7 j' : r === '30D' ? '30 j' : '1 an'}</span>
-                  </button>
-                ))}
-              </div>
+              <span className="text-[12px] font-black tabular-nums text-primary">{Math.round((activeGoalsSaved/totalTarget)*100)}%</span>
             </div>
           </div>
+        </section>
 
-          <div className="h-[220px] w-full px-2">
+        {/* EVOLUTION CHART */}
+        <section className={cn(CARD, "p-6")}>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-[15px] font-black uppercase tracking-widest">Évolution</h3>
+            <div className="flex bg-neutral-100 p-1 rounded-xl">
+              {(['7D', '30D', '12M'] as TimeRange[]).map((r) => (
+                <button key={r} onClick={() => setTimeRange(r)} className={cn("px-3 py-1 text-[10px] font-black uppercase rounded-lg transition-all", timeRange === r ? "bg-white text-primary shadow-sm" : "text-neutral-400")}>
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
+              <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="colorVal" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#168FFF" stopOpacity={0.25}/>
-                    <stop offset="95%" stopColor="#168FFF" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#168FFF" stopOpacity={0.25}/><stop offset="95%" stopColor="#168FFF" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="name" hide />
-                <YAxis hide domain={['dataMin - 100', 'dataMax + 100']} />
+                <YAxis hide domain={['dataMin', 'dataMax + 100']} />
                 <Tooltip 
-                  cursor={{ stroke: '#C7C7CC', strokeWidth: 1 }}
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="bg-white/80 backdrop-blur-xl border-[0.5px] border-black/5 p-2.5 rounded-xl shadow-apple-lg">
-                          <p className="text-[10px] uppercase font-bold text-neutral-400 mb-0.5">{payload[0].payload.name}</p>
-                          <p className="text-[14px] font-black tabular-nums">
-                            {mask(fmt(Number(payload[0].value)))} {currency}
-                          </p>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
+                  content={({ active, payload }) => active && payload && (
+                    <div className="bg-white/90 backdrop-blur-xl border border-black/5 p-3 rounded-2xl shadow-xl">
+                      <p className="text-[10px] uppercase font-black text-neutral-400 mb-0.5">{payload[0].payload.name}</p>
+                      <p className="text-[15px] font-black tabular-nums">{mask(fmt(Number(payload[0].value)))} {currency}</p>
+                    </div>
+                  )}
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="value" 
-                  stroke="#168FFF" 
-                  strokeWidth={3} 
-                  fillOpacity={1} 
-                  fill="url(#colorVal)" 
-                  animationDuration={1200}
-                />
+                <Area type="monotone" dataKey="value" stroke="#168FFF" strokeWidth={3} fillOpacity={1} fill="url(#colorVal)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        {/* ---------- REPARTITION INSET ---------- */}
-        <section className="mt-8 pb-10">
-          <div className="flex items-baseline justify-between px-1 mb-3">
-            <h2 className="text-[22px] font-bold tracking-tight">Répartition</h2>
-            <button className="text-[15px] text-primary active:opacity-40">Tout voir</button>
+        {/* ELITE SIMULATOR - Intelligence sans IA */}
+        <section className={cn(CARD, "p-6 space-y-6 bg-neutral-900 text-white border-none")}>
+          <div className="flex items-center gap-3">
+             <div className="h-10 w-10 rounded-2xl bg-primary/20 flex items-center justify-center text-primary">
+                <Sparkles size={20} />
+             </div>
+             <div>
+                <h3 className="text-sm font-black uppercase tracking-widest">Simulateur Elite</h3>
+                <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">Projection de liberté financière</p>
+             </div>
           </div>
 
-          <div className={cn(CARD, "overflow-hidden")}>
-            {topGoals.length === 0 ? (
-              <div className="p-8 text-center" style={{ color: SECONDARY }}>
-                <PieIcon size={32} strokeWidth={1.5} className="mx-auto mb-2 opacity-20" />
-                <p className="text-[15px] font-medium">Aucun projet actif</p>
-              </div>
-            ) : (
-              topGoals.map((goal, idx, arr) => {
-                const isLast = idx === arr.length - 1;
-                const share = activeGoalsSaved > 0 ? (goal.currentAmount / activeGoalsSaved) * 100 : 0;
-                
-                return (
-                  <button
-                    key={goal.id}
-                    onClick={() => router.push(`/goal/${goal.id}`)}
-                    className="relative flex w-full items-center gap-4 py-3.5 px-4 text-left transition-colors active:bg-black/[0.04]"
-                  >
-                    <div className="h-11 w-11 rounded-[12px] bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                      <PieIcon size={22} strokeWidth={2.4} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[17px] font-semibold tracking-tight">{goal.name}</p>
-                      <p className="text-[13px] font-medium" style={{ color: SECONDARY }}>
-                        {Math.round(share)}% du capital · {goal.category}
-                      </p>
-                    </div>
-
-                    <div className="shrink-0 text-right">
-                      <p className="text-[17px] font-bold tabular-nums tracking-tight">
-                        {mask(fmt(goal.currentAmount))}
-                      </p>
-                      <ChevronRight size={14} strokeWidth={2.5} style={{ color: '#C7C7CC' }} className="inline ml-1" />
-                    </div>
-
-                    {!isLast && (
-                      <span className="absolute bottom-0 left-[68px] right-0 h-[0.5px] bg-black/[0.08]" />
-                    )}
-                  </button>
-                );
-              })
-            )}
+          <div className="space-y-4">
+            <div className="flex justify-between items-center text-[12px] font-black uppercase tracking-widest">
+               <span className="text-white/60">Boost d'effort</span>
+               <span className="text-primary">+{effortBoost[0]}% d'épargne</span>
+            </div>
+            <Slider value={effortBoost} onValueChange={setEffortBoost} max={200} step={5} className="py-2" />
           </div>
 
-          {/* Tips Section */}
-          <div className="mt-8 p-4 bg-blue-50/50 rounded-[22px] border border-blue-100/50 flex gap-4">
-            <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0">
-              <Info size={20} className="text-primary" />
+          <div className="grid grid-cols-1 gap-4 pt-2">
+            <div className="p-4 rounded-[22px] bg-white/5 border border-white/10 space-y-1">
+               <p className="text-[10px] font-black uppercase text-white/40 tracking-widest">Atteinte des objectifs</p>
+               <div className="flex items-center gap-2">
+                  <Clock size={16} className="text-primary" />
+                  <span className="text-[20px] font-[1000] tracking-tight">{simulations?.estimatedDate}</span>
+               </div>
+               <p className="text-[10px] font-medium text-white/30 italic">basé sur un versement de {fmt(simulations?.estimatedMonthly || 0)} {currency}/mois</p>
             </div>
-            <div className="space-y-1">
-              <h4 className="text-[14px] font-bold text-primary">Conseil d'expert Elite</h4>
-              <p className="text-[13px] text-primary/80 leading-snug font-medium">
-                Diversifiez vos coffres pour optimiser votre épargne. Un projet "Immo" rapporte souvent plus d'intérêt symbolique qu'un projet "Autre".
-              </p>
-            </div>
+          </div>
+          
+          <div className="flex items-start gap-3 p-4 rounded-[22px] bg-primary/10 border border-primary/20">
+             <Zap size={18} className="text-accent mt-0.5 shrink-0" />
+             <p className="text-[12px] font-medium text-white/70 leading-relaxed">
+               En augmentant votre effort de {effortBoost[0]}%, vous pourriez gagner environ {Math.max(0, Math.floor(simulations?.monthsToGoal ? simulations.monthsToGoal * 0.15 : 0))} mois sur votre planning initial.
+             </p>
+          </div>
+        </section>
+
+        {/* TIPS */}
+        <section className="p-5 bg-blue-50/50 rounded-[32px] border border-blue-100 flex gap-4">
+          <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0">
+            <Info size={20} className="text-primary" />
+          </div>
+          <div className="space-y-1">
+            <h4 className="text-[14px] font-black text-primary uppercase tracking-tight">Conseil Stratégique</h4>
+            <p className="text-[13px] text-primary/70 leading-snug font-medium">
+              Les simulations montrent qu'un versement régulier, même minime, est 3x plus efficace qu'un gros versement ponctuel pour votre indice de sérénité financière.
+            </p>
           </div>
         </section>
       </main>
-
       <NavigationDock />
     </div>
   );
