@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight, ChevronLeft } from 'lucide-react';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, firestore } from '@/firebase/config';
@@ -101,6 +101,7 @@ export default function RegisterPage() {
   };
 
   const goBack = () => {
+    haptic('light');
     setDirection(-1);
     setStep((s) => Math.max(1, s - 1));
   };
@@ -153,7 +154,6 @@ export default function RegisterPage() {
         subtitle={SUBTITLES[step - 1]}
         step={step}
         totalSteps={3}
-        onBack={goBack}
         footer={
           <p className="text-[15px] text-muted-foreground">
             Déjà un compte ?{' '}
@@ -205,9 +205,21 @@ export default function RegisterPage() {
                   autoFocus
                   required
                 />
-                <Button type="submit" size="lg" className="w-full" disabled={!email.trim()}>
-                  Continuer <ArrowRight />
-                </Button>
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    className="w-[72px] shrink-0"
+                    onClick={goBack}
+                    aria-label="Retour"
+                  >
+                    <ChevronLeft size={22} strokeWidth={2.4} />
+                  </Button>
+                  <Button type="submit" size="lg" className="w-full" disabled={!email.trim()}>
+                    Continuer <ArrowRight />
+                  </Button>
+                </div>
               </>
             )}
 
@@ -254,9 +266,21 @@ export default function RegisterPage() {
                   </p>
                 </div>
 
-                <Button type="submit" size="lg" className="w-full" disabled={!canAdvance} loading={loading} hapticIntensity="medium">
-                  Créer mon compte
-                </Button>
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    className="w-[72px] shrink-0"
+                    onClick={goBack}
+                    aria-label="Retour"
+                  >
+                    <ChevronLeft size={22} strokeWidth={2.4} />
+                  </Button>
+                  <Button type="submit" size="lg" className="w-full" disabled={!canAdvance} loading={loading} hapticIntensity="medium">
+                    Créer mon compte
+                  </Button>
+                </div>
               </>
             )}
           </StepPanel>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, ChevronLeft } from 'lucide-react';
 import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '@/firebase/config';
 import { useRouter } from 'next/navigation';
@@ -78,6 +78,7 @@ export default function LoginPage() {
   };
 
   const goBack = () => {
+    haptic('light');
     setDirection(-1);
     setStep(1);
   };
@@ -99,24 +100,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleReset = async () => {
-    if (!emailValid || resetting) return;
-    setResetting(true);
-    try {
-      await sendPasswordResetEmail(auth, email.trim());
-      haptic('success');
-      toast({
-        title: 'Email envoyé',
-        description: `Si un compte existe pour ${email.trim()}, un lien de réinitialisation vient d'être envoyé.`,
-      });
-    } catch (error: any) {
-      haptic('error');
-      toast({ variant: 'destructive', title: 'Envoi impossible', description: errorMessage(error?.code) });
-    } finally {
-      setResetting(false);
-    }
-  };
-
   if (authLoading || (user && !isSuccess && !loading)) return null;
 
   return (
@@ -128,7 +111,6 @@ export default function LoginPage() {
         subtitle={step === 1 ? 'Connectez-vous pour retrouver vos coffres.' : undefined}
         step={step}
         totalSteps={2}
-        onBack={goBack}
         footer={
           <p className="text-[15px] text-muted-foreground">
             Nouveau ici ?{' '}
@@ -202,7 +184,19 @@ export default function LoginPage() {
                 <div className="-mt-2 text-right">
                   <button
                     type="button"
-                    onClick={handleReset}
+                    onClick={async () => {
+                      if (!emailValid || resetting) return;
+                      setResetting(true);
+                      try {
+                        await sendPasswordResetEmail(auth, email.trim());
+                        haptic('success');
+                        toast({ title: 'Email envoyé', description: 'Vérifiez vos messages.' });
+                      } catch {
+                        haptic('error');
+                      } finally {
+                        setResetting(false);
+                      }
+                    }}
                     disabled={resetting}
                     className="text-[15px] font-medium text-primary transition-opacity active:opacity-50 disabled:opacity-40"
                   >
@@ -210,9 +204,21 @@ export default function LoginPage() {
                   </button>
                 </div>
 
-                <Button type="submit" size="lg" className="w-full" disabled={!password} loading={loading} hapticIntensity="medium">
-                  Se connecter
-                </Button>
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    className="w-[72px] shrink-0"
+                    onClick={goBack}
+                    aria-label="Retour"
+                  >
+                    <ChevronLeft size={22} strokeWidth={2.4} />
+                  </Button>
+                  <Button type="submit" size="lg" className="w-full" disabled={!password} loading={loading} hapticIntensity="medium">
+                    Se connecter
+                  </Button>
+                </div>
               </>
             )}
           </StepPanel>

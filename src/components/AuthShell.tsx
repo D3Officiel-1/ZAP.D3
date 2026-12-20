@@ -2,14 +2,14 @@
 
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
-import { IOS_FONT, haptic } from '@/components/ios-ui';
+import { IOS_FONT } from '@/components/ios-ui';
 
 /* =========================================================
    AUTH — iOS 27
-   Cadre commun de connexion / inscription : titre, retour,
+   Cadre commun de connexion / inscription : titre,
    étapes animées, champ avec icône, pastilles de progression.
    ========================================================= */
 
@@ -18,7 +18,6 @@ export function AuthShell({
   subtitle,
   step,
   totalSteps,
-  onBack,
   footer,
   children,
 }: {
@@ -36,33 +35,8 @@ export function AuthShell({
       style={{ fontFamily: IOS_FONT }}
     >
       <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col">
-        {/* Barre du haut */}
-        <div className="flex h-[52px] items-center">
-          <AnimatePresence initial={false}>
-            {step > 1 && onBack ? (
-              <motion.button
-                key="back"
-                type="button"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                onClick={() => {
-                  haptic('light');
-                  onBack();
-                }}
-                aria-label="Étape précédente"
-                className="liquid-glass press flex h-9 w-9 items-center justify-center rounded-full text-primary"
-              >
-                <ChevronLeft size={22} strokeWidth={2.3} className="-ml-0.5" />
-              </motion.button>
-            ) : (
-              <span key="spacer" className="h-9 w-9" />
-            )}
-          </AnimatePresence>
-        </div>
-
         {/* En-tête */}
-        <header className="pb-8 pt-4">
+        <header className="pb-8 pt-12">
           <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-primary">D3 Épargne</p>
           <h1 className="mt-2 text-[34px] font-bold leading-[1.1] tracking-[-0.022em]">{title}</h1>
           {subtitle && <p className="mt-2 text-[17px] leading-snug text-muted-foreground">{subtitle}</p>}
