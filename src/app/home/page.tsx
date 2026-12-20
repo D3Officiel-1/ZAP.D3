@@ -20,7 +20,7 @@ import {
 import { useSavingsGoals } from '@/lib/savings-store';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { format, subDays, startOfDay, isAfter, startOfMonth, endOfMonth, differenceInDays, subMonths, isWithinInterval } from 'date-fns';
+import { format, subDays, startOfDay, isAfter, startOfMonth, endOfMonth, differenceInDays, subMonths, addMonths, isWithinInterval } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { NavigationDock } from '@/components/NavigationDock';
 import {
@@ -79,7 +79,7 @@ export default function DashboardPage() {
     const startLastMonth = startOfMonth(subMonths(now, 1));
     const endLastMonth = endOfMonth(subMonths(now, 1));
 
-    // 1. Épargne du mois en cours (uniquement les dépôts/auto, pas les transferts ni retraits pour le calcul de perf)
+    // 1. Épargne du mois en cours
     const currentMonthDeposits = transactions
       .filter((t) => isAfter(new Date(t.timestamp), startThisMonth) && t.amount > 0 && t.type !== 'transfer')
       .reduce((s, t) => s + t.amount, 0);
@@ -98,7 +98,7 @@ export default function DashboardPage() {
     const dailyRate = currentMonthDeposits / Math.max(1, dayOfMonth);
     const projectedEndOfMonth = activeGoalsSaved + (dailyRate * (daysInMonth - dayOfMonth));
 
-    // 5. Prévision date d'atteinte (basé sur la moyenne mensuelle des 3 derniers mois)
+    // 5. Prévision date d'atteinte
     const threeMonthsAgo = subMonths(now, 3);
     const recentDeposits = transactions
       .filter(t => isAfter(new Date(t.timestamp), threeMonthsAgo) && t.amount > 0 && t.type !== 'transfer')
@@ -108,10 +108,10 @@ export default function DashboardPage() {
     const monthsToGoal = monthlyAverage > 0 ? remainingToSave / monthlyAverage : Infinity;
     const forecastedDate = monthsToGoal !== Infinity ? format(addMonths(now, Math.ceil(monthsToGoal)), 'MMMM yyyy', { locale: fr }) : 'Indéterminée';
 
-    // 6. Meilleur objectif (plus gros montant)
+    // 6. Meilleur objectif
     const bestGoal = [...goals].sort((a, b) => b.currentAmount - a.currentAmount)[0];
 
-    // 7. Objectif le plus proche (plus gros %)
+    // 7. Objectif le plus proche
     const closestGoal = [...goals]
       .filter(g => g.targetAmount > 0 && g.currentAmount < g.targetAmount)
       .sort((a, b) => (b.currentAmount / b.targetAmount) - (a.currentAmount / a.targetAmount))[0];
@@ -312,14 +312,13 @@ export default function DashboardPage() {
                 <button
                   key={r}
                   onClick={() => setTimeRange(r)}
-                  className={cn(
-                    "px-3 py-1 text-[10px] font-black uppercase rounded-lg transition-all",
-                    timeRange === r ? "bg-white text-primary shadow-sm" : "text-neutral-400"
-                  )}
-                >
-                  {r}
-                </button>
-              ))}
+                  className="relative px-3 py-1 text-[10px] font-black uppercase rounded-lg transition-all",
+                  timeRange === r ? "bg-white text-primary shadow-sm" : "text-neutral-400"
+                )}
+              >
+                {r}
+              </button>
+            ))}
             </div>
           </div>
           <div className="h-48 w-full -mx-5">
@@ -497,4 +496,3 @@ function ActionButton({ icon: Icon, label, onClick, active = false }: { icon: an
     </button>
   );
 }
-
