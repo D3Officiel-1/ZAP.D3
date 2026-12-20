@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight, ChevronLeft, ShieldCheck } from 'lucide-react';
+import { Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight, ChevronLeft, ShieldCheck, Wallet, CheckCircle2 } from 'lucide-react';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, firestore } from '@/firebase/config';
@@ -12,23 +12,40 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { SuccessCelebration } from '@/components/SuccessCelebration';
 import { useUser } from '@/firebase/auth/use-user';
-import { haptic } from '@/components/ios-ui';
+import { haptic, SegmentedControl } from '@/components/ios-ui';
 import { AuthShell, StepPanel, AuthField } from '@/components/AuthShell';
+import { Checkbox } from '@/components/ui/checkbox';
 
 /* =========================================================
    INSCRIPTION — iOS 27
    Étape 1 : nom · 2 : email · 3 : mot de passe · 4 : Code PIN
+   Étape 5 : Devise · Étape 6 : Consentement
    ========================================================= */
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 const MIN_PASSWORD = 6; 
 
-const TITLES = ['Bienvenue', 'Votre email', 'Sécurisez votre compte', 'Code de sécurité'];
+const TITLES = [
+  'Bienvenue', 
+  'Votre email', 
+  'Sécurisez votre compte', 
+  'Code de sécurité', 
+  'Préférences financières', 
+  'Dernière étape'
+];
 const SUBTITLES = [
   undefined,
   'Il servira à vous connecter et à récupérer votre accès.',
   undefined,
   'Définissez un code PIN à 4 chiffres pour protéger vos accès rapides.',
+  'Choisissez la devise principale pour vos rapports et objectifs.',
+  'Confirmez votre engagement pour commencer à bâtir votre liberté.'
+];
+
+const CURRENCIES = [
+  { value: 'FCFA', label: 'FCFA' },
+  { value: 'EUR', label: 'Euro' },
+  { value: 'USD', label: 'Dollar' }
 ];
 
 const errorMessage = (code?: string) => {
@@ -68,6 +85,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [pinCode, setPinCode] = useState('');
+  const [currency, setCurrency] = useState('FCFA');
+  const [agreed, setAgreed] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -80,8 +99,10 @@ export default function RegisterPage() {
     if (step === 2) return emailValid;
     if (step === 3) return password.length >= MIN_PASSWORD;
     if (step === 4) return pinCode.length === 4;
+    if (step === 5) return true;
+    if (step === 6) return agreed;
     return false;
-  }, [step, name, emailValid, password, pinCode]);
+  }, [step, name, emailValid, password, pinCode, agreed]);
 
   useEffect(() => {
     if (!authLoading && user && !isSuccess && !loading) {
@@ -116,7 +137,7 @@ export default function RegisterPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (step < 4) return goNext();
+    if (step < 6) return goNext();
     if (!canAdvance || loading) return;
 
     setLoading(true);
@@ -132,6 +153,7 @@ export default function RegisterPage() {
           name: cleanName,
           email: cleanEmail,
           pinCode: pinCode,
+          currency: currency,
           setupComplete: true,
           createdAt: serverTimestamp(),
           xp: 0,
@@ -139,6 +161,9 @@ export default function RegisterPage() {
           streak: 0,
           badges: []
         });
+        
+        // Sauvegarder localement la devise préférée
+        localStorage.setItem('app-currency', currency);
       } catch {
         toast({
           title: 'Compte créé',
@@ -165,7 +190,7 @@ export default function RegisterPage() {
         title={TITLES[step - 1]}
         subtitle={SUBTITLES[step - 1]}
         step={step}
-        totalSteps={4}
+        totalSteps={6}
         footer={
           <p className="text-[15px] text-muted-foreground">
             Déjà un compte ?{' '}
@@ -320,6 +345,88 @@ export default function RegisterPage() {
                 <p className="px-1 text-[13px] text-muted-foreground">
                   Ce code sera utilisé pour déverrouiller l'application rapidement.
                 </p>
+
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    className="w-[72px] shrink-0"
+                    onClick={goBack}
+                    aria-label="Retour"
+                  >
+                    <ChevronLeft size={22} strokeWidth={2.4} />
+                  </Button>
+                  <Button type="submit" size="lg" className="flex-1" disabled={!canAdvance}>
+                    Continuer <ArrowRight />
+                  </Button>
+                </div>
+              </>
+            )}
+
+            {step === 5 && (
+              <>
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3 px-1 text-primary">
+                    <Wallet size={20} />
+                    <span className="text-[17px] font-semibold">Devise principale</span>
+                  </div>
+                  
+                  <SegmentedControl
+                    label="Devise"
+                    options={CURRENCIES}
+                    value={currency}
+                    onChange={(val) => {
+                      haptic('selection');
+                      setCurrency(val);
+                    }}
+                  />
+                  
+                  <p className="px-1 text-[13px] text-muted-foreground">
+                    C'est dans cette devise que sera affiché votre patrimoine total. Vous pourrez la changer plus tard dans les réglages.
+                  </p>
+                </div>
+
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    className="w-[72px] shrink-0"
+                    onClick={goBack}
+                    aria-label="Retour"
+                  >
+                    <ChevronLeft size={22} strokeWidth={2.4} />
+                  </Button>
+                  <Button type="submit" size="lg" className="flex-1" disabled={!canAdvance}>
+                    Continuer <ArrowRight />
+                  </Button>
+                </div>
+              </>
+            )}
+
+            {step === 6 && (
+              <>
+                <div className="space-y-6">
+                  <div className="card-apple p-4 space-y-4">
+                    <div className="flex items-start gap-3">
+                      <Checkbox 
+                        id="agreed" 
+                        checked={agreed} 
+                        onCheckedChange={(checked) => setAgreed(!!checked)}
+                        className="mt-1"
+                      />
+                      <label htmlFor="agreed" className="text-[15px] leading-snug cursor-pointer">
+                        J'accepte les conditions d'utilisation et je comprends que mes données sont protégées par le système Elite Financial.
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 px-1 text-emerald-500">
+                    <CheckCircle2 size={20} />
+                    <span className="text-[15px] font-medium">Tout est prêt pour vous</span>
+                  </div>
+                </div>
 
                 <div className="flex gap-3">
                   <Button

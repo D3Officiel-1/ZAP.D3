@@ -10,6 +10,7 @@
         "setupComplete": { "type": "boolean" },
         "email": { "type": "string" },
         "pinCode": { "type": "string", "description": "Code de sécurité à 4 chiffres" },
+        "currency": { "type": "string", "enum": ["FCFA", "EUR", "USD"], "default": "FCFA" },
         "createdAt": { "type": "string", "format": "date-time" },
         "xp": { "type": "number", "description": "Points d'expérience accumulés" },
         "level": { "type": "number", "description": "Niveau Elite actuel" },
@@ -17,7 +18,7 @@
         "lastSavingsDate": { "type": "number", "description": "Horodatage du dernier versement" },
         "badges": { "type": "array", "items": { "type": "string" } }
       },
-      "required": ["name"]
+      "required": ["name", "email", "pinCode", "currency"]
     },
     "SavingsGoal": {
       "title": "Coffre d'épargne",
