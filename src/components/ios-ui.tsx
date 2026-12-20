@@ -271,8 +271,7 @@ export function SettingsRow({
   );
 }
 
-/* ---------- Interrupteur ---------- */
-
+/* ---------- Interrupteur iOS (51 × 31) ---------- */
 export function IOSSwitch({
   checked,
   onChange,
@@ -436,7 +435,7 @@ export function ActionSheet({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={close}
-              className="fixed inset-0 z-[500] bg-black/30"
+              className="fixed inset-0 z-[500] bg-black/30 backdrop-blur-[2px]"
             />
             <motion.div
               key="sheet"
@@ -659,7 +658,7 @@ export function BiometricSheet({
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </AnimatePresence>
+              </motion.div>
             </div>
           </>
         )}
