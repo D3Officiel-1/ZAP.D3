@@ -19,7 +19,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 4%;
 
-    --primary: 209 100% 54%;             /* #168FFF */
+    --primary: 209 100% 54%;             /* #168FFF — Apple Blue */
     --primary-foreground: 210 40% 98%;
 
     --secondary: 240 5% 90%;
@@ -28,7 +28,7 @@
     --muted: 240 5% 96%;
     --muted-foreground: 240 4% 46%;      /* ≈ #8E8E93 */
 
-    --accent: 56 100% 50%;               /* #FFEE00 */
+    --accent: 56 100% 50%;               /* #FFEE00 — Signature Yellow */
     --accent-foreground: 240 10% 4%;
 
     --destructive: 3 100% 59%;           /* #FF3B30 — systemRed */
@@ -102,7 +102,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    /* Comportement App Native : sélection désactivée pour éviter les flashs bleus */
+    /* Comportement App Native : sélection désactivée pour éviter les interactions parasites */
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
