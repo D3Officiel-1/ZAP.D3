@@ -1,14 +1,20 @@
+
 {
   "entities": {
     "UserProfile": {
       "title": "Profil Utilisateur",
-      "description": "Informations de base sur l'utilisateur",
+      "description": "Informations de base sur l'utilisateur incluant la gamification",
       "type": "object",
       "properties": {
         "name": { "type": "string" },
         "setupComplete": { "type": "boolean" },
         "email": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "xp": { "type": "number", "description": "Points d'expérience accumulés" },
+        "level": { "type": "number", "description": "Niveau Elite actuel" },
+        "streak": { "type": "number", "description": "Série de jours consécutifs d'épargne" },
+        "lastSavingsDate": { "type": "number", "description": "Horodatage du dernier versement" },
+        "badges": { "type": "array", "items": { "type": "string" } }
       },
       "required": ["name"]
     },
@@ -26,7 +32,20 @@
         "isPriority": { "type": "boolean" },
         "isArchived": { "type": "boolean" },
         "isPrivate": { "type": "boolean" },
-        "minDeposit": { "type": "number" }
+        "minDeposit": { "type": "number" },
+        "unlockDate": { "type": "number" }
+      }
+    },
+    "Challenge": {
+      "title": "Défi d'Épargne",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["30days", "52weeks", "100days", "365days", "noWithdraw"] },
+        "startDate": { "type": "number" },
+        "progress": { "type": "number" },
+        "target": { "type": "number" },
+        "isCompleted": { "type": "boolean" },
+        "rewardXp": { "type": "number" }
       }
     },
     "Transaction": {
@@ -65,6 +84,9 @@
     "users/{userId}/goals/{goalId}": {
       "schema": "SavingsGoal"
     },
+    "users/{userId}/challenges/{challengeId}": {
+      "schema": "Challenge"
+    },
     "users/{userId}/transactions/{txnId}": {
       "schema": "Transaction"
     },
@@ -73,3 +95,5 @@
     }
   }
 }
+
+    
