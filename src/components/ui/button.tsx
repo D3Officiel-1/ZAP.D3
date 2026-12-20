@@ -5,25 +5,38 @@ import { cn } from "@/lib/utils"
 import { haptic } from "@/components/ios-ui"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[20px] text-[17px] font-semibold tracking-[-0.01em] ring-offset-background transition-all duration-300 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0 relative overflow-hidden touch-manipulation",
+  [
+    "relative inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap",
+    "rounded-full text-[17px] font-semibold tracking-[-0.01em] touch-manipulation",
+    "transition-[transform,background-color,opacity] duration-150 ease-out",
+    "active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40",
+    "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30",
+    "[&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
+  ].join(" "),
   {
     variants: {
       variant: {
-        default: "bg-primary text-white shadow-[0_10px_25px_-5px_rgba(22,143,255,0.4)] active:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground active:bg-destructive/90 shadow-lg shadow-destructive/20",
-        outline: "border border-neutral-100 bg-white shadow-sm active:bg-neutral-50",
-        secondary: "bg-neutral-100 text-neutral-900 active:bg-neutral-200",
-        ghost: "active:bg-neutral-100",
-        link: "text-primary underline-offset-4 active:underline",
-        glass: "bg-white/70 backdrop-blur-xl border border-white/20 text-neutral-900 shadow-apple active:bg-white/90",
+        default:
+          "bg-primary text-primary-foreground shadow-[inset_0_0.5px_0_rgba(255,255,255,0.35)] active:opacity-85",
+        tinted: "bg-primary/[0.12] text-primary active:bg-primary/20",
+        secondary: "bg-[var(--fill)] text-foreground active:opacity-70",
+        outline: "border border-border bg-card text-foreground active:bg-secondary",
+        ghost: "text-foreground active:bg-[var(--fill)]",
+        link: "text-primary active:opacity-50",
+        glass: "liquid-glass text-foreground active:opacity-80",
+        accent: "bg-accent text-accent-foreground active:opacity-85",
+        destructive: "bg-destructive text-destructive-foreground active:opacity-85",
       },
       size: {
-        default: "h-13 px-6 py-2.5",
-        sm: "h-10 rounded-[15px] px-4 text-[15px]",
-        lg: "h-14 rounded-[22px] px-10 text-[18px]",
-        icon: "h-11 w-11 p-0 rounded-[16px]",
+        default: "h-[50px] px-6",
+        sm: "h-9 px-4 text-[15px]",
+        lg: "h-[56px] px-8 text-[18px]",
+        icon: "h-11 w-11 p-0",
       },
     },
+    compoundVariants: [
+      { variant: "link", class: "h-auto px-1 py-1" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -35,28 +48,58 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
-  hapticIntensity?: 'light' | 'medium' | 'heavy'
+  hapticIntensity?: 'selection' | 'light' | 'medium' | 'heavy'
+  loading?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, hapticIntensity = 'light', onClick, ...props }, ref) => {
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      hapticIntensity = 'light',
+      loading = false,
+      disabled,
+      onClick,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     const Comp = asChild ? Slot : "button"
-    
+
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      haptic(hapticIntensity);
-      onClick?.(e);
+      if (loading) {
+        e.preventDefault()
+        return
+      }
+      haptic(hapticIntensity)
+      onClick?.(e)
     }
 
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
-        onClick={handleClick}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        onClick={handleClick as React.MouseEventHandler<HTMLElement>}
         {...props}
       >
-        <span className="relative z-10 flex items-center justify-center gap-2 w-full">{props.children}</span>
-        {variant === "default" && (
-          <span className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent pointer-events-none" />
+        {asChild ? (
+          children
+        ) : (
+          <>
+            {loading && (
+              <span
+                aria-hidden
+                className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent"
+              />
+            )}
+            {children}
+          </>
         )}
       </Comp>
     )
