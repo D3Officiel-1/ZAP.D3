@@ -10,7 +10,10 @@ import {
   Home, 
   Plane,
   Calendar as CalendarIcon,
-  ChevronRight
+  ChevronRight,
+  Shield,
+  Star,
+  Image as ImageIcon
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -23,19 +26,22 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useSavingsGoals } from '@/lib/savings-store';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface AddGoalDialogProps {
-  onAddGoal: (name: string, target: number, category: string, targetDate?: number) => void;
+  onAddGoal: (data: any) => void;
   variant?: 'default' | 'minimal';
 }
 
 const CATEGORIES = [
-  { id: 'Perso', icon: Heart, color: 'bg-rose-50 text-rose-500' },
-  { id: 'Voyage', icon: Plane, color: 'bg-blue-50 text-blue-500' },
-  { id: 'Immo', icon: Home, color: 'bg-emerald-50 text-emerald-500' },
-  { id: 'Business', icon: Briefcase, color: 'bg-amber-50 text-amber-500' },
-  { id: 'Autre', icon: Sparkles, color: 'bg-purple-50 text-purple-500' },
+  { id: 'Perso', icon: Heart, color: '#FF2D55' },
+  { id: 'Voyage', icon: Plane, color: '#007AFF' },
+  { id: 'Immo', icon: Home, color: '#34C759' },
+  { id: 'Business', icon: Briefcase, color: '#FF9500' },
+  { id: 'Autre', icon: Sparkles, color: '#AF52DE' },
 ];
+
+const COLORS = ['#FF2D55', '#007AFF', '#34C759', '#FF9500', '#AF52DE', '#5AC8FA', '#1C1C1E'];
 
 export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -43,6 +49,12 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
   const [target, setTarget] = useState('');
   const [category, setCategory] = useState('Perso');
   const [date, setDate] = useState<string>('');
+  const [color, setColor] = useState(COLORS[0]);
+  const [image, setImage] = useState('');
+  const [isPriority, setIsPriority] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [minDeposit, setMinDeposit] = useState('');
+
   const { toast } = useToast();
   const { currency } = useSavingsGoals();
 
@@ -51,9 +63,20 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
     const parsedTarget = parseFloat(target);
     if (!name.trim() || isNaN(parsedTarget) || parsedTarget <= 0) return;
     
-    onAddGoal(name.trim(), parsedTarget, category, date ? new Date(date).getTime() : undefined);
+    onAddGoal({
+      name: name.trim(),
+      targetAmount: parsedTarget,
+      category,
+      targetDate: date ? new Date(date).getTime() : undefined,
+      color,
+      image,
+      isPriority,
+      isPrivate,
+      minDeposit: parseFloat(minDeposit) || 0
+    });
+
     toast({ title: "Projet lancé 🚀" });
-    setName(''); setTarget(''); setCategory('Perso'); setDate('');
+    setName(''); setTarget(''); setCategory('Perso'); setDate(''); setImage(''); setIsPriority(false); setIsPrivate(false); setMinDeposit('');
     setIsOpen(false);
   };
 
@@ -61,7 +84,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         {variant === 'minimal' ? (
-          <button className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center active:scale-90 transition-all border-[8px] border-[#F8FAFC] shadow-none">
+          <button className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center active:scale-90 transition-all border-[8px] border-[#F2F2F7] shadow-none">
             <Plus size={28} strokeWidth={3} />
           </button>
         ) : (
@@ -72,7 +95,7 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
       </DialogTrigger>
       
       <DialogContent className="p-0 border-none bg-white max-w-none w-screen h-dvh flex flex-col rounded-none overflow-hidden [&>button]:hidden">
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col pt-[calc(env(safe-area-inset-top)+1rem)] px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col pt-[calc(env(safe-area-inset-top)+1rem)] px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] overflow-hidden">
           <div className="flex justify-between items-center mb-6">
             <div className="space-y-0.5">
               <h2 className="text-2xl font-[1000] tracking-tighter text-neutral-900">Nouveau Projet</h2>
@@ -85,9 +108,46 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
             </DialogClose>
           </div>
 
-          <div className="space-y-6 flex-1 overflow-y-auto hide-scrollbar">
-            <div className="space-y-3">
-              <label className="text-[8px] font-black uppercase tracking-[0.3em] text-neutral-300 ml-1">Catégorie du projet</label>
+          <div className="space-y-7 flex-1 overflow-y-auto hide-scrollbar pb-10">
+            {/* Nom & Cible */}
+            <div className="space-y-4">
+               <div className="space-y-1.5">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Nom du projet</label>
+                  <Input 
+                    placeholder="Ex: Villa de rêve"
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    required
+                    className="h-14 text-lg font-bold bg-neutral-50 border-none rounded-[20px] px-5"
+                  />
+               </div>
+               <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Cible ({currency})</label>
+                    <Input 
+                      type="text"
+                      inputMode="numeric"
+                      value={target}
+                      onChange={e => setTarget(e.target.value.replace(/\D/g, ''))}
+                      required
+                      className="h-14 text-xl font-bold bg-neutral-50 border-none rounded-[20px] px-5 tabular-nums"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Échéance</label>
+                    <Input 
+                      type="date"
+                      value={date}
+                      onChange={e => setDate(e.target.value)}
+                      className="h-14 bg-neutral-50 border-none rounded-[20px] px-4 font-bold text-neutral-900"
+                    />
+                  </div>
+               </div>
+            </div>
+
+            {/* Catégorie & Couleur */}
+            <div className="space-y-4">
+              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Style & Catégorie</label>
               <div className="flex items-center gap-2.5 overflow-x-auto pb-2 -mx-1 px-1 hide-scrollbar">
                 {CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
@@ -96,72 +156,116 @@ export function AddGoalDialog({ onAddGoal, variant = 'default' }: AddGoalDialogP
                     <button 
                       key={cat.id} 
                       type="button" 
-                      onClick={() => setCategory(cat.id)} 
+                      onClick={() => { setCategory(cat.id); setColor(cat.color); }} 
                       className={cn(
-                        "flex flex-col items-center gap-1.5 shrink-0 p-2.5 rounded-[20px] transition-all min-w-[70px]",
-                        isActive ? "bg-primary text-white shadow-xl shadow-primary/10" : "bg-neutral-50 text-neutral-400"
+                        "flex flex-col items-center gap-1.5 shrink-0 p-3 rounded-[22px] transition-all min-w-[76px]",
+                        isActive ? "bg-neutral-900 text-white shadow-xl" : "bg-neutral-50 text-neutral-400"
                       )}
                     >
-                      <Icon size={20} />
-                      <span className={cn(
-                        "text-[8px] font-black uppercase tracking-widest",
-                        isActive ? "text-white" : "text-neutral-300"
-                      )}>{cat.id}</span>
+                      <Icon size={22} />
+                      <span className="text-[9px] font-black uppercase tracking-widest">{cat.id}</span>
                     </button>
                   );
                 })}
               </div>
+              <div className="flex items-center gap-2 px-1">
+                {COLORS.map(c => (
+                  <button 
+                    key={c}
+                    type="button"
+                    onClick={() => setColor(c)}
+                    className={cn(
+                      "h-8 w-8 rounded-full border-4 transition-all",
+                      color === c ? "border-neutral-200 scale-110" : "border-transparent"
+                    )}
+                    style={{ backgroundColor: c }}
+                  />
+                ))}
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[8px] font-black uppercase tracking-[0.3em] text-neutral-300 ml-1">Nom du projet</label>
-              <Input 
-                placeholder="Ex: Villa de rêve"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                required
-                className="h-14 text-lg font-bold bg-neutral-50 border-none rounded-[20px] px-5 focus:bg-neutral-100 transition-all placeholder:text-neutral-200"
-              />
+            {/* Image de couverture */}
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Image de couverture</label>
+              <div className="grid grid-cols-4 gap-2">
+                {PlaceHolderImages.slice(0, 8).map(img => (
+                  <button
+                    key={img.id}
+                    type="button"
+                    onClick={() => setImage(img.imageUrl)}
+                    className={cn(
+                      "aspect-square rounded-xl overflow-hidden border-2 transition-all",
+                      image === img.imageUrl ? "border-primary scale-95" : "border-transparent opacity-60"
+                    )}
+                  >
+                    <img src={img.imageUrl} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-5">
-              <div className="space-y-2">
-                <label className="text-[8px] font-black uppercase tracking-[0.3em] text-neutral-300 ml-1">Montant Cible ({currency})</label>
-                <div className="relative">
+            {/* Paramètres avancés */}
+            <div className="space-y-4">
+              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">Réglages Elite</label>
+              <div className="bg-neutral-50 rounded-[28px] p-2 space-y-1">
+                <button 
+                  type="button"
+                  onClick={() => setIsPriority(!isPriority)}
+                  className="w-full flex items-center justify-between p-4 hover:bg-white/50 rounded-2xl transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={cn("h-8 w-8 rounded-lg flex items-center justify-center", isPriority ? "bg-amber-100 text-amber-600" : "bg-neutral-200 text-neutral-400")}>
+                      <Star size={16} fill={isPriority ? "currentColor" : "none"} />
+                    </div>
+                    <span className="text-[14px] font-bold">Objectif prioritaire</span>
+                  </div>
+                  <div className={cn("h-6 w-11 rounded-full transition-colors relative", isPriority ? "bg-emerald-500" : "bg-neutral-300")}>
+                    <div className={cn("absolute top-1 h-4 w-4 bg-white rounded-full transition-all", isPriority ? "left-6" : "left-1")} />
+                  </div>
+                </button>
+
+                <button 
+                  type="button"
+                  onClick={() => setIsPrivate(!isPrivate)}
+                  className="w-full flex items-center justify-between p-4 hover:bg-white/50 rounded-2xl transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={cn("h-8 w-8 rounded-lg flex items-center justify-center", isPrivate ? "bg-indigo-100 text-indigo-600" : "bg-neutral-200 text-neutral-400")}>
+                      <Shield size={16} />
+                    </div>
+                    <span className="text-[14px] font-bold">Coffre privé</span>
+                  </div>
+                  <div className={cn("h-6 w-11 rounded-full transition-colors relative", isPrivate ? "bg-emerald-500" : "bg-neutral-300")}>
+                    <div className={cn("absolute top-1 h-4 w-4 bg-white rounded-full transition-all", isPrivate ? "left-6" : "left-1")} />
+                  </div>
+                </button>
+
+                <div className="p-4 space-y-3">
+                  <div className="flex items-center gap-3">
+                     <div className="h-8 w-8 rounded-lg bg-neutral-200 text-neutral-400 flex items-center justify-center">
+                        <Plus size={16} />
+                     </div>
+                     <span className="text-[14px] font-bold">Dépôt minimum ({currency})</span>
+                  </div>
                   <Input 
                     type="text"
                     inputMode="numeric"
-                    placeholder="0"
-                    value={target}
-                    onChange={e => setTarget(e.target.value.replace(/\D/g, ''))}
-                    required
-                    className="h-14 text-3xl font-[1000] tracking-tighter bg-neutral-50 border-none rounded-[20px] px-5 tabular-nums placeholder:text-neutral-200"
-                  />
-                  <div className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-black text-neutral-300 uppercase">{currency}</div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-[8px] font-black uppercase tracking-[0.3em] text-neutral-300 ml-1">Échéance souhaitée</label>
-                <div className="relative">
-                  <CalendarIcon className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-300 pointer-events-none" />
-                  <Input 
-                    type="date"
-                    value={date}
-                    onChange={e => setDate(e.target.value)}
-                    className="h-14 pl-12 bg-neutral-50 border-none rounded-[20px] pr-5 font-bold text-neutral-900"
+                    placeholder="0 (aucun minimum)"
+                    value={minDeposit}
+                    onChange={e => setMinDeposit(e.target.value.replace(/\D/g, ''))}
+                    className="h-12 bg-white/80 border-none rounded-xl px-4 font-bold tabular-nums"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="pt-4">
+          <div className="pt-4 mt-auto">
             <Button 
               type="submit" 
-              className="w-full h-14 rounded-[24px] text-[11px] font-black uppercase tracking-[0.3em] shadow-2xl shadow-primary/20 bg-primary text-white active:scale-95 transition-transform"
+              className="w-full h-16 rounded-[24px] text-[12px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 bg-primary text-white active:scale-95 transition-transform"
             >
-              Lancer le projet <ChevronRight className="ml-2 h-4 w-4" />
+              Créer le projet <ChevronRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </form>

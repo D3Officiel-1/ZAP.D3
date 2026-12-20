@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { 
   collection, 
   onSnapshot, 
@@ -9,12 +8,9 @@ import {
   setDoc, 
   updateDoc, 
   deleteDoc, 
-  query, 
-  where,
-  writeBatch,
-  addDoc
+  writeBatch
 } from 'firebase/firestore';
-import { firestore, auth } from '@/firebase/config';
+import { firestore } from '@/firebase/config';
 import { useUser } from '@/firebase/auth/use-user';
 import { format, addDays, addWeeks, addMonths } from 'date-fns';
 import { notificationManager } from '@/lib/notification-manager';
@@ -39,6 +35,12 @@ export type SavingsGoal = {
   category: string;
   createdAt: number;
   targetDate?: number;
+  color?: string;
+  image?: string;
+  isPriority?: boolean;
+  isArchived?: boolean;
+  isPrivate?: boolean;
+  minDeposit?: number;
 };
 
 export type AutoDeposit = {
@@ -127,6 +129,7 @@ export function useSavingsGoals() {
     ...g,
     targetAmount: g.targetAmount / rate,
     currentAmount: g.currentAmount / rate,
+    minDeposit: (g.minDeposit || 0) / rate
   })), [rawGoals, rate]);
 
   const transactions = useMemo(() => rawTransactions.map(t => ({
@@ -139,32 +142,30 @@ export function useSavingsGoals() {
     amount: ad.amount / rate
   })), [rawAutoDeposits, rate]);
 
-  const addGoal = async (name: string, targetAmountInSelectedCurrency: number, category: string, targetDate?: number) => {
+  const addGoal = async (data: Partial<SavingsGoal>) => {
     if (!user) return;
-    const targetAmountFCFA = targetAmountInSelectedCurrency * rate;
     const id = Math.random().toString(36).substring(2, 9);
     
-    const newGoal: SavingsGoal = {
+    const finalData = {
+      ...data,
       id,
-      name,
-      targetAmount: targetAmountFCFA,
+      targetAmount: (data.targetAmount || 0) * rate,
       currentAmount: 0,
-      category,
+      minDeposit: (data.minDeposit || 0) * rate,
       createdAt: Date.now(),
-      targetDate,
+      isArchived: false
     };
 
-    await setDoc(doc(firestore, 'users', user.uid, 'goals', id), newGoal);
+    await setDoc(doc(firestore, 'users', user.uid, 'goals', id), finalData);
   };
 
-  const updateGoal = async (id: string, data: Partial<{ name: string, targetAmount: number, category: string, targetDate: number | null }>) => {
+  const updateGoal = async (id: string, data: Partial<SavingsGoal>) => {
     if (!user) return;
     const goalRef = doc(firestore, 'users', user.uid, 'goals', id);
     
     const updateData: any = { ...data };
-    if (data.targetAmount !== undefined) {
-      updateData.targetAmount = data.targetAmount * rate;
-    }
+    if (data.targetAmount !== undefined) updateData.targetAmount = data.targetAmount * rate;
+    if (data.minDeposit !== undefined) updateData.minDeposit = data.minDeposit * rate;
     
     await updateDoc(goalRef, updateData);
   };
@@ -318,12 +319,15 @@ export function useSavingsGoals() {
     await deleteDoc(doc(firestore, 'users', user.uid, 'goals', id));
   };
 
-  const totalSaved = useMemo(() => transactions.reduce((sum, t) => sum + t.amount, 0), [transactions]);
-  const activeGoalsSaved = useMemo(() => goals.reduce((sum, goal) => sum + goal.currentAmount, 0), [goals]);
-  const totalTarget = useMemo(() => goals.reduce((sum, goal) => sum + goal.targetAmount, 0), [goals]);
+  const activeGoals = useMemo(() => goals.filter(g => !g.isArchived), [goals]);
+  const archivedGoals = useMemo(() => goals.filter(g => g.isArchived), [goals]);
+
+  const activeGoalsSaved = useMemo(() => activeGoals.reduce((sum, goal) => sum + goal.currentAmount, 0), [activeGoals]);
+  const totalTarget = useMemo(() => activeGoals.reduce((sum, goal) => sum + goal.targetAmount, 0), [activeGoals]);
 
   return { 
-    goals, 
+    goals: activeGoals, 
+    archivedGoals,
     transactions,
     autoDeposits,
     currency,
@@ -336,7 +340,6 @@ export function useSavingsGoals() {
     toggleAutoDeposit,
     deleteAutoDeposit,
     deleteGoal, 
-    totalSaved, 
     activeGoalsSaved,
     totalTarget, 
     isLoaded 

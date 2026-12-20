@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "UserProfile": {
@@ -13,18 +12,6 @@
       },
       "required": ["name"]
     },
-    "Calculation": {
-      "title": "Calcul",
-      "description": "Historique d'un calcul effectué",
-      "type": "object",
-      "properties": {
-        "expression": { "type": "string" },
-        "result": { "type": "string" },
-        "timestamp": { "type": "string", "format": "date-time" },
-        "type": { "type": "string", "enum": ["basic", "analysis"] }
-      },
-      "required": ["expression", "result", "timestamp"]
-    },
     "SavingsGoal": {
       "title": "Coffre d'épargne",
       "properties": {
@@ -33,7 +20,24 @@
         "currentAmount": { "type": "number" },
         "category": { "type": "string" },
         "createdAt": { "type": "number" },
-        "targetDate": { "type": "number" }
+        "targetDate": { "type": "number" },
+        "color": { "type": "string" },
+        "image": { "type": "string" },
+        "isPriority": { "type": "boolean" },
+        "isArchived": { "type": "boolean" },
+        "isPrivate": { "type": "boolean" },
+        "minDeposit": { "type": "number" }
+      }
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "type": "object",
+      "properties": {
+        "goalId": { "type": "string" },
+        "goalName": { "type": "string" },
+        "amount": { "type": "number" },
+        "timestamp": { "type": "number" },
+        "type": { "type": "string", "enum": ["deposit", "withdraw", "transfer", "auto"] }
       }
     },
     "AutoDeposit": {
@@ -58,12 +62,11 @@
       "schema": "UserProfile",
       "description": "Document de profil de l'utilisateur"
     },
-    "users/{userId}/history/{calcId}": {
-      "schema": "Calculation",
-      "description": "Historique des calculs de l'utilisateur"
-    },
     "users/{userId}/goals/{goalId}": {
       "schema": "SavingsGoal"
+    },
+    "users/{userId}/transactions/{txnId}": {
+      "schema": "Transaction"
     },
     "users/{userId}/autoDeposits/{depositId}": {
       "schema": "AutoDeposit"
