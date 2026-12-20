@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { use, useState, useEffect, useMemo } from 'react';
@@ -64,6 +63,27 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
     [transactions, id]
   );
 
+  // Correction: Placer tous les hooks (useMemo) avant les retours conditionnels
+  const daysLeft = useMemo(() => {
+    if (!goal?.targetDate) return null;
+    return Math.max(1, differenceInDays(new Date(goal.targetDate), new Date()));
+  }, [goal?.targetDate]);
+
+  const remainingAmount = useMemo(() => {
+    if (!goal) return 0;
+    return Math.max(0, goal.targetAmount - goal.currentAmount);
+  }, [goal?.targetAmount, goal?.currentAmount]);
+  
+  // Effort Intelligent
+  const effort = useMemo(() => {
+    if (!daysLeft || remainingAmount <= 0) return null;
+    return {
+      daily: Math.ceil(remainingAmount / daysLeft),
+      weekly: Math.ceil((remainingAmount / daysLeft) * 7),
+      monthly: Math.ceil((remainingAmount / daysLeft) * 30),
+    };
+  }, [daysLeft, remainingAmount]);
+
   if (!isLoaded) return null;
 
   if (!goal) {
@@ -80,20 +100,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const mask = (v: string) => (isPrivacyActive || goal.isPrivate ? '••••' : v);
   const progress = goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : 0;
   const isComplete = progress >= 100;
-  const remainingAmount = Math.max(0, goal.targetAmount - goal.currentAmount);
   const isLocked = goal.unlockDate ? isBefore(new Date(), new Date(goal.unlockDate)) : false;
-
-  const daysLeft = goal.targetDate ? Math.max(1, differenceInDays(new Date(goal.targetDate), new Date())) : null;
-  
-  // Effort Intelligent
-  const effort = useMemo(() => {
-    if (!daysLeft || remainingAmount <= 0) return null;
-    return {
-      daily: Math.ceil(remainingAmount / daysLeft),
-      weekly: Math.ceil((remainingAmount / daysLeft) * 7),
-      monthly: Math.ceil((remainingAmount / daysLeft) * 30),
-    };
-  }, [daysLeft, remainingAmount]);
 
   const val = Number(amountDigits) || 0;
   const amountDisplay = amountDigits ? fmt(val) : '';
