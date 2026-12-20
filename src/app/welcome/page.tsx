@@ -3,182 +3,192 @@
 import React, { useCallback, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import { ArrowUpRight, Plane, ShieldCheck, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, ArrowUpRight } from 'lucide-react';
 import { useUser } from '@/firebase/auth/use-user';
+import { Logo } from '@/components/Logo';
 import { IOS_FONT, haptic } from '@/components/ios-ui';
 
 /* =========================================================
-   PAGE BIENVENUE — ELITE FINANCIAL iOS 27
-   Immersive · Luxueuse · Cinétique
+   BIENVENUE — iOS 27
+   Un aperçu de l'app, une promesse, deux actions.
    ========================================================= */
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function WelcomePage() {
   const router = useRouter();
   const { user, loading } = useUser();
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (!loading && user) {
-      router.replace('/home');
-    }
+    if (!loading && user) router.replace('/home');
   }, [user, loading, router]);
 
+  // Les deux destinations sont préchargées : la navigation est instantanée
+  useEffect(() => {
+    router.prefetch('/auth/register');
+    router.prefetch('/auth/login');
+  }, [router]);
+
   const handleStart = useCallback(() => {
-    haptic('medium');
-    router.replace('/auth/register');
+    router.push('/auth/register');
   }, [router]);
 
   const handleLogin = useCallback(() => {
     haptic('light');
-    router.replace('/auth/login');
+    router.push('/auth/login');
   }, [router]);
 
   if (loading || user) return null;
 
+  const rise = (delay: number) => ({
+    initial: reduceMotion ? false : { opacity: 0, y: 18 },
+    animate: { opacity: 1, y: 0 },
+    transition: { delay, duration: 0.7, ease: EASE },
+  });
+
   return (
-    <div 
-      className="relative flex h-full min-h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
+    <div
+      className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden bg-background px-6 pb-safe pt-safe text-foreground"
       style={{ fontFamily: IOS_FONT }}
     >
-      {/* ---------- ARRIÈRE-PLAN SOBRE ---------- */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        {/* Grain de texture élégant uniquement */}
-        <div className="absolute inset-0 opacity-[0.02] bg-[url('https://grainy-gradients.vercel.app/noise.svg')] brightness-100 contrast-150" />
-      </div>
+      <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col">
+        {/* ---------- MARQUE ---------- */}
+        <motion.header {...rise(0)} className="flex items-center gap-2.5 pt-5">
+          <Logo size={34} status="visible" />
+          <span className="text-[19px] font-bold tracking-[-0.02em]">
+            D3 Épargne<span className="text-primary">.</span>
+          </span>
+        </motion.header>
 
-      {/* ---------- HERO : CARTES 3D ---------- */}
-      <section className="relative flex flex-[1.2] flex-col items-center justify-center px-6 pt-safe">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, rotateY: 15 }}
-          animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full max-w-[320px]"
-          style={{ perspective: 1200 }}
-        >
-          <div className="relative aspect-[4/5] w-full">
-            {/* CARTE ACCENT (JAUNE) */}
+        {/* ---------- APERÇU DE L'APP ---------- */}
+        <section className="flex flex-1 items-center justify-center py-8" aria-hidden>
+          <div className="relative h-[270px] w-full max-w-[320px]">
+            {/* Carte du fond */}
             <motion.div
-              animate={{ 
-                y: [0, -12, 0],
-                rotateX: [10, 12, 10],
-                rotateY: [-14, -12, -14],
-              }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute right-0 top-0 z-0 aspect-[1.6/1] w-[90%] overflow-hidden rounded-[28px] border border-white/40 bg-accent shadow-[0_30px_70px_rgba(0,0,0,0.1)] [transform-style:preserve-3d]"
+              initial={reduceMotion ? false : { opacity: 0, y: 30, scale: 0.9 }}
+              animate={{ opacity: 0.55, y: 0, scale: 0.88 }}
+              transition={{ delay: 0.15, duration: 0.8, ease: EASE }}
+              className="absolute inset-x-0 top-0"
             >
-              <div className="relative flex h-full flex-col justify-between p-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-black/5 backdrop-blur-sm">
-                    <ArrowUpRight size={20} className="text-black/60" />
-                  </div>
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-black/30">
-                    Elite Vault
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  <div className="h-1 w-16 rounded-full bg-black/10" />
-                  <div className="h-1 w-24 rounded-full bg-black/10" />
-                </div>
-              </div>
+              <GoalPreview icon={ShieldCheck} tint="#34C759" name="Fonds d'urgence" percent={85} />
             </motion.div>
 
-            {/* CARTE PRINCIPALE (NAVY) */}
+            {/* Carte du milieu */}
             <motion.div
-              animate={{ 
-                y: [30, 42, 30],
-                rotateX: [5, 3, 5],
-                rotateY: [13, 15, 13],
-              }}
-              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-              className="absolute left-0 top-12 z-10 aspect-[1.6/1] w-full overflow-hidden rounded-[30px] border border-white/10 bg-[#1C1C1E] shadow-[0_40px_90px_rgba(0,0,0,0.3)] [transform-style:preserve-3d]"
+              initial={reduceMotion ? false : { opacity: 0, y: 30, scale: 0.94 }}
+              animate={{ opacity: 0.8, y: 0, scale: 0.94 }}
+              transition={{ delay: 0.3, duration: 0.8, ease: EASE }}
+              className="absolute inset-x-0 top-[34px]"
             >
-              <div className="relative flex h-full flex-col justify-between p-7">
-                <div className="flex items-start justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-inner">
-                    <div className="h-3.5 w-3.5 rounded-full bg-accent" />
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[12px] font-black uppercase tracking-[0.25em] text-white">
-                      ELITE
-                    </p>
-                    <p className="mt-1 text-[8px] font-medium tracking-[0.3em] text-white/30">
-                      FINANCIAL SYSTEM
-                    </p>
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <div className="font-mono text-[14px] tracking-[0.25em] text-white/70">
-                    •••• •••• •••• 8827
-                  </div>
-                  <div className="flex items-end justify-between">
+              <GoalPreview icon={Plane} tint="#5856D6" name="Voyage" percent={62} />
+            </motion.div>
+
+            {/* Carte principale */}
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.45, duration: 0.8, ease: EASE }}
+              className="absolute inset-x-0 top-[78px]"
+            >
+              <motion.div
+                animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                className="hero-card"
+              >
+                <div className="relative z-10 space-y-4">
+                  <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/25">
-                        Patrimoine
-                      </p>
-                      <p className="mt-1 text-[11px] font-semibold text-white/90">
-                        Membre Certifié
+                      <p className="text-[13px] font-medium text-white/70">Patrimoine total</p>
+                      <p className="mt-1.5 flex items-baseline gap-1.5">
+                        <span className="text-[34px] font-bold leading-none tracking-[-0.03em] tabular-nums">
+                          2 450 000
+                        </span>
+                        <span className="text-[15px] font-semibold text-white/60">FCFA</span>
                       </p>
                     </div>
-                    <div className="flex -space-x-2.5">
-                      <div className="h-7 w-7 rounded-full border-2 border-black bg-accent/90" />
-                      <div className="h-7 w-7 rounded-full border-2 border-black bg-primary" />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
+                      <ArrowUpRight size={17} />
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between text-[12px] text-white/70">
+                      <span>Progression globale</span>
+                      <span className="font-semibold tabular-nums text-white">68 %</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+                      <motion.div
+                        initial={{ width: reduceMotion ? '68%' : 0 }}
+                        animate={{ width: '68%' }}
+                        transition={{ delay: 1, duration: 1.2, ease: EASE }}
+                        className="h-full rounded-full bg-accent"
+                      />
                     </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
           </div>
-        </motion.div>
-      </section>
+        </section>
 
-      {/* ---------- TEXTE & ACTIONS ---------- */}
-      <main className="relative z-20 flex flex-1 flex-col items-center justify-end px-8 pb-[calc(env(safe-area-inset-bottom,0px)+40px)] text-center">
-        {/* Titre & Slogan */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-          className="mb-10 space-y-4"
-        >
-          <h1 className="text-[42px] font-bold leading-[1.05] tracking-[-0.04em] text-foreground">
-            Bâtissez votre<br />
-            <span className="text-primary">
-              liberté.
-            </span>
-          </h1>
-        </motion.div>
+        {/* ---------- PROMESSE & ACTIONS ---------- */}
+        <main className="pb-6 text-center">
+          <motion.div {...rise(0.7)} className="space-y-3">
+            <h1 className="text-[40px] font-bold leading-[1.06] tracking-[-0.035em]">
+              Bâtissez votre
+              <br />
+              <span className="text-primary">liberté.</span>
+            </h1>
+            <p className="mx-auto max-w-[300px] text-[17px] leading-snug text-muted-foreground">
+              Des coffres pour chaque projet, un suivi clair et une épargne qui avance toute seule.
+            </p>
+          </motion.div>
 
-        {/* Boutons d'action */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1 }}
-          className="flex w-full max-w-[340px] flex-col gap-3.5"
-        >
-          <Button
-            onClick={handleStart}
-            size="lg"
-            className="group relative h-[64px] w-full overflow-hidden rounded-[24px] border-none bg-foreground text-[14px] font-bold uppercase tracking-[0.2em] text-background shadow-xl transition-all duration-300 active:scale-[0.97]"
-          >
-            <span className="relative z-10 flex items-center justify-center gap-3">
-              Commencer l'aventure
-              <ChevronRight
-                size={20}
-                strokeWidth={3}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </span>
-          </Button>
-          
-          <button
-            onClick={handleLogin}
-            className="flex h-[56px] w-full items-center justify-center rounded-[24px] text-[13px] font-bold uppercase tracking-[0.15em] text-muted-foreground transition-all hover:text-foreground active:opacity-60"
-          >
-            J'ai déjà un compte
-          </button>
-        </motion.div>
-      </main>
+          <motion.div {...rise(0.9)} className="mt-9 space-y-3">
+            <Button size="lg" className="w-full" hapticIntensity="medium" onClick={handleStart}>
+              Commencer <ChevronRight />
+            </Button>
+            <Button variant="tinted" size="lg" className="w-full" onClick={handleLogin}>
+              J'ai déjà un compte
+            </Button>
+          </motion.div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/** Ligne d'aperçu d'un coffre (illustration, non interactive). */
+function GoalPreview({
+  icon: Icon,
+  tint,
+  name,
+  percent,
+}: {
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+  tint: string;
+  name: string;
+  percent: number;
+}) {
+  return (
+    <div className="card-apple flex items-center gap-3 px-4 py-3.5">
+      <span
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-white"
+        style={{ backgroundColor: tint }}
+      >
+        <Icon size={18} strokeWidth={2.2} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between">
+          <p className="truncate text-[15px] font-semibold tracking-[-0.01em]">{name}</p>
+          <p className="text-[13px] font-semibold tabular-nums text-muted-foreground">{percent} %</p>
+        </div>
+        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[var(--fill)]">
+          <div className="h-full rounded-full" style={{ width: `${percent}%`, backgroundColor: tint }} />
+        </div>
+      </div>
     </div>
   );
 }

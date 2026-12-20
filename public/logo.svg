@@ -1,18 +1,18 @@
-<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Fond Opaque pour iOS -->
-  <rect width="512" height="512" rx="120" fill="#168FFF"/>
-  <!-- Dégradé Signature -->
+<svg width="512" height="512" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="paint0_linear" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#168FFF"/>
-      <stop offset="1" stop-color="#0A5FD6"/>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#168FFF" />
+      <stop offset="100%" stop-color="#0A6FE0" />
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="120" fill="url(#paint0_linear)"/>
   
-  <!-- Symbole Portefeuille Elite -->
-  <path d="M120 180C120 157.909 137.909 140 160 140H352C374.091 140 392 157.909 392 180V332C392 354.091 374.091 372 352 372H160C137.909 372 120 354.091 120 332V180Z" fill="white" fill-opacity="0.15"/>
-  <rect x="140" y="160" width="232" height="192" rx="20" stroke="white" stroke-width="24"/>
-  <path d="M140 210C140 190.118 156.118 174 176 174H336C355.882 174 372 190.118 372 210V260C372 279.882 355.882 296 336 296H176C156.118 296 140 279.882 140 260V210Z" fill="white" stroke="white" stroke-width="12"/>
-  <circle cx="330" cy="235" r="14" fill="#168FFF"/>
+  <!-- Corps du portefeuille -->
+  <rect x="20" y="40" width="60" height="45" rx="10" stroke="url(#logoGradient)" stroke-width="3" />
+  
+  <!-- Rabat du portefeuille -->
+  <path d="M20 48C20 44 24 40 28 40H72C76 40 80 44 80 48V55C80 59 76 63 72 63H28C24 63 20 59 20 55V48Z" stroke="url(#logoGradient)" stroke-width="3" />
+  
+  <!-- Bouton de fermeture -->
+  <circle cx="70" cy="51.5" r="4" fill="#168FFF" />
+  <circle cx="70" cy="51.5" r="2" fill="white" />
 </svg>

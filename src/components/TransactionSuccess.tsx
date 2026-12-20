@@ -1,12 +1,18 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Check, Copy, Share2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { Button } from '@/components/ui/button';
+import { IOS_FONT, haptic } from '@/components/ios-ui';
+
+/* =========================================================
+   REÇU D'OPÉRATION — iOS 27
+   Confirmation plein écran : icône, montant, reçu, actions.
+   ========================================================= */
 
 interface TransactionSuccessProps {
   show: boolean;
@@ -16,153 +22,209 @@ interface TransactionSuccessProps {
   goalName: string;
   sourceGoalName?: string;
   transactionId?: string;
+  /** Si fourni, affiche le bouton « Voir le coffre ». */
+  goalId?: string;
 }
 
-export function TransactionSuccess({ 
-  show, 
-  type, 
-  amount, 
-  currency, 
+const CONFIG = {
+  deposit: { title: 'Versement effectué', color: '#34C759', sign: '+' },
+  withdraw: { title: 'Retrait effectué', color: '#FF9500', sign: '−' },
+  transfer: { title: 'Transfert effectué', color: 'hsl(var(--primary))', sign: '' },
+} as const;
+
+const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
+
+export function TransactionSuccess({
+  show,
+  type,
+  amount,
+  currency,
   goalName,
   sourceGoalName,
-  transactionId
+  transactionId,
+  goalId,
 }: TransactionSuccessProps) {
   const router = useRouter();
-  const [refId, setRefId] = useState('');
+  const reduceMotion = useReducedMotion();
 
+  const [refId, setRefId] = useState('');
+  const [when, setWhen] = useState<Date | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [canShare, setCanShare] = useState(false);
+
+  // Fige la date, la référence et bloque le défilement du fond tant que l'écran est affiché
   useEffect(() => {
-    if (show) {
-      if (transactionId) {
-        setRefId(transactionId);
-      } else {
-        // Fallback si l'ID n'est pas fourni
-        const now = new Date();
-        const datePart = format(now, 'yyyyMMdd');
-        const randomPart = Math.random().toString(36).toUpperCase().substring(2, 6);
-        setRefId(`D3-TXN-${datePart}-${randomPart}`);
-      }
+    if (!show) return;
+
+    setWhen(new Date());
+    setCanShare(typeof navigator !== 'undefined' && 'share' in navigator);
+    haptic('success');
+
+    if (transactionId) {
+      setRefId(transactionId);
+    } else {
+      const randomPart = Math.random().toString(36).toUpperCase().substring(2, 6);
+      setRefId(`D3-TXN-${format(new Date(), 'yyyyMMdd')}-${randomPart}`);
     }
+
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
   }, [show, transactionId]);
 
-  const getTitle = () => {
-    if (type === 'deposit') return 'Dépôt réussi';
-    if (type === 'withdraw') return 'Retrait réussi';
-    return 'Transfert réussi';
+  const cfg = CONFIG[type];
+
+  const subtitle =
+    type === 'deposit'
+      ? `Ajouté à « ${goalName} »`
+      : type === 'withdraw'
+      ? `Retiré de « ${goalName} »`
+      : `De « ${sourceGoalName ?? 'un coffre'} » vers « ${goalName} »`;
+
+  const copyRef = async () => {
+    try {
+      await navigator.clipboard.writeText(refId);
+      haptic('light');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* presse-papiers indisponible */
+    }
   };
 
-  const getSubtitle = () => {
-    const formattedAmount = `${Math.round(amount).toLocaleString()} ${currency}`;
-    if (type === 'deposit') return `Vous avez versé ${formattedAmount} dans ${goalName}`;
-    if (type === 'withdraw') return `Vous avez retiré ${formattedAmount} de ${goalName}`;
-    return `Vous avez envoyé ${formattedAmount} vers ${goalName}`;
+  const shareReceipt = async () => {
+    haptic('light');
+    try {
+      await navigator.share({
+        title: cfg.title,
+        text: `${cfg.title} · ${cfg.sign}${fmt(amount)} ${currency} · ${goalName} · Réf. ${refId}`,
+      });
+    } catch {
+      /* partage annulé */
+    }
   };
+
+  const rows: { label: string; value: React.ReactNode }[] = [
+    { label: type === 'transfer' ? 'Destination' : 'Coffre', value: goalName },
+    ...(sourceGoalName ? [{ label: 'Source', value: sourceGoalName }] : []),
+    {
+      label: 'Date',
+      value: when ? format(when, 'd MMM yyyy, HH:mm', { locale: fr }) : '—',
+    },
+    {
+      label: 'Référence',
+      value: (
+        <button
+          type="button"
+          onClick={copyRef}
+          className="flex items-center gap-1.5 font-mono text-[13px] active:opacity-50"
+          aria-label="Copier la référence"
+        >
+          {refId}
+          {copied ? <Check size={13} className="text-[#34C759]" /> : <Copy size={13} className="text-muted-foreground" />}
+        </button>
+      ),
+    },
+  ];
 
   return (
     <AnimatePresence>
       {show && (
-        <motion.div 
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={cfg.title}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[1000] bg-white flex flex-col items-center pt-safe pb-safe px-6 overflow-y-auto ios-scroll"
+          className="ios-scroll fixed inset-0 z-[1000] overflow-y-auto bg-background text-foreground"
+          style={{ fontFamily: IOS_FONT }}
         >
-          {/* Animated Header Icon */}
-          <div className="relative h-64 w-full flex items-center justify-center mt-8">
-             {/* Riples */}
-             {[1, 2, 3].map((i) => (
-               <motion.div
-                 key={i}
-                 initial={{ scale: 0.8, opacity: 0 }}
-                 animate={{ scale: 2.5, opacity: 0 }}
-                 transition={{ 
-                   duration: 2, 
-                   repeat: Infinity, 
-                   delay: i * 0.4,
-                   ease: "easeOut"
-                 }}
-                 className="absolute w-20 h-20 rounded-full border border-primary/10"
-               />
-             ))}
-             
-             {/* Central Icon */}
-             <motion.div
-               initial={{ scale: 0, rotate: -20 }}
-               animate={{ scale: 1, rotate: 0 }}
-               transition={{ type: "spring", damping: 12, stiffness: 200 }}
-               className="relative z-10 w-28 h-28 rounded-full bg-accent flex items-center justify-center shadow-2xl shadow-accent/40"
-             >
-               <div className="w-20 h-20 rounded-full bg-primary flex items-center justify-center text-white">
-                 <Check size={40} strokeWidth={4} />
-               </div>
-             </motion.div>
-          </div>
-
-          {/* Texts */}
-          <div className="text-center space-y-2 mb-10">
-            <motion.h2 
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.3 }}
-              className="text-3xl font-[1000] tracking-tighter text-neutral-900"
-            >
-              {getTitle()}
-            </motion.h2>
-            <motion.p 
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.4 }}
-              className="text-sm font-medium text-neutral-400 max-w-[240px] mx-auto leading-relaxed"
-            >
-              {getSubtitle()}
-            </motion.p>
-          </div>
-
-          {/* Receipt Card */}
-          <motion.div 
-            initial={{ y: 40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.5, type: "spring", damping: 20 }}
-            className="w-full bg-neutral-50/50 border border-neutral-100 rounded-[32px] p-7 space-y-6 mb-12 shadow-sm"
-          >
-            <div className="space-y-4">
-              <div className="flex justify-between items-center text-[11px] font-black tracking-widest text-neutral-300">
-                <span className="uppercase">Destinataire</span>
-                <span className="text-neutral-900 font-bold">{goalName}</span>
+          <div className="mx-auto flex min-h-full w-full max-w-[420px] flex-col px-6 pb-safe pt-safe">
+            {/* ---------- ICÔNE ---------- */}
+            <div className="flex flex-col items-center pt-[12vh]">
+              <div className="relative flex h-[96px] w-[96px] items-center justify-center">
+                {!reduceMotion && (
+                  <motion.span
+                    initial={{ scale: 1, opacity: 0.35 }}
+                    animate={{ scale: 1.9, opacity: 0 }}
+                    transition={{ duration: 1.3, ease: 'easeOut', delay: 0.15 }}
+                    className="absolute inset-0 rounded-full"
+                    style={{ backgroundColor: cfg.color }}
+                  />
+                )}
+                <motion.span
+                  initial={{ scale: 0.4, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+                  className="relative flex h-full w-full items-center justify-center rounded-full text-white"
+                  style={{ backgroundColor: cfg.color }}
+                >
+                  <Check size={46} strokeWidth={3.2} />
+                </motion.span>
               </div>
-              {sourceGoalName && (
-                <div className="flex justify-between items-center text-[11px] font-black tracking-widest text-neutral-300">
-                  <span className="uppercase">Source</span>
-                  <span className="text-neutral-900 font-bold">{sourceGoalName}</span>
+
+              <motion.div
+                initial={{ y: 14, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.2, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-8 text-center"
+              >
+                <p className="text-[17px] text-muted-foreground">{cfg.title}</p>
+                <p className="mt-2 flex items-baseline justify-center gap-2">
+                  <span className="text-[52px] font-bold leading-none tracking-[-0.035em] tabular-nums">
+                    {cfg.sign}
+                    {fmt(amount)}
+                  </span>
+                  <span className="text-[20px] font-semibold text-muted-foreground">{currency}</span>
+                </p>
+                <p className="mx-auto mt-3 max-w-[300px] text-[15px] leading-snug text-muted-foreground">
+                  {subtitle}
+                </p>
+              </motion.div>
+            </div>
+
+            {/* ---------- REÇU ---------- */}
+            <motion.section
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.35, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="card-apple mt-10"
+            >
+              {rows.map((row, i) => (
+                <div key={row.label} className="relative flex items-center justify-between gap-4 px-4 py-3.5">
+                  <span className="text-[15px] text-muted-foreground">{row.label}</span>
+                  <span className="min-w-0 truncate text-right text-[15px] font-medium">{row.value}</span>
+                  {i < rows.length - 1 && (
+                    <span aria-hidden className="absolute bottom-0 left-4 right-0 h-[0.5px] bg-[var(--separator)]" />
+                  )}
                 </div>
+              ))}
+            </motion.section>
+
+            {canShare && (
+              <button
+                type="button"
+                onClick={shareReceipt}
+                className="mx-auto mt-5 flex items-center gap-1.5 text-[15px] font-medium text-primary transition-opacity active:opacity-50"
+              >
+                <Share2 size={15} /> Partager le reçu
+              </button>
+            )}
+
+            {/* ---------- ACTIONS ---------- */}
+            <div className="mt-auto space-y-3 pb-6 pt-10">
+              {goalId && (
+                <Button variant="tinted" size="lg" className="w-full" onClick={() => router.replace(`/goal/${goalId}`)}>
+                  Voir le coffre
+                </Button>
               )}
-              <div className="flex justify-between items-center text-[11px] font-black tracking-widest text-neutral-300">
-                <span className="uppercase">Date</span>
-                <span className="text-neutral-900 font-bold">{format(new Date(), "d MMM yyyy, HH:mm", { locale: fr })}</span>
-              </div>
-              <div className="flex justify-between items-center text-[11px] font-black tracking-widest text-neutral-300">
-                <span className="uppercase">ID Référence</span>
-                <span className="text-neutral-900 font-bold">{refId}</span>
-              </div>
+              <Button size="lg" className="w-full" hapticIntensity="medium" onClick={() => router.replace('/home')}>
+                Terminé
+              </Button>
             </div>
-
-            <div className="h-px bg-neutral-100" />
-
-            <div className="flex justify-between items-end">
-              <span className="text-[11px] uppercase tracking-widest font-black text-neutral-400">Total</span>
-              <span className="text-2xl font-[1000] tracking-tighter text-primary">
-                {Math.round(amount).toLocaleString()} <span className="text-xs opacity-50 uppercase">{currency}</span>
-              </span>
-            </div>
-          </motion.div>
-
-          {/* Actions */}
-          <div className="w-full space-y-4 mt-auto pb-10">
-            <Button 
-              onClick={() => router.replace('/home')}
-              className="w-full h-16 rounded-[24px] bg-primary text-white text-[13px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 active:scale-[0.98]"
-            >
-              Retour à l'accueil
-            </Button>
           </div>
         </motion.div>
       )}

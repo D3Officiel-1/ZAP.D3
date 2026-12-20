@@ -4,37 +4,45 @@ import { useEffect } from 'react';
 
 /**
  * PWAHandler — Gardien de l'expérience native.
- * Gère l'enregistrement du Service Worker et les interactions système PWA.
+ * Enregistre le Service Worker et signale le mode « application installée ».
+ *
+ * Correction : l'événement `load` est souvent déjà passé quand ce composant
+ * se monte (navigation côté client). L'ancienne version attendait un `load`
+ * qui n'arrivait jamais et le Service Worker n'était alors pas enregistré.
  */
 export function PWAHandler() {
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-      // Enregistrement silencieux du Service Worker
-      window.addEventListener('load', () => {
-        navigator.serviceWorker
-          .register('/sw.js')
-          .then((registration) => {
-            console.log('D3 ServiceWorker ready:', registration.scope);
-          })
-          .catch((error) => {
-            console.error('D3 ServiceWorker error:', error);
-          });
-      });
+    // 1. Service Worker
+    let cleanupLoad: (() => void) | undefined;
+
+    if ('serviceWorker' in navigator) {
+      const register = () => {
+        navigator.serviceWorker.register('/sw.js').catch((error) => {
+          console.error('D3 ServiceWorker error:', error);
+        });
+      };
+
+      if (document.readyState === 'complete') {
+        register();
+      } else {
+        window.addEventListener('load', register, { once: true });
+        cleanupLoad = () => window.removeEventListener('load', register);
+      }
     }
 
-    // Gestion du mode "Standalone" (PWA installée)
-    const handleDisplayModeChange = (e: MediaQueryListEvent) => {
-      if (e.matches) {
-        console.log('D3 Mode: Standalone (App)');
-        // On peut ici déclencher des comportements spécifiques au mode application
-      }
-    };
-
+    // 2. Mode « standalone » : exposé en attribut pour pouvoir styler (data-standalone="true")
     const mediaQuery = window.matchMedia('(display-mode: standalone)');
-    mediaQuery.addEventListener('change', handleDisplayModeChange);
+    const apply = () => {
+      document.documentElement.dataset.standalone = String(
+        mediaQuery.matches || (navigator as any).standalone === true
+      );
+    };
+    apply();
+    mediaQuery.addEventListener('change', apply);
 
     return () => {
-      mediaQuery.removeEventListener('change', handleDisplayModeChange);
+      cleanupLoad?.();
+      mediaQuery.removeEventListener('change', apply);
     };
   }, []);
 

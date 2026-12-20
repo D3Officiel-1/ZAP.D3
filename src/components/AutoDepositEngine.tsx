@@ -1,79 +1,110 @@
-
 'use client';
 
 import { useEffect, useRef } from 'react';
 import { useSavingsGoals } from '@/lib/savings-store';
-import { doc, updateDoc, collection } from 'firebase/firestore';
+import { doc, updateDoc } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
 import { useUser } from '@/firebase/auth/use-user';
-import { addDays, addWeeks, addMonths, isAfter } from 'date-fns';
+import { addDays, addWeeks, addMonths } from 'date-fns';
 import { notificationManager } from '@/lib/notification-manager';
 
+const FIRST_CHECK_DELAY = 5000; // 5 s après le démarrage
+const CHECK_INTERVAL = 60_000; // puis toutes les minutes tant que l'app est ouverte
+
+type Frequency = 'daily' | 'weekly' | 'monthly';
+
+const advance = (from: number, frequency: Frequency) => {
+  const d = new Date(from);
+  if (frequency === 'daily') return addDays(d, 1).getTime();
+  if (frequency === 'weekly') return addWeeks(d, 1).getTime();
+  return addMonths(d, 1).getTime();
+};
+
+/** Prochaine échéance strictement dans le futur (l'app a pu rester fermée longtemps). */
+const nextFuture = (from: number, frequency: Frequency, now: number) => {
+  let next = advance(from, frequency);
+  while (next <= now) next = advance(next, frequency);
+  return next;
+};
+
 /**
- * AutoDepositEngine - Le cerveau des virements automatiques.
- * S'occupe de vérifier les échéances et d'exécuter les dépôts programmés.
+ * AutoDepositEngine — exécute les versements programmés arrivés à échéance.
+ *
+ * Corrections par rapport à la version précédente :
+ * - les données récentes sont lues via une référence : le minuteur n'est plus
+ *   relancé à chaque rendu (updateAmount change d'identité à chaque rendu du store) ;
+ * - l'échéance est « réservée » AVANT le versement, ce qui évite un double versement
+ *   si l'écriture de la nouvelle date échouait ou si deux onglets sont ouverts ;
+ * - un programme dont le coffre n'existe plus, est archivé ou atteint est mis en pause
+ *   au lieu de boucler en silence ;
+ * - la vérification se répète toute les minutes.
  */
 export function AutoDepositEngine() {
-  const { autoDeposits, updateAmount, isLoaded, currency } = useSavingsGoals();
+  const { goals, autoDeposits, updateAmount, isLoaded, currency } = useSavingsGoals();
   const { user } = useUser();
-  const isChecking = useRef(false);
+
+  const running = useRef(false);
+  const latest = useRef({ goals, autoDeposits, updateAmount, currency });
+  latest.current = { goals, autoDeposits, updateAmount, currency };
+
+  const uid = user?.uid;
 
   useEffect(() => {
-    if (!isLoaded || !user || isChecking.current) return;
+    if (!isLoaded || !uid) return;
 
     const checkAndExecute = async () => {
-      isChecking.current = true;
-      const now = Date.now();
+      if (running.current) return;
+      running.current = true;
 
-      for (const ad of autoDeposits) {
-        // On n'exécute que si c'est actif et que la date prochaine est passée
-        if (ad.isActive && now >= ad.nextRun) {
+      try {
+        const { goals, autoDeposits, updateAmount, currency } = latest.current;
+        const now = Date.now();
+
+        for (const ad of autoDeposits) {
+          if (!ad.isActive || now < ad.nextRun) continue;
+
+          const autoRef = doc(firestore, 'users', uid, 'autoDeposits', ad.id);
+          const goal = goals.find((g) => g.id === ad.goalId);
+
+          // Coffre supprimé, archivé ou déjà atteint : on met le programme en pause
+          if (!goal || (goal.targetAmount > 0 && goal.currentAmount >= goal.targetAmount)) {
+            await updateDoc(autoRef, { isActive: false }).catch(() => {});
+            continue;
+          }
+
           try {
-            // 1. Exécuter le dépôt (montant déjà désajusté par le store, on repasse par updateAmount)
-            await updateAmount(ad.goalId, ad.amount, undefined, 'auto');
+            // 1. Réserver l'échéance d'abord
+            await updateDoc(autoRef, { lastRun: now, nextRun: nextFuture(ad.nextRun, ad.frequency, now) });
 
-            // 2. Calculer la prochaine échéance
-            let nextRun = ad.nextRun;
-            const nextDate = new Date(nextRun);
-            
-            if (ad.frequency === 'daily') nextRun = addDays(nextDate, 1).getTime();
-            else if (ad.frequency === 'weekly') nextRun = addWeeks(nextDate, 1).getTime();
-            else if (ad.frequency === 'monthly') nextRun = addMonths(nextDate, 1).getTime();
+            // 2. Exécuter le versement
+            const txId = await updateAmount(ad.goalId, ad.amount, undefined, 'auto');
+            if (!txId) throw new Error('Versement non enregistré');
 
-            // S'assurer que le nextRun est bien dans le futur (au cas où l'app est restée fermée longtemps)
-            while (nextRun <= now) {
-                const d = new Date(nextRun);
-                if (ad.frequency === 'daily') nextRun = addDays(d, 1).getTime();
-                else if (ad.frequency === 'weekly') nextRun = addWeeks(d, 1).getTime();
-                else if (ad.frequency === 'monthly') nextRun = addMonths(d, 1).getTime();
-            }
-
-            // 3. Mettre à jour la programmation dans Firestore
-            const autoRef = doc(firestore, 'users', user.uid, 'autoDeposits', ad.id);
-            await updateDoc(autoRef, {
-              lastRun: now,
-              nextRun: nextRun
-            });
-
-            // 4. Notifier l'utilisateur de l'épargne automatique
+            // 3. Prévenir l'utilisateur
             notificationManager.send({
               title: 'Épargne automatique',
               body: `${Math.round(ad.amount).toLocaleString('fr-FR')} ${currency} versés automatiquement dans « ${ad.goalName} ».`,
               tag: `auto-deposit-${ad.id}`,
-              url: `/goal/${ad.goalId}`
+              url: `/goal/${ad.goalId}`,
             });
-
           } catch (error) {
-            console.error("Erreur exécution virement auto:", error);
+            console.error('Erreur exécution virement auto:', error);
+            // Le versement a échoué : on rétablit l'ancienne échéance pour une nouvelle tentative
+            await updateDoc(autoRef, { nextRun: ad.nextRun }).catch(() => {});
           }
         }
+      } finally {
+        running.current = false;
       }
-      isChecking.current = false;
     };
 
-    const timer = setTimeout(checkAndExecute, 5000); // Délai de 5s au démarrage
-    return () => clearTimeout(timer);
-  }, [isLoaded, autoDeposits, user, updateAmount, currency]);
+    const first = setTimeout(checkAndExecute, FIRST_CHECK_DELAY);
+    const interval = setInterval(checkAndExecute, CHECK_INTERVAL);
+    return () => {
+      clearTimeout(first);
+      clearInterval(interval);
+    };
+  }, [isLoaded, uid]);
 
   return null;
 }

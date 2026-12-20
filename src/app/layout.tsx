@@ -7,6 +7,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { NotificationEngine } from '@/components/NotificationEngine';
 import { AutoDepositEngine } from '@/components/AutoDepositEngine';
 import { ThemeInitializer } from '@/components/ThemeInitializer';
+import { PWAHandler } from '@/components/PWAHandler';
 import { themeInitScript } from '@/lib/theme';
 
 /* =========================================================
@@ -24,8 +25,12 @@ export const metadata: Metadata = {
     'Épargne intelligente et protection financière, dans une seule app.',
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: [{ url: '/logo.svg', type: 'image/svg+xml' }],
-    apple: [{ url: '/logo.svg', sizes: '180x180', type: 'image/svg+xml' }],
+    icon: [
+      { url: '/icons/icon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/logo.svg', type: 'image/svg+xml' },
+    ],
+    // iOS n'accepte que le PNG pour l'icône de l'écran d'accueil (le SVG est ignoré)
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {
     capable: true,
@@ -74,12 +79,12 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
-        <link rel="apple-touch-icon" href="/logo.svg" />
         {/* Applique thème + accent avant le premier affichage (aucun flash) */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-[100dvh] overflow-x-hidden bg-background text-foreground antialiased selection:bg-primary/20">
         <ThemeInitializer />
+        <PWAHandler />
 
         <a
           href="#app-content"
