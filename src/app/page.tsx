@@ -1,108 +1,96 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useUser } from '@/firebase/auth/use-user';
 import { Logo } from '@/components/Logo';
-import { motion, AnimatePresence } from 'framer-motion';
+import { IOS_FONT } from '@/components/ios-ui';
 
-/**
- * EntryPage - Version Signature "Elite Financial".
- * Une entrée en matière minimaliste, prestigieuse et fluide.
- */
+/* =========================================================
+   ÉCRAN D'ENTRÉE — iOS 27
+   Logo, nom, une respiration, puis redirection.
+   ========================================================= */
+
+const MIN_DURATION = 2800; // durée minimale d'affichage (ms)
+const EXIT_DURATION = 500; // fondu de sortie (ms)
+
 export default function EntryPage() {
   const router = useRouter();
   const { user, loading } = useUser();
+  const reduceMotion = useReducedMotion();
+
+  const [minElapsed, setMinElapsed] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
 
+  // Immersion totale : pas de défilement pendant l'écran d'entrée
   useEffect(() => {
-    // Verrouillage du défilement pour une immersion totale
+    const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    
-    // Chronologie de l'expérience : 
-    // 1. Dessin du logo (0s -> 2s)
-    // 2. Apparition du texte (1.2s -> 2.2s)
-    // 3. Pause contemplative (2.2s -> 3.2s)
-    // 4. Lancement de la sortie (3.2s)
-    
-    const timer = setTimeout(() => {
-      if (!loading) {
-        setIsExiting(true);
-        
-        // Navigation vers la destination appropriée
-        setTimeout(() => {
-          router.replace(user ? '/home' : '/welcome');
-        }, 800);
-      }
-    }, 3200);
-
     return () => {
-      document.body.style.overflow = 'unset';
-      clearTimeout(timer);
+      document.body.style.overflow = previous;
     };
-  }, [user, loading, router]);
+  }, []);
+
+  // Durée minimale d'affichage
+  useEffect(() => {
+    const t = setTimeout(() => setMinElapsed(true), reduceMotion ? 500 : MIN_DURATION);
+    return () => clearTimeout(t);
+  }, [reduceMotion]);
+
+  // On part dès que la durée minimale est écoulée ET que l'état de connexion est connu
+  useEffect(() => {
+    if (!minElapsed || loading) return;
+    setIsExiting(true);
+    const t = setTimeout(() => router.replace(user ? '/home' : '/welcome'), reduceMotion ? 0 : EXIT_DURATION);
+    return () => clearTimeout(t);
+  }, [minElapsed, loading, user, router, reduceMotion]);
 
   return (
-    <main className="fixed inset-0 z-[2000] flex items-center justify-center bg-white overflow-hidden select-none">
-      <div className="relative flex flex-col items-center">
-        {/* Le Logo "Elite" - Ancre visuelle centrale */}
+    <main
+      className="fixed inset-0 z-[2000] flex select-none items-center justify-center overflow-hidden bg-background text-foreground"
+      style={{ fontFamily: IOS_FONT }}
+    >
+      <motion.div
+        animate={isExiting ? { opacity: 0, scale: 1.03 } : { opacity: 1, scale: 1 }}
+        transition={{ duration: EXIT_DURATION / 1000, ease: [0.4, 0, 1, 1] }}
+        className="flex flex-col items-center"
+      >
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ 
-            duration: 1.2, 
-            ease: [0.22, 1, 0.36, 1] 
-          }}
+          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
         >
-          <Logo size={140} status="drawing" />
+          <Logo size={128} status="drawing" />
         </motion.div>
-        
-        {/* Marquage Branding - Apparaît en fondu sous le logo */}
-        <div className="absolute top-full mt-12 w-max">
-          <AnimatePresence>
-            {!isExiting && (
-              <motion.div
-                key="branding-elite"
-                initial={{ opacity: 0, y: 12, filter: 'blur(10px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ 
-                  opacity: 0, 
-                  y: -10, 
-                  filter: 'blur(12px)',
-                  transition: { duration: 0.6, ease: "easeIn" } 
-                }}
-                transition={{ 
-                  delay: 1.4, 
-                  duration: 0.9, 
-                  ease: [0.23, 1, 0.32, 1] 
-                }}
-                className="text-center"
-              >
-                <h1 className="text-[28px] font-[1000] tracking-[-0.04em] text-neutral-900 uppercase">
-                  D3 ÉPARGNE<span className="text-primary">.</span>
-                </h1>
-                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-neutral-300 mt-2">
-                  Elite Financial
-                </p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
 
-      {/* Indicateur de chargement ultra-discret en bas */}
-      <motion.div 
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: reduceMotion ? 0 : 1.2, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-10 text-center"
+        >
+          <h1 className="text-[30px] font-bold tracking-[-0.03em]">
+            D3 Épargne<span className="text-primary">.</span>
+          </h1>
+          <p className="mt-1.5 text-[15px] text-muted-foreground">Épargne intelligente</p>
+        </motion.div>
+      </motion.div>
+
+      {/* Indicateur discret */}
+      <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.4 }}
-        transition={{ delay: 2.5, duration: 1 }}
-        className="absolute bottom-12 inset-x-0 flex justify-center"
+        animate={{ opacity: isExiting ? 0 : 1 }}
+        transition={{ delay: isExiting ? 0 : 2, duration: 0.6 }}
+        className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+40px)] flex justify-center"
+        aria-hidden
       >
-        <div className="h-1 w-12 rounded-full bg-neutral-100 overflow-hidden">
-          <motion.div 
+        <div className="h-1 w-12 overflow-hidden rounded-full bg-[var(--fill)]">
+          <motion.div
             initial={{ x: '-100%' }}
             animate={{ x: '100%' }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-            className="h-full w-full bg-primary/30"
+            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+            className="h-full w-full rounded-full bg-primary/50"
           />
         </div>
       </motion.div>

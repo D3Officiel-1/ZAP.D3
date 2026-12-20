@@ -1,314 +1,281 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ChevronLeft,
-  ArrowRight, 
-  Delete, 
-  Target, 
-  ChevronsUpDown,
-  ArrowLeftRight
-} from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Target, ChevronsUpDown, ArrowLeftRight, ArrowUpDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useSavingsGoals, generateTransactionId } from '@/lib/savings-store';
 import { TransactionSuccess } from '@/components/TransactionSuccess';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { IOS_FONT, haptic } from '@/components/ios-ui';
+import { AmountDisplay, Keypad, useAmountInput } from '@/components/amount-pad';
 
-const SECONDARY = '#8E8E93';
-const RED = '#FF3B30';
+/* =========================================================
+   TRANSFERT ENTRE COFFRES — iOS 27
+   ========================================================= */
 
 const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
 
-const tap = () => {
-  try {
-    if (typeof window !== 'undefined' && navigator.vibrate) navigator.vibrate(6);
-  } catch {
-    /* indisponible sur iOS */
-  }
-};
-
 export default function TransferPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const { goals, transferAmount, currency, isLoaded } = useSavingsGoals();
+
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [destId, setDestId] = useState<string | null>(null);
-  const [displayValue, setDisplayValue] = useState('0');
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [txId, setTxId] = useState('');
 
-  const { goals, transferAmount, currency, isLoaded } = useSavingsGoals();
+  const confirmRef = useRef<() => void>();
+  const { amount, isZero, press, reset } = useAmountInput(() => confirmRef.current?.());
 
-  const handleKeyPress = (val: string) => {
-    tap();
-    if (val === 'DEL') {
-      setDisplayValue((prev) => (prev.length > 1 ? prev.slice(0, -1) : '0'));
-    } else {
-      setDisplayValue((prev) => {
-        if (prev === '0') return val;
-        if (prev.length >= 9) return prev;
-        return prev + val;
-      });
-    }
-  };
-
-  /* Clavier physique */
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement;
-      if (target.tagName === 'SELECT' || target.tagName === 'INPUT') return;
-      if (/^[0-9]$/.test(e.key)) handleKeyPress(e.key);
-      else if (e.key === 'Backspace') handleKeyPress('DEL');
-      else if (e.key === 'Enter') handleConfirm();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [displayValue, sourceId, destId, isSubmitting]);
-
-  if (!isLoaded) return null;
-
+  /* ---------- Valeurs dérivées ---------- */
   const sourceGoal = goals.find((g) => g.id === sourceId);
   const destGoal = goals.find((g) => g.id === destId);
-  const currentVal = parseFloat(displayValue);
 
   const maxAvailable = sourceGoal ? sourceGoal.currentAmount : 0;
-  const isExceedingSource = !!sourceGoal && currentVal > maxAvailable;
-  
-  const remainingInDest = destGoal ? Math.max(0, destGoal.targetAmount - destGoal.currentAmount) : 0;
-  const isExceedingDest = !!destGoal && destGoal.targetAmount > 0 && currentVal > remainingInDest;
+  const exceedsSource = !!sourceGoal && amount > maxAvailable;
 
-  const isInvalid = isExceedingSource || isExceedingDest;
-  const canConfirm = !!sourceId && !!destId && displayValue !== '0' && !isInvalid && !isSubmitting;
+  const remainingInDest = destGoal ? Math.max(0, destGoal.targetAmount - destGoal.currentAmount) : 0;
+  const exceedsDest = !!destGoal && destGoal.targetAmount > 0 && amount > remainingInDest;
+
+  const unlockTs = sourceGoal?.unlockDate;
+  const sourceLocked = !!unlockTs && Date.now() < unlockTs;
+
+  const invalid = exceedsSource || exceedsDest;
+  const canConfirm =
+    !!sourceId && !!destId && amount > 0 && !invalid && !sourceLocked && !isSubmitting && !isSuccess;
 
   const handleConfirm = async () => {
-    if (!canConfirm) return;
+    if (!canConfirm || !sourceId || !destId) return;
     setIsSubmitting(true);
 
+    const newTxId = generateTransactionId();
     try {
-      const newTxId = generateTransactionId();
+      await transferAmount(sourceId, destId, amount, newTxId);
       setTxId(newTxId);
-      await transferAmount(sourceId!, destId!, currentVal, newTxId);
+      haptic('success');
       setIsSuccess(true);
-    } catch (e) {
+    } catch (e: any) {
+      haptic('error');
+      toast({ variant: 'destructive', title: 'Transfert impossible', description: e?.message });
+    } finally {
       setIsSubmitting(false);
     }
   };
+  confirmRef.current = handleConfirm;
+
+  const swap = () => {
+    const newSource = goals.find((g) => g.id === destId);
+    if (!sourceId || !destId || !newSource || newSource.currentAmount <= 0) {
+      haptic('error');
+      return;
+    }
+    haptic('medium');
+    setSourceId(destId);
+    setDestId(sourceId);
+    reset();
+  };
+
+  if (!isLoaded) return null;
+
+  const message = exceedsSource
+    ? `Solde insuffisant · max ${fmt(maxAvailable)} ${currency}`
+    : exceedsDest
+    ? `Dépasse la cible · reste ${fmt(remainingInDest)} ${currency}`
+    : sourceLocked
+    ? `Source verrouillée jusqu'au ${format(new Date(unlockTs as number), 'd MMMM yyyy', { locale: fr })}`
+    : sourceGoal
+    ? `Disponible : ${fmt(maxAvailable)} ${currency}`
+    : 'Choisissez une source et une destination';
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden bg-[#F2F2F7] text-[#1C1C1E] antialiased">
+    <div
+      className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden bg-background text-foreground"
+      style={{ fontFamily: IOS_FONT }}
+    >
       <TransactionSuccess
         show={isSuccess}
         type="transfer"
-        amount={currentVal}
+        amount={amount}
         currency={currency}
         goalName={destGoal?.name || ''}
         sourceGoalName={sourceGoal?.name}
         transactionId={txId}
       />
 
-      {/* ---------- HEADER ---------- */}
-      <header className="fixed inset-x-0 top-0 z-30 glass-header pt-safe">
-        <div className="relative flex h-12 items-center justify-between px-4">
+      <header className="glass-header fixed inset-x-0 top-0 z-30 pt-safe">
+        <div className="relative mx-auto flex h-[52px] max-w-[640px] items-center justify-between px-4">
           <button
+            type="button"
             onClick={() => router.back()}
             className="-ml-1 px-1 py-2 text-[17px] text-primary transition-opacity active:opacity-40"
           >
             Annuler
           </button>
-
           <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold tracking-[-0.01em]">
             Transfert
           </h1>
-
           <div className="w-14" />
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col px-5 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-[calc(env(safe-area-inset-top)+64px)]">
-        
-        {/* ---------- SELECTEURS SOURCE & DESTINATION ---------- */}
-        <section className="space-y-2">
-          {/* SOURCE */}
+      <main className="mx-auto flex w-full max-w-[640px] flex-1 flex-col px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-[calc(env(safe-area-inset-top,0px)+68px)]">
+        {/* ---------- SOURCE → DESTINATION ---------- */}
+        <section className="card-apple relative">
+          {/* Source */}
           <div className="relative">
-            <div className="flex items-center justify-between rounded-t-[20px] bg-white px-4 py-3 shadow-[0_0.5px_0_rgba(0,0,0,0.12)]">
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="flex min-w-0 items-center gap-3">
-                <div className={cn(
-                  'flex h-9 w-9 shrink-0 rounded-[10px] items-center justify-center transition-colors',
-                  sourceId ? 'bg-primary text-white' : 'bg-black/[0.06] text-[#8E8E93]'
-                )}>
-                  <ArrowLeftRight size={18} strokeWidth={2.4} />
-                </div>
+                <span
+                  className={cn(
+                    'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] transition-colors duration-300',
+                    sourceGoal ? 'bg-primary text-primary-foreground' : 'bg-[var(--fill)] text-muted-foreground'
+                  )}
+                >
+                  <ArrowLeftRight size={18} strokeWidth={2.2} />
+                </span>
                 <div className="min-w-0">
-                  <p className="text-[13px] leading-tight" style={{ color: SECONDARY }}>Depuis</p>
-                  <p className="truncate text-[17px] font-medium leading-tight tracking-[-0.01em]">
+                  <p className="text-[12px] text-muted-foreground">Depuis</p>
+                  <p
+                    className={cn(
+                      'truncate text-[17px] font-semibold leading-tight tracking-[-0.01em]',
+                      !sourceGoal && 'text-muted-foreground'
+                    )}
+                  >
                     {sourceGoal ? sourceGoal.name : 'Choisir la source'}
                   </p>
                 </div>
               </div>
-              <ChevronsUpDown size={17} strokeWidth={2.2} style={{ color: '#C7C7CC' }} />
+              <ChevronsUpDown size={16} strokeWidth={2} className="mr-10 shrink-0 text-muted-foreground/60" />
             </div>
             <select
               value={sourceId || ''}
               onChange={(e) => {
+                haptic('selection');
                 setSourceId(e.target.value);
                 if (e.target.value === destId) setDestId(null);
-                setDisplayValue('0');
+                reset();
               }}
               className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
               aria-label="Sélectionner la source"
             >
-              <option value="" disabled>Depuis</option>
-              {goals.filter(g => g.currentAmount > 0).map((goal) => (
-                <option key={goal.id} value={goal.id}>{goal.name} ({fmt(goal.currentAmount)})</option>
-              ))}
+              <option value="" disabled>
+                Depuis
+              </option>
+              {goals
+                .filter((g) => g.currentAmount > 0)
+                .map((goal) => (
+                  <option key={goal.id} value={goal.id}>
+                    {goal.name} ({fmt(goal.currentAmount)})
+                  </option>
+                ))}
             </select>
           </div>
 
-          {/* DESTINATION */}
+          <span aria-hidden className="mx-4 block h-[0.5px] bg-[var(--separator)] pl-[46px]" />
+
+          {/* Destination */}
           <div className="relative">
-            <div className="flex items-center justify-between rounded-b-[20px] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="flex min-w-0 items-center gap-3">
-                <div className={cn(
-                  'flex h-9 w-9 shrink-0 rounded-[10px] items-center justify-center transition-colors',
-                  destId ? 'bg-accent text-neutral-900 shadow-[0_0_15px_rgba(255,238,0,0.3)]' : 'bg-black/[0.06] text-[#8E8E93]'
-                )}>
-                  <Target size={18} strokeWidth={2.4} />
-                </div>
+                <span
+                  className={cn(
+                    'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] transition-colors duration-300',
+                    destGoal ? 'bg-accent text-accent-foreground' : 'bg-[var(--fill)] text-muted-foreground'
+                  )}
+                >
+                  <Target size={18} strokeWidth={2.2} />
+                </span>
                 <div className="min-w-0">
-                  <p className="text-[13px] leading-tight" style={{ color: SECONDARY }}>Vers</p>
-                  <p className="truncate text-[17px] font-medium leading-tight tracking-[-0.01em]">
+                  <p className="text-[12px] text-muted-foreground">Vers</p>
+                  <p
+                    className={cn(
+                      'truncate text-[17px] font-semibold leading-tight tracking-[-0.01em]',
+                      !destGoal && 'text-muted-foreground'
+                    )}
+                  >
                     {destGoal ? destGoal.name : 'Choisir la destination'}
                   </p>
                 </div>
               </div>
-              <ChevronsUpDown size={17} strokeWidth={2.2} style={{ color: '#C7C7CC' }} />
+              <ChevronsUpDown size={16} strokeWidth={2} className="mr-10 shrink-0 text-muted-foreground/60" />
             </div>
             <select
               value={destId || ''}
-              onChange={(e) => setDestId(e.target.value)}
+              onChange={(e) => {
+                haptic('selection');
+                setDestId(e.target.value);
+              }}
               disabled={!sourceId}
               className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed"
               aria-label="Sélectionner la destination"
             >
-              <option value="" disabled>Vers</option>
-              {goals.filter(g => g.id !== sourceId).map((goal) => (
-                <option key={goal.id} value={goal.id}>{goal.name}</option>
-              ))}
+              <option value="" disabled>
+                Vers
+              </option>
+              {goals
+                .filter((g) => g.id !== sourceId)
+                .map((goal) => (
+                  <option key={goal.id} value={goal.id}>
+                    {goal.name}
+                  </option>
+                ))}
             </select>
           </div>
+
+          {/* Inverser */}
+          <button
+            type="button"
+            onClick={swap}
+            disabled={!sourceId || !destId}
+            aria-label="Inverser la source et la destination"
+            className="liquid-glass press absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-primary disabled:opacity-40"
+          >
+            <ArrowUpDown size={16} strokeWidth={2.4} />
+          </button>
         </section>
 
         {/* ---------- MONTANT ---------- */}
         <section className="flex flex-1 flex-col items-center justify-center py-4 text-center">
-          <motion.div
-            key={String(isInvalid)}
-            animate={isInvalid ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
-            transition={{ duration: 0.4 }}
-            className="flex items-baseline justify-center gap-2"
-          >
-            <span
-              className="text-[68px] font-light leading-none tracking-[-0.045em] tabular-nums transition-colors duration-200 [@media(max-height:700px)]:text-[54px]"
-              style={{ color: isInvalid ? RED : displayValue === '0' ? '#C7C7CC' : '#1C1C1E' }}
-            >
-              {fmt(currentVal)}
-            </span>
-            <span className="text-[22px] font-medium" style={{ color: SECONDARY }}>{currency}</span>
-          </motion.div>
+          <AmountDisplay amount={amount} currency={currency} isZero={isZero} invalid={invalid} />
 
-          <div className="mt-3 h-5">
+          <div className="mt-4 min-h-[20px]">
             <AnimatePresence mode="wait">
-              {isExceedingSource ? (
-                <motion.p
-                  key="err-source"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  className="text-[14px] font-medium"
-                  style={{ color: RED }}
-                >
-                  Solde source insuffisant · max {fmt(maxAvailable)} {currency}
-                </motion.p>
-              ) : isExceedingDest ? (
-                <motion.p
-                  key="err-dest"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  className="text-[14px] font-medium"
-                  style={{ color: RED }}
-                >
-                  Dépasse la cible cible · reste {fmt(remainingInDest)} {currency}
-                </motion.p>
-              ) : sourceGoal ? (
-                <motion.p
-                  key="info"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  className="text-[14px]"
-                  style={{ color: SECONDARY }}
-                >
-                  Disponible : {fmt(maxAvailable)} {currency}
-                </motion.p>
-              ) : (
-                <motion.p
-                  key="hint"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="text-[14px]"
-                  style={{ color: SECONDARY }}
-                >
-                  Précisez le montant à transférer
-                </motion.p>
-              )}
+              <motion.p
+                key={message}
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -5 }}
+                className={cn(
+                  'text-[13px]',
+                  invalid || sourceLocked ? 'font-semibold text-destructive' : 'text-muted-foreground'
+                )}
+              >
+                {message}
+              </motion.p>
             </AnimatePresence>
           </div>
         </section>
 
-        {/* ---------- PAVÉ NUMÉRIQUE ---------- */}
-        <section className="mx-auto grid w-full max-w-[300px] grid-cols-3 justify-items-center gap-x-5 gap-y-3 [@media(max-height:700px)]:gap-y-2">
-          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((n) => (
-            <KeyButton key={n} label={n} onClick={() => handleKeyPress(n)} />
-          ))}
-          <div className="h-[72px] w-[72px] [@media(max-height:700px)]:h-[60px] [@media(max-height:700px)]:w-[60px]" />
-          <KeyButton label="0" onClick={() => handleKeyPress('0')} />
-          <button
-            onClick={() => handleKeyPress('DEL')}
-            aria-label="Effacer"
-            className="flex h-[72px] w-[72px] items-center justify-center text-[#8E8E93] transition-all duration-100 active:scale-90 active:text-[#1C1C1E] [@media(max-height:700px)]:h-[60px] [@media(max-height:700px)]:w-[60px]"
-          >
-            <Delete size={27} strokeWidth={1.6} />
-          </button>
-        </section>
+        <Keypad onPress={press} />
 
-        {/* ---------- ACTION ---------- */}
-        <button
-          onClick={handleConfirm}
+        <Button
+          size="lg"
+          className="mt-5 w-full"
           disabled={!canConfirm}
-          className={cn(
-            'mt-5 flex h-[54px] w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold tracking-[-0.01em] transition-all duration-200',
-            canConfirm
-              ? 'bg-primary text-white shadow-[0_10px_24px_-8px_rgba(22,143,255,0.7),inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.98]'
-              : 'bg-black/[0.07] text-black/25'
-          )}
+          loading={isSubmitting}
+          hapticIntensity="medium"
+          onClick={handleConfirm}
         >
           {isSubmitting ? 'Transfert en cours…' : 'Confirmer le transfert'}
-          {!isSubmitting && <ArrowRight size={18} strokeWidth={2.5} />}
-        </button>
+        </Button>
       </main>
     </div>
-  );
-}
-
-function KeyButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className="flex h-[72px] w-[72px] touch-manipulation select-none items-center justify-center rounded-full bg-black/[0.05] text-[30px] font-normal tabular-nums transition-[transform,background-color] duration-100 active:scale-95 active:bg-black/[0.14] [@media(max-height:700px)]:h-[60px] [@media(max-height:700px)]:w-[60px] [@media(max-height:700px)]:text-[26px]"
-    >
-      {label}
-    </button>
   );
 }

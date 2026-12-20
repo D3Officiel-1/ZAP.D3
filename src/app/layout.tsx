@@ -7,6 +7,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { NotificationEngine } from '@/components/NotificationEngine';
 import { AutoDepositEngine } from '@/components/AutoDepositEngine';
 import { ThemeInitializer } from '@/components/ThemeInitializer';
+import { themeInitScript } from '@/lib/theme';
 
 /* =========================================================
    D3 ÉPARGNE — ROOT LAYOUT (iOS 27)
@@ -74,10 +75,12 @@ export default function RootLayout({
     <html lang="fr" suppressHydrationWarning>
       <head>
         <link rel="apple-touch-icon" href="/logo.svg" />
+        {/* Applique thème + accent avant le premier affichage (aucun flash) */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-[100dvh] bg-background text-foreground antialiased selection:bg-primary/20 overflow-x-hidden">
+      <body className="min-h-[100dvh] overflow-x-hidden bg-background text-foreground antialiased selection:bg-primary/20">
         <ThemeInitializer />
-        
+
         <a
           href="#app-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-[calc(var(--safe-top)+12px)] focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"

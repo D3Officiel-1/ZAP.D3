@@ -1,30 +1,41 @@
 'use client';
 
 import React, { useMemo, useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowUpRight,
   ArrowDownRight,
   ArrowLeftRight,
-  ChevronRight,
   Search,
   X,
   Inbox,
   TrendingUp,
   TrendingDown,
-  ChevronLeft,
-  Trash2,
-  Calendar,
-  Filter
 } from 'lucide-react';
-import { format, isToday, isYesterday, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
+import { format, isToday, isYesterday, subDays, subMonths } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { useRouter } from 'next/navigation';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
-import { useRouter } from 'next/navigation';
-import { ActionSheet } from '@/components/ios-ui';
+import { useToast } from '@/hooks/use-toast';
+import {
+  IOS_FONT,
+  GREEN,
+  haptic,
+  ActionSheet,
+  EmptyState,
+  LargeTitle,
+  NavBar,
+  SegmentedControl,
+  useScrolled,
+} from '@/components/ios-ui';
+
+/* =========================================================
+   HISTORIQUE — iOS 27
+   Recherche, filtres par type et par période, groupes par jour.
+   ========================================================= */
 
 type FilterType = 'all' | 'deposit' | 'withdraw' | 'transfer' | 'auto';
+type PeriodFilter = 'all' | '7d' | '30d' | '12m';
 
 const FILTERS: { id: FilterType; label: string }[] = [
   { id: 'all', label: 'Tous' },
@@ -34,11 +45,12 @@ const FILTERS: { id: FilterType; label: string }[] = [
   { id: 'auto', label: 'Auto' },
 ];
 
-const SECONDARY = '#8E8E93';
-const GREEN = '#34C759';
-const RED = '#FF3B30';
-
-const CARD = 'rounded-[22px] bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.05),0_1px_3px_rgba(0,0,0,0.04)]';
+const PERIOD_OPTIONS = [
+  { value: 'all', label: 'Tout' },
+  { value: '7d', label: '7 j' },
+  { value: '30d', label: '30 j' },
+  { value: '12m', label: '12 m' },
+] as const;
 
 const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
 const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -59,23 +71,19 @@ function getDateKey(timestamp: number) {
 export default function HistoryPage() {
   const { transactions, currency, isLoaded, deleteTransaction } = useSavingsGoals();
   const router = useRouter();
-  
+  const { toast } = useToast();
+  const scrolled = useScrolled(48);
+
   const [filter, setFilter] = useState<FilterType>('all');
+  const [period, setPeriod] = useState<PeriodFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [scrolled, setScrolled] = useState(false);
   const [isPrivacyActive, setIsPrivacyActive] = useState(false);
-  
+
   const [txToDelete, setTxToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     setIsPrivacyActive(localStorage.getItem('app-privacy-mode') === 'true');
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const mask = (v: string) => (isPrivacyActive ? '••••' : v);
@@ -88,18 +96,25 @@ export default function HistoryPage() {
     else if (filter === 'transfer') list = list.filter((t) => t.type === 'transfer');
     else if (filter === 'auto') list = list.filter((t) => t.type === 'auto');
 
+    if (period !== 'all') {
+      const now = new Date();
+      const since =
+        period === '7d' ? subDays(now, 7) : period === '30d' ? subDays(now, 30) : subMonths(now, 12);
+      list = list.filter((t) => t.timestamp >= since.getTime());
+    }
+
     const q = normalize(searchQuery.trim());
     if (q) {
       list = list.filter(
         (t) =>
           normalize(t.goalName).includes(q) ||
           (t.otherGoalName && normalize(t.otherGoalName).includes(q)) ||
-          Math.abs(t.amount).toString().includes(q)
+          Math.abs(t.amount).toString().includes(q.replace(/\s/g, ''))
       );
     }
 
     return list;
-  }, [transactions, filter, searchQuery]);
+  }, [transactions, filter, period, searchQuery]);
 
   const groupedData = useMemo(() => {
     const groups = new Map<string, { label: string; items: typeof filteredTransactions }>();
@@ -109,7 +124,7 @@ export default function HistoryPage() {
       group.items.push(item);
       groups.set(key, group);
     }
-    return Array.from(groups.values());
+    return Array.from(groups.entries());
   }, [filteredTransactions]);
 
   const stats = useMemo(() => {
@@ -122,12 +137,19 @@ export default function HistoryPage() {
     return { income, expense };
   }, [filteredTransactions]);
 
+  const pendingTx = transactions.find((t) => t.id === txToDelete);
+
   const handleDelete = async () => {
     if (!txToDelete) return;
     setIsDeleting(true);
     try {
       await deleteTransaction(txToDelete);
+      haptic('success');
+      toast({ title: "Opération retirée de l'historique" });
       setTxToDelete(null);
+    } catch {
+      haptic('error');
+      toast({ variant: 'destructive', title: 'Suppression impossible' });
     } finally {
       setIsDeleting(false);
     }
@@ -135,58 +157,57 @@ export default function HistoryPage() {
 
   if (!isLoaded) return null;
 
-  const hasActiveFilter = filter !== 'all' || searchQuery.trim() !== '';
-
   return (
-    <div className="relative min-h-screen w-full bg-[#F2F2F7] pb-32 text-[#1C1C1E] antialiased ios-scroll">
-      <header className={cn(
-        'fixed inset-x-0 top-0 z-40 pt-safe transition-all duration-300',
-        scrolled ? 'bg-[#F2F2F7]/70 shadow-[0_0.5px_0_rgba(0,0,0,0.12)] backdrop-blur-2xl' : 'bg-transparent'
-      )}>
-        <div className="relative flex h-11 items-center justify-between px-4">
-          <button onClick={() => router.back()} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.04] active:scale-90 transition-transform">
-            <ChevronLeft size={20} strokeWidth={2.5} />
-          </button>
-          <AnimatePresence>
-            {scrolled && (
-              <motion.h1 initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="text-[17px] font-semibold tracking-[-0.01em]">
-                Activités
-              </motion.h1>
-            )}
-          </AnimatePresence>
-          <div className="h-8 w-8" />
-        </div>
-      </header>
+    <div
+      className="relative min-h-[100dvh] w-full bg-background pb-16 text-foreground"
+      style={{ fontFamily: IOS_FONT }}
+    >
+      <NavBar title="Activités" backLabel="Retour" onBack={() => router.back()} scrolled={scrolled} />
 
-      <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)]">
-        <h1 className="pt-1 text-[34px] font-[1000] tracking-tight leading-[1.1]">Activités</h1>
+      <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top,0px)+60px)]">
+        <LargeTitle subtitle={`${filteredTransactions.length} opération${filteredTransactions.length > 1 ? 's' : ''}`}>
+          Activités
+        </LargeTitle>
 
-        {/* RECHERCHE AVANCÉE */}
-        <div className="mt-4 flex h-[42px] items-center rounded-2xl bg-black/[0.05] px-3.5">
-          <Search size={18} strokeWidth={2.2} className="shrink-0 text-neutral-400" />
+        {/* ---------- RECHERCHE ---------- */}
+        <div className="mt-4 flex h-[40px] items-center rounded-[12px] bg-[var(--fill)] px-3">
+          <Search size={17} strokeWidth={2.2} className="shrink-0 text-muted-foreground" />
           <input
-            type="text" placeholder="Rechercher montant, nom, projet..." value={searchQuery}
+            type="search"
+            placeholder="Nom, coffre ou montant"
+            aria-label="Rechercher une opération"
+            value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="ml-2.5 w-full bg-transparent text-[17px] outline-none placeholder:text-neutral-400"
+            className="ml-2 w-full bg-transparent text-[17px] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
           />
           {searchQuery && (
-            <button onClick={() => setSearchQuery('')} className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-300 text-white active:scale-90 transition-transform">
-              <X size={12} strokeWidth={4} />
+            <button
+              type="button"
+              aria-label="Effacer la recherche"
+              onClick={() => setSearchQuery('')}
+              className="ml-1 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-muted-foreground/60 text-background"
+            >
+              <X size={11} strokeWidth={3.5} />
             </button>
           )}
         </div>
 
-        {/* FILTRES D'OPÉRATIONS */}
-        <div className="hide-scrollbar -mx-4 mt-4 flex gap-2.5 overflow-x-auto px-4">
+        {/* ---------- FILTRES ---------- */}
+        <div className="hide-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
           {FILTERS.map((f) => {
             const active = filter === f.id;
             return (
               <button
                 key={f.id}
-                onClick={() => setFilter(f.id)}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  haptic('selection');
+                  setFilter(f.id);
+                }}
                 className={cn(
-                  'shrink-0 rounded-full px-4.5 py-2 text-[14px] font-black uppercase tracking-widest transition-all duration-200 active:scale-95',
-                  active ? 'bg-neutral-900 text-white shadow-lg' : 'bg-white text-neutral-400 border border-neutral-100'
+                  'press h-8 shrink-0 rounded-full px-4 text-[14px] font-medium transition-colors duration-200',
+                  active ? 'bg-foreground text-background' : 'bg-[var(--fill)] text-foreground'
                 )}
               >
                 {f.label}
@@ -195,96 +216,136 @@ export default function HistoryPage() {
           })}
         </div>
 
-        {/* RÉSUMÉ DE LA PÉRIODE FILTRÉE */}
-        <div className={cn(CARD, 'mt-5 grid grid-cols-2 overflow-hidden')}>
-          <div className="p-5 space-y-1">
-            <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest" style={{ color: GREEN }}>
-              <TrendingUp size={12} strokeWidth={3} /> Entrées
+        <div className="mt-3">
+          <SegmentedControl label="Période" options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
+        </div>
+
+        {/* ---------- RÉSUMÉ ---------- */}
+        <div className="card-apple mt-5 grid grid-cols-2">
+          <div className="space-y-1 p-4">
+            <p className="flex items-center gap-1.5 text-[13px] font-medium" style={{ color: GREEN }}>
+              <TrendingUp size={14} strokeWidth={2.4} /> Entrées
             </p>
-            <p className="text-[24px] font-[1000] leading-none tracking-tight tabular-nums">
-              {mask(fmt(stats.income))} <span className="text-xs font-bold opacity-30 uppercase">{currency}</span>
+            <p className="text-[22px] font-bold leading-none tracking-[-0.02em] tabular-nums">
+              {mask(fmt(stats.income))}{' '}
+              <span className="text-[13px] font-medium text-muted-foreground">{currency}</span>
             </p>
           </div>
-          <div className="border-l border-neutral-50 p-5 space-y-1">
-            <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest" style={{ color: RED }}>
-              <TrendingDown size={12} strokeWidth={3} /> Sorties
+          <div className="relative space-y-1 p-4">
+            <span aria-hidden className="absolute bottom-3 left-0 top-3 w-[0.5px] bg-[var(--separator)]" />
+            <p className="flex items-center gap-1.5 text-[13px] font-medium text-destructive">
+              <TrendingDown size={14} strokeWidth={2.4} /> Sorties
             </p>
-            <p className="text-[24px] font-[1000] leading-none tracking-tight tabular-nums">
-              {mask(fmt(stats.expense))} <span className="text-xs font-bold opacity-30 uppercase">{currency}</span>
+            <p className="text-[22px] font-bold leading-none tracking-[-0.02em] tabular-nums">
+              {mask(fmt(stats.expense))}{' '}
+              <span className="text-[13px] font-medium text-muted-foreground">{currency}</span>
             </p>
           </div>
         </div>
 
-        {/* LISTE DES MOUVEMENTS GROUPÉS */}
-        <div className="mt-8 space-y-6">
+        {/* ---------- LISTE ---------- */}
+        <div className="mt-6 space-y-5">
           {groupedData.length === 0 ? (
-            <div className="flex flex-col items-center py-20 text-center opacity-40">
-              <Inbox size={56} strokeWidth={1} />
-              <p className="mt-4 text-[17px] font-bold tracking-tight">Aucun mouvement trouvé</p>
-              <p className="mt-1 text-[14px]">Ajustez vos filtres ou effectuez un versement.</p>
+            <div className="card-apple">
+              <EmptyState
+                icon={Inbox}
+                title="Aucun mouvement"
+                description="Ajustez vos filtres ou effectuez un versement."
+              />
             </div>
           ) : (
-            groupedData.map(({ label, items }, gIdx) => (
-              <motion.section key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: gIdx * 0.05 }}>
-                <h2 className="sticky top-[calc(env(safe-area-inset-top)+44px)] z-10 -mx-4 bg-[#F2F2F7]/80 px-5 py-2 text-[13px] font-black uppercase tracking-widest text-neutral-400 backdrop-blur-xl border-b border-black/[0.03]">
+            groupedData.map(([key, { label, items }]) => (
+              <section key={key}>
+                <h2 className="sticky top-[calc(env(safe-area-inset-top,0px)+52px)] z-10 -mx-4 bg-background/80 px-5 py-1.5 text-[13px] font-medium capitalize text-muted-foreground backdrop-blur-xl">
                   {label}
                 </h2>
 
-                <div className={cn(CARD, 'mt-2 overflow-hidden divide-y divide-neutral-50')}>
-                  {items.map((t) => {
+                <div className="card-apple mt-1.5">
+                  {items.map((t, i) => {
                     const isPositive = t.amount > 0;
                     const isTransfer = t.type === 'transfer';
                     const isAuto = t.type === 'auto';
 
                     return (
-                      <div key={t.id} className="relative flex items-center gap-3.5 p-4 active:bg-neutral-50 transition-colors group">
-                        <div className={cn(
-                          'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm',
-                          isTransfer ? 'bg-primary' : isAuto ? 'bg-indigo-500' : isPositive ? 'bg-emerald-500' : 'bg-rose-500'
-                        )}>
-                          {isTransfer ? <ArrowLeftRight size={20} /> : isPositive ? <ArrowUpRight size={20} /> : <ArrowDownRight size={20} />}
-                        </div>
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => {
+                          haptic('light');
+                          setTxToDelete(t.id);
+                        }}
+                        className="row-press relative flex w-full items-center gap-3 px-4 py-3 text-left"
+                      >
+                        <span
+                          className={cn(
+                            'flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-white',
+                            isTransfer ? 'bg-primary' : isAuto ? 'bg-[#5856D6]' : isPositive ? 'bg-[#34C759]' : 'bg-destructive'
+                          )}
+                        >
+                          {isTransfer ? (
+                            <ArrowLeftRight size={17} strokeWidth={2.2} />
+                          ) : isPositive ? (
+                            <ArrowUpRight size={17} strokeWidth={2.2} />
+                          ) : (
+                            <ArrowDownRight size={17} strokeWidth={2.2} />
+                          )}
+                        </span>
 
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[16px] font-bold leading-tight">
+                          <p className="truncate text-[17px] leading-tight tracking-[-0.01em]">
                             {isTransfer && t.otherGoalName
-                              ? isPositive ? `De ${t.otherGoalName}` : `Vers ${t.otherGoalName}`
+                              ? isPositive
+                                ? `De ${t.otherGoalName}`
+                                : `Vers ${t.otherGoalName}`
                               : t.goalName}
                           </p>
-                          <div className="flex items-center gap-1.5 mt-0.5">
-                            {isAuto && <span className="text-[9px] bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-full font-black uppercase">Automatique</span>}
-                            <p className="text-[12px] font-medium text-neutral-400">
-                              {isTransfer ? 'Transfert' : isPositive ? 'Dépôt' : 'Retrait'} · {format(t.timestamp, 'HH:mm')}
-                            </p>
-                          </div>
+                          <p className="mt-0.5 truncate text-[13px] text-muted-foreground">
+                            {isTransfer ? 'Transfert' : isAuto ? 'Automatique' : isPositive ? 'Dépôt' : 'Retrait'} ·{' '}
+                            {format(t.timestamp, 'HH:mm')}
+                            {isTransfer ? ` · ${t.goalName}` : ''}
+                          </p>
                         </div>
 
-                        <div className="text-right">
-                          <p className={cn('text-[17px] font-[1000] tabular-nums tracking-tighter', !isTransfer && isPositive ? 'text-emerald-500' : 'text-neutral-900')}>
-                            {mask(`${isTransfer ? '' : isPositive ? '+' : '−'}${fmt(Math.abs(t.amount))}`)}
-                          </p>
-                          <button 
-                            onClick={() => setTxToDelete(t.id)}
-                            className="text-[10px] font-black uppercase text-neutral-300 hover:text-rose-500 mt-0.5 transition-colors opacity-0 group-hover:opacity-100"
-                          >
-                            Annuler
-                          </button>
-                        </div>
-                      </div>
+                        <p
+                          className={cn(
+                            'text-[17px] font-semibold tabular-nums tracking-[-0.01em]',
+                            !isTransfer && isPositive ? 'text-[#34C759]' : 'text-foreground'
+                          )}
+                        >
+                          {mask(`${isTransfer ? '' : isPositive ? '+' : '−'}${fmt(Math.abs(t.amount))}`)}
+                        </p>
+
+                        {i < items.length - 1 && (
+                          <span
+                            aria-hidden
+                            className="absolute bottom-0 left-[64px] right-0 h-[0.5px] bg-[var(--separator)]"
+                          />
+                        )}
+                      </button>
                     );
                   })}
                 </div>
-              </motion.section>
+              </section>
             ))
           )}
         </div>
+
+        {groupedData.length > 0 && (
+          <p className="mt-6 text-center text-[13px] text-muted-foreground">
+            Touchez une opération pour la retirer de l'historique.
+          </p>
+        )}
       </main>
 
-      <ActionSheet 
-        open={!!txToDelete} 
-        onClose={() => setTxToDelete(null)} 
-        message="Voulez-vous vraiment annuler cette opération ? Le solde de votre coffre sera ajusté en conséquence." 
-        confirmLabel="Annuler l'opération" 
+      <ActionSheet
+        open={!!txToDelete}
+        onClose={() => setTxToDelete(null)}
+        message={
+          pendingTx
+            ? `Retirer « ${pendingTx.goalName} · ${mask(fmt(Math.abs(pendingTx.amount)))} ${currency} » de l'historique ? Le solde du coffre n'est pas recalculé.`
+            : "Retirer cette opération de l'historique ?"
+        }
+        confirmLabel="Retirer de l'historique"
         busy={isDeleting}
         onConfirm={handleDelete}
       />

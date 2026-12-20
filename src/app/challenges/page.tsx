@@ -1,184 +1,288 @@
-
 'use client';
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, Star, Zap, Flame, ShieldCheck, Medal, ChevronRight, Lock, Target, Calendar } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import {
+  Trophy,
+  Star,
+  Zap,
+  Flame,
+  ShieldCheck,
+  Medal,
+  ChevronRight,
+  Lock,
+  Target,
+  Calendar,
+  Check,
+  Plus,
+} from 'lucide-react';
 import { useSavingsGoals } from '@/lib/savings-store';
 import { cn } from '@/lib/utils';
-import { NavBar, LargeTitle, Group, useScrolled, IOS_FONT, SECONDARY, haptic } from '@/components/ios-ui';
-import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
+import {
+  IOS_FONT,
+  haptic,
+  NavBar,
+  LargeTitle,
+  SegmentedControl,
+  EmptyState,
+  useScrolled,
+} from '@/components/ios-ui';
 import { NavigationDock } from '@/components/NavigationDock';
 
+/* =========================================================
+   DÉFIS & BADGES — iOS 27
+   ========================================================= */
+
 const BADGES = [
-  { id: 'first_deposit', name: 'Éclaireur', icon: Zap, color: '#FFD700', desc: 'Premier versement effectué' },
-  { id: 'week_streak', name: 'Régularité', icon: Flame, color: '#FF4500', desc: '7 jours de versement consécutifs' },
-  { id: 'goal_reached', name: 'Vainqueur', icon: Trophy, color: '#C0C0C0', desc: 'Premier objectif atteint' },
-  { id: 'privacy_pro', name: 'Gardien', icon: ShieldCheck, color: '#4169E1', desc: 'Utilisation du mode discret' },
+  { id: 'first_deposit', name: 'Éclaireur', icon: Zap, color: '#FFCC00', desc: 'Premier versement effectué' },
+  { id: 'week_streak', name: 'Régularité', icon: Flame, color: '#FF9500', desc: '7 jours de versement consécutifs' },
+  { id: 'goal_reached', name: 'Vainqueur', icon: Trophy, color: '#8E8E93', desc: 'Premier objectif atteint' },
+  { id: 'privacy_pro', name: 'Gardien', icon: ShieldCheck, color: '#5856D6', desc: 'Utilisation du mode discret' },
 ];
 
 const AVAILABLE_CHALLENGES = [
-  { id: '30days', name: 'Marathon 30 Jours', icon: Calendar, target: 30, xp: 500, desc: 'Épargnez chaque jour pendant un mois.' },
+  { id: '30days', name: 'Marathon 30 jours', icon: Calendar, target: 30, xp: 500, desc: 'Épargnez chaque jour pendant un mois.' },
   { id: 'noWithdraw', name: 'Forteresse', icon: Lock, target: 30, xp: 1000, desc: 'Aucun retrait pendant 30 jours.' },
-  { id: '52weeks', name: 'Elite Annuel', icon: Target, target: 52, xp: 2000, desc: 'Un versement par semaine pendant un an.' },
-];
+  { id: '100days', name: 'Cent jours', icon: Flame, target: 100, xp: 2000, desc: 'Un versement par jour pendant 100 jours.' },
+  { id: '52weeks', name: 'Élite annuel', icon: Target, target: 52, xp: 2000, desc: 'Un versement par semaine pendant un an.' },
+  { id: '365days', name: 'Année parfaite', icon: Trophy, target: 365, xp: 10000, desc: 'Un versement par jour pendant un an.' },
+] as const;
+
+const TAB_OPTIONS = [
+  { value: 'defis', label: 'Défis' },
+  { value: 'badges', label: 'Badges & XP' },
+] as const;
+
+const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
+const challengeInfo = (type: string) => AVAILABLE_CHALLENGES.find((c) => c.id === type);
 
 export default function ChallengesPage() {
-  const { userStats, challenges, startChallenge, isLoaded } = useSavingsGoals();
+  const router = useRouter();
+  const { toast } = useToast();
   const scrolled = useScrolled();
-  const [activeTab, setActiveTab] = useState<'defis' | 'academie'>('defis');
+  const { userStats, challenges, startChallenge, isLoaded } = useSavingsGoals();
+  const [tab, setTab] = useState<'defis' | 'badges'>('defis');
+  const [startingId, setStartingId] = useState<string | null>(null);
+
+  /* Niveau = floor(sqrt(xp / 100)) + 1  →  seuil du niveau N = (N - 1)² × 100 */
+  const level = useMemo(() => {
+    const { level: lvl, xp } = userStats;
+    const floor = Math.pow(lvl - 1, 2) * 100;
+    const ceil = Math.pow(lvl, 2) * 100;
+    return {
+      pct: Math.max(0, Math.min(100, ((xp - floor) / Math.max(1, ceil - floor)) * 100)),
+      toNext: Math.max(0, ceil - xp),
+    };
+  }, [userStats]);
+
+  const active = challenges.filter((c) => !c.isCompleted);
+  const completed = challenges.filter((c) => c.isCompleted);
+  const available = AVAILABLE_CHALLENGES.filter((ac) => !challenges.some((c) => c.type === ac.id && !c.isCompleted));
 
   if (!isLoaded) return null;
 
-  const currentLevelProgress = ((userStats.xp % 100) / 100) * 100;
+  const handleStart = async (id: string) => {
+    haptic('medium');
+    setStartingId(id);
+    try {
+      await startChallenge(id as any);
+      toast({ title: 'Défi lancé', description: 'Bonne chance !' });
+    } catch {
+      toast({ variant: 'destructive', title: 'Impossible de lancer le défi' });
+    } finally {
+      setStartingId(null);
+    }
+  };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#F2F2F7] pb-40 text-[#1C1C1E] antialiased ios-scroll" style={{ fontFamily: IOS_FONT }}>
-      <NavBar title="Elite Academy" scrolled={scrolled} />
-      
-      <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)] space-y-8">
-        
-        {/* PROGRESSION LEVEL */}
-        <section className="bg-white rounded-[32px] p-6 shadow-apple border border-neutral-100/50 mt-4 overflow-hidden relative">
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 h-32 w-32 bg-primary/5 rounded-full blur-3xl" />
-          <div className="flex items-center gap-4 relative z-10">
-            <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-white shadow-lg">
-               <span className="text-2xl font-black">{userStats.level}</span>
-            </div>
-            <div className="flex-1">
-              <p className="text-[11px] font-black uppercase tracking-widest text-primary">Niveau Elite</p>
-              <h2 className="text-xl font-bold tracking-tight">Membre de rang {userStats.level}</h2>
-              <div className="mt-2 space-y-1.5">
-                 <Progress value={currentLevelProgress} className="h-1.5" />
-                 <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">
-                    {userStats.xp} XP au total · Suivant au niveau {userStats.level + 1}
-                 </p>
+    <div
+      className="pb-tabbar relative min-h-[100dvh] w-full bg-background text-foreground"
+      style={{ fontFamily: IOS_FONT }}
+    >
+      <NavBar title="Défis" backLabel="Profil" onBack={() => router.back()} scrolled={scrolled} />
+
+      <main className="stagger mx-auto w-full max-w-[640px] space-y-6 px-4 pt-[calc(env(safe-area-inset-top,0px)+60px)]">
+        <LargeTitle subtitle="Elite Academy">Défis</LargeTitle>
+
+        {/* ---------- NIVEAU ---------- */}
+        <section className="hero-card">
+          <div className="relative z-10 space-y-4">
+            <div className="flex items-center gap-4">
+              <span className="flex h-16 w-16 items-center justify-center rounded-[20px] bg-white/20 text-[30px] font-bold tabular-nums">
+                {userStats.level}
+              </span>
+              <div>
+                <p className="text-[13px] text-white/70">Niveau Elite</p>
+                <p className="text-[22px] font-bold leading-tight tracking-[-0.018em]">
+                  Rang {userStats.level}
+                </p>
+                <p className="text-[13px] tabular-nums text-white/70">{fmt(userStats.xp)} XP au total</p>
               </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${level.pct}%` }}
+                  transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full rounded-full bg-accent"
+                />
+              </div>
+              <p className="text-[12px] text-white/70">
+                Encore {fmt(level.toNext)} XP pour le niveau {userStats.level + 1}
+              </p>
             </div>
           </div>
         </section>
 
-        {/* STREAK COUNTER */}
-        <section className="grid grid-cols-2 gap-3">
-          <div className="bg-white rounded-[24px] p-5 shadow-apple flex items-center gap-4">
-             <div className="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-500">
-                <Flame size={22} fill="currentColor" />
-             </div>
-             <div>
-                <p className="text-[20px] font-black leading-none">{userStats.streak}</p>
-                <p className="text-[10px] font-bold uppercase text-neutral-400 tracking-wider">Jours de suite</p>
-             </div>
-          </div>
-          <div className="bg-white rounded-[24px] p-5 shadow-apple flex items-center gap-4">
-             <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-primary">
-                <Medal size={22} />
-             </div>
-             <div>
-                <p className="text-[20px] font-black leading-none">{userStats.badges.length}</p>
-                <p className="text-[10px] font-bold uppercase text-neutral-400 tracking-wider">Badges acquis</p>
-             </div>
-          </div>
+        {/* ---------- CHIFFRES ---------- */}
+        <section className="card-apple grid grid-cols-3 py-4">
+          {[
+            { label: 'Série', value: `${userStats.streak} j`, icon: Flame, color: '#FF9500', fill: true },
+            { label: 'Badges', value: `${userStats.badges.length}/${BADGES.length}`, icon: Medal, color: '#168FFF', fill: false },
+            { label: 'Défis finis', value: String(completed.length), icon: Star, color: '#FFCC00', fill: true },
+          ].map(({ label, value, icon: Icon, color, fill }) => (
+            <div key={label} className="flex flex-col items-center gap-1">
+              <Icon size={20} style={{ color }} fill={fill ? 'currentColor' : 'none'} />
+              <span className="text-[17px] font-semibold tabular-nums tracking-[-0.01em]">{value}</span>
+              <span className="text-[12px] text-muted-foreground">{label}</span>
+            </div>
+          ))}
         </section>
 
-        {/* TABS */}
-        <div className="flex bg-neutral-200/50 p-1 rounded-2xl mx-1">
-          <button 
-            onClick={() => { haptic('selection'); setActiveTab('defis'); }}
-            className={cn("flex-1 py-2.5 rounded-xl text-[13px] font-black uppercase tracking-widest transition-all", activeTab === 'defis' ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-400")}
-          >
-            Défis Actifs
-          </button>
-          <button 
-            onClick={() => { haptic('selection'); setActiveTab('academie'); }}
-            className={cn("flex-1 py-2.5 rounded-xl text-[13px] font-black uppercase tracking-widest transition-all", activeTab === 'academie' ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-400")}
-          >
-            Badges & XP
-          </button>
-        </div>
+        <SegmentedControl label="Section" options={TAB_OPTIONS} value={tab} onChange={setTab} />
 
-        <AnimatePresence mode="wait">
-          {activeTab === 'defis' ? (
-            <motion.div key="tab-defis" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-6">
-              {challenges.length > 0 && (
-                <div className="space-y-3">
-                   <h3 className="px-1 text-[13px] font-black uppercase tracking-widest text-neutral-400">En cours</h3>
-                   <div className="grid gap-3">
-                      {challenges.map(c => (
-                        <div key={c.id} className="bg-white rounded-[28px] p-5 shadow-apple border border-neutral-100/50">
-                           <div className="flex items-center gap-4">
-                              <div className="h-12 w-12 rounded-2xl bg-neutral-50 flex items-center justify-center text-neutral-900">
-                                 {AVAILABLE_CHALLENGES.find(ac => ac.id === c.type)?.icon && React.createElement(AVAILABLE_CHALLENGES.find(ac => ac.id === c.type)!.icon, { size: 24 })}
-                              </div>
-                              <div className="flex-1">
-                                 <h4 className="font-bold">{AVAILABLE_CHALLENGES.find(ac => ac.id === c.type)?.name}</h4>
-                                 <p className="text-[11px] text-neutral-400">Progression : {c.progress} / {c.target}</p>
-                                 <Progress value={(c.progress / c.target) * 100} className="mt-2 h-1.5" />
-                              </div>
-                           </div>
-                        </div>
-                      ))}
-                   </div>
-                </div>
-              )}
-
-              <div className="space-y-3">
-                 <h3 className="px-1 text-[13px] font-black uppercase tracking-widest text-neutral-400">Nouveaux Défis</h3>
-                 <div className="grid gap-3">
-                    {AVAILABLE_CHALLENGES.filter(ac => !challenges.find(c => c.type === ac.id)).map(ac => (
-                      <button 
-                        key={ac.id} 
-                        onClick={() => { haptic('medium'); startChallenge(ac.id as any); }}
-                        className="bg-white rounded-[28px] p-5 shadow-apple border border-neutral-100/50 flex items-center gap-4 text-left active:scale-[0.98] transition-all"
-                      >
-                         <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-                            <ac.icon size={24} />
-                         </div>
-                         <div className="flex-1">
-                            <h4 className="font-bold">{ac.name}</h4>
-                            <p className="text-[11px] text-neutral-400 leading-tight">{ac.desc}</p>
-                         </div>
-                         <div className="text-right">
-                            <p className="text-[11px] font-black text-emerald-500">+{ac.xp} XP</p>
-                            <ChevronRight size={16} className="text-neutral-200 mt-1" />
-                         </div>
-                      </button>
-                    ))}
-                 </div>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div key="tab-badges" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-6">
-              <div className="grid grid-cols-2 gap-3">
-                {BADGES.map(b => {
-                  const isLocked = !userStats.badges.includes(b.id);
+        {/* ---------- DÉFIS ---------- */}
+        {tab === 'defis' && (
+          <div className="space-y-6">
+            {active.length > 0 && (
+              <Section title="En cours">
+                {active.map((c, i) => {
+                  const info = challengeInfo(c.type);
+                  const Icon = info?.icon ?? Trophy;
+                  const pct = c.target > 0 ? Math.min(100, (c.progress / c.target) * 100) : 0;
                   return (
-                    <div key={b.id} className={cn("bg-white rounded-[28px] p-5 shadow-apple border border-neutral-100/50 flex flex-col items-center text-center gap-3", isLocked && "opacity-40 grayscale")}>
-                       <div className="h-16 w-16 rounded-3xl bg-neutral-50 flex items-center justify-center relative">
-                          <b.icon size={32} style={{ color: isLocked ? '#C7C7CC' : b.color }} />
-                          {isLocked && <Lock size={12} className="absolute bottom-2 right-2 text-neutral-400" />}
-                       </div>
-                       <div>
-                          <h4 className="font-bold text-[15px]">{b.name}</h4>
-                          <p className="text-[10px] text-neutral-400 uppercase tracking-widest mt-0.5">{b.desc}</p>
-                       </div>
-                    </div>
+                    <Row key={c.id} isLast={i === active.length - 1}>
+                      <IconTile icon={Icon} color="#168FFF" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className="truncate text-[17px] leading-tight tracking-[-0.01em]">
+                            {info?.name ?? c.type}
+                          </p>
+                          <p className="text-[15px] font-semibold tabular-nums">
+                            {c.progress}/{c.target}
+                          </p>
+                        </div>
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--fill)]">
+                          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    </Row>
                   );
                 })}
-              </div>
+              </Section>
+            )}
 
-              <div className="bg-[#1C1C1E] rounded-[32px] p-6 text-white overflow-hidden relative">
-                 <div className="absolute top-0 right-0 h-40 w-40 bg-accent/10 rounded-full blur-3xl" />
-                 <h3 className="text-lg font-black uppercase tracking-tighter flex items-center gap-2">
-                    <Star size={20} className="text-accent" fill="currentColor" /> Guide Elite Academy
-                 </h3>
-                 <p className="mt-3 text-[13px] text-white/50 leading-relaxed">
-                    Accumulez de l'XP à chaque versement. Gagnez 1 XP par tranche de 100 FCFA versés. Maintenez une série de jours consécutifs pour multiplier vos gains. Atteindre le niveau 10 débloque le statut de "Vénérable Elite".
-                 </p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            {available.length > 0 && (
+              <Section title="Nouveaux défis">
+                {available.map((ac, i) => (
+                  <Row
+                    key={ac.id}
+                    isLast={i === available.length - 1}
+                    onClick={() => handleStart(ac.id)}
+                    disabled={startingId !== null}
+                  >
+                    <IconTile icon={ac.icon} color="#34C759" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[17px] leading-tight tracking-[-0.01em]">{ac.name}</p>
+                      <p className="text-[13px] leading-snug text-muted-foreground">{ac.desc}</p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-0.5">
+                      <span className="text-[13px] font-semibold text-[#34C759]">+{fmt(ac.xp)} XP</span>
+                      {startingId === ac.id ? (
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                      ) : (
+                        <Plus size={16} strokeWidth={2.6} className="text-primary" />
+                      )}
+                    </div>
+                  </Row>
+                ))}
+              </Section>
+            )}
 
+            {completed.length > 0 && (
+              <Section title="Terminés">
+                {completed.map((c, i) => {
+                  const info = challengeInfo(c.type);
+                  return (
+                    <Row key={c.id} isLast={i === completed.length - 1}>
+                      <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#34C759] text-white">
+                        <Check size={18} strokeWidth={3} />
+                      </span>
+                      <p className="flex-1 truncate text-[17px] tracking-[-0.01em]">{info?.name ?? c.type}</p>
+                      <span className="text-[13px] font-semibold text-[#34C759]">+{fmt(c.rewardXp)} XP</span>
+                    </Row>
+                  );
+                })}
+              </Section>
+            )}
+
+            {active.length === 0 && available.length === 0 && completed.length === 0 && (
+              <div className="card-apple">
+                <EmptyState icon={Trophy} title="Aucun défi" description="Lancez votre premier défi d'épargne." />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ---------- BADGES ---------- */}
+        {tab === 'badges' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 gap-3">
+              {BADGES.map((b) => {
+                const locked = !userStats.badges.includes(b.id);
+                const Icon = b.icon;
+                return (
+                  <div
+                    key={b.id}
+                    className={cn(
+                      'card-apple flex flex-col items-center gap-3 px-4 py-5 text-center transition-opacity',
+                      locked && 'opacity-50'
+                    )}
+                  >
+                    <span
+                      className="relative flex h-14 w-14 items-center justify-center rounded-[18px]"
+                      style={{ backgroundColor: locked ? 'var(--fill)' : `${b.color}26` }}
+                    >
+                      <Icon size={28} style={{ color: locked ? '#8E8E93' : b.color }} />
+                      {locked && <Lock size={11} className="absolute bottom-1.5 right-1.5 text-muted-foreground" />}
+                    </span>
+                    <div>
+                      <p className="text-[15px] font-semibold tracking-[-0.01em]">{b.name}</p>
+                      <p className="mt-0.5 text-[12px] leading-snug text-muted-foreground">{b.desc}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <section className="card-apple space-y-3 p-5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-accent text-accent-foreground">
+                  <Star size={16} fill="currentColor" />
+                </span>
+                <h3 className="text-[17px] font-semibold tracking-[-0.01em]">Comment gagner de l'XP</h3>
+              </div>
+              <p className="text-[14px] leading-relaxed text-muted-foreground">
+                Chaque versement rapporte 1 XP par tranche de 100 FCFA, plus un bonus de 5 XP multiplié par votre
+                série de jours consécutifs. Terminer un défi offre une récompense supplémentaire.
+              </p>
+            </section>
+          </div>
+        )}
       </main>
 
       <NavigationDock />
@@ -186,4 +290,65 @@ export default function ChallengesPage() {
   );
 }
 
-    
+/* =========================================================
+   COMPOSANTS
+   ========================================================= */
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <h2 className="px-4 text-[13px] uppercase tracking-[0.02em] text-muted-foreground">{title}</h2>
+      <div className="card-apple">{children}</div>
+    </section>
+  );
+}
+
+function IconTile({
+  icon: Icon,
+  color,
+}: {
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+  color: string;
+}) {
+  return (
+    <span
+      className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] text-white"
+      style={{ backgroundColor: color }}
+    >
+      <Icon size={18} strokeWidth={2.2} />
+    </span>
+  );
+}
+
+function Row({
+  children,
+  isLast,
+  onClick,
+  disabled,
+}: {
+  children: React.ReactNode;
+  isLast: boolean;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  const className = 'relative flex w-full items-center gap-3 px-4 py-3 text-left';
+  const separator = !isLast && (
+    <span aria-hidden className="absolute bottom-0 left-[62px] right-0 h-[0.5px] bg-[var(--separator)]" />
+  );
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} disabled={disabled} className={cn(className, 'row-press disabled:opacity-60')}>
+        {children}
+        <ChevronRight size={15} strokeWidth={2.6} className="hidden" />
+        {separator}
+      </button>
+    );
+  }
+  return (
+    <div className={className}>
+      {children}
+      {separator}
+    </div>
+  );
+}

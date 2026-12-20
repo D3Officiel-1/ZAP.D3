@@ -1,23 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { 
-  Wallet, 
-  TrendingUp, 
-  RefreshCcw, 
-  ChevronsUpDown, 
-  Sun, 
-  Moon, 
-  Laptop, 
-  Palette,
-  Check
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Wallet, TrendingUp, RefreshCcw, ChevronsUpDown, Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useSavingsGoals } from '@/lib/savings-store';
 import {
   IOS_FONT,
-  SECONDARY,
+  haptic,
   NavBar,
   LargeTitle,
   Group,
@@ -26,17 +16,20 @@ import {
   BiometricSheet,
   useScrolled,
   type BioStep,
-  haptic
 } from '@/components/ios-ui';
 import { registerBiometrics } from '@/lib/webauthn';
-import { 
-  applyTheme, 
-  getSavedAppearance, 
-  getSavedAccentColor, 
-  ELITE_COLORS, 
-  type AppearanceMode 
+import {
+  applyTheme,
+  getSavedAppearance,
+  getSavedAccentColor,
+  ELITE_COLORS,
+  type AppearanceMode,
 } from '@/lib/theme';
 import { cn } from '@/lib/utils';
+
+/* =========================================================
+   PRÉFÉRENCES SYSTÈME — iOS 27
+   ========================================================= */
 
 const STORAGE_KEYS = {
   advancedStats: 'app-advanced-stats',
@@ -44,6 +37,45 @@ const STORAGE_KEYS = {
 } as const;
 
 const CURRENCIES = ['FCFA', 'EUR', 'USD'];
+
+const APPEARANCES: { id: AppearanceMode; label: string }[] = [
+  { id: 'light', label: 'Clair' },
+  { id: 'dark', label: 'Sombre' },
+  { id: 'system', label: 'Auto' },
+];
+
+const PALETTES = {
+  light: { bg: '#F2F2F7', card: '#FFFFFF' },
+  dark: { bg: '#000000', card: '#1C1C1E' },
+} as const;
+
+/** Mini-aperçu d'un écran dans le mode choisi. */
+function ThemePreview({ mode }: { mode: AppearanceMode }) {
+  const Pane = ({ c }: { c: (typeof PALETTES)['light'] }) => (
+    <div className="h-full w-full space-y-1.5 p-2" style={{ backgroundColor: c.bg }}>
+      <div className="h-1.5 w-7 rounded-full" style={{ backgroundColor: 'hsl(var(--primary))' }} />
+      <div className="h-4 rounded-[5px]" style={{ backgroundColor: c.card }} />
+      <div className="h-4 rounded-[5px]" style={{ backgroundColor: c.card }} />
+      <div className="h-4 rounded-[5px]" style={{ backgroundColor: c.card }} />
+    </div>
+  );
+
+  if (mode === 'system') {
+    return (
+      <div className="flex h-full w-full">
+        <div className="h-full w-1/2 overflow-hidden">
+          <Pane c={PALETTES.light} />
+        </div>
+        <div className="h-full w-1/2 overflow-hidden">
+          <div className="h-full w-[200%] -translate-x-1/2">
+            <Pane c={PALETTES.dark} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return <Pane c={PALETTES[mode]} />;
+}
 
 export default function SystemPreferencesPage() {
   const { toast } = useToast();
@@ -55,23 +87,22 @@ export default function SystemPreferencesPage() {
   const [advancedStats, setAdvancedStats] = useState(true);
   const [appearance, setAppearance] = useState<AppearanceMode>('system');
   const [accentColor, setAccentColor] = useState('');
-  
+
   const [bioOpen, setBioOpen] = useState(false);
   const [bioStep, setBioStep] = useState<BioStep>('intro');
 
   useEffect(() => {
-    const savedStats = localStorage.getItem(STORAGE_KEYS.advancedStats) !== 'false';
-    setAdvancedStats(savedStats);
+    setAdvancedStats(localStorage.getItem(STORAGE_KEYS.advancedStats) !== 'false');
     setAppearance(getSavedAppearance());
     setAccentColor(getSavedAccentColor());
     setHydrated(true);
   }, []);
 
   const handleThemeChange = (mode: AppearanceMode) => {
+    if (mode === appearance) return;
     haptic('selection');
     setAppearance(mode);
     applyTheme(mode, accentColor);
-    toast({ title: `Mode ${mode === 'light' ? 'clair' : mode === 'dark' ? 'sombre' : 'automatique'} activé` });
   };
 
   const handleColorChange = (hsl: string) => {
@@ -94,6 +125,7 @@ export default function SystemPreferencesPage() {
     setBioStep('scanning');
     const success = await registerBiometrics();
     if (success) {
+      haptic('success');
       setBioStep('success');
       setTimeout(() => {
         setBioOpen(false);
@@ -101,69 +133,93 @@ export default function SystemPreferencesPage() {
         toast({ title: 'Sécurité mise à jour' });
       }, 1100);
     } else {
+      haptic('error');
       setBioStep('error');
     }
   };
 
   if (!hydrated) return null;
 
+  const accentName = ELITE_COLORS.find((c) => c.hsl === accentColor)?.name ?? ELITE_COLORS[0].name;
+
   return (
     <div
-      className="relative min-h-screen w-full bg-[#F2F2F7] pb-32 text-[#1C1C1E] antialiased ios-scroll"
+      className="relative min-h-[100dvh] w-full bg-background pb-16 text-foreground"
       style={{ fontFamily: IOS_FONT }}
     >
       <NavBar title="Système" backLabel="Profil" onBack={() => router.back()} scrolled={scrolled} />
 
-      <main className="mx-auto w-full max-w-[640px] px-4 pt-[calc(env(safe-area-inset-top)+44px)] space-y-8">
+      <main className="stagger mx-auto w-full max-w-[640px] space-y-7 px-4 pt-[calc(env(safe-area-inset-top,0px)+60px)]">
         <LargeTitle>Système</LargeTitle>
 
         {/* ---------- APPARENCE ---------- */}
-        <Group title="Apparence" footer="Le mode automatique synchronise l'application avec les réglages de votre iPhone.">
-          <div className="p-4 bg-white">
-            <div className="grid grid-cols-3 gap-3">
-              {[
-                { id: 'light', label: 'Clair', icon: Sun },
-                { id: 'dark', label: 'Sombre', icon: Moon },
-                { id: 'system', label: 'Auto', icon: Laptop },
-              ].map((t) => (
+        <Group
+          title="Apparence"
+          footer="Le mode automatique suit les réglages de votre appareil."
+        >
+          <div className="grid grid-cols-3 gap-3 px-4 pb-3 pt-4" role="radiogroup" aria-label="Apparence">
+            {APPEARANCES.map(({ id, label }) => {
+              const selected = appearance === id;
+              return (
                 <button
-                  key={t.id}
-                  onClick={() => handleThemeChange(t.id as AppearanceMode)}
-                  className={cn(
-                    "flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all",
-                    appearance === t.id 
-                      ? "border-primary bg-primary/5" 
-                      : "border-transparent bg-neutral-50 text-neutral-400"
-                  )}
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => handleThemeChange(id)}
+                  className="press flex flex-col items-center gap-2"
                 >
-                  <t.icon size={22} className={appearance === t.id ? "text-primary" : ""} />
-                  <span className={cn("text-[13px] font-bold", appearance === t.id ? "text-primary" : "")}>
-                    {t.label}
+                  <span
+                    className={cn(
+                      'block h-[88px] w-full max-w-[72px] overflow-hidden rounded-[14px] border-2 transition-colors duration-200',
+                      selected ? 'border-primary' : 'border-[var(--separator)]'
+                    )}
+                  >
+                    <ThemePreview mode={id} />
+                  </span>
+                  <span
+                    className={cn(
+                      'flex items-center gap-1 text-[13px]',
+                      selected ? 'font-semibold text-primary' : 'text-muted-foreground'
+                    )}
+                  >
+                    {selected && <Check size={13} strokeWidth={3} />}
+                    {label}
                   </span>
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
 
-          <div className="px-4 py-3 border-t border-black/[0.05]">
-            <p className="text-[13px] font-bold text-neutral-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-              <Palette size={14} /> Accent de couleur
-            </p>
-            <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1 hide-scrollbar">
-              {ELITE_COLORS.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => handleColorChange(c.hsl)}
-                  className={cn(
-                    "h-10 w-10 shrink-0 rounded-full flex items-center justify-center transition-transform active:scale-90 shadow-sm",
-                    accentColor === c.hsl && "ring-2 ring-offset-2 ring-neutral-300 scale-110"
-                  )}
-                  style={{ backgroundColor: `hsl(${c.hsl})` }}
-                  aria-label={c.name}
-                >
-                  {accentColor === c.hsl && <Check size={18} className="text-white" strokeWidth={3} />}
-                </button>
-              ))}
+          <div className="relative px-4 pb-4 pt-3">
+            <span
+              aria-hidden
+              className="absolute left-4 right-0 top-0 h-[0.5px] bg-[var(--separator)]"
+            />
+            <div className="mb-3 flex items-baseline justify-between">
+              <p className="text-[17px] tracking-[-0.01em]">Couleur d'accent</p>
+              <p className="text-[15px] text-muted-foreground">{accentName}</p>
+            </div>
+            <div className="flex items-center gap-3 overflow-x-auto hide-scrollbar py-1">
+              {ELITE_COLORS.map((c) => {
+                const selected = accentColor === c.hsl;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => handleColorChange(c.hsl)}
+                    aria-label={c.name}
+                    aria-pressed={selected}
+                    className={cn(
+                      'press flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-shadow duration-200',
+                      selected && 'shadow-[0_0_0_2px_hsl(var(--card)),0_0_0_4px_var(--label-tertiary)]'
+                    )}
+                    style={{ backgroundColor: `hsl(${c.hsl})` }}
+                  >
+                    {selected && <Check size={16} className="text-white" strokeWidth={3} />}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </Group>
@@ -171,7 +227,7 @@ export default function SystemPreferencesPage() {
         {/* ---------- COMPTABILITÉ ---------- */}
         <Group
           title="Comptabilité"
-          footer="Toutes les conversions sont basées sur le taux de change fixe du marché."
+          footer="Les conversions utilisent un taux de change fixe."
         >
           <SettingsRow
             icon={Wallet}
@@ -179,16 +235,22 @@ export default function SystemPreferencesPage() {
             label="Devise principale"
             isLast
             right={
-              <span className="relative flex items-center gap-1" style={{ color: SECONDARY }}>
-                <span className="text-[17px] font-medium">{currency}</span>
+              <span className="relative flex items-center gap-1 text-muted-foreground">
+                <span className="text-[17px]">{currency}</span>
                 <ChevronsUpDown size={15} strokeWidth={2.4} />
                 <select
+                  aria-label="Devise principale"
                   value={currency}
-                  onChange={(e) => { haptic('selection'); setCurrency(e.target.value); }}
+                  onChange={(e) => {
+                    haptic('selection');
+                    setCurrency(e.target.value);
+                  }}
                   className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
                 >
                   {CURRENCIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
                   ))}
                 </select>
               </span>
@@ -199,19 +261,13 @@ export default function SystemPreferencesPage() {
         {/* ---------- INTELLIGENCE ---------- */}
         <Group
           title="Intelligence"
-          footer="Active les graphiques d’évolution et les projections de fin de mois."
+          footer="Active les graphiques d'évolution et les projections de fin de mois."
         >
           <SettingsRow
             icon={TrendingUp}
             iconBg="#5856D6"
             label="Analyses avancées"
-            right={
-              <IOSSwitch
-                label="Analyses avancées"
-                checked={advancedStats}
-                onChange={handleToggleStats}
-              />
-            }
+            right={<IOSSwitch label="Analyses avancées" checked={advancedStats} onChange={handleToggleStats} />}
             isLast
           />
         </Group>

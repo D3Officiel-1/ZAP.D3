@@ -1,289 +1,267 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Mail, 
-  Lock, 
-  User as UserIcon,
-  Loader2,
-  Eye,
-  EyeOff,
-  ArrowRight,
-  ChevronLeft
-} from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, firestore } from '@/firebase/config';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { SuccessCelebration } from '@/components/SuccessCelebration';
 import { useUser } from '@/firebase/auth/use-user';
+import { haptic } from '@/components/ios-ui';
+import { AuthShell, StepPanel, AuthField } from '@/components/AuthShell';
+
+/* =========================================================
+   INSCRIPTION — iOS 27
+   Étape 1 : nom · 2 : email · 3 : mot de passe.
+   ========================================================= */
+
+const EMAIL_RE = /^\S+@\S+\.\S+$/;
+const MIN_PASSWORD = 6; // minimum imposé par Firebase
+
+const TITLES = ['Bienvenue', 'Votre email', 'Sécurisez votre compte'];
+const SUBTITLES = [
+  'Créons votre espace d’épargne en quelques secondes.',
+  'Il servira à vous connecter et à récupérer votre accès.',
+  undefined,
+];
+
+const errorMessage = (code?: string) => {
+  switch (code) {
+    case 'auth/email-already-in-use':
+      return 'Cet email est déjà utilisé.';
+    case 'auth/weak-password':
+      return 'Le mot de passe est trop court.';
+    case 'auth/invalid-email':
+      return 'Cette adresse email est invalide.';
+    case 'auth/network-request-failed':
+      return 'Problème de réseau. Vérifiez votre connexion.';
+    default:
+      return 'Impossible de créer le compte.';
+  }
+};
+
+/** Force du mot de passe : 0 (trop court) à 3 (solide). */
+function strengthOf(password: string) {
+  if (password.length < MIN_PASSWORD) return 0;
+  let score = 1;
+  if (password.length >= 8) score++;
+  if (/\d/.test(password) && /[A-Za-zÀ-ÿ]/.test(password) && (/[A-ZÀ-Þ]/.test(password) || /[^\w\s]/.test(password))) score++;
+  return score;
+}
+
+const STRENGTH_LABEL = ['Trop court', 'Correct', 'Bon', 'Solide'];
+const STRENGTH_COLOR = ['#FF3B30', '#FF9500', '#34C759', '#34C759'];
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const { toast } = useToast();
   const { user, loading: authLoading } = useUser();
+
   const [step, setStep] = useState(1);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const router = useRouter();
-  const { toast } = useToast();
 
+  const emailValid = EMAIL_RE.test(email.trim());
+  const strength = useMemo(() => strengthOf(password), [password]);
+  const canAdvance = step === 1 ? name.trim().length > 0 : step === 2 ? emailValid : password.length >= MIN_PASSWORD;
+
+  // Déjà connecté (hors inscription en cours) → accueil
   useEffect(() => {
-    // Redirection automatique si déjà connecté et qu'on ne vient pas de réussir une inscription
-    if (!authLoading && user && !isSuccess) {
+    if (!authLoading && user && !isSuccess && !loading) {
       router.replace('/home');
     }
-  }, [user, authLoading, isSuccess, router]);
+  }, [user, authLoading, isSuccess, loading, router]);
 
-  const handleNext = () => {
-    if (step === 1 && !name.trim()) return;
-    if (step === 2 && !email.trim()) return;
-    setStep(prev => prev + 1);
+  useEffect(() => {
+    if (!isSuccess) return;
+    const t = setTimeout(() => router.replace('/home'), 2200);
+    return () => clearTimeout(t);
+  }, [isSuccess, router]);
+
+  const goNext = () => {
+    if (!canAdvance) {
+      haptic('error');
+      if (step === 2) {
+        toast({ variant: 'destructive', title: 'Email invalide', description: 'Vérifiez votre adresse email.' });
+      }
+      return;
+    }
+    haptic('light');
+    setDirection(1);
+    setStep((s) => s + 1);
   };
 
-  const handleBack = () => {
-    setStep(prev => Math.max(1, prev - 1));
+  const goBack = () => {
+    setDirection(-1);
+    setStep((s) => Math.max(1, s - 1));
   };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (step < 3) {
-      handleNext();
-      return;
-    }
-    
-    if (!name || !email || !password) return;
-    
+    if (step < 3) return goNext();
+    if (!canAdvance || loading) return;
+
     setLoading(true);
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const newUser = userCredential.user;
+      const { user: newUser } = await createUserWithEmailAndPassword(auth, cleanEmail, password);
 
-      await updateProfile(newUser, { displayName: name });
+      // Le compte existe : une erreur de profil ne doit pas bloquer l'accès
+      try {
+        await updateProfile(newUser, { displayName: cleanName });
+        await setDoc(doc(firestore, 'users', newUser.uid), {
+          name: cleanName,
+          email: cleanEmail,
+          setupComplete: true,
+          createdAt: serverTimestamp(),
+        });
+      } catch {
+        toast({
+          title: 'Compte créé',
+          description: "Votre profil n'a pas pu être entièrement enregistré. Vous pourrez le compléter plus tard.",
+        });
+      }
 
-      await setDoc(doc(firestore, 'users', newUser.uid), {
-        name,
-        email,
-        setupComplete: true,
-        createdAt: serverTimestamp(),
-      });
-
+      haptic('success');
       setIsSuccess(true);
-
-      setTimeout(() => {
-        router.replace('/home');
-      }, 2200);
     } catch (error: any) {
       setLoading(false);
-      let message = "Impossible de créer le compte.";
-      if (error.code === 'auth/email-already-in-use') message = "Cet email est déjà utilisé.";
-      if (error.code === 'auth/weak-password') message = "Le mot de passe est trop court.";
-      
-      toast({
-        variant: 'destructive',
-        title: "Erreur d'inscription",
-        description: message
-      });
+      haptic('error');
+      toast({ variant: 'destructive', title: "Erreur d'inscription", description: errorMessage(error?.code) });
     }
   };
 
-  const variants = {
-    enter: (direction: number) => ({
-      x: direction > 0 ? 100 : -100,
-      opacity: 0,
-      filter: 'blur(10px)'
-    }),
-    center: {
-      x: 0,
-      opacity: 1,
-      filter: 'blur(0px)'
-    },
-    exit: (direction: number) => ({
-      x: direction < 0 ? 100 : -100,
-      opacity: 0,
-      filter: 'blur(10px)'
-    })
-  };
-
-  if (authLoading || (user && !isSuccess)) return null;
+  if (authLoading || (user && !isSuccess && !loading)) return null;
 
   return (
-    <div className="min-h-svh w-full bg-white flex flex-col pt-safe pb-safe px-8 overflow-hidden">
+    <>
       <SuccessCelebration show={isSuccess} />
 
-      <header className="pt-10 pb-12 flex flex-col items-center text-center relative">
-        <AnimatePresence mode="wait">
-          {step > 1 && (
-            <motion.button 
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              onClick={handleBack}
-              className="absolute left-0 top-12 p-2 text-neutral-300 active:text-primary transition-colors"
-            >
-              <ChevronLeft size={24} />
-            </motion.button>
-          )}
-        </AnimatePresence>
-        
-        <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 leading-tight">
-          {step === 1 ? 'Bienvenue' : step === 2 ? 'Email' : 'Sécurité'}
-        </h1>
-      </header>
-
-      <form onSubmit={handleRegister} className="flex-1 flex flex-col relative pb-10">
-        <AnimatePresence mode="wait" custom={step}>
-          {step === 1 ? (
-            <motion.div
-              key="step1"
-              custom={1}
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-8 w-full"
-            >
-              <div className="space-y-2.5">
-                <label className="text-[13px] font-bold text-neutral-900 ml-1">Quel est votre nom ?</label>
-                <div className="relative">
-                  <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-300" />
-                  <Input 
-                    placeholder="Jean Dupont"
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                    className="pl-12 h-14 bg-neutral-50 border-none rounded-2xl text-[15px] font-medium placeholder:text-neutral-300 focus:bg-white transition-all shadow-none"
-                    required
-                    autoFocus
-                  />
-                </div>
-              </div>
-              
-              <Button 
-                type="button"
-                onClick={handleNext}
-                disabled={!name.trim()}
-                className="w-full h-14 rounded-2xl bg-primary text-white font-bold text-[16px] shadow-xl shadow-primary/20 active:scale-[0.98] transition-transform"
-              >
-                Continuer <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </motion.div>
-          ) : step === 2 ? (
-            <motion.div
-              key="step2"
-              custom={step}
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-8 w-full"
-            >
-              <div className="space-y-2.5">
-                <label className="text-[13px] font-bold text-neutral-900 ml-1">Email</label>
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-300" />
-                  <Input 
-                    type="email"
-                    placeholder="votre@email.com"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    className="pl-12 h-14 bg-neutral-50 border-none rounded-2xl text-[15px] font-medium placeholder:text-neutral-300 focus:bg-white transition-all shadow-none"
-                    required
-                    autoFocus
-                  />
-                </div>
-              </div>
-
-              <Button 
-                type="button"
-                onClick={handleNext}
-                disabled={!email.trim()}
-                className="w-full h-14 rounded-2xl bg-primary text-white font-bold text-[16px] shadow-xl shadow-primary/20 active:scale-[0.98] transition-transform mt-4"
-              >
-                Continuer <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="step3"
-              custom={step}
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-8 w-full"
-            >
-              <div className="space-y-2.5">
-                <label className="text-[13px] font-bold text-neutral-900 ml-1">Mot de passe</label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-300" />
-                  <Input 
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    className="pl-12 pr-12 h-14 bg-neutral-50 border-none rounded-2xl text-[15px] font-medium placeholder:text-neutral-300 focus:bg-white transition-all shadow-none"
-                    required
-                    autoFocus
-                  />
-                  <button 
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-300 active:text-primary transition-colors"
-                  >
-                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
-              </div>
-
-              <Button 
-                type="submit"
-                disabled={loading || !password}
-                className="w-full h-14 rounded-2xl bg-primary text-white font-bold text-[16px] shadow-xl shadow-primary/20 active:scale-[0.98] transition-transform mt-4"
-              >
-                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Créer mon accès'}
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div className="mt-auto pt-10 flex flex-col items-center justify-center text-center w-full gap-6">
-          <p className="text-[14px] font-medium text-neutral-400">
+      <AuthShell
+        title={TITLES[step - 1]}
+        subtitle={SUBTITLES[step - 1]}
+        step={step}
+        totalSteps={3}
+        onBack={goBack}
+        footer={
+          <p className="text-[15px] text-muted-foreground">
             Déjà un compte ?{' '}
-            <button 
+            <button
               type="button"
               onClick={() => router.replace('/auth/login')}
-              className="text-primary font-bold active:opacity-60 transition-opacity"
+              className="font-semibold text-primary transition-opacity active:opacity-50"
             >
               Se connecter
             </button>
           </p>
+        }
+      >
+        <form onSubmit={handleRegister}>
+          <StepPanel stepKey={step} direction={direction}>
+            {step === 1 && (
+              <>
+                <AuthField
+                  label="Votre nom"
+                  icon={UserIcon}
+                  autoComplete="name"
+                  autoCapitalize="words"
+                  enterKeyHint="next"
+                  placeholder="Jean Dupont"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoFocus
+                  required
+                />
+                <Button type="submit" size="lg" className="w-full" disabled={!canAdvance}>
+                  Continuer <ArrowRight />
+                </Button>
+              </>
+            )}
 
-          <div className="flex items-center justify-center gap-2">
-            <div className={cn(
-              "h-1.5 rounded-full transition-all duration-300",
-              step === 1 ? "w-6 bg-primary" : "w-1.5 bg-neutral-100"
-            )} />
-            <div className={cn(
-              "h-1.5 rounded-full transition-all duration-300",
-              step === 2 ? "w-6 bg-primary" : "w-1.5 bg-neutral-100"
-            )} />
-            <div className={cn(
-              "h-1.5 rounded-full transition-all duration-300",
-              step === 3 ? "w-6 bg-primary" : "w-1.5 bg-neutral-100"
-            )} />
-          </div>
-        </div>
-      </form>
-    </div>
+            {step === 2 && (
+              <>
+                <AuthField
+                  label="Email"
+                  icon={Mail}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  enterKeyHint="next"
+                  placeholder="vous@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoFocus
+                  required
+                />
+                <Button type="submit" size="lg" className="w-full" disabled={!email.trim()}>
+                  Continuer <ArrowRight />
+                </Button>
+              </>
+            )}
+
+            {step === 3 && (
+              <>
+                <AuthField
+                  label="Mot de passe"
+                  icon={Lock}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  enterKeyHint="go"
+                  placeholder="6 caractères minimum"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoFocus
+                  required
+                  trailing={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors active:text-foreground"
+                    >
+                      {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                    </button>
+                  }
+                />
+
+                {/* Force du mot de passe */}
+                <div className="space-y-2 px-1" aria-live="polite">
+                  <div className="flex gap-1.5">
+                    {[1, 2, 3].map((i) => (
+                      <span
+                        key={i}
+                        className={cn('h-1 flex-1 rounded-full transition-colors duration-300', strength < i && 'bg-[var(--fill)]')}
+                        style={strength >= i ? { backgroundColor: STRENGTH_COLOR[strength] } : undefined}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-[13px] text-muted-foreground">
+                    {password
+                      ? `${STRENGTH_LABEL[strength]}${strength < 3 ? ' · ajoutez des chiffres, des majuscules ou des symboles' : ''}`
+                      : `Au moins ${MIN_PASSWORD} caractères.`}
+                  </p>
+                </div>
+
+                <Button type="submit" size="lg" className="w-full" disabled={!canAdvance} loading={loading} hapticIntensity="medium">
+                  Créer mon compte
+                </Button>
+              </>
+            )}
+          </StepPanel>
+        </form>
+      </AuthShell>
+    </>
   );
 }

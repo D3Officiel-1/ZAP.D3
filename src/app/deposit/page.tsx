@@ -1,81 +1,108 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Delete, Target, ChevronsUpDown } from 'lucide-react';
+import { Delete, Target, ChevronsUpDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useSavingsGoals, generateTransactionId } from '@/lib/savings-store';
 import { TransactionSuccess } from '@/components/TransactionSuccess';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { IOS_FONT, haptic } from '@/components/ios-ui';
+
+/* =========================================================
+   VERSER — iOS 27
+   ========================================================= */
 
 const QUICK_AMOUNTS = [1000, 5000, 10000];
+const MAX_DIGITS = 9;
 
 const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
 
-const tap = () => {
-  try {
-    if (typeof window !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate(8);
-    }
-  } catch (e) {
-    // Silent fail if vibration not supported
-  }
-};
-
 export default function DepositPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const { goals, updateAmount, currency, isLoaded } = useSavingsGoals();
+
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
   const [displayValue, setDisplayValue] = useState('0');
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
   const [txId, setTxId] = useState('');
 
-  const { goals, updateAmount, currency, isLoaded } = useSavingsGoals();
+  /* ---------- Valeurs dérivées ---------- */
+  const selectedGoal = goals.find((g) => g.id === selectedGoalId);
+  const currentVal = parseFloat(displayValue);
+  const remainingLimit = selectedGoal ? Math.max(0, selectedGoal.targetAmount - selectedGoal.currentAmount) : 0;
+  const minDeposit = selectedGoal?.minDeposit ?? 0;
+  const overTarget = currentVal > remainingLimit && remainingLimit > 0;
+  const belowMin = currentVal > 0 && minDeposit > 0 && currentVal < minDeposit;
+  const isInvalid = overTarget || belowMin;
+  const canConfirm = !!selectedGoalId && currentVal > 0 && !isInvalid && !isBusy && !isSuccess;
 
+  /* ---------- Saisie ---------- */
   const handleKeyPress = (val: string) => {
-    tap();
+    haptic('light');
     if (val === 'DEL') {
       setDisplayValue((prev) => (prev.length > 1 ? prev.slice(0, -1) : '0'));
     } else {
       setDisplayValue((prev) => {
-        if (prev === '0') return val;
-        if (prev.length >= 9) return prev;
+        if (prev === '0') return val === '0' ? prev : val;
+        if (prev.length >= MAX_DIGITS) return prev;
         return prev + val;
       });
     }
   };
 
-  /* Gestion du clavier physique */
+  const addQuick = (n: number) => {
+    haptic('selection');
+    setDisplayValue((prev) => String(Math.min(10 ** MAX_DIGITS - 1, Number(prev) + n)));
+  };
+
+  const handleConfirm = async () => {
+    if (!canConfirm || !selectedGoalId) return;
+
+    setIsBusy(true);
+    const newTxId = generateTransactionId();
+    try {
+      await updateAmount(selectedGoalId, currentVal, newTxId);
+      setTxId(newTxId);
+      haptic('success');
+      setIsSuccess(true);
+    } catch (e: any) {
+      haptic('error');
+      toast({ variant: 'destructive', title: e?.message || 'Versement impossible' });
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  /* Clavier physique — la référence évite les valeurs périmées */
+  const confirmRef = useRef(handleConfirm);
+  confirmRef.current = handleConfirm;
+  const keyRef = useRef(handleKeyPress);
+  keyRef.current = handleKeyPress;
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (/^[0-9]$/.test(e.key)) handleKeyPress(e.key);
-      else if (e.key === 'Backspace') handleKeyPress('DEL');
-      else if (e.key === 'Enter') handleConfirm();
+      if (e.target instanceof HTMLSelectElement) return;
+      if (/^[0-9]$/.test(e.key)) keyRef.current(e.key);
+      else if (e.key === 'Backspace') keyRef.current('DEL');
+      else if (e.key === 'Enter') confirmRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [displayValue, selectedGoalId]);
+  }, []);
 
   if (!isLoaded) return null;
 
-  const selectedGoal = goals.find((g) => g.id === selectedGoalId);
-  const currentVal = parseFloat(displayValue);
-  const remainingLimit = selectedGoal ? Math.max(0, selectedGoal.targetAmount - selectedGoal.currentAmount) : 0;
-  const isInvalid = currentVal > remainingLimit && remainingLimit > 0;
-  const canConfirm = !!selectedGoalId && displayValue !== '0' && !isInvalid;
-
-  const handleConfirm = async () => {
-    if (!canConfirm) return;
-
-    const newTxId = generateTransactionId();
-    setTxId(newTxId);
-
-    await updateAmount(selectedGoalId!, currentVal, newTxId);
-    setIsSuccess(true);
-  };
-
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col bg-[#F2F2F7] text-[#1C1C1E] antialiased ios-scroll">
+    <div
+      className="relative flex min-h-[100dvh] w-full flex-col bg-background text-foreground"
+      style={{ fontFamily: IOS_FONT }}
+    >
       <TransactionSuccess
         show={isSuccess}
         type="deposit"
@@ -85,161 +112,164 @@ export default function DepositPage() {
         transactionId={txId}
       />
 
-      {/* Navigation Bar Translucide */}
-      <header className="fixed inset-x-0 top-0 z-30 glass-header pt-safe">
-        <div className="relative flex h-11 items-center justify-between px-4">
+      <header className="glass-header fixed inset-x-0 top-0 z-30 pt-safe">
+        <div className="relative mx-auto flex h-[52px] max-w-[640px] items-center justify-between px-4">
           <button
+            type="button"
             onClick={() => router.back()}
-            className="px-2 py-1 -ml-2 text-[17px] text-primary active:opacity-40 transition-opacity"
+            className="-ml-1 px-1 py-2 text-[17px] text-primary transition-opacity active:opacity-40"
           >
             Annuler
           </button>
-
-          <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold tracking-tight">
+          <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold tracking-[-0.01em]">
             Verser
           </h1>
-
           <div className="w-16" />
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col px-6 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-[calc(env(safe-area-inset-top)+64px)]">
-        
-        {/* Sélecteur de Coffre Style iOS Inset Grouped */}
-        <section className="relative mb-8">
-          <div className="flex items-center justify-between rounded-[14px] bg-white px-4 py-3.5 shadow-apple transition-all active:bg-neutral-50">
+      <main className="mx-auto flex w-full max-w-[640px] flex-1 flex-col px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-[calc(env(safe-area-inset-top,0px)+68px)]">
+        {/* ---------- COFFRE ---------- */}
+        <section className="relative">
+          <div className="card-apple flex items-center justify-between gap-3 px-4 py-3 transition-colors active:bg-[var(--fill-pressed)]">
             <div className="flex min-w-0 items-center gap-3">
-              <div
+              <span
                 className={cn(
-                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-300',
-                  selectedGoal ? 'bg-primary text-white' : 'bg-[#E9E9EB] text-[#8E8E93]'
+                  'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] transition-colors duration-300',
+                  selectedGoal ? 'bg-primary text-primary-foreground' : 'bg-[var(--fill)] text-muted-foreground'
                 )}
               >
-                <Target size={18} strokeWidth={2.5} />
-              </div>
+                <Target size={18} strokeWidth={2.2} />
+              </span>
               <div className="min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#8E8E93]">Vers le coffre</p>
-                <p className={cn(
-                  "truncate text-[17px] font-semibold tracking-tight",
-                  !selectedGoal && "text-[#8E8E93]"
-                )}>
-                  {selectedGoal ? selectedGoal.name : 'Choisir un projet'}
+                <p className="text-[12px] text-muted-foreground">Vers le coffre</p>
+                <p
+                  className={cn(
+                    'truncate text-[17px] font-semibold leading-tight tracking-[-0.01em]',
+                    !selectedGoal && 'text-muted-foreground'
+                  )}
+                >
+                  {selectedGoal ? selectedGoal.name : 'Choisir un coffre'}
                 </p>
               </div>
             </div>
-            <ChevronsUpDown size={16} strokeWidth={2} className="text-[#C7C7CC]" />
+            <ChevronsUpDown size={16} strokeWidth={2} className="shrink-0 text-muted-foreground/60" />
           </div>
 
           <select
             value={selectedGoalId || ''}
-            onChange={(e) => setSelectedGoalId(e.target.value)}
+            onChange={(e) => {
+              haptic('selection');
+              setSelectedGoalId(e.target.value);
+            }}
             className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
-            aria-label="Sélectionner un projet"
+            aria-label="Sélectionner un coffre"
           >
-            <option value="" disabled>Choisir un projet</option>
+            <option value="" disabled>
+              Choisir un coffre
+            </option>
             {goals.map((goal) => (
-              <option key={goal.id} value={goal.id}>{goal.name}</option>
+              <option key={goal.id} value={goal.id}>
+                {goal.name}
+              </option>
             ))}
           </select>
         </section>
 
-        {/* Zone d'affichage du montant - Épurée & Impactante */}
+        {/* ---------- MONTANT ---------- */}
         <section className="flex flex-1 flex-col items-center justify-center py-4 text-center">
           <motion.div
             key={String(isInvalid)}
             animate={isInvalid ? { x: [0, -10, 10, -8, 8, 0] } : { x: 0 }}
-            transition={{ duration: 0.4, ease: "easeInOut" }}
+            transition={{ duration: 0.4, ease: 'easeInOut' }}
             className="flex flex-col items-center"
           >
             <div className="flex items-baseline justify-center gap-2">
               <span
-                className="num text-6xl font-light tracking-tighter transition-colors duration-300"
-                style={{ color: isInvalid ? 'var(--ios-red)' : displayValue === '0' ? '#C7C7CC' : '#1C1C1E' }}
+                className={cn(
+                  'text-[64px] font-light leading-none tracking-[-0.04em] tabular-nums transition-colors duration-300',
+                  isInvalid ? 'text-destructive' : displayValue === '0' ? 'text-muted-foreground/40' : 'text-foreground'
+                )}
               >
                 {fmt(currentVal)}
               </span>
-              <span className="text-xl font-semibold text-[#8E8E93]">{currency}</span>
+              <span className="text-[22px] font-semibold text-muted-foreground">{currency}</span>
             </div>
 
             <div className="mt-4 min-h-[20px]">
               <AnimatePresence mode="wait">
-                {isInvalid ? (
-                  <motion.p
-                    key="error"
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -5 }}
-                    className="text-[13px] font-semibold text-[#FF3B30]"
-                  >
-                    Dépasse la cible · reste {fmt(remainingLimit)} {currency}
-                  </motion.p>
-                ) : selectedGoal ? (
-                  <motion.p
-                    key="info"
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -5 }}
-                    className="text-[13px] font-medium text-[#8E8E93]"
-                  >
-                    Cible : {fmt(selectedGoal.targetAmount)} {currency}
-                  </motion.p>
-                ) : (
-                  <motion.p
-                    key="hint"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="text-[13px] font-medium text-[#8E8E93]"
-                  >
-                    Précisez le montant du versement
-                  </motion.p>
-                )}
+                <motion.p
+                  key={overTarget ? 'over' : belowMin ? 'min' : selectedGoal ? 'info' : 'hint'}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  className={cn('text-[13px]', isInvalid ? 'font-semibold text-destructive' : 'text-muted-foreground')}
+                >
+                  {overTarget
+                    ? `Dépasse l'objectif · reste ${fmt(remainingLimit)} ${currency}`
+                    : belowMin
+                    ? `Dépôt minimum : ${fmt(minDeposit)} ${currency}`
+                    : selectedGoal
+                    ? `Reste à épargner : ${fmt(remainingLimit)} ${currency}`
+                    : 'Choisissez un coffre puis un montant'}
+                </motion.p>
               </AnimatePresence>
             </div>
           </motion.div>
 
-          {/* Raccourcis de Montants */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
             {QUICK_AMOUNTS.map((amt) => (
               <button
                 key={amt}
-                onClick={() => { tap(); setDisplayValue(String(amt)); }}
-                className="rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-[#1C1C1E] shadow-apple active:bg-neutral-100 transition-all active:scale-95"
+                type="button"
+                onClick={() => addQuick(amt)}
+                className="press h-9 rounded-full bg-[var(--fill)] px-4 text-[15px] font-medium tabular-nums"
               >
                 +{fmt(amt)}
               </button>
             ))}
+            {selectedGoal && remainingLimit > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptic('selection');
+                  setDisplayValue(String(Math.min(10 ** MAX_DIGITS - 1, Math.ceil(remainingLimit))));
+                }}
+                className="press h-9 rounded-full bg-primary/[0.12] px-4 text-[15px] font-medium text-primary"
+              >
+                Solder
+              </button>
+            )}
           </div>
         </section>
 
-        {/* Pavé Numérique Native-Feel */}
-        <section className="mx-auto mt-auto grid w-full max-w-[280px] grid-cols-3 justify-items-center gap-x-8 gap-y-4 pb-8">
+        {/* ---------- PAVÉ NUMÉRIQUE ---------- */}
+        <section className="mx-auto mt-auto grid w-full max-w-[300px] grid-cols-3 justify-items-center gap-x-5 gap-y-3 pb-6">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((n) => (
             <KeyButton key={n} label={n} onClick={() => handleKeyPress(n)} />
           ))}
-          <div className="h-16 w-16" />
+          <div className="h-[68px] w-[68px]" />
           <KeyButton label="0" onClick={() => handleKeyPress('0')} />
           <button
+            type="button"
+            aria-label="Effacer"
             onClick={() => handleKeyPress('DEL')}
-            className="flex h-16 w-16 items-center justify-center text-[#8E8E93] active:text-[#1C1C1E] active:scale-90 transition-all"
+            className="flex h-[68px] w-[68px] items-center justify-center text-muted-foreground transition-transform active:scale-90 active:text-foreground"
           >
             <Delete size={28} strokeWidth={1.5} />
           </button>
         </section>
 
-        {/* Bouton de Confirmation Apple Style */}
-        <button
-          onClick={handleConfirm}
+        <Button
+          size="lg"
+          className="w-full"
           disabled={!canConfirm}
-          className={cn(
-            'flex h-[56px] w-full items-center justify-center gap-2 rounded-2xl text-[17px] font-bold tracking-tight transition-all duration-300',
-            canConfirm
-              ? 'bg-primary text-white shadow-apple-lg active:scale-[0.98] active:brightness-95'
-              : 'bg-[#D1D1D6] text-white'
-          )}
+          loading={isBusy}
+          hapticIntensity="medium"
+          onClick={handleConfirm}
         >
           Confirmer le versement
-          <ArrowRight size={18} strokeWidth={2.5} />
-        </button>
+        </Button>
       </main>
     </div>
   );
@@ -248,8 +278,9 @@ export default function DepositPage() {
 function KeyButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="flex h-16 w-16 items-center justify-center rounded-full text-[28px] font-medium tabular-nums transition-all active:bg-[#E5E5EA] active:scale-95 touch-manipulation"
+      className="flex h-[68px] w-[68px] touch-manipulation items-center justify-center rounded-full bg-[var(--fill-secondary)] text-[30px] font-normal tabular-nums transition-[transform,background-color] duration-100 active:scale-95 active:bg-[var(--fill)]"
     >
       {label}
     </button>
