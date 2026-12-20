@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { Home, PieChart, Briefcase, User, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { haptic } from '@/components/ios-ui';
 
 /* =========================================================
    NAVIGATION DOCK — iOS 27
@@ -23,37 +24,29 @@ const NAV_ITEMS = [
 /** Écrans plein format où le dock ne doit pas apparaître. */
 const HIDDEN_ON = ['/create', '/login', '/onboarding', '/auth'];
 
-/** Retourne true quand le clavier virtuel est ouvert (le dock se masque alors). */
+/** Retourne true quand le clavier virtuel est ouvert via l'API Visual Viewport. */
 function useKeyboardOpen() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !window.visualViewport) return;
     
     const vv = window.visualViewport;
-    if (!vv) return;
-
     const onResize = () => {
-      // Si la hauteur de la zone d'affichage visuelle est nettement inférieure 
-      // à la hauteur de la fenêtre, le clavier est probablement ouvert.
-      setOpen(window.innerHeight - vv.height > 150);
+      // Détection intelligente basée sur le changement de hauteur du viewport
+      const threshold = 160;
+      setOpen(window.innerHeight - vv.height > threshold);
     };
     
     vv.addEventListener('resize', onResize);
-    return () => vv.removeEventListener('resize', onResize);
+    vv.addEventListener('scroll', onResize);
+    return () => {
+      vv.removeEventListener('resize', onResize);
+      vv.removeEventListener('scroll', onResize);
+    };
   }, []);
 
   return open;
-}
-
-function haptic() {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-    try {
-      navigator.vibrate(6);
-    } catch (e) {
-      // Ignoré sur les navigateurs qui ne supportent pas encore l'API vibration sans interaction utilisateur
-    }
-  }
 }
 
 export function NavigationDock() {
@@ -61,7 +54,6 @@ export function NavigationDock() {
   const reduceMotion = useReducedMotion();
   const keyboardOpen = useKeyboardOpen();
 
-  // On masque le dock si le clavier est ouvert ou si on est sur une page spécifique
   const hidden =
     keyboardOpen || HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
@@ -74,16 +66,16 @@ export function NavigationDock() {
       {!hidden && (
         <motion.nav
           aria-label="Navigation principale"
-          initial={reduceMotion ? false : { y: 90, opacity: 0 }}
+          initial={reduceMotion ? false : { y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={reduceMotion ? { opacity: 0 } : { y: 90, opacity: 0 }}
+          exit={reduceMotion ? { opacity: 0 } : { y: 100, opacity: 0 }}
           transition={spring}
           className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)]"
         >
-          {/* Voile de lisibilité sous le dock pour garantir le contraste sur tous les fonds */}
+          {/* Voile de lisibilité sous le dock */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-background via-background/70 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background via-background/80 to-transparent"
           />
 
           <div className="pointer-events-auto relative mx-auto flex max-w-[420px] items-center gap-2.5">
@@ -97,7 +89,7 @@ export function NavigationDock() {
                     <li key={path} className="flex-1">
                       <Link
                         href={path}
-                        onClick={haptic}
+                        onClick={() => haptic('light')}
                         aria-current={isActive ? 'page' : undefined}
                         className="press group relative flex h-[50px] w-full flex-col items-center justify-center gap-[3px] rounded-full"
                       >
@@ -105,19 +97,19 @@ export function NavigationDock() {
                           <motion.span
                             layoutId="dock-active"
                             transition={spring}
-                            className="absolute inset-0 rounded-full bg-[rgba(120,120,128,0.12)]"
+                            className="absolute inset-0 rounded-full bg-primary/10"
                           />
                         )}
 
                         <Icon
                           size={22}
-                          strokeWidth={isActive ? 2.2 : 1.7}
+                          strokeWidth={isActive ? 2.3 : 1.8}
                           aria-hidden
                           className={cn(
                             'relative z-10 transition-colors duration-200',
                             isActive
                               ? 'text-primary'
-                              : 'text-neutral-400 group-active:text-neutral-900 dark:group-active:text-white'
+                              : 'text-neutral-400 group-active:text-neutral-900'
                           )}
                         />
                         <span
@@ -125,7 +117,7 @@ export function NavigationDock() {
                             'relative z-10 text-[10px] font-bold leading-none tracking-[0.01em] transition-colors duration-200',
                             isActive
                               ? 'text-primary'
-                              : 'text-neutral-400 group-active:text-neutral-900 dark:group-active:text-white'
+                              : 'text-neutral-400 group-active:text-neutral-900'
                           )}
                         >
                           {label}
@@ -140,7 +132,7 @@ export function NavigationDock() {
             {/* Action principale Elite */}
             <Link
               href="/create"
-              onClick={haptic}
+              onClick={() => haptic('medium')}
               aria-label="Nouveau projet"
               className={cn(
                 'press group relative flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full',
@@ -150,7 +142,7 @@ export function NavigationDock() {
             >
               <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-white/10 to-transparent pointer-events-none" />
               <Plus
-                size={26}
+                size={28}
                 strokeWidth={2.8}
                 aria-hidden
                 className="relative z-10 transition-transform duration-300 ease-out group-active:rotate-90"
