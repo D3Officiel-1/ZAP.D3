@@ -2,15 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
-/* =========================================
-   D3 ÉPARGNE — APPLE SIGNATURE DESIGN SYSTEM
-   Tokens · Matériaux · Typographie · Mouvement
-========================================= */
+/* =========================================================
+   D3 ÉPARGNE — iOS 27 DESIGN SYSTEM
+   Simple · Minimaliste · Moderne
+   Tokens · Matériaux (Liquid Glass) · Typo · Mouvement
+   ========================================================= */
 
 @layer base {
   :root {
-    /* ---------- PALETTE D3 (shadcn / Tailwind) ---------- */
-    --background: 240 5% 96%;            /* #F2F2F7 — systemGroupedBackground */
+    color-scheme: light dark;
+
+    /* ---------- PALETTE (shadcn / Tailwind) ---------- */
+    --background: 240 5% 96%;            /* systemGroupedBackground */
     --foreground: 240 10% 4%;
 
     --card: 0 0% 100%;
@@ -19,20 +22,20 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 4%;
 
-    --primary: 209 100% 54%;             /* #168FFF — Apple Blue */
-    --primary-foreground: 210 40% 98%;
+    --primary: 209 100% 54%;             /* Apple Blue #168FFF */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 5% 90%;
+    --secondary: 240 5% 92%;
     --secondary-foreground: 240 10% 4%;
 
     --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;      /* ≈ #8E8E93 */
+    --muted-foreground: 240 4% 46%;
 
-    --accent: 56 100% 50%;               /* #FFEE00 — Signature Yellow */
+    --accent: 56 100% 50%;               /* Signature Yellow #FFEE00 */
     --accent-foreground: 240 10% 4%;
 
-    --destructive: 3 100% 59%;           /* #FF3B30 — systemRed */
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 3 100% 59%;
+    --destructive-foreground: 0 0% 100%;
 
     --border: 240 6% 90%;
     --input: 240 6% 90%;
@@ -40,38 +43,131 @@
 
     --radius: 1.25rem;
 
-    /* ---------- COULEURS SYSTÈME iOS ---------- */
+    /* ---------- COULEURS SYSTÈME ---------- */
+    --ios-blue: #168FFF;
     --ios-green: #34C759;
     --ios-red: #FF3B30;
     --ios-orange: #FF9500;
     --ios-teal: #5AC8FA;
     --ios-indigo: #5856D6;
+    --ios-yellow: #FFEE00;
 
-    /* Niveaux de texte (label) */
+    /* ---------- LABELS ---------- */
     --label: #1C1C1E;
     --label-secondary: #8E8E93;
     --label-tertiary: #C7C7CC;
 
-    /* Séparateurs & remplissages */
+    /* ---------- SÉPARATEURS & FILLS ---------- */
     --separator: rgba(60, 60, 67, 0.12);
     --separator-opaque: #C6C6C8;
     --fill: rgba(120, 120, 128, 0.12);
     --fill-secondary: rgba(120, 120, 128, 0.08);
+    --fill-pressed: rgba(0, 0, 0, 0.05);
+
+    /* ---------- LIQUID GLASS ---------- */
+    --glass-bg: rgba(255, 255, 255, 0.64);
+    --glass-bg-strong: rgba(255, 255, 255, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.55);
+    --glass-highlight: inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+    --glass-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 10px 30px -10px rgba(0, 0, 0, 0.16);
 
     /* ---------- RAYONS ---------- */
-    --radius-card: 22px;
-    --radius-control: 12px;
-    --radius-icon: 9px;
+    --radius-card: 24px;
+    --radius-control: 14px;
+    --radius-icon: 10px;
+    --radius-pill: 999px;
+
+    /* ---------- ESPACEMENT (grille 4pt) ---------- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --page-gutter: 20px;
 
     /* ---------- MOUVEMENT ---------- */
     --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --dur-fast: 140ms;
+    --dur-base: 260ms;
+    --dur-slow: 420ms;
 
-    /* ---------- iOS SAFE AREAS ---------- */
+    /* ---------- SAFE AREAS ---------- */
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
+
+    /* ---------- HAUTEURS ---------- */
+    --nav-height: 52px;
+    --tabbar-height: 64px;
+  }
+
+  /* ---------- MODE SOMBRE ---------- */
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+      --background: 0 0% 0%;
+      --foreground: 0 0% 100%;
+      --card: 240 4% 11%;
+      --card-foreground: 0 0% 100%;
+      --popover: 240 4% 14%;
+      --popover-foreground: 0 0% 100%;
+      --primary: 211 100% 58%;
+      --secondary: 240 3% 18%;
+      --secondary-foreground: 0 0% 100%;
+      --muted: 240 4% 11%;
+      --muted-foreground: 240 2% 58%;
+      --border: 240 3% 20%;
+      --input: 240 3% 20%;
+
+      --label: #FFFFFF;
+      --label-secondary: #8E8E93;
+      --label-tertiary: #48484A;
+      --separator: rgba(84, 84, 88, 0.45);
+      --separator-opaque: #38383A;
+      --fill: rgba(120, 120, 128, 0.24);
+      --fill-secondary: rgba(120, 120, 128, 0.16);
+      --fill-pressed: rgba(255, 255, 255, 0.07);
+
+      --glass-bg: rgba(44, 44, 46, 0.6);
+      --glass-bg-strong: rgba(44, 44, 46, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-highlight: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+      --glass-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+    }
+  }
+
+  .dark {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 240 4% 11%;
+    --card-foreground: 0 0% 100%;
+    --popover: 240 4% 14%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 211 100% 58%;
+    --secondary: 240 3% 18%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 240 4% 11%;
+    --muted-foreground: 240 2% 58%;
+    --border: 240 3% 20%;
+    --input: 240 3% 20%;
+
+    --label: #FFFFFF;
+    --label-secondary: #8E8E93;
+    --label-tertiary: #48484A;
+    --separator: rgba(84, 84, 88, 0.45);
+    --separator-opaque: #38383A;
+    --fill: rgba(120, 120, 128, 0.24);
+    --fill-secondary: rgba(120, 120, 128, 0.16);
+    --fill-pressed: rgba(255, 255, 255, 0.07);
+
+    --glass-bg: rgba(44, 44, 46, 0.6);
+    --glass-bg-strong: rgba(44, 44, 46, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-highlight: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 10px 30px -10px rgba(0, 0, 0, 0.7);
   }
 
   *, *::before, *::after {
@@ -86,6 +182,7 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     overflow-x: clip;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -102,7 +199,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    /* Comportement App Native : sélection désactivée pour éviter les interactions parasites */
+    overscroll-behavior-y: none;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -113,6 +210,7 @@
     -webkit-user-select: text;
     -webkit-touch-callout: default;
     font-size: max(16px, 1em);
+    caret-color: hsl(var(--primary));
   }
 
   button, a {
@@ -146,57 +244,59 @@
   }
 }
 
-/* =========================================
+/* =========================================================
    DÉFILEMENT « NATIVE FEEL »
-========================================= */
+   ========================================================= */
 .ios-scroll {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  overscroll-behavior: contain;
 }
 .ios-scroll::-webkit-scrollbar { display: none; }
 
-.hide-scrollbar {
-  scrollbar-width: none;
-}
+.hide-scrollbar { scrollbar-width: none; }
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 
-/* =========================================
+/* =========================================================
    SAFE AREAS
-========================================= */
+   ========================================================= */
 .pt-safe { padding-top: var(--safe-top); }
 .pb-safe { padding-bottom: var(--safe-bottom); }
 .mt-safe { margin-top: var(--safe-top); }
 .mb-safe { margin-bottom: var(--safe-bottom); }
+.px-page { padding-inline: var(--page-gutter); }
+.pb-tabbar { padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 16px); }
 
 @layer components {
-  /* =========================================
-     MATÉRIAUX (vibrancy)
-  ========================================= */
-
+  /* =======================================================
+     MATÉRIAUX — LIQUID GLASS
+     ======================================================= */
   .glass-header {
     background-color: hsl(var(--background) / 0.72);
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: 0 0.5px 0 rgba(0, 0, 0, 0.12);
-  }
-
-  .glass-surface {
-    background-color: hsla(0, 0%, 100%, 0.1);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 0.5px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 0.5px 0 var(--separator);
   }
 
   .material-regular {
-    background-color: rgba(255, 255, 255, 0.78);
+    background-color: var(--glass-bg-strong);
     backdrop-filter: blur(30px) saturate(180%);
     -webkit-backdrop-filter: blur(30px) saturate(180%);
-    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--glass-shadow);
   }
 
-  /* =========================================
+  .liquid-glass {
+    position: relative;
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(28px) saturate(200%);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    border: 0.5px solid var(--glass-border);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+  }
+
+  /* =======================================================
      SURFACES & ÉLÉVATIONS
-  ========================================= */
+     ======================================================= */
   .shadow-apple {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
   }
@@ -209,6 +309,7 @@
     background-color: hsl(var(--card));
     border-radius: var(--radius-card);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
   }
 
   @supports (corner-shape: squircle) {
@@ -218,109 +319,50 @@
     }
   }
 
-  .separator-inset {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    left: 62px;
-    height: 0.5px;
-    background-color: rgba(0, 0, 0, 0.12);
-  }
-
-  /* =========================================
-     GRADIENTS SIGNATURE
-  ========================================= */
-  .blue-gradient {
-    background: linear-gradient(135deg, #168FFF 0%, #005BCB 100%);
+  /* =======================================================
+     CARTE HÉROS & GRADIENTS
+     ======================================================= */
+  .hero-card {
+    position: relative;
+    border-radius: var(--radius-card);
+    padding: 22px;
     color: white;
+    background: linear-gradient(160deg, #2C9BFF 0%, #0A6FE0 100%);
+    box-shadow: 0 18px 40px -18px rgba(22, 143, 255, 0.55);
+    overflow: hidden;
+  }
+  .hero-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, 0.22), transparent 55%);
+    pointer-events: none;
   }
 
-  .yellow-gradient {
-    background: linear-gradient(135deg, #FFEE00 0%, #F6C900 100%);
-    color: #1C1C1E;
-  }
-
-  /* =========================================
+  /* =======================================================
      INTERACTIONS
-  ========================================= */
+     ======================================================= */
   .press {
-    transition: transform 160ms var(--ease-ios), opacity 160ms ease;
+    transition: transform var(--dur-fast) var(--ease-ios), opacity var(--dur-fast) ease;
   }
   .press:active {
     transform: scale(0.97);
+    opacity: 0.92;
   }
 
-  .row-press {
-    transition: background-color 120ms ease;
-  }
-  .row-press:active {
-    background-color: rgba(0, 0, 0, 0.04);
-  }
-
-  /* =========================================
-     ÉCHELLE TYPOGRAPHIQUE (Dynamic Type)
-  ========================================= */
-  .text-large-title {
-    font-size: 34px;
-    line-height: 1.12;
-    font-weight: 700;
-    letter-spacing: -0.022em;
-  }
-  .text-title-1 {
-    font-size: 28px;
-    line-height: 1.14;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .text-title-2 {
-    font-size: 22px;
-    line-height: 1.18;
-    font-weight: 700;
-    letter-spacing: -0.018em;
-  }
-  .text-title-3 {
-    font-size: 20px;
-    line-height: 1.2;
-    font-weight: 600;
-    letter-spacing: -0.014em;
-  }
-  .text-headline {
-    font-size: 17px;
-    line-height: 1.24;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  .text-body-ios {
-    font-size: 17px;
-    line-height: 1.3;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-  }
-  .text-callout {
-    font-size: 16px;
-    line-height: 1.3;
-    font-weight: 400;
-    letter-spacing: -0.008em;
-  }
-  .text-subhead {
-    font-size: 15px;
-    line-height: 1.33;
-    font-weight: 400;
-    letter-spacing: -0.006em;
-  }
-  .text-footnote {
-    font-size: 13px;
-    line-height: 1.38;
-    font-weight: 400;
-  }
-  .text-caption {
-    font-size: 12px;
-    line-height: 1.33;
-    font-weight: 400;
-  }
-
-  .text-secondary-ios { color: var(--label-secondary); }
-  .text-tertiary-ios { color: var(--label-tertiary); }
+  /* =======================================================
+     TYPOGRAPHIE DYNAMIQUE
+     ======================================================= */
+  .text-large-title { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.022em; }
+  .text-title-1     { font-size: 28px; line-height: 1.14; font-weight: 700; letter-spacing: -0.02em; }
+  .text-title-2     { font-size: 22px; line-height: 1.18; font-weight: 700; letter-spacing: -0.018em; }
+  .text-title-3     { font-size: 20px; line-height: 1.2;  font-weight: 600; letter-spacing: -0.014em; }
+  .text-headline    { font-size: 17px; line-height: 1.24; font-weight: 600; letter-spacing: -0.01em; }
+  .text-body-ios    { font-size: 17px; line-height: 1.3;  font-weight: 400; letter-spacing: -0.01em; }
+  .text-callout     { font-size: 16px; line-height: 1.3;  font-weight: 400; letter-spacing: -0.008em; }
+  .text-subhead     { font-size: 15px; line-height: 1.33; font-weight: 400; letter-spacing: -0.006em; }
+  .text-footnote    { font-size: 13px; line-height: 1.38; font-weight: 400; }
+  .text-caption     { font-size: 12px; line-height: 1.33; font-weight: 400; }
 
   .num {
     font-variant-numeric: tabular-nums;
@@ -328,9 +370,21 @@
   }
 }
 
-/* =========================================
-   TRANSITIONS DE PAGE
-========================================= */
+/* =========================================================
+   ANIMATIONS & TRANSITIONS
+   ========================================================= */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.stagger > * {
+  animation: rise var(--dur-slow) var(--ease-ios) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 50ms; }
+.stagger > *:nth-child(3) { animation-delay: 100ms; }
+
 .page-enter {
   opacity: 0;
   transform: scale(0.98) translateY(10px);
