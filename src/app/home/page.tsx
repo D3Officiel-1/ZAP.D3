@@ -312,13 +312,14 @@ export default function DashboardPage() {
                 <button
                   key={r}
                   onClick={() => setTimeRange(r)}
-                  className="relative px-3 py-1 text-[10px] font-black uppercase rounded-lg transition-all",
-                  timeRange === r ? "bg-white text-primary shadow-sm" : "text-neutral-400"
-                )}
-              >
-                {r}
-              </button>
-            ))}
+                  className={cn(
+                    "relative px-3 py-1 text-[10px] font-black uppercase rounded-lg transition-all",
+                    timeRange === r ? "bg-white text-primary shadow-sm" : "text-neutral-400"
+                  )}
+                >
+                  {r}
+                </button>
+              ))}
             </div>
           </div>
           <div className="h-48 w-full -mx-5">
