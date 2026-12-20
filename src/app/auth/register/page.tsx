@@ -24,7 +24,7 @@ const MIN_PASSWORD = 6; // minimum imposé par Firebase
 
 const TITLES = ['Bienvenue', 'Votre email', 'Sécurisez votre compte'];
 const SUBTITLES = [
-  'Créons votre espace d’épargne en quelques secondes.',
+  undefined,
   'Il servira à vous connecter et à récupérer votre accès.',
   undefined,
 ];
@@ -243,7 +243,7 @@ export default function RegisterPage() {
                       <span
                         key={i}
                         className={cn('h-1 flex-1 rounded-full transition-colors duration-300', strength < i && 'bg-[var(--fill)]')}
-                        style={strength >= i ? { backgroundColor: STRENGTH_COLOR[strength] } : undefined}
+                        style={{ backgroundColor: strength >= i ? STRENGTH_COLOR[strength] : undefined }}
                       />
                     ))}
                   </div>
