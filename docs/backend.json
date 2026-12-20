@@ -3,12 +3,13 @@
   "entities": {
     "UserProfile": {
       "title": "Profil Utilisateur",
-      "description": "Informations de base sur l'utilisateur incluant la gamification",
+      "description": "Informations de base sur l'utilisateur incluant la gamification et la sécurité",
       "type": "object",
       "properties": {
         "name": { "type": "string" },
         "setupComplete": { "type": "boolean" },
         "email": { "type": "string" },
+        "pinCode": { "type": "string", "description": "Code de sécurité à 4 chiffres" },
         "createdAt": { "type": "string", "format": "date-time" },
         "xp": { "type": "number", "description": "Points d'expérience accumulés" },
         "level": { "type": "number", "description": "Niveau Elite actuel" },
@@ -95,5 +96,3 @@
     }
   }
 }
-
-    

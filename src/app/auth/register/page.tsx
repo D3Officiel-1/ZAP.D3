@@ -1,7 +1,8 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight, ChevronLeft } from 'lucide-react';
+import { Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight, ChevronLeft, ShieldCheck } from 'lucide-react';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, firestore } from '@/firebase/config';
@@ -16,17 +17,18 @@ import { AuthShell, StepPanel, AuthField } from '@/components/AuthShell';
 
 /* =========================================================
    INSCRIPTION — iOS 27
-   Étape 1 : nom · 2 : email · 3 : mot de passe.
+   Étape 1 : nom · 2 : email · 3 : mot de passe · 4 : Code PIN
    ========================================================= */
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
-const MIN_PASSWORD = 6; // minimum imposé par Firebase
+const MIN_PASSWORD = 6; 
 
-const TITLES = ['Bienvenue', 'Votre email', 'Sécurisez votre compte'];
+const TITLES = ['Bienvenue', 'Votre email', 'Sécurisez votre compte', 'Code de sécurité'];
 const SUBTITLES = [
   undefined,
   'Il servira à vous connecter et à récupérer votre accès.',
   undefined,
+  'Définissez un code PIN à 4 chiffres pour protéger vos accès rapides.',
 ];
 
 const errorMessage = (code?: string) => {
@@ -44,7 +46,6 @@ const errorMessage = (code?: string) => {
   }
 };
 
-/** Force du mot de passe : 0 (trop court) à 3 (solide). */
 function strengthOf(password: string) {
   if (password.length < MIN_PASSWORD) return 0;
   let score = 1;
@@ -66,15 +67,22 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [pinCode, setPinCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
   const emailValid = EMAIL_RE.test(email.trim());
   const strength = useMemo(() => strengthOf(password), [password]);
-  const canAdvance = step === 1 ? name.trim().length > 0 : step === 2 ? emailValid : password.length >= MIN_PASSWORD;
+  
+  const canAdvance = useMemo(() => {
+    if (step === 1) return name.trim().length > 0;
+    if (step === 2) return emailValid;
+    if (step === 3) return password.length >= MIN_PASSWORD;
+    if (step === 4) return pinCode.length === 4;
+    return false;
+  }, [step, name, emailValid, password, pinCode]);
 
-  // Déjà connecté (hors inscription en cours) → accueil
   useEffect(() => {
     if (!authLoading && user && !isSuccess && !loading) {
       router.replace('/home');
@@ -108,7 +116,7 @@ export default function RegisterPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (step < 3) return goNext();
+    if (step < 4) return goNext();
     if (!canAdvance || loading) return;
 
     setLoading(true);
@@ -118,14 +126,18 @@ export default function RegisterPage() {
     try {
       const { user: newUser } = await createUserWithEmailAndPassword(auth, cleanEmail, password);
 
-      // Le compte existe : une erreur de profil ne doit pas bloquer l'accès
       try {
         await updateProfile(newUser, { displayName: cleanName });
         await setDoc(doc(firestore, 'users', newUser.uid), {
           name: cleanName,
           email: cleanEmail,
+          pinCode: pinCode,
           setupComplete: true,
           createdAt: serverTimestamp(),
+          xp: 0,
+          level: 1,
+          streak: 0,
+          badges: []
         });
       } catch {
         toast({
@@ -153,7 +165,7 @@ export default function RegisterPage() {
         title={TITLES[step - 1]}
         subtitle={SUBTITLES[step - 1]}
         step={step}
-        totalSteps={3}
+        totalSteps={4}
         footer={
           <p className="text-[15px] text-muted-foreground">
             Déjà un compte ?{' '}
@@ -183,9 +195,11 @@ export default function RegisterPage() {
                   autoFocus
                   required
                 />
-                <Button type="submit" size="lg" className="w-full" disabled={!canAdvance}>
-                  Continuer <ArrowRight />
-                </Button>
+                <div className="flex gap-3">
+                  <Button type="submit" size="lg" className="flex-1" disabled={!canAdvance}>
+                    Continuer <ArrowRight />
+                  </Button>
+                </div>
               </>
             )}
 
@@ -230,7 +244,7 @@ export default function RegisterPage() {
                   icon={Lock}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  enterKeyHint="go"
+                  enterKeyHint="next"
                   placeholder="6 caractères minimum"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -248,7 +262,6 @@ export default function RegisterPage() {
                   }
                 />
 
-                {/* Force du mot de passe */}
                 <div className="space-y-2 px-1" aria-live="polite">
                   <div className="flex gap-1.5">
                     {[1, 2, 3].map((i) => (
@@ -265,6 +278,48 @@ export default function RegisterPage() {
                       : `Au moins ${MIN_PASSWORD} caractères.`}
                   </p>
                 </div>
+
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    className="w-[72px] shrink-0"
+                    onClick={goBack}
+                    aria-label="Retour"
+                  >
+                    <ChevronLeft size={22} strokeWidth={2.4} />
+                  </Button>
+                  <Button type="submit" size="lg" className="flex-1" disabled={!canAdvance}>
+                    Continuer <ArrowRight />
+                  </Button>
+                </div>
+              </>
+            )}
+
+            {step === 4 && (
+              <>
+                <AuthField
+                  label="Définir un Code PIN"
+                  icon={ShieldCheck}
+                  type="password"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={4}
+                  placeholder="4 chiffres"
+                  value={pinCode}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, '').slice(0, 4);
+                    setPinCode(val);
+                    if (val.length === 4) haptic('selection');
+                  }}
+                  autoFocus
+                  required
+                />
+                
+                <p className="px-1 text-[13px] text-muted-foreground">
+                  Ce code sera utilisé pour déverrouiller l'application rapidement.
+                </p>
 
                 <div className="flex gap-3">
                   <Button
