@@ -140,7 +140,7 @@ export default function WelcomePage() {
       </section>
 
       {/* ---------- TEXTE & ACTIONS ---------- */}
-      <main className="relative z-20 flex flex-1 flex-col items-center justify-end px-8 pb-[calc(env(safe-area-inset-bottom,0px)+32px)] text-center">
+      <main className="relative z-20 flex flex-1 flex-col items-center justify-end px-8 pb-[calc(env(safe-area-inset-bottom,0px)+40px)] text-center">
         {/* Badges de fonctionnalités */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -207,16 +207,6 @@ export default function WelcomePage() {
             J'ai déjà un compte
           </button>
         </motion.div>
-
-        {/* Mentions légales discrètes */}
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.3 }}
-          transition={{ delay: 1.5 }}
-          className="mt-8 text-[10px] font-medium uppercase tracking-[0.1em]"
-        >
-          Elite Financial © 2024 · Systèmes Sécurisés
-        </motion.p>
       </main>
     </div>
   );
