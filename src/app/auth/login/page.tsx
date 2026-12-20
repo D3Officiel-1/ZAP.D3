@@ -215,7 +215,7 @@ export default function LoginPage() {
                   >
                     <ChevronLeft size={22} strokeWidth={2.4} />
                   </Button>
-                  <Button type="submit" size="lg" className="w-full" disabled={!password} loading={loading} hapticIntensity="medium">
+                  <Button type="submit" size="lg" className="flex-1" disabled={!password} loading={loading} hapticIntensity="medium">
                     Se connecter
                   </Button>
                 </div>

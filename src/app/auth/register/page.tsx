@@ -216,7 +216,7 @@ export default function RegisterPage() {
                   >
                     <ChevronLeft size={22} strokeWidth={2.4} />
                   </Button>
-                  <Button type="submit" size="lg" className="w-full" disabled={!email.trim()}>
+                  <Button type="submit" size="lg" className="flex-1" disabled={!email.trim()}>
                     Continuer <ArrowRight />
                   </Button>
                 </div>
@@ -277,7 +277,7 @@ export default function RegisterPage() {
                   >
                     <ChevronLeft size={22} strokeWidth={2.4} />
                   </Button>
-                  <Button type="submit" size="lg" className="w-full" disabled={!canAdvance} loading={loading} hapticIntensity="medium">
+                  <Button type="submit" size="lg" className="flex-1" disabled={!canAdvance} loading={loading} hapticIntensity="medium">
                     Créer mon compte
                   </Button>
                 </div>
